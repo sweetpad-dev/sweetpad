@@ -54,9 +54,9 @@ SwiftPM evaluates package manifests on the Linux host. A manifest that uses `#if
 
 ## Metal shaders
 
-Extract the Linux ARM64 or x86-64 archive for your build machine and add its `bin` directory to `PATH`. Run your usual `sweetpad build` command. SweetPad 0.1.31 can use both `metal` and `metallib` this way. The archives ran on Ubuntu 24.04 and Debian 13. The compiler and its Python runtime require glibc 2.38 or newer. [Download sweetpad-metal 0.1.1](https://github.com/sweetpad-dev/sweetpad-metal/releases/tag/v0.1.1)
+Extract the Linux ARM64 or x86-64 archive and add its `bin` directory to `PATH`. SweetPad 0.1.31 finds `metal` and `metallib` there during a normal `sweetpad build`. On versions with `SWEETPAD_METAL_TOOLS`, set it to the release’s `bin` directory to select a particular installation. The Linux archives require glibc 2.38 or newer and have been tested on Ubuntu 24.04 and Debian 13. [Download sweetpad-metal 0.1.2](https://github.com/sweetpad-dev/sweetpad-metal/releases/tag/v0.1.2)
 
-Version 0.1.1 accepted and rejected the same 443 pinned Khronos shaders as Xcode 27.2 in each of six MSL modes. SweetPad built HelloTriangle on Ubuntu, and its library matched all 1,024 pixels on an Apple M3 Pro. The CoMaps shader target also matched Xcode on all 59 pipeline frames on macOS and the iOS simulator. [Compatibility report](https://github.com/sweetpad-dev/sweetpad-metal/releases/download/v0.1.1/verification.json) · [CoMaps project results](https://github.com/sweetpad-dev/sweetpad-metal/releases/download/v0.1.1/comaps-project-verification.json)
+Version 0.1.2 matched Xcode 27.2 on acceptance and rejection for 443 Khronos shaders across six MSL versions. The HelloTriangle app built on Ubuntu matched all 1,024 reference pixels on an Apple M3 Pro. The Linux-built CoMaps app matched Xcode on all 89 shader exports and 158 resource descriptions at its iOS 15.6 deployment target. It launched and passed all 117 upstream XCTest cases on the iOS 27 simulator. [Compiler verification](https://github.com/sweetpad-dev/sweetpad-metal/releases/download/v0.1.2/verification.json) · [CoMaps project results](https://github.com/sweetpad-dev/sweetpad-metal/releases/download/v0.1.2/comaps-project-verification.json)
 
 ## Run scripts and scheme actions
 
