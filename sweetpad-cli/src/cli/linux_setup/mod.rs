@@ -16,7 +16,7 @@ pub(crate) fn on_path(name: &str) -> Option<PathBuf> {
         .find(|candidate| executable(candidate))
 }
 
-fn executable(path: &Path) -> bool {
+pub(super) fn executable(path: &Path) -> bool {
     std::fs::metadata(path)
         .is_ok_and(|info| info.is_file() && info.permissions().mode() & 0o111 != 0)
 }

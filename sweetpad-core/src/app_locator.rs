@@ -120,6 +120,48 @@ pub fn locate(mut opts: BuildSettingsOptions) -> Result<Located, String> {
         opts.keys = Some(all);
     }
     let settings = resolve_build_settings(&opts)?;
+    pick_resolved(settings, &opts, keys.as_deref())
+}
+
+/// The product path reported by a successful build. A standalone Metal target
+/// writes a library using the two output settings from Xcode's MetalLinker spec.
+///
+/// # Errors
+/// Returns a resolution error if the build settings do not identify a product.
+pub fn build_product_path(mut opts: BuildSettingsOptions) -> Result<PathBuf, String> {
+    opts.keys = None;
+    let settings = resolve_build_settings(&opts)?;
+    if let [target] = settings.as_slice()
+        && let Some(path) = metal_library_path(target)
+    {
+        return Ok(path);
+    }
+    let located = pick_resolved(settings, &opts, None)?;
+    match located.kind {
+        ProductKind::App => Ok(located.app.path),
+        ProductKind::Tool => Err(NOTHING_TO_LAUNCH.to_string()),
+    }
+}
+
+fn metal_library_path(target: &TargetSettings) -> Option<PathBuf> {
+    let settings = &target.settings;
+    if settings.get("PRODUCT_TYPE")? != "com.apple.product-type.metal-library" {
+        return None;
+    }
+    let directory = settings
+        .get("METAL_LIBRARY_OUTPUT_DIR")
+        .filter(|s| !s.is_empty())?;
+    let name = settings
+        .get("METAL_LIBRARY_FILE_BASE")
+        .filter(|s| !s.is_empty())?;
+    Some(Path::new(directory).join(format!("{name}.metallib")))
+}
+
+fn pick_resolved(
+    settings: Vec<TargetSettings>,
+    opts: &BuildSettingsOptions,
+    keys: Option<&[String]>,
+) -> Result<Located, String> {
     let container = opts.workspace.as_deref().or(opts.project.as_deref());
     let launch = container
         .zip(opts.scheme.as_deref())
@@ -128,7 +170,7 @@ pub fn locate(mut opts: BuildSettingsOptions) -> Result<Located, String> {
         settings,
         platform(opts.destination.as_ref(), &opts.sdk).as_deref(),
         launch.as_deref(),
-        keys.as_deref(),
+        keys,
     )
 }
 
@@ -376,6 +418,24 @@ mod tests {
                 .map(|(k, v)| ((*k).to_string(), (*v).to_string()))
                 .collect::<BTreeMap<_, _>>(),
         }
+    }
+
+    #[test]
+    fn reports_a_metal_library_at_its_configured_linker_output() {
+        let shader = target(
+            "shaders_metal",
+            &[
+                ("PRODUCT_TYPE", "com.apple.product-type.metal-library"),
+                ("TARGET_BUILD_DIR", "/build/Release"),
+                ("METAL_LIBRARY_OUTPUT_DIR", "/export/Metal Libraries"),
+                ("METAL_LIBRARY_FILE_BASE", "map.night"),
+            ],
+        );
+        assert_eq!(
+            metal_library_path(&shader),
+            Some(PathBuf::from("/export/Metal Libraries/map.night.metallib"))
+        );
+        assert!(pick(vec![shader], Some("macosx"), None, None).is_err());
     }
 
     /// [`pick`]'s bundle out of `settings`.
