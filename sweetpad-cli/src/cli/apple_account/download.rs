@@ -1,4 +1,4 @@
-//! Picking an Xcode archive from Apple's catalog and downloading it, with
+//! Selecting a package from Apple's catalog and downloading it, with
 //! resume, a receipt that vouches for a finished file, and a lock against a
 //! second download of the same file.
 
@@ -68,15 +68,21 @@ pub(crate) fn normalize_version(value: &str) -> Result<String, String> {
 /// A catalog path, checked to be an Xcode archive under `/Developer_Tools/`
 /// and never a URL or a path that climbs out of it.
 pub(crate) fn archive_path(value: &str) -> Result<String, String> {
+    let path = developer_tools_path(value)?;
+    if !matches!(extension(&path).as_str(), "xip" | "aea") {
+        return Err("Apple returned an Xcode archive path sweetpad can't use.".into());
+    }
+    Ok(path)
+}
+
+fn developer_tools_path(value: &str) -> Result<String, String> {
     let path = url::decode(value);
-    let extension = extension(&path);
     if !path.starts_with("/Developer_Tools/")
         || path.contains(['\\', '?', '#'])
         || path.split('/').any(|piece| matches!(piece, "." | ".."))
         || path.chars().any(|c| u32::from(c) < 32)
-        || !matches!(extension.as_str(), "xip" | "aea")
     {
-        return Err("Apple returned an Xcode archive path sweetpad can't use.".into());
+        return Err("Apple returned an invalid developer tools download path.".into());
     }
     Ok(path)
 }
@@ -263,6 +269,53 @@ pub(crate) struct Release {
     pub(crate) size: Option<u64>,
 }
 
+pub(crate) const METAL_RELEASE: &str = "Metal Developer Tools for Windows 6.2";
+const METAL_INSTALLER: &str = "Metal_Developer_Tools6.2Windows.exe";
+
+/// Apple lists a README alongside the installer. The containing directory
+/// can retain an earlier beta's name even for the final release.
+pub(crate) fn select_metal(downloads: &[Value]) -> Result<Release, String> {
+    let mut selected: Option<Release> = None;
+    for item in downloads
+        .iter()
+        .filter(|item| item["name"] == METAL_RELEASE)
+    {
+        for file in item["files"].as_array().into_iter().flatten() {
+            let Some(raw) = file["remotePath"].as_str() else {
+                continue;
+            };
+            if raw.rsplit('/').next() != Some(METAL_INSTALLER) {
+                continue;
+            }
+            let path = developer_tools_path(&format!("/{}", raw.trim_start_matches('/')))?;
+            let release = Release {
+                name: METAL_RELEASE.into(),
+                path,
+                size: catalog_size(file)?,
+            };
+            if selected.as_ref().is_some_and(|prior| prior != &release) {
+                return Err(format!(
+                    "Several installers match {METAL_RELEASE} in Apple's catalog."
+                ));
+            }
+            selected = Some(release);
+        }
+    }
+    selected.ok_or_else(|| format!("{METAL_RELEASE} isn't in Apple's downloads."))
+}
+
+fn catalog_size(entry: &Value) -> Result<Option<u64>, String> {
+    match &entry["fileSize"] {
+        Value::Null => Ok(None),
+        value => value
+            .as_u64()
+            .or_else(|| value.as_str().and_then(|s| s.trim().parse().ok()))
+            .filter(|size| *size > 0)
+            .map(Some)
+            .ok_or_else(|| "Apple returned an invalid archive size.".into()),
+    }
+}
+
 /// The one archive in `downloads` for `version`. A beta never stands in for
 /// a release, and `.aea` wins over `.xip` for the same release.
 pub(crate) fn select_release(downloads: &[Value], version: &str) -> Result<Release, String> {
@@ -291,20 +344,10 @@ pub(crate) fn select_release(downloads: &[Value], version: &str) -> Result<Relea
                 continue;
             }
             let path = archive_path(&format!("/{}", raw.trim_start_matches('/')))?;
-            let size = match &entry["fileSize"] {
-                Value::Null => None,
-                value => Some(
-                    value
-                        .as_u64()
-                        .or_else(|| value.as_str().and_then(|s| s.trim().parse().ok()))
-                        .filter(|size| *size > 0)
-                        .ok_or("Apple returned an invalid archive size.")?,
-                ),
-            };
             let release = Release {
                 name: name.to_string(),
                 path: path.clone(),
-                size,
+                size: catalog_size(entry)?,
             };
             match choices.iter_mut().find(|c| c.path == path) {
                 Some(existing) => *existing = release,
@@ -363,6 +406,46 @@ fn sibling(path: &Path, suffix: &str) -> PathBuf {
     path.with_file_name(name)
 }
 
+fn verified_receipt(destination: &Path) -> Result<Value, String> {
+    let size = regular_owned(destination)?;
+    let receipt = sibling(destination, ".sweetpad-download.json");
+    let previous: Value = private_read(&receipt)?
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+        .ok_or_else(|| {
+            format!(
+                "{} isn't a download sweetpad can vouch for.",
+                destination.display()
+            )
+        })?;
+    if previous["sha256"].as_str() != Some(&digest_file(destination)?)
+        || previous["archiveBytes"].as_u64() != Some(size)
+    {
+        return Err(format!(
+            "{} no longer matches its download receipt.",
+            destination.display()
+        ));
+    }
+    Ok(previous)
+}
+
+/// An authenticated download may already have been completed before setup
+/// was interrupted. Verify its receipt before needing the Apple session again.
+pub(super) fn cached_metal() -> Result<Option<PathBuf>, String> {
+    let path = default_destination(METAL_INSTALLER)?;
+    if !path.try_exists().map_err(|e| e.to_string())? {
+        return Ok(None);
+    }
+    let receipt = verified_receipt(&path)?;
+    let source = developer_tools_path(receipt["sourcePath"].as_str().unwrap_or_default())?;
+    if receipt["package"] != METAL_RELEASE || source.rsplit('/').next() != Some(METAL_INSTALLER) {
+        return Err(format!(
+            "{} has a receipt for a different Apple package.",
+            path.display()
+        ));
+    }
+    Ok(Some(path))
+}
+
 /// Hold an exclusive lock on `path` while the returned file is open.
 fn lock(path: &Path) -> Result<fs::File, String> {
     let file = fs::OpenOptions::new()
@@ -377,7 +460,7 @@ fn lock(path: &Path) -> Result<fs::File, String> {
     regular_owned(path)?;
     // SAFETY: flock on a descriptor this function owns.
     if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
-        return Err("Another process is downloading this Xcode archive.".into());
+        return Err("Another process is downloading this Apple package.".into());
     }
     Ok(file)
 }
@@ -417,21 +500,8 @@ pub(crate) fn download(
     let _lock = lock(&sibling(destination, ".lock"))?;
 
     if fs::symlink_metadata(destination).is_ok() {
-        let size = regular_owned(destination)?;
-        let unverified = || {
-            format!(
-                "{} isn't a download sweetpad can vouch for. Choose another --output-file.",
-                destination.display()
-            )
-        };
-        let previous: Value = private_read(&receipt)?
-            .and_then(|raw| serde_json::from_slice(&raw).ok())
-            .ok_or_else(unverified)?;
-        let digest = digest_file(destination)?;
-        if previous["sourcePath"].as_str() != Some(path)
-            || previous["sha256"].as_str() != Some(&digest)
-            || previous["archiveBytes"].as_u64() != Some(size)
-        {
+        let previous = verified_receipt(destination)?;
+        if previous["sourcePath"].as_str() != Some(path) {
             return Err(format!(
                 "{} no longer matches its download receipt. Choose another --output-file.",
                 destination.display()
@@ -468,7 +538,7 @@ pub(crate) fn download(
                 });
             if !authorized {
                 return Err(format!(
-                    "Apple didn't authorize the selected Xcode archive. {LOGIN_HINT}"
+                    "Apple didn't authorize the selected download. {LOGIN_HINT}"
                 ));
             }
             target = redirect;
@@ -499,7 +569,7 @@ pub(crate) fn download(
             })?;
         if state["sourcePath"].as_str() != Some(path) {
             return Err(format!(
-                "{} belongs to another Xcode archive.",
+                "{} belongs to another Apple download.",
                 partial.display()
             ));
         }
@@ -601,8 +671,7 @@ pub(crate) fn download(
         && free_space(parent)? < total - offset + 64 * 1024 * 1024
     {
         return Err(format!(
-            "There isn't enough free space in {} for the Xcode archive. Choose another \
-             --output-file.",
+            "There isn't enough free space in {} for the Apple download.",
             parent.display()
         ));
     }
@@ -672,25 +741,40 @@ pub(crate) fn download(
     fs::File::open(&partial)
         .and_then(|mut file| file.read_exact(&mut magic))
         .map_err(|error| format!("Couldn't read {}: {error}.", partial.display()))?;
-    let expected: &[u8; 4] = if path.to_ascii_lowercase().ends_with(".aea") {
-        b"AEA1"
+    let windows_metal = release.name == METAL_RELEASE;
+    if windows_metal {
+        let mut file = fs::File::open(&partial).map_err(failed)?;
+        if !magic.starts_with(b"MZ") || !is_pe(&mut file) {
+            return Err("The downloaded data isn't a Windows Metal installer.".into());
+        }
     } else {
-        b"xar!"
-    };
-    if &magic != expected {
-        return Err("The downloaded data isn't the expected Xcode archive format.".into());
+        let expected = if path.to_ascii_lowercase().ends_with(".aea") {
+            b"AEA1"
+        } else {
+            b"xar!"
+        };
+        if &magic != expected {
+            return Err("The downloaded data isn't the expected Xcode archive format.".into());
+        }
     }
     let digest = digest_file(&partial)?;
-    let result = json!({
+    let mut result = json!({
         "downloaded": true,
         "reused": false,
         "archive": destination.display().to_string(),
-        "xcodeVersion": release.name.strip_prefix("Xcode ").unwrap_or(&release.name),
         "sourcePath": path,
         "archiveBytes": count,
         "sha256": digest,
-        "nextStep": "Import this archive with 'sweetpad sdk import', or run 'sweetpad setup --xcode VERSION'.",
     });
+    if windows_metal {
+        result["package"] = json!(release.name);
+    } else {
+        result["xcodeVersion"] =
+            json!(release.name.strip_prefix("Xcode ").unwrap_or(&release.name));
+        result["nextStep"] = json!(
+            "Import this archive with 'sweetpad sdk import', or run 'sweetpad setup --xcode VERSION'."
+        );
+    }
     private_write(&receipt, &result)?;
     fs::rename(&partial, destination).map_err(|error| {
         format!(
@@ -700,6 +784,16 @@ pub(crate) fn download(
     })?;
     let _ = fs::remove_file(&state_path);
     Ok(result)
+}
+
+fn is_pe(file: &mut fs::File) -> bool {
+    let mut word = [0; 4];
+    file.seek(SeekFrom::Start(0x3c))
+        .and_then(|_| file.read_exact(&mut word))
+        .and_then(|()| file.seek(SeekFrom::Start(u64::from(u32::from_le_bytes(word)))))
+        .and_then(|_| file.read_exact(&mut word))
+        .is_ok()
+        && word == *b"PE\0\0"
 }
 
 /// `bytes <start>-<end>/<total>`.

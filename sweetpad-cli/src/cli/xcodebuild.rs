@@ -2210,6 +2210,7 @@ pub fn located(plan: &BuildPlan<'_>) -> Result<Located, CliError> {
     Ok(located)
 }
 
+/// The product reported by a successful machine-readable build.
 pub(super) fn build_product_path(plan: &BuildPlan<'_>) -> Result<PathBuf, CliError> {
     sweetpad_core::app_locator::build_product_path(settings_options(plan)?).map_err(CliError::new)
 }

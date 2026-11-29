@@ -779,6 +779,58 @@ fn a_saved_session_for_the_same_account_is_reused() {
 
 const PATH: &str = "/Developer_Tools/Xcode_27.3_beta/Xcode_27.3_beta.aea";
 
+#[test]
+fn metal_selects_the_pinned_windows_installer_and_checks_its_own_format() {
+    const INSTALLER: &str = "/Developer_Tools/Metal_Developer_Tools_for_Windows_6.0_beta_5/Metal_Developer_Tools6.2Windows.exe";
+    let catalog = |path: &str| {
+        json!({"name": download::METAL_RELEASE, "files":[
+            {"remotePath": "/Developer_Tools/Metal/README.pdf"},
+            {"remotePath": path, "fileSize": 160},
+        ]})
+    };
+    let release = download::select_metal(&[
+        json!({"name":"Metal Shader Converter for Windows", "files":[{"remotePath":INSTALLER}]}),
+        catalog(INSTALLER),
+    ])
+    .unwrap();
+    assert_eq!(release.path, INSTALLER);
+    assert!(archive_path(INSTALLER).is_err());
+    assert!(
+        download::select_metal(&[catalog(&INSTALLER.replace(
+            "/Metal_Developer_Tools_for",
+            "/%2e%2e/Metal_Developer_Tools_for"
+        ))])
+        .is_err()
+    );
+    assert!(
+        download::select_metal(&[catalog(&INSTALLER.replace("6.2Windows", "6.1Windows"))]).is_err()
+    );
+    assert!(
+        download::select_metal(&[
+            catalog(INSTALLER),
+            catalog(&INSTALLER.replace("6.0_beta_5", "6.2"))
+        ])
+        .is_err()
+    );
+    let dir = TempDir::new("apple-metal-download");
+    let path = dir.join("metal.exe");
+    let mut data = vec![0; 160];
+    data[..2].copy_from_slice(b"MZ");
+    let err = fetch(
+        server(data.clone(), Flags::default()).0,
+        &dir,
+        &release,
+        &path,
+    )
+    .unwrap_err();
+    assert!(err.contains("Windows Metal installer"));
+    data[0x3c..0x40].copy_from_slice(&128_u32.to_le_bytes());
+    data[128..132].copy_from_slice(b"PE\0\0");
+    let report = fetch(server(data, Flags::default()).0, &dir, &release, &path).unwrap();
+    assert_eq!(report["package"], download::METAL_RELEASE);
+    assert!(report.get("xcodeVersion").is_none());
+}
+
 fn payload() -> Vec<u8> {
     let mut data = b"AEA1".to_vec();
     for _ in 0..16 {

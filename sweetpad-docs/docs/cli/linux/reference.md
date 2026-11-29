@@ -37,7 +37,7 @@ These build on Linux:
 - SwiftData, Predicate, Preview, SwiftUI Entry, and TipKit macros
 - Build-tool plugins on package targets and Xcode project targets. For project targets, SweetPad runs the SwiftPM `BuildToolPlugin` entry point. The plugin and its tools must run on Linux.
 - App Intents metadata and shortcut language models
-- Metal shader libraries, with the standalone `sweetpad-metal` compiler and linker
+- Metal shader libraries on x86-64, with Apple’s Metal tools configured by `sweetpad setup metal`. [Metal setup](./sdk-transfer.md#optional-metal-shader-tools)
 - Icon Composer icons, as static light, dark, and tinted images
 - Sticker packs with PNG, GIF, and JPEG stickers
 
@@ -51,12 +51,6 @@ Linux file names are case-sensitive and a Mac's usually aren't.
 A project that refers to `Core.swift` for a file saved as `core.swift` builds on a Mac and fails on Linux, and the error names the file as it is on disk.
 
 SwiftPM evaluates package manifests on the Linux host. A manifest that uses `#if os(macOS)` to add a dependency can therefore omit it from an iOS cross-build. Use target-platform conditions for dependencies that the Apple product needs.
-
-## Metal shaders
-
-Extract the Linux ARM64 or x86-64 archive and add its `bin` directory to `PATH`. SweetPad 0.1.31 finds `metal` and `metallib` there during a normal `sweetpad build`. On versions with `SWEETPAD_METAL_TOOLS`, set it to the release’s `bin` directory to select a particular installation. The Linux archives require glibc 2.38 or newer and have been tested on Ubuntu 24.04 and Debian 13. [Download sweetpad-metal 0.1.2](https://github.com/sweetpad-dev/sweetpad-metal/releases/tag/v0.1.2)
-
-Version 0.1.2 matched Xcode 27.2 on acceptance and rejection for 443 Khronos shaders across six MSL versions. The HelloTriangle app built on Ubuntu matched all 1,024 reference pixels on an Apple M3 Pro. The Linux-built CoMaps app matched Xcode on all 89 shader exports and 158 resource descriptions at its iOS 15.6 deployment target. It launched and passed all 117 upstream XCTest cases on the iOS 27 simulator. [Compiler verification](https://github.com/sweetpad-dev/sweetpad-metal/releases/download/v0.1.2/verification.json) · [CoMaps project results](https://github.com/sweetpad-dev/sweetpad-metal/releases/download/v0.1.2/comaps-project-verification.json)
 
 ## Run scripts and scheme actions
 
@@ -101,7 +95,6 @@ Localized shortcut training needs the phrase resources that a [Mac SDK export](s
 | --- | --- |
 | `SWEETPAD_DARWIN_SDK` | Path to the imported Darwin SDK bundle. SweetPad finds the default installation automatically. Set this for a custom path. |
 | `SWEETPAD_SWBUILD` | The Swift Build driver, in place of the one installed with SweetPad. |
-| `SWEETPAD_METAL_TOOLS` | Select a sweetpad-metal release by its `bin` directory. This takes precedence over `PATH`. |
 | `SWEETPAD_LLVM` | Path to an LLVM multicall binary to use for the Apple linker and dSYM generation. By default SweetPad uses its packaged copy. |
 | `SWEETPAD_MACROS` | The macro plugin, in place of the one installed with SweetPad. |
 | `SWEETPAD_ENGINE` | `swift-build` or `xcodebuild`. Linux uses `swift-build`. The `xcodebuild` engine requires Xcode on macOS. |

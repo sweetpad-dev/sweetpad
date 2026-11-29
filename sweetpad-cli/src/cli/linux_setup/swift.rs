@@ -4,11 +4,11 @@
 
 use std::fs;
 use std::io::{Read, Write};
-use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
+use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use super::host::Host;
+use super::{host::Host, install_lock};
 
 /// A Swift toolchain of the pinned version.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -114,33 +114,6 @@ fn download_dir(cache: &Path) -> std::io::Result<PathBuf> {
     sweetpad_lib::cache::prepare(cache, Path::new("swift"))
 }
 
-/// Keep the lock file in place so a new arrival always locks the same inode.
-fn install_lock(path: &Path, note: &mut dyn FnMut(&str)) -> Result<fs::File, String> {
-    let file = fs::OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(false)
-        .mode(0o600)
-        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
-        .open(path)
-        .map_err(|e| format!("Couldn't open {}: {e}.", path.display()))?;
-    match file.try_lock() {
-        Ok(()) => {}
-        Err(fs::TryLockError::WouldBlock) => {
-            note(&format!(
-                "Waiting for another Swift setup ({})",
-                path.display()
-            ));
-            file.lock()
-                .map_err(|e| format!("Couldn't lock {}: {e}.", path.display()))?;
-        }
-        Err(fs::TryLockError::Error(e)) => {
-            return Err(format!("Couldn't lock {}: {e}.", path.display()));
-        }
-    }
-    Ok(file)
-}
-
 /// Return the verified toolchain and whether this call installed it.
 pub(crate) fn install(
     host: &Host,
@@ -166,7 +139,11 @@ fn install_at(
     let parent = target.parent().unwrap_or(Path::new("/"));
     fs::create_dir_all(parent)
         .map_err(|e| format!("Couldn't create {}: {e}.", parent.display()))?;
-    let _install = install_lock(&parent.join(format!(".swift-{version}-RELEASE.lock")), note)?;
+    let _install = install_lock(
+        &parent.join(format!(".swift-{version}-RELEASE.lock")),
+        "Swift",
+        note,
+    )?;
     // Another setup may have finished while we waited, even with a different cache.
     if target.join("usr/bin/swift").is_file() {
         // Older Arch installs may still need the ncurses adjustment.
@@ -200,7 +177,7 @@ fn install_at(
     let name = url.rsplit('/').next().unwrap_or_default();
     let archive = downloads.join(name);
     // Different installation destinations can share one XDG download cache.
-    let _download = install_lock(&downloads.join(format!(".{name}.lock")), note)?;
+    let _download = install_lock(&downloads.join(format!(".{name}.lock")), "Swift", note)?;
     let work = sweetpad_core::scratch::ScratchDir::new_in(&downloads, ".verify")
         .map_err(|e| format!("Couldn't create a folder in {}: {e}.", downloads.display()))?;
     let signature = work.join("release.sig");
@@ -514,6 +491,7 @@ mod tests {
         let archive = dir.join("release.tar.gz");
         let lock = install_lock(
             &dir.join(".swift-6.4.2-RELEASE.lock"),
+            "Swift",
             &mut |_| unreachable!(),
         )
         .unwrap();

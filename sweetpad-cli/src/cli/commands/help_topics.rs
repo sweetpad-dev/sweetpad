@@ -175,8 +175,6 @@ Linux builds (Swift Build, where there is no Xcode):
                             (default ~/.swiftpm/swift-sdks/darwin.artifactbundle)
   SWEETPAD_SWBUILD          the swbuild to run, in place of the one installed
                             with sweetpad in libexec/sweetpad
-  SWEETPAD_METAL_TOOLS      bin directory of a sweetpad-metal release, in
-                            place of the release found on PATH
   SWEETPAD_MACROS           the sweetpad-macros plugin, in place of the one
                             installed with sweetpad in libexec/sweetpad
   SWEETPAD_CODE_SIGN_P12    the .p12 files holding the identities builds

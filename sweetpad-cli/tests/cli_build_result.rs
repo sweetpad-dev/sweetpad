@@ -158,10 +158,92 @@ fn json_and_ndjson_report_the_same_build_result() {
     let keys = |v: &Value| -> Vec<String> { v.as_object().unwrap().keys().cloned().collect() };
     assert_eq!(keys(from_json), keys(from_ndjson));
     for data in [from_json, from_ndjson] {
+        assert!(
+            data["productPath"]
+                .as_str()
+                .unwrap()
+                .ends_with("/SweetpadCIMac.app"),
+            "{data}"
+        );
         assert_eq!(data["errors"], 0, "{data}");
         assert_eq!(data["warnings"], 2, "{data}");
         assert!(data["durationMs"].is_u64(), "{data}");
     }
+}
+
+#[test]
+fn json_reports_the_linked_metal_library() {
+    let home = tmp("metal-home");
+    let cwd = tmp("metal-cwd");
+    write_stub(&cwd, "** BUILD SUCCEEDED **", 0);
+    let project = cwd.join("Atlas.xcodeproj");
+    std::fs::create_dir(&project).unwrap();
+    std::fs::write(
+        project.join("project.pbxproj"),
+        r#"{
+            objectVersion = 77;
+            objects = {
+                CONFIG = { isa = XCBuildConfiguration; name = Debug; buildSettings = { SDKROOT = macosx; }; };
+                LIST = { isa = XCConfigurationList; buildConfigurations = (CONFIG); defaultConfigurationName = Debug; };
+                GROUP = { isa = PBXGroup; children = (); sourceTree = "<group>"; };
+                SHADERS = { isa = PBXNativeTarget; name = Shaders; buildConfigurationList = LIST; productType = "com.apple.product-type.metal-library"; };
+                PROJECT = { isa = PBXProject; mainGroup = GROUP; buildConfigurationList = LIST; targets = (SHADERS); };
+            };
+            rootObject = PROJECT;
+        }"#,
+    )
+    .unwrap();
+    let derived = cwd.join("Derived Data");
+    let products = derived.join("Build/Products/Debug");
+    std::fs::create_dir_all(&products).unwrap();
+    let library = products.join("Night Map.metallib");
+    std::fs::write(products.join("unrelated.metallib"), b"MTLB").unwrap();
+
+    let build = || {
+        let output = command_in(
+            &home,
+            &cwd,
+            &[
+                "build",
+                "--json",
+                "--non-interactive",
+                "--project",
+                project.to_str().unwrap(),
+                "--scheme",
+                "Shaders",
+                "--configuration",
+                "Debug",
+                "--destination",
+                "generic/platform=macOS",
+                "--",
+                "-derivedDataPath",
+                derived.to_str().unwrap(),
+                "METAL_LIBRARY_FILE_BASE=Night Map",
+            ],
+        )
+        .output()
+        .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        serde_json::from_slice::<Value>(&output.stdout).unwrap()["data"].clone()
+    };
+    let missing = build();
+    assert!(missing["productPath"].is_null());
+    assert!(
+        missing["note"]
+            .as_str()
+            .unwrap()
+            .contains("Night Map.metallib")
+    );
+
+    std::fs::write(&library, b"MTLB").unwrap();
+    let report = build();
+    let path = Path::new(report["productPath"].as_str().unwrap());
+    assert!(path.is_absolute());
+    assert_eq!(
+        path.canonicalize().unwrap(),
+        library.canonicalize().unwrap()
+    );
+    assert!(report.get("note").is_none());
 }
 
 /// Read a failed XCTest run through the CLI, including the per-test evidence

@@ -3639,10 +3639,11 @@ given.
 
 ### A product the locator couldn't find says why
 
-`-o json` on `build` reports `productPath: null` with a `note` naming the
-reason when the lookup fails, since `null` alone reads the same as a scheme
-with nothing launchable. A Swift package or a test build, which has no `.app`
-by design, gets none.
+`build --json` and `build -o ndjson` report the app bundle in `productPath`.
+For a standalone Metal library, they report the file written by the Metal
+linker, including any output directory or filename set by the project.
+If lookup fails, `productPath` is `null` and `note` gives the reason.
+Swift package and test builds skip lookup and return a null `productPath`.
 
 ### Command-line settings reach the locator
 

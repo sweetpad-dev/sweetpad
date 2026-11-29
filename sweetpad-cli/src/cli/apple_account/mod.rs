@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 
-pub(crate) use download::normalize_version;
+pub(crate) use download::{METAL_RELEASE, normalize_version};
 use download::{Options, prerelease_links, select_release};
 use http::{Call, Client, read_body};
 pub(crate) use session::session_path;
@@ -108,6 +108,33 @@ pub(crate) fn download_xcode(
         &crate::cli::apple_archive::free_space,
         note,
     )
+}
+
+/// Fetch the pinned Windows installer using the same session, resume checks
+/// and private cache as an Xcode download.
+pub(crate) fn download_metal(
+    explicit_session: Option<&Path>,
+    note: &mut dyn FnMut(&str),
+) -> Result<PathBuf, String> {
+    if let Some(path) = download::cached_metal()? {
+        note("Reusing the verified Windows Metal installer");
+        return Ok(path);
+    }
+    let mut session = Session::new(session_path(explicit_session), Client::network());
+    session.load(true)?;
+    let release = download::select_metal(&session.catalog()?)?;
+    let path = download::default_destination(release.path.rsplit('/').next().unwrap_or_default())?;
+    download::download(
+        &mut session,
+        &release,
+        &path,
+        Options {
+            persist_session: explicit_session.is_none(),
+            free_space: &crate::cli::apple_archive::free_space,
+            note,
+        },
+    )?;
+    Ok(path)
 }
 
 fn download_with(

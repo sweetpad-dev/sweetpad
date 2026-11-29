@@ -65,6 +65,9 @@ pub const SDK_DSYMUTIL: &str = "sdk-dsymutil";
 #[must_use]
 pub fn main(tool: &str, args: &[String]) -> Option<ExitCode> {
     let result = match tool {
+        "metal" | "metallib" if cfg!(target_os = "linux") => {
+            return Some(super::linux_setup::metal::run_tool(tool, args));
+        }
         "cc" => return Some(cc::main(args)),
         "copypng" => copypng::main(args),
         "ditto" => ditto::main(args),

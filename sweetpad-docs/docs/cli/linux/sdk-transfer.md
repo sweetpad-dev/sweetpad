@@ -27,6 +27,20 @@ Keep the archive, SDK, and Apple session private. Use them under the applicable 
 After the import, setup builds an unsigned sample iPhone app. This checks that the compiler can use the imported headers and that the linker can produce an iOS executable. It requires neither signing credentials nor a phone.
 To prepare just the host packages and Swift, run `sweetpad setup --no-sdk`. This skips SDK import and the sample build.
 
+### Optional Metal shader tools
+
+Projects that compile `.metal` files can opt in to an experimental Wine integration on x86-64 Linux. Apple’s license for Metal Developer Tools for Windows 6.2, section 2A(i) of the installer’s `LICENSE.txt`, limits shader processing to Windows systems you own or control. Apple’s public developer agreement and the package documentation do not establish permission for automated downloads or execution on Linux. [Apple’s Metal tools](https://developer.apple.com/metal/tools/) · [Apple Developer Agreement](https://developer.apple.com/support/downloads/terms/apple-developer-agreement/Apple-Developer-Agreement-20250318-English.pdf)
+
+After SDK setup, run the following command with your [saved Apple session](#use-a-saved-apple-session).
+
+```bash
+sweetpad setup metal
+```
+
+Setup checks for Wine and uses 7-Zip to unpack Apple’s installer. To install missing packages with APT or pacman, run `sweetpad setup metal --install-system-packages`. Setup caches the download privately, then compiles and links a test shader before saving the tool paths. Retry your original `sweetpad build` command from any shell using the same home and cache.
+
+Apple pairs the 6.2 Windows tools with Xcode 26.2. SweetPad passes the project’s deployment target and Metal language version to the compiler. With a macOS 27.0 target, compiler `32023.850` accepts Metal 3.0 and 4.0 and rejects 4.1. For that target and Metal 3.0, the Windows compiler records AIR 2.8 in the library’s export table. Xcode 27.2 records AIR 2.9.
+
 ## Supported hosts
 
 | Distribution | Architectures | System packages |
