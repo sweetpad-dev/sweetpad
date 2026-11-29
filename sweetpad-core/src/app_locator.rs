@@ -1,7 +1,6 @@
-//! Finding the app a build produced: which of a scheme's targets is the one to
-//! launch, and where its bundle is, from the build settings that build
-//! resolves. The CLI's `app` verbs and the VS Code extension (through the
-//! native addon) both locate the app here, so they launch the same bundle.
+//! Locate products from the scheme's resolved build settings. The CLI and
+//! VS Code use the same app selection rules. Build reports can also locate
+//! the output of a standalone Metal library target.
 
 use std::path::{Path, PathBuf};
 
@@ -120,16 +119,47 @@ pub fn locate(mut opts: BuildSettingsOptions) -> Result<Located, String> {
         opts.keys = Some(all);
     }
     let settings = resolve_build_settings(&opts)?;
-    let container = opts.workspace.as_deref().or(opts.project.as_deref());
-    let launch = container
-        .zip(opts.scheme.as_deref())
-        .and_then(|(container, name)| launch_target(container, name));
     pick(
         settings,
         platform(opts.destination.as_ref(), &opts.sdk).as_deref(),
-        launch.as_deref(),
+        scheme_launch_target(&opts).as_deref(),
         keys.as_deref(),
     )
+}
+
+fn scheme_launch_target(opts: &BuildSettingsOptions) -> Option<String> {
+    opts.workspace
+        .as_deref()
+        .or(opts.project.as_deref())
+        .zip(opts.scheme.as_deref())
+        .and_then(|(container, name)| launch_target(container, name))
+}
+
+/// Locate the app or standalone Metal library produced by a completed build.
+///
+/// # Errors
+/// Returns the settings resolution error, or a reason the product could not be found.
+pub fn build_product_path(mut opts: BuildSettingsOptions) -> Result<PathBuf, String> {
+    opts.keys = None;
+    let settings = resolve_build_settings(&opts)?;
+    let platform = platform(opts.destination.as_ref(), &opts.sdk);
+    let launch = scheme_launch_target(&opts);
+    if let Some((_, app)) =
+        preferred_product(&settings, platform.as_deref(), launch.as_deref(), app_of)
+    {
+        return Ok(app.path);
+    }
+    let (_, path) = preferred_product(
+        &settings,
+        platform.as_deref(),
+        launch.as_deref().or(opts.scheme.as_deref()),
+        metal_library_path,
+    )
+    .ok_or("could not find an app or Metal library in the resolved build settings")?;
+    if !path.is_file() {
+        return Err(format!("no Metal library file at {}", path.display()));
+    }
+    Ok(path)
 }
 
 /// Pick the product to launch out of a build's resolved `settings`, with the
@@ -161,13 +191,17 @@ pub fn pick(
     launch_target: Option<&str>,
     keys: Option<&[String]>,
 ) -> Result<Located, String> {
-    let (index, kind) = pick_index(&settings, platform, launch_target)?;
+    let (index, app, kind) = preferred_product(&settings, platform, launch_target, app_of)
+        .map(|(i, app)| (i, app, ProductKind::App))
+        .or_else(|| {
+            if platform.is_some_and(|p| p != "macosx") {
+                return None;
+            }
+            preferred_product(&settings, None, launch_target, tool_of)
+                .map(|(i, tool)| (i, tool, ProductKind::Tool))
+        })
+        .ok_or(NOTHING_TO_LAUNCH)?;
     let mut target = settings.swap_remove(index);
-    let app = match kind {
-        ProductKind::App => app_of(&target),
-        ProductKind::Tool => tool_of(&target),
-    }
-    .expect("pick_index picks a target that builds its kind");
     if let Some(keys) = keys {
         target.settings.retain(|k, _| keys.iter().any(|w| w == k));
     }
@@ -188,59 +222,51 @@ pub fn platform(destination: Option<&RunDestination>, sdk: &str) -> Option<Strin
         .or_else(|| (!sdk.is_empty()).then(|| canonicalize_sdk_base(sdk)))
 }
 
-/// [`pick`]'s choice, as an index into `settings` and what it builds.
-fn pick_index(
+/// The preferred product for this destination, breaking ties in build order.
+fn preferred_product<T>(
     settings: &[TargetSettings],
     platform: Option<&str>,
-    launch_target: Option<&str>,
-) -> Result<(usize, ProductKind), String> {
-    // Whether `t` runs on `platform`: `None` when there is no platform to
-    // match or the target doesn't state its own.
-    let runs_on = |t: &TargetSettings| {
-        let platforms = t.settings.get("SUPPORTED_PLATFORMS")?;
-        let wanted = platform?;
-        Some(platforms.split_whitespace().any(|p| p == wanted))
+    preferred_target: Option<&str>,
+    product_of: fn(&TargetSettings) -> Option<T>,
+) -> Option<(usize, T)> {
+    settings
+        .iter()
+        .enumerate()
+        .filter_map(|(i, target)| {
+            let product = product_of(target)?;
+            let supported = platform
+                .zip(target.settings.get("SUPPORTED_PLATFORMS"))
+                .map(|(wanted, list)| list.split_whitespace().any(|p| p == wanted));
+            let priority = match supported {
+                Some(false) => 3,
+                _ if preferred_target == Some(target.target.as_str()) => 0,
+                Some(true) => 1,
+                None => 2,
+            };
+            Some((priority, i, product))
+        })
+        .min_by_key(|(priority, _, _)| *priority)
+        .map(|(_, i, product)| (i, product))
+}
+
+/// The output of the Metal linker for a standalone library target.
+fn metal_library_path(t: &TargetSettings) -> Option<PathBuf> {
+    let get = |key: &str| t.settings.get(key).map(String::as_str);
+    if get("PRODUCT_TYPE")? != "com.apple.product-type.metal-library" {
+        return None;
+    }
+    let output = if let Some(file) = get("MTLLINKER_OUTPUT_FILE") {
+        PathBuf::from(file)
+    } else {
+        let dir = get("METAL_LIBRARY_OUTPUT_DIR")?;
+        let base = get("METAL_LIBRARY_FILE_BASE")?;
+        Path::new(dir).join(format!("{base}.metallib"))
     };
-    let of_kind = |test: fn(&TargetSettings) -> Option<AppBundle>| {
-        settings
-            .iter()
-            .enumerate()
-            .filter(move |(_, t)| test(t).is_some())
-    };
-    let launched = |t: &TargetSettings| launch_target.is_some_and(|name| t.target == name);
-    if let Some((i, _)) = of_kind(app_of).find(|(_, t)| launched(t) && runs_on(t) != Some(false)) {
-        return Ok((i, ProductKind::App));
+    if output.is_absolute() {
+        Some(output)
+    } else {
+        Some(absolutize(&Path::new(get("PROJECT_DIR")?).join(output)))
     }
-    let mut fallback = None;
-    let mut first_app = None;
-    for (i, t) in of_kind(app_of) {
-        first_app.get_or_insert(i);
-        match runs_on(t) {
-            // The target states its platforms and covers the destination: a
-            // definitive pick.
-            Some(true) => return Ok((i, ProductKind::App)),
-            // States its platforms and the destination is not among them:
-            // not this app (the watch-companion case).
-            Some(false) => {}
-            // No filter requested, or the target doesn't say: a candidate in
-            // declaration order.
-            None => {
-                fallback.get_or_insert(i);
-            }
-        }
-    }
-    if let Some(i) = fallback.or(first_app) {
-        return Ok((i, ProductKind::App));
-    }
-    if platform.is_none_or(|p| p == "macosx") {
-        let tool = of_kind(tool_of)
-            .find(|(_, t)| launched(t))
-            .or_else(|| of_kind(tool_of).next());
-        if let Some((i, _)) = tool {
-            return Ok((i, ProductKind::Tool));
-        }
-    }
-    Err(NOTHING_TO_LAUNCH.to_string())
 }
 
 /// The launchable bundle a target's resolved settings describe, if it builds
@@ -447,6 +473,25 @@ mod tests {
             ],
         )];
         assert!(app_bundle(&settings, None, None).is_err());
+    }
+
+    #[test]
+    fn metal_linker_override_is_relative_to_the_target_project() {
+        let library = target(
+            "Shaders",
+            &[
+                ("PRODUCT_TYPE", "com.apple.product-type.metal-library"),
+                ("PROJECT_DIR", "/src/Maps"),
+                ("MTLLINKER_OUTPUT_FILE", "outputs/Evening Map.metallib"),
+                ("METAL_LIBRARY_OUTPUT_DIR", "/build"),
+                ("METAL_LIBRARY_FILE_BASE", "Shaders"),
+            ],
+        );
+        assert_eq!(
+            metal_library_path(&library).unwrap(),
+            Path::new("/src/Maps/outputs/Evening Map.metallib")
+        );
+        assert!(app_bundle(&[library], None, None).is_err());
     }
 
     #[test]

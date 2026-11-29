@@ -255,13 +255,8 @@ struct BuildReport {
     configuration: String,
     destination: Option<String>,
     stats: Option<buildlog::BuildStats>,
-    /// The `.app` this build produced, so a caller doesn't hand-assemble a
-    /// DerivedData path. Only the machine-readable modes resolve it (see
-    /// [`product_path`]); `null` when the scheme builds no launchable product
-    /// (a Swift package, a library-only scheme), for a test build, or when the
-    /// lookup failed. A failed lookup carries its reason, which the machine
-    /// modes report as `note` beside the `null`: their only account of a
-    /// missing product the caller could have fixed.
+    /// The app or standalone Metal library this build produced. Machine-readable
+    /// output includes a `note` if lookup fails. Package and test builds skip lookup.
     product: Result<Option<std::path::PathBuf>, String>,
     xctestrun: Option<Result<std::path::PathBuf, String>>,
 }
@@ -495,17 +490,11 @@ fn build_package(
     }))
 }
 
-/// The `.app` a completed build wrote, for [`BuildReport`]'s `productPath`.
+/// The app or Metal library a completed build wrote, for [`BuildReport`]'s `productPath`.
 ///
-/// Two guards keep this off the build's critical path. Locating the product
-/// costs a full build-settings resolution (seconds), and `BuildReport::human`
-/// renders nothing — so only the machine-readable modes pay for it. And a
-/// scheme can legitimately produce nothing launchable, so a failure comes back
-/// as the reason for a `null` product rather than as the build's error: a
-/// build that succeeded must not fail over the path lookup.
-///
-/// A test build names none. What it wrote is the test bundles, and the app the
-/// locator would name is built only when a test target depends on it.
+/// Only machine-readable output needs the extra settings lookup. A failed
+/// lookup adds a note to the successful build report. Test builds report
+/// their test bundles through the `.xctestrun` path.
 fn product_path(
     ctx: &Context,
     plan: &xcodebuild::BuildPlan<'_>,
@@ -513,8 +502,8 @@ fn product_path(
     if !(ctx.out.is_json() || ctx.out.is_ndjson()) || plan.action == BuildAction::BuildForTesting {
         return Ok(None);
     }
-    xcodebuild::located(plan)
-        .map(|located| Some(located.app.path))
+    xcodebuild::build_product_path(plan)
+        .map(Some)
         .map_err(|e| format!("the product couldn't be located: {e}"))
 }
 

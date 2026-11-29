@@ -2195,11 +2195,7 @@ pub fn command_line_settings(passthrough: &[String], container: &Container) -> C
 /// the passthrough's [`CommandLineSettings`]. Swift packages build no `.app`,
 /// so they have nothing to locate here.
 ///
-/// `app`'s `RunPlan` locates its install/launch bundle through this same
-/// function, and so does `build -o json`'s `productPath`: one locator, so the
-/// CLI cannot report one bundle and install another. The `app` verbs install
-/// and launch `.app` bundles, so a scheme whose product is a command-line tool
-/// has nothing for them.
+/// The `app` verbs install and launch `.app` bundles.
 pub fn located(plan: &BuildPlan<'_>) -> Result<Located, CliError> {
     let located =
         sweetpad_core::app_locator::locate(settings_options(plan)?).map_err(CliError::new)?;
@@ -2209,6 +2205,11 @@ pub fn located(plan: &BuildPlan<'_>) -> Result<Located, CliError> {
         ));
     }
     Ok(located)
+}
+
+/// The product reported by a successful machine-readable build.
+pub fn build_product_path(plan: &BuildPlan<'_>) -> Result<PathBuf, CliError> {
+    sweetpad_core::app_locator::build_product_path(settings_options(plan)?).map_err(CliError::new)
 }
 
 /// The resolved settings of `target` in a build of `plan`, resolved the way
