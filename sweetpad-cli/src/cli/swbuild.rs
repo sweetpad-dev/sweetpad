@@ -131,7 +131,7 @@ pub fn run(plan: &BuildPlan<'_>, out: &Output) -> Result<Option<buildlog::BuildS
     let start = Instant::now();
     let (program, arguments) = darwin_shell_command(&invocation.program, &invocation.args)?;
     let args: Vec<&str> = arguments.iter().map(String::as_str).collect();
-    let mut parser = MessageParser::default();
+    let mut parser = MessageParser::for_build(&invocation);
     let mut diagnostics = Vec::new();
     let mut transcript = String::new();
     let (verbose, quiet) = output_levels(plan.passthrough);
@@ -422,6 +422,7 @@ struct Invocation {
     /// The folder of links that run this binary as the Xcode tools it stands
     /// in for, on a host without Xcode's.
     tools: Option<PathBuf>,
+    metal: Option<super::linux_setup::metal::Installation>,
     /// LLVM's multicall binary, which the linker and `dsymutil` stand-ins run.
     llvm: Option<PathBuf>,
     /// Where the toolset a host without Xcode needs goes (see [`toolset`]).
@@ -541,9 +542,20 @@ impl Invocation {
         let parameters_file = inputs.join("build-parameters.json");
 
         let host = DarwinSdk::for_host()?;
+        let metal = host
+            .as_ref()
+            .and_then(|_| super::linux_setup::metal::installed());
         let tools = host
             .as_ref()
-            .map(|h| tools_dir(&inputs, &h.bundle))
+            .map(|h| {
+                tools_dir(
+                    &inputs,
+                    &h.bundle,
+                    metal
+                        .as_ref()
+                        .map(super::linux_setup::metal::Installation::bin),
+                )
+            })
             .transpose()?;
         let toolset = host.as_ref().map(|_| inputs.join("toolset.json"));
         let mut overrides: BTreeMap<String, String> = XCODE_DEFAULTS
@@ -623,6 +635,7 @@ impl Invocation {
             parameters,
             locations,
             tools,
+            metal,
             toolset,
         })
     }
@@ -721,7 +734,7 @@ impl Invocation {
         write(&self.pif, &Value::Array(pif))?;
         write(&self.parameters_file, &self.parameters)?;
         if let Some(tools) = &self.tools {
-            link_tools(tools, self.llvm.as_deref())?;
+            link_tools(tools, self.llvm.as_deref(), self.metal.as_ref())?;
         }
         if let (Some(path), Some(tools)) = (&self.toolset, &self.tools) {
             write_changed(path, toolset(tools, self.macros.as_deref()).as_bytes())?;
@@ -987,6 +1000,18 @@ fn take_additions(overrides: &mut BTreeMap<String, String>) -> BTreeMap<String, 
         .collect()
 }
 
+/// Quote one word of a Swift Build list-valued setting.
+fn quote_setting_word(word: &str) -> String {
+    if word
+        .chars()
+        .any(|c| c.is_whitespace() || c == '"' || c == '\\')
+    {
+        format!("\"{}\"", word.replace('\\', "\\\\").replace('"', "\\\""))
+    } else {
+        word.to_string()
+    }
+}
+
 /// A package's host macro uses the Linux SDK. It must not inherit the app's
 /// Apple architecture, cross linker, or Swift compatibility libraries.
 fn scope_darwin_settings(overrides: &mut BTreeMap<String, String>, sdk: &str) {
@@ -1089,10 +1114,12 @@ fn sibling(path: &Path, kind: &str) -> PathBuf {
 /// its path, so a new sweetpad or a new SDK gives each task that runs one a
 /// new command line, and Swift Build runs it again. Links of one fixed name
 /// would leave the outputs of the previous sweetpad in place.
-fn tools_dir(inputs: &Path, bundle: &Path) -> Result<PathBuf, CliError> {
+fn tools_dir(inputs: &Path, bundle: &Path, metal: Option<&Path>) -> Result<PathBuf, CliError> {
     let exe = std::env::current_exe()
         .map_err(|e| CliError::new(format!("couldn't find the sweetpad binary: {e}")))?;
-    Ok(inputs.join("Tools").join(tools_fingerprint(&exe, bundle)))
+    Ok(inputs
+        .join("Tools")
+        .join(tools_fingerprint(&exe, bundle, metal)))
 }
 
 /// The files of a Darwin SDK bundle that change when it's imported from
@@ -1101,7 +1128,7 @@ const SDK_IDENTITY: [&str; 2] = ["sweetpad-sdk.json", "version.plist"];
 
 /// A short hash of this binary (its version, path, size and time) and of
 /// the Darwin SDK in `bundle` (its path and [`SDK_IDENTITY`]).
-fn tools_fingerprint(exe: &Path, bundle: &Path) -> String {
+fn tools_fingerprint(exe: &Path, bundle: &Path, metal: Option<&Path>) -> String {
     let mut identity = format!(
         "{}\n{}\n{}\n",
         env!("SWEETPAD_VERSION"),
@@ -1109,6 +1136,9 @@ fn tools_fingerprint(exe: &Path, bundle: &Path) -> String {
         bundle.display()
     )
     .into_bytes();
+    if let Some(bin) = metal {
+        identity.extend(bin.as_os_str().as_encoded_bytes());
+    }
     if let Ok(meta) = std::fs::metadata(exe) {
         identity.extend(meta.len().to_le_bytes());
         if let Ok(time) = meta.modified()
@@ -1146,7 +1176,11 @@ const STALE_TOOLS: std::time::Duration = std::time::Duration::from_secs(24 * 60 
 /// `dir`, so a build running at the same time never finds one missing. A
 /// `dir` that already holds them all stays as it is. Folders beside it,
 /// for another sweetpad or SDK, go once they're a day old.
-fn link_tools(dir: &Path, llvm: Option<&Path>) -> Result<(), CliError> {
+fn link_tools(
+    dir: &Path,
+    llvm: Option<&Path>,
+    metal: Option<&super::linux_setup::metal::Installation>,
+) -> Result<(), CliError> {
     let fail = |e: std::io::Error| {
         CliError::new(format!(
             "couldn't link the stand-ins for Xcode's tools into {}: {e}",
@@ -1154,15 +1188,22 @@ fn link_tools(dir: &Path, llvm: Option<&Path>) -> Result<(), CliError> {
         ))
     };
     let exe = std::env::current_exe().map_err(fail)?;
-    let links = stand_in_links(&exe, llvm);
+    let mut links = stand_in_links(&exe, llvm);
+    if metal.is_some() {
+        links.extend(super::linux_setup::metal::TOOLS.map(|name| (name, exe.clone())));
+    }
     let intact = |dir: &Path| {
-        links
-            .iter()
-            .all(|(name, target)| std::fs::read_link(dir.join(name)).is_ok_and(|t| t == *target))
+        (metal.is_none() || dir.join(super::linux_setup::metal::MANIFEST).is_file())
+            && links.iter().all(|(name, target)| {
+                std::fs::read_link(dir.join(name)).is_ok_and(|t| t == *target)
+            })
     };
     if !intact(dir) {
         let staging = sibling(dir, "tmp");
         std::fs::create_dir_all(&staging).map_err(fail)?;
+        if let Some(metal) = metal {
+            metal.save(&staging).map_err(fail)?;
+        }
         for (name, target) in &links {
             #[cfg(unix)]
             std::os::unix::fs::symlink(target, staging.join(name)).map_err(fail)?;
@@ -1740,22 +1781,31 @@ impl DarwinSdk {
         let mut settings: Vec<(String, String)> = [
             (
                 "LIBRARY_SEARCH_PATHS",
-                format!("$(inherited) {}", swift_libraries.display()),
+                format!(
+                    "$(inherited) {}",
+                    quote_setting_word(&swift_libraries.to_string_lossy())
+                ),
             ),
             (
                 "SYSTEM_HEADER_SEARCH_PATHS",
                 format!(
                     "$(inherited) {}",
-                    self.bundle
-                        .join("Developer/Toolchains/XcodeDefault.xctoolchain/usr/include")
-                        .display()
+                    quote_setting_word(
+                        &self
+                            .bundle
+                            .join("Developer/Toolchains/XcodeDefault.xctoolchain/usr/include")
+                            .to_string_lossy()
+                    )
                 ),
             ),
             ("ARCHS", arch.to_string()),
             ("LIBTOOL", "llvm-libtool-darwin".to_string()),
             ("DSYMUTIL", "dsymutil".to_string()),
             ("ONLY_ACTIVE_ARCH", "YES".to_string()),
-            ("SWIFT_SDK_TOOLSETS", toolset.display().to_string()),
+            (
+                "SWIFT_SDK_TOOLSETS",
+                quote_setting_word(&toolset.to_string_lossy()),
+            ),
             ("LM_SKIP_METADATA_EXTRACTION", "NO".to_string()),
             ("GENERATE_INTERMEDIATE_TEXT_BASED_STUBS", "NO".to_string()),
             ("SWIFT_STDLIB_TOOL_STRIP_BITCODE", "NO".to_string()),
@@ -2058,6 +2108,8 @@ fn build_machine_settings(plist: &[(String, String)]) -> Vec<(&'static str, Stri
 /// ([`blocker`](Self::blocker)).
 #[derive(Debug, Default)]
 pub struct MessageParser {
+    /// Some Swift Build releases omit the spawn error for a missing Metal tool.
+    missing_metal: bool,
     /// What each started task is, by task ID.
     tasks: HashMap<i64, Task>,
     /// Each task's output so far, by task ID.
@@ -2082,6 +2134,7 @@ pub struct MessageParser {
 #[derive(Debug)]
 struct Task {
     description: String,
+    metal: bool,
     /// A task of the Swift driver's plan. It fails along with the compile
     /// it stands for, whose errors already say why.
     swift: bool,
@@ -2090,6 +2143,15 @@ struct Task {
 }
 
 impl MessageParser {
+    fn for_build(invocation: &Invocation) -> Self {
+        Self {
+            missing_metal: cfg!(target_os = "linux")
+                && invocation.metal.is_none()
+                && super::linux_setup::on_path("metal").is_none(),
+            ..Self::default()
+        }
+    }
+
     /// The events one line of swbuild's output completes.
     pub fn push(&mut self, line: &str) -> Vec<Parsed> {
         let trimmed = line.trim();
@@ -2121,6 +2183,10 @@ impl MessageParser {
                         id,
                         Task {
                             description: description.clone(),
+                            metal: matches!(
+                                rule_info.split_whitespace().next(),
+                                Some("CompileMetalFile" | "MetalLink")
+                            ),
                             swift: rule_info.starts_with("Swift"),
                             link: rule_info.starts_with("Ld "),
                         },
@@ -2162,6 +2228,21 @@ impl MessageParser {
                     return Vec::new();
                 }
                 let description = task.map_or("A build task", |t| t.description.as_str());
+                if task.is_some_and(|t| t.metal) {
+                    if self.missing_metal && output.trim().is_empty() {
+                        self.blocker
+                            .get_or_insert_with(|| super::linux_setup::metal::MISSING.into());
+                        return Vec::new();
+                    }
+                    // Swift Build can lack libclang on Linux. The Windows compiler
+                    // also prints the diagnostics it writes to the .dia file.
+                    if cfg!(target_os = "linux") {
+                        let diagnostics = metal_text_diagnostics(&output);
+                        if !diagnostics.is_empty() {
+                            return diagnostics;
+                        }
+                    }
+                }
                 failed_task(description, &output)
             }
             kind @ ("error" | "warning" | "note" | "remark") => self.diagnostic_message(kind, m),
@@ -2185,6 +2266,9 @@ impl MessageParser {
     /// `remark`) makes, noting which task it explains.
     fn diagnostic_message(&mut self, kind: &str, m: &Value) -> Vec<Parsed> {
         let task = m.pointer("/locationContext/taskID").and_then(Value::as_i64);
+        let metal = task
+            .and_then(|id| self.tasks.get(&id))
+            .is_some_and(|t| t.metal);
         if let Some(id) = task {
             self.reported.insert(id);
         }
@@ -2204,7 +2288,8 @@ impl MessageParser {
         // A tool that never ran wrote no serialized diagnostics, which
         // Swift Build then reports it couldn't read.
         if message.starts_with("Could not read serialized diagnostics file")
-            && task.is_some_and(|id| self.unspawned.contains(&id))
+            && ((metal && self.missing_metal)
+                || task.is_some_and(|id| self.unspawned.contains(&id)))
         {
             return Vec::new();
         }
@@ -2221,15 +2306,15 @@ impl MessageParser {
                 self.diagnosed.insert(id);
             }
         }
-        let mut out = vec![diagnostic(m)];
-        out.extend(
-            m.get("childDiagnostics")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-                .map(diagnostic),
-        );
-        out
+        std::iter::once(m)
+            .chain(
+                m.get("childDiagnostics")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten(),
+            )
+            .map(|d| diagnostic(d, cfg!(target_os = "linux") && metal))
+            .collect()
     }
 
     fn text(&self, line: &str) -> Option<Parsed> {
@@ -2288,7 +2373,7 @@ fn task_event(rule_info: &str, description: &str) -> Event {
 /// A diagnostic message as an event, with `path:line:column` when it points
 /// into a file. A note that points nowhere is Swift Build's commentary
 /// (`Building targets in dependency order`), shown only under `-v`.
-fn diagnostic(m: &Value) -> Parsed {
+fn diagnostic(m: &Value, wine: bool) -> Parsed {
     let kind = match m.get("kind").and_then(Value::as_str) {
         Some("error") => DiagKind::Error,
         Some("warning") => DiagKind::Warning,
@@ -2301,6 +2386,8 @@ fn diagnostic(m: &Value) -> Parsed {
         .to_string();
     let location = m.get("location").and_then(|l| {
         let path = l.get("path")?.as_str()?;
+        let unix = if wine { metal_unix_path(path) } else { None };
+        let path = unix.as_deref().unwrap_or(path);
         Some(
             match (
                 l.get("line").and_then(Value::as_i64),
@@ -2335,6 +2422,38 @@ fn diagnostic(m: &Value) -> Parsed {
             message,
         },
     }
+}
+
+fn metal_text_diagnostics(output: &str) -> Vec<Parsed> {
+    output
+        .lines()
+        .filter_map(|line| {
+            let raw = line
+                .split_once(": ")
+                .and_then(|(location, message)| {
+                    Some(format!("{}: {message}", metal_unix_path(location)?))
+                })
+                .unwrap_or_else(|| line.into());
+            let event = buildlog::parse_line(&raw);
+            matches!(event, Event::Diagnostic { .. }).then_some(Parsed { raw, event })
+        })
+        .collect()
+}
+
+/// Swift Build may prepend the project directory to the absolute Wine path
+/// from a serialized diagnostic. The source and line must open on Linux.
+fn metal_unix_path(location: &str) -> Option<String> {
+    let path = location
+        .strip_prefix("Z:")
+        .or_else(|| location.strip_prefix("z:"))
+        .or_else(|| {
+            location
+                .rsplit_once("/Z:")
+                .or_else(|| location.rsplit_once("/z:"))
+                .map(|(_, tail)| tail)
+        })?;
+    path.starts_with(['/', '\\'])
+        .then(|| path.replace('\\', "/"))
 }
 
 /// The warnings a successful link printed, once each, at the project.
@@ -2453,6 +2572,14 @@ fn macos_only_tool(tool: &str) -> Option<&'static str> {
 
 /// The way past a build whose `task` needs `tool`, which isn't here.
 fn spawn_blocker(tool: &str, task: Option<&str>) -> String {
+    if cfg!(target_os = "linux")
+        && matches!(
+            Path::new(tool).file_name().and_then(|n| n.to_str()),
+            Some("metal" | "metallib")
+        )
+    {
+        return super::linux_setup::metal::MISSING.into();
+    }
     let task = task.map_or_else(|| "a build task".to_string(), |t| format!("'{t}'"));
     match macos_only_tool(tool) {
         Some(what) if !cfg!(target_os = "macos") => format!(
@@ -2815,10 +2942,14 @@ mod tests {
             }
         ));
         let blocker = parser.blocker().unwrap();
-        assert!(
-            blocker.starts_with("'Compile Shaders.metal' needs 'metal'"),
-            "{blocker}"
-        );
+        if cfg!(target_os = "linux") {
+            assert_eq!(blocker, super::super::linux_setup::metal::MISSING);
+        } else {
+            assert!(
+                blocker.starts_with("'Compile Shaders.metal' needs 'metal'"),
+                "{blocker}"
+            );
+        }
         assert_eq!(
             unspawned_tool("unable to spawn process 'x' (Permission denied)"),
             None
@@ -3091,7 +3222,7 @@ mod tests {
         let settings = sdk.embedded_platform_overrides(
             "iphonesimulator27.2",
             "arm64",
-            &dir.join("toolset.json"),
+            &dir.join("Derived Data/toolset.json"),
         );
         assert!(settings.keys().all(|key| key.contains("[sdk=")));
         assert!(!settings.contains_key("ARCHS[sdk=iphonesimulator*]"));
@@ -3099,7 +3230,10 @@ mod tests {
         assert_eq!(settings["ALTERNATE_LINKER[sdk=watchsimulator*]"], "lld");
         assert!(!settings.contains_key("OTHER_LDFLAGS[sdk=watchsimulator*]"));
         assert!(settings["SWIFT_RESOURCE_DIR[sdk=watchsimulator*]"].ends_with("usr/lib/swift"));
-        assert!(settings.contains_key("SWIFT_SDK_TOOLSETS[sdk=watchsimulator*]"));
+        assert_eq!(
+            settings["SWIFT_SDK_TOOLSETS[sdk=watchsimulator*]"],
+            format!("\"{}/Derived Data/toolset.json\"", dir.display())
+        );
     }
 
     #[test]
@@ -3336,6 +3470,42 @@ mod tests {
     }
 
     #[test]
+    fn a_missing_metal_task_can_fail_without_a_spawn_error() {
+        let mut parser = MessageParser {
+            missing_metal: true,
+            ..MessageParser::default()
+        };
+        parser.push(r#"{"kind":"taskStarted","id":7,"ruleInfo":"CompileMetalFile Map.metal","executionDescription":"Compile Map.metal"}"#);
+        let warning = parser.push(r#"{"kind":"warning","message":"Could not read serialized diagnostics file: missing","locationContext":{"taskID":7}}"#);
+        assert!(warning.is_empty());
+        parser.push(r#"{"kind":"taskComplete","id":7,"result":"failed"}"#);
+        assert_eq!(
+            parser.blocker().as_deref(),
+            Some(super::super::linux_setup::metal::MISSING)
+        );
+    }
+
+    #[test]
+    fn windows_metal_diagnostics_locate_the_linux_source() {
+        for path in [
+            "Z:/work dir/map.metal",
+            "/work dir/project/Z:/work dir/map.metal",
+            "z:\\work dir\\map.metal",
+        ] {
+            let events =
+                metal_text_diagnostics(&format!("{path}:3:8: error: undeclared identifier"));
+            assert_eq!(events.len(), 1);
+            assert_eq!(
+                events[0].raw,
+                "/work dir/map.metal:3:8: error: undeclared identifier"
+            );
+            assert!(
+                matches!(&events[0].event, Event::Diagnostic { location: Some(loc), .. } if loc == "/work dir/map.metal:3:8")
+            );
+        }
+    }
+
+    #[test]
     fn the_stand_ins_get_a_new_folder_when_sweetpad_or_its_sdk_changes() {
         let dir = crate::cli::testdir::TempDir::new("sweetpad-tools-fingerprint");
         let exe = dir.join("sweetpad");
@@ -3343,10 +3513,14 @@ mod tests {
         std::fs::create_dir_all(&bundle).unwrap();
         std::fs::write(&exe, "one build").unwrap();
         std::fs::write(bundle.join("sweetpad-sdk.json"), r#"{"xcodeBuild":"27A1"}"#).unwrap();
-        let first = tools_fingerprint(&exe, &bundle);
-        assert_eq!(first, tools_fingerprint(&exe, &bundle));
+        let first = tools_fingerprint(&exe, &bundle, None);
+        assert_eq!(first, tools_fingerprint(&exe, &bundle, None));
+        assert_ne!(
+            first,
+            tools_fingerprint(&exe, &bundle, Some(Path::new("/metal/tools")))
+        );
         std::fs::write(&exe, "a newer build").unwrap();
-        let rebuilt = tools_fingerprint(&exe, &bundle);
+        let rebuilt = tools_fingerprint(&exe, &bundle, None);
         assert_ne!(first, rebuilt, "a new binary at the same path");
         std::fs::write(
             bundle.join("sweetpad-sdk.json"),
@@ -3355,7 +3529,7 @@ mod tests {
         .unwrap();
         assert_ne!(
             rebuilt,
-            tools_fingerprint(&exe, &bundle),
+            tools_fingerprint(&exe, &bundle, None),
             "an SDK from another Xcode"
         );
     }
@@ -3379,10 +3553,10 @@ mod tests {
                 .unwrap();
         }
         let tools = dir.join("Tools/current");
-        link_tools(&tools, None).unwrap();
+        link_tools(&tools, None, None).unwrap();
         assert_eq!(std::fs::read_link(tools.join("actool")).unwrap(), exe);
         std::fs::remove_file(tools.join("ibtool")).unwrap();
-        link_tools(&tools, None).unwrap();
+        link_tools(&tools, None, None).unwrap();
         assert_eq!(std::fs::read_link(tools.join("ibtool")).unwrap(), exe);
         let mut left: Vec<_> = std::fs::read_dir(dir.join("Tools"))
             .unwrap()

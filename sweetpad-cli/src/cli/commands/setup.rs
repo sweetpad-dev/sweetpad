@@ -9,7 +9,7 @@ use clap::Args;
 use serde_json::{Value, json};
 
 use super::sdk::{ImportArgs, Report, default_sdk, home};
-use crate::cli::linux_setup::{self, host, swift};
+use crate::cli::linux_setup::{self, host, metal, swift};
 use crate::cli::{CliError, CommandResult, Context, ErrorKind, Rendered};
 
 #[derive(Debug, Args)]
@@ -17,7 +17,7 @@ use crate::cli::{CliError, CommandResult, Context, ErrorKind, Rendered};
 #[command(group(
     clap::ArgGroup::new("source")
         .required(true)
-        .args(["sdk_archive", "xcode", "no_sdk"]),
+        .args(["sdk_archive", "xcode", "no_sdk", "metal"]),
 ))]
 pub struct SetupArgs {
     /// Sweetpad SDK export with its checksum, or a private Xcode .xip/.aea archive.
@@ -29,6 +29,10 @@ pub struct SetupArgs {
     /// Set up the host packages and Swift only, without a Darwin SDK.
     #[arg(long)]
     pub no_sdk: bool,
+    /// Set up Apple's Metal shader tools through Wine on x86-64 Linux (experimental).
+    /// Apple's 6.2 license specifies Windows systems for shader processing.
+    #[arg(long, conflicts_with_all = ["aea_key_file", "aea_public_key_file", "sdk_path", "replace_sdk", "env_file"])]
+    pub metal: bool,
     #[command(flatten)]
     pub session: super::auth::SessionArgs,
     /// Install missing host packages with APT or pacman (uses sudo unless root).
@@ -74,6 +78,15 @@ impl Steps<'_> {
         title: &str,
         step: impl FnOnce(&mut dyn FnMut(&str)) -> Result<Outcome, CliError>,
     ) -> Result<(), CliError> {
+        self.value(id, title, |note| step(note).map(|outcome| (outcome, ())))
+    }
+
+    fn value<T>(
+        &mut self,
+        id: &str,
+        title: &str,
+        step: impl FnOnce(&mut dyn FnMut(&str)) -> Result<(Outcome, T), CliError>,
+    ) -> Result<T, CliError> {
         let ctx = self.ctx;
         ctx.out
             .ndjson_event(&json!({"event": "setupStep", "step": id, "status": "started"}));
@@ -82,7 +95,7 @@ impl Steps<'_> {
             ctx.out
                 .ndjson_event(&json!({"event": "setupProgress", "step": id, "message": line}));
         };
-        let outcome = step(&mut note).map_err(|error| {
+        let (outcome, value) = step(&mut note).map_err(|error| {
             ctx.out.ndjson_event(
                 &json!({"event": "setupStep", "step": id, "status": "failed", "message": error.to_string()}),
             );
@@ -99,7 +112,7 @@ impl Steps<'_> {
             &json!({"event": "setupStep", "step": id, "status": status, "detail": detail}),
         );
         self.done.push(record);
-        Ok(())
+        Ok(value)
     }
 }
 
@@ -113,6 +126,9 @@ pub fn run(ctx: &mut Context, args: &SetupArgs) -> CommandResult {
     let pins = super::sdk::toolchain();
     let host =
         host::current(&pins.host_packages).map_err(|e| CliError::new(e).kind(ErrorKind::Usage))?;
+    if args.metal {
+        return setup_metal(ctx, args, &host);
+    }
     for warning in &host.warnings {
         ctx.out.warn(warning);
     }
@@ -288,6 +304,43 @@ pub fn run(ctx: &mut Context, args: &SetupArgs) -> CommandResult {
     }))))
 }
 
+fn setup_metal(ctx: &Context, args: &SetupArgs, host: &host::Host) -> CommandResult {
+    if !cfg!(target_arch = "x86_64") {
+        return Err(
+            CliError::new("Metal setup currently requires x86-64 Linux.").kind(ErrorKind::Usage),
+        );
+    }
+    let mut steps = Steps {
+        ctx,
+        done: Vec::new(),
+    };
+    let wine = steps.value("wine", "Wine", |_| {
+        let path = metal::wine(host, args.install_system_packages, ctx.out.is_interactive())?;
+        Ok((Outcome::Ready(path.display().to_string()), path))
+    })?;
+    let installation = steps.value("metal", "Metal shader tools", |note| {
+        let (tools, reused) = metal::install(
+            &wine,
+            host,
+            args.install_system_packages,
+            ctx.out.is_interactive(),
+            args.session.session_file.as_deref(),
+            note,
+        )?;
+        let detail = tools.version.clone();
+        let outcome = if reused {
+            Outcome::Ready(detail)
+        } else {
+            Outcome::Done(detail)
+        };
+        Ok((outcome, tools))
+    })?;
+    Ok(Rendered::data(Report(json!({
+        "configured": true, "host": host.name, "steps": steps.done, "metal": installation,
+        "nextStep": "Retry your sweetpad build command.",
+    }))))
+}
+
 /// `linux-env.sh`, for running `swift` by hand: sweetpad finds the SDK and
 /// Swift on its own. Swift's folder holds no `sweetpad`, so prepending it
 /// keeps the caller's choice of CLI.
@@ -365,6 +418,39 @@ fn sample_build_error(stdout: &[u8], stderr: &[u8]) -> CliError {
 mod tests {
     use super::*;
     use crate::cli::testdir::TempDir;
+
+    #[test]
+    fn metal_is_a_standalone_setup_source() {
+        use crate::cli::Cli;
+        use clap::Parser;
+        assert!(
+            Cli::try_parse_from([
+                "sweetpad",
+                "setup",
+                "--metal",
+                "--install-system-packages",
+                "--session-file",
+                "/private/session"
+            ])
+            .is_ok()
+        );
+        for conflicting in [
+            vec!["--sdk", "archive"],
+            vec!["--xcode", "27.2"],
+            vec!["--no-sdk"],
+            vec!["--replace-sdk"],
+        ] {
+            assert!(
+                Cli::try_parse_from(
+                    ["sweetpad", "setup", "--metal"]
+                        .into_iter()
+                        .chain(conflicting)
+                )
+                .is_err()
+            );
+        }
+        assert!(Cli::try_parse_from(["sweetpad", "setup"]).is_err());
+    }
 
     #[test]
     fn failed_sample_retains_the_child_error_and_log_hint() {

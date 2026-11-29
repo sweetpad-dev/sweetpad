@@ -8,6 +8,7 @@ use std::process::{Command, Stdio};
 
 use serde_json::{Value, json};
 
+use super::quote_setting_word;
 use crate::cli::{CliError, process, swiftpm};
 
 fn plugin_names(flags: &str) -> Vec<String> {
@@ -140,8 +141,13 @@ fn rewrite_flags(pif: &mut [Value], tools: &BTreeMap<String, (String, PathBuf)>)
                     changed = true;
                 }
                 if changed {
-                    config["buildSettings"]["OTHER_SWIFT_FLAGS"] =
-                        json!(words.iter().map(|w| quote(w)).collect::<Vec<_>>().join(" "));
+                    config["buildSettings"]["OTHER_SWIFT_FLAGS"] = json!(
+                        words
+                            .iter()
+                            .map(|w| quote_setting_word(w))
+                            .collect::<Vec<_>>()
+                            .join(" ")
+                    );
                 }
             }
         }
@@ -227,17 +233,6 @@ fn required_targets(pif: &[Value], requested: &[String]) -> HashSet<String> {
     required
 }
 
-fn quote(word: &str) -> String {
-    if word
-        .chars()
-        .any(|c| c.is_whitespace() || c == '"' || c == '\\')
-    {
-        format!("\"{}\"", word.replace('\\', "\\\\").replace('"', "\\\""))
-    } else {
-        word.to_string()
-    }
-}
-
 fn build_macro(
     root: &Path,
     scratch: &Path,
@@ -296,7 +291,11 @@ mod tests {
         let words = sweetpad_lib::scheme::split_launch_argument(flags);
         assert_eq!(
             sweetpad_lib::scheme::split_launch_argument(
-                &words.iter().map(|w| quote(w)).collect::<Vec<_>>().join(" ")
+                &words
+                    .iter()
+                    .map(|w| quote_setting_word(w))
+                    .collect::<Vec<_>>()
+                    .join(" ")
             ),
             words
         );
