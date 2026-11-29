@@ -422,6 +422,8 @@ struct Invocation {
     /// The folder of links that run this binary as the Xcode tools it stands
     /// in for, on a host without Xcode's.
     tools: Option<PathBuf>,
+    /// Optional standalone sweetpad-metal release selected for this build.
+    metal_bin: Option<PathBuf>,
     /// LLVM's multicall binary, which the linker and `dsymutil` stand-ins run.
     llvm: Option<PathBuf>,
     /// Where the toolset a host without Xcode needs goes (see [`toolset`]).
@@ -541,9 +543,16 @@ impl Invocation {
         let parameters_file = inputs.join("build-parameters.json");
 
         let host = DarwinSdk::for_host()?;
+        let metal_bin = if host.is_some() {
+            let configured = std::env::var_os("SWEETPAD_METAL_TOOLS").map(PathBuf::from);
+            let installed = super::linux_setup::on_path("sweetpad-metal");
+            metal_tool_directory(configured.as_deref(), installed.as_deref())?
+        } else {
+            None
+        };
         let tools = host
             .as_ref()
-            .map(|h| tools_dir(&inputs, &h.bundle))
+            .map(|h| tools_dir(&inputs, &h.bundle, metal_bin.as_deref()))
             .transpose()?;
         let toolset = host.as_ref().map(|_| inputs.join("toolset.json"));
         let mut overrides: BTreeMap<String, String> = XCODE_DEFAULTS
@@ -623,6 +632,7 @@ impl Invocation {
             parameters,
             locations,
             tools,
+            metal_bin,
             toolset,
         })
     }
@@ -721,7 +731,7 @@ impl Invocation {
         write(&self.pif, &Value::Array(pif))?;
         write(&self.parameters_file, &self.parameters)?;
         if let Some(tools) = &self.tools {
-            link_tools(tools, self.llvm.as_deref())?;
+            link_tools(tools, self.llvm.as_deref(), self.metal_bin.as_deref())?;
         }
         if let (Some(path), Some(tools)) = (&self.toolset, &self.tools) {
             write_changed(path, toolset(tools, self.macros.as_deref()).as_bytes())?;
@@ -1089,10 +1099,44 @@ fn sibling(path: &Path, kind: &str) -> PathBuf {
 /// its path, so a new sweetpad or a new SDK gives each task that runs one a
 /// new command line, and Swift Build runs it again. Links of one fixed name
 /// would leave the outputs of the previous sweetpad in place.
-fn tools_dir(inputs: &Path, bundle: &Path) -> Result<PathBuf, CliError> {
+fn tools_dir(inputs: &Path, bundle: &Path, metal_bin: Option<&Path>) -> Result<PathBuf, CliError> {
     let exe = std::env::current_exe()
         .map_err(|e| CliError::new(format!("couldn't find the sweetpad binary: {e}")))?;
-    Ok(inputs.join("Tools").join(tools_fingerprint(&exe, bundle)))
+    Ok(inputs
+        .join("Tools")
+        .join(tools_fingerprint(&exe, bundle, metal_bin)))
+}
+
+const METAL_TOOLS: [&str; 2] = ["metal", "metallib"];
+
+/// Resolve the release before linking its two tool names into Swift Build's search path.
+/// The installed driver can itself be a symlink from a package manager.
+fn metal_tool_directory(
+    configured: Option<&Path>,
+    installed: Option<&Path>,
+) -> Result<Option<PathBuf>, CliError> {
+    let invalid = |path: &Path| {
+        CliError::new(format!(
+            "couldn't use {}. Install a complete sweetpad-metal release or set SWEETPAD_METAL_TOOLS to its bin directory",
+            path.display()
+        )).kind(ErrorKind::ToolMissing)
+    };
+    let dir = match (configured, installed) {
+        (Some(dir), _) => dir.canonicalize().map_err(|_| invalid(dir))?,
+        (None, Some(driver)) => {
+            let mut path = driver.canonicalize().map_err(|_| invalid(driver))?;
+            path.pop();
+            path
+        }
+        (None, None) => return Ok(None),
+    };
+    for tool in METAL_TOOLS {
+        let path = dir.join(tool);
+        if !super::linux_setup::executable(&path) {
+            return Err(invalid(&path));
+        }
+    }
+    Ok(Some(dir))
 }
 
 /// The files of a Darwin SDK bundle that change when it's imported from
@@ -1100,8 +1144,9 @@ fn tools_dir(inputs: &Path, bundle: &Path) -> Result<PathBuf, CliError> {
 const SDK_IDENTITY: [&str; 2] = ["sweetpad-sdk.json", "version.plist"];
 
 /// A short hash of this binary (its version, path, size and time) and of
-/// the Darwin SDK in `bundle` (its path and [`SDK_IDENTITY`]).
-fn tools_fingerprint(exe: &Path, bundle: &Path) -> String {
+/// the Darwin SDK in `bundle` (its path and [`SDK_IDENTITY`]). An installed
+/// Metal release also contributes its manifest and executable identities.
+fn tools_fingerprint(exe: &Path, bundle: &Path, metal_bin: Option<&Path>) -> String {
     let mut identity = format!(
         "{}\n{}\n{}\n",
         env!("SWEETPAD_VERSION"),
@@ -1109,7 +1154,17 @@ fn tools_fingerprint(exe: &Path, bundle: &Path) -> String {
         bundle.display()
     )
     .into_bytes();
-    if let Ok(meta) = std::fs::metadata(exe) {
+    if let Some(bin) = metal_bin {
+        identity.extend(bin.as_os_str().as_encoded_bytes());
+        identity.extend(std::fs::read(bin.join("../manifest.json")).unwrap_or_default());
+    }
+    let metal_files = metal_bin
+        .into_iter()
+        .flat_map(|bin| METAL_TOOLS.map(|tool| bin.join(tool)));
+    for meta in std::iter::once(exe.to_path_buf())
+        .chain(metal_files)
+        .filter_map(|path| path.metadata().ok())
+    {
         identity.extend(meta.len().to_le_bytes());
         if let Ok(time) = meta.modified()
             && let Ok(since) = time.duration_since(std::time::UNIX_EPOCH)
@@ -1146,7 +1201,7 @@ const STALE_TOOLS: std::time::Duration = std::time::Duration::from_secs(24 * 60 
 /// `dir`, so a build running at the same time never finds one missing. A
 /// `dir` that already holds them all stays as it is. Folders beside it,
 /// for another sweetpad or SDK, go once they're a day old.
-fn link_tools(dir: &Path, llvm: Option<&Path>) -> Result<(), CliError> {
+fn link_tools(dir: &Path, llvm: Option<&Path>, metal_bin: Option<&Path>) -> Result<(), CliError> {
     let fail = |e: std::io::Error| {
         CliError::new(format!(
             "couldn't link the stand-ins for Xcode's tools into {}: {e}",
@@ -1154,7 +1209,7 @@ fn link_tools(dir: &Path, llvm: Option<&Path>) -> Result<(), CliError> {
         ))
     };
     let exe = std::env::current_exe().map_err(fail)?;
-    let links = stand_in_links(&exe, llvm);
+    let links = stand_in_links(&exe, llvm, metal_bin);
     let intact = |dir: &Path| {
         links
             .iter()
@@ -1214,7 +1269,11 @@ fn remove_stale_tools(current: &Path) {
 /// The stand-ins' names and what each links to: this binary, `exe`, for
 /// Xcode's tools, and `llvm`, LLVM's multicall binary, for the linker and
 /// `dsymutil` the stand-ins for those run.
-fn stand_in_links(exe: &Path, llvm: Option<&Path>) -> Vec<(&'static str, PathBuf)> {
+fn stand_in_links(
+    exe: &Path,
+    llvm: Option<&Path>,
+    metal_bin: Option<&Path>,
+) -> Vec<(&'static str, PathBuf)> {
     [
         "actool",
         "ibtool",
@@ -1232,6 +1291,11 @@ fn stand_in_links(exe: &Path, llvm: Option<&Path>) -> Vec<(&'static str, PathBuf
     .iter()
     .chain(super::darwin_tools::TOOLS)
     .map(|tool| (*tool, exe.to_path_buf()))
+    .chain(
+        metal_bin
+            .into_iter()
+            .flat_map(|bin| METAL_TOOLS.map(|name| (name, bin.join(name)))),
+    )
     .chain(llvm.into_iter().flat_map(|llvm| {
         [
             super::darwin_tools::SDK_LINKER,
@@ -2437,7 +2501,7 @@ fn unspawned_tool(message: &str) -> Option<&str> {
 fn macos_only_tool(tool: &str) -> Option<&'static str> {
     let name = tool.rsplit('/').next().unwrap_or(tool);
     Some(match name {
-        "metal" | "metallib" | "metal-ar" => "Apple's Metal shader compiler",
+        "metal-ar" => "Apple's Metal archive tool",
         "osacompile" => "the AppleScript compiler",
         "Rez" | "ResMerger" => "the Carbon resource compiler",
         "mig" => "the Mach interface generator",
@@ -2454,6 +2518,16 @@ fn macos_only_tool(tool: &str) -> Option<&'static str> {
 /// The way past a build whose `task` needs `tool`, which isn't here.
 fn spawn_blocker(tool: &str, task: Option<&str>) -> String {
     let task = task.map_or_else(|| "a build task".to_string(), |t| format!("'{t}'"));
+    if cfg!(target_os = "linux")
+        && matches!(
+            Path::new(tool).file_name().and_then(|n| n.to_str()),
+            Some("metal" | "metallib")
+        )
+    {
+        return format!(
+            "{task} needs '{tool}'. Install sweetpad-metal and add its bin directory to PATH, or set SWEETPAD_METAL_TOOLS to that directory"
+        );
+    }
     match macos_only_tool(tool) {
         Some(what) if !cfg!(target_os = "macos") => format!(
             "{task} needs '{tool}', {what}, which has no Linux version; build this target on a Mac"
@@ -2819,6 +2893,9 @@ mod tests {
             blocker.starts_with("'Compile Shaders.metal' needs 'metal'"),
             "{blocker}"
         );
+        if cfg!(target_os = "linux") {
+            assert!(blocker.contains("Install sweetpad-metal"), "{blocker}");
+        }
         assert_eq!(
             unspawned_tool("unable to spawn process 'x' (Permission denied)"),
             None
@@ -3343,10 +3420,10 @@ mod tests {
         std::fs::create_dir_all(&bundle).unwrap();
         std::fs::write(&exe, "one build").unwrap();
         std::fs::write(bundle.join("sweetpad-sdk.json"), r#"{"xcodeBuild":"27A1"}"#).unwrap();
-        let first = tools_fingerprint(&exe, &bundle);
-        assert_eq!(first, tools_fingerprint(&exe, &bundle));
+        let first = tools_fingerprint(&exe, &bundle, None);
+        assert_eq!(first, tools_fingerprint(&exe, &bundle, None));
         std::fs::write(&exe, "a newer build").unwrap();
-        let rebuilt = tools_fingerprint(&exe, &bundle);
+        let rebuilt = tools_fingerprint(&exe, &bundle, None);
         assert_ne!(first, rebuilt, "a new binary at the same path");
         std::fs::write(
             bundle.join("sweetpad-sdk.json"),
@@ -3355,9 +3432,60 @@ mod tests {
         .unwrap();
         assert_ne!(
             rebuilt,
-            tools_fingerprint(&exe, &bundle),
+            tools_fingerprint(&exe, &bundle, None),
             "an SDK from another Xcode"
         );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn metal_discovery_follows_the_driver_and_respects_an_explicit_directory() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+
+        let temp = crate::cli::testdir::TempDir::new("sweetpad-metal-discovery");
+        let bin = temp.join("release/bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        let driver = bin.join("sweetpad-metal");
+        std::fs::write(&driver, b"driver").unwrap();
+        std::fs::set_permissions(&driver, std::fs::Permissions::from_mode(0o755)).unwrap();
+        for tool in METAL_TOOLS {
+            symlink("sweetpad-metal", bin.join(tool)).unwrap();
+        }
+        let installed = temp.join("sweetpad-metal");
+        symlink(&driver, &installed).unwrap();
+
+        assert_eq!(metal_tool_directory(None, None).unwrap(), None);
+        assert_eq!(
+            metal_tool_directory(None, Some(&installed)).unwrap(),
+            Some(bin.canonicalize().unwrap())
+        );
+        assert!(metal_tool_directory(Some(&temp.join("missing")), Some(&installed)).is_err());
+        std::fs::set_permissions(&driver, std::fs::Permissions::from_mode(0o644)).unwrap();
+        assert!(metal_tool_directory(Some(&bin), None).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn standalone_metal_uses_both_release_tools_and_tracks_replacements() {
+        let dir = crate::cli::testdir::TempDir::new("sweetpad-metal-release");
+        let bin = dir.join("release/bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        let exe = std::env::current_exe().unwrap();
+        std::os::unix::fs::symlink(&exe, bin.join("metal")).unwrap();
+        assert!(metal_tool_directory(Some(&bin), None).is_err());
+        std::os::unix::fs::symlink(&exe, bin.join("metallib")).unwrap();
+        let release = metal_tool_directory(Some(&bin), None).unwrap().unwrap();
+        let tools = dir.join("Tools/current");
+        link_tools(&tools, None, Some(&release)).unwrap();
+        for name in METAL_TOOLS {
+            assert_eq!(
+                std::fs::read_link(tools.join(name)).unwrap(),
+                release.join(name)
+            );
+        }
+        let first = tools_fingerprint(&exe, &bin, Some(&release));
+        std::fs::write(dir.join("release/manifest.json"), r#"{"version":"0.2.0"}"#).unwrap();
+        assert_ne!(first, tools_fingerprint(&exe, &bin, Some(&release)));
     }
 
     #[cfg(unix)]
@@ -3379,10 +3507,10 @@ mod tests {
                 .unwrap();
         }
         let tools = dir.join("Tools/current");
-        link_tools(&tools, None).unwrap();
+        link_tools(&tools, None, None).unwrap();
         assert_eq!(std::fs::read_link(tools.join("actool")).unwrap(), exe);
         std::fs::remove_file(tools.join("ibtool")).unwrap();
-        link_tools(&tools, None).unwrap();
+        link_tools(&tools, None, None).unwrap();
         assert_eq!(std::fs::read_link(tools.join("ibtool")).unwrap(), exe);
         let mut left: Vec<_> = std::fs::read_dir(dir.join("Tools"))
             .unwrap()

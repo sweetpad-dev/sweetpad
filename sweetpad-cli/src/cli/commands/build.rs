@@ -495,7 +495,7 @@ fn build_package(
     }))
 }
 
-/// The `.app` a completed build wrote, for [`BuildReport`]'s `productPath`.
+/// The app or standalone Metal library a completed build wrote, for [`BuildReport`]'s `productPath`.
 ///
 /// Two guards keep this off the build's critical path. Locating the product
 /// costs a full build-settings resolution (seconds), and `BuildReport::human`
@@ -513,8 +513,8 @@ fn product_path(
     if !(ctx.out.is_json() || ctx.out.is_ndjson()) || plan.action == BuildAction::BuildForTesting {
         return Ok(None);
     }
-    xcodebuild::located(plan)
-        .map(|located| Some(located.app.path))
+    xcodebuild::build_product_path(plan)
+        .map(Some)
         .map_err(|e| format!("the product couldn't be located: {e}"))
 }
 
