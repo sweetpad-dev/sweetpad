@@ -37,7 +37,7 @@ These build on Linux:
 - SwiftData, Predicate, Preview, SwiftUI Entry, and TipKit macros
 - Build-tool plugins on package targets and Xcode project targets. For project targets, SweetPad runs the SwiftPM `BuildToolPlugin` entry point. The plugin and its tools must run on Linux.
 - App Intents metadata and shortcut language models
-- Metal shader libraries on x86-64, with Apple’s Metal tools configured by `sweetpad setup metal`. [Metal setup](./sdk-transfer.md#optional-metal-shader-tools)
+- Metal shader libraries on arm64 and x86-64 with a sweetpad-metal release selected by `SWEETPAD_METAL_TOOLS`, or on x86-64 with Apple’s Metal tools configured by `sweetpad setup metal`. [Metal setup](./sdk-transfer.md#optional-metal-shader-tools)
 - Icon Composer icons, as static light, dark, and tinted images
 - Sticker packs with PNG, GIF, and JPEG stickers
 

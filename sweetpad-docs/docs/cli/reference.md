@@ -61,7 +61,7 @@ These commands require CLI 0.1.19 or later.
 | `sweetpad device install PATH --device UDID` | Install an existing signed app or IPA. |
 | `sweetpad device pair-network UDID --out PATH` | Create private Wi-Fi pairing configuration with trusted USB available. |
 
-For projects that compile Metal shaders, `sweetpad setup metal` installs the optional shader tools through Wine on x86-64 Linux. See [Set up the Apple toolchain](linux/sdk-transfer.md) and [Connect an iPhone](linux/ubuntu-usb.md).
+For projects that compile Metal shaders, set `SWEETPAD_METAL_TOOLS` to a sweetpad-metal release’s `bin` directory on Linux. On x86-64 Linux, `sweetpad setup metal` also supports Apple’s tools through Wine. See [Set up the Apple toolchain](linux/sdk-transfer.md) and [Connect an iPhone](linux/ubuntu-usb.md).
 
 ### Project inspection
 

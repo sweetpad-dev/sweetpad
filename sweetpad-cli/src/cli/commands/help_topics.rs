@@ -173,6 +173,8 @@ Linux builds (Swift Build, where there is no Xcode):
 
   SWEETPAD_DARWIN_SDK       the Darwin SDK bundle 'sweetpad setup' imported
                             (default ~/.swiftpm/swift-sdks/darwin.artifactbundle)
+  SWEETPAD_METAL_TOOLS      bin directory of an extracted sweetpad-metal 0.1.3 or newer
+                            release for native shader compilation and linking
   SWEETPAD_SWBUILD          the swbuild to run, in place of the one installed
                             with sweetpad in libexec/sweetpad
   SWEETPAD_MACROS           the sweetpad-macros plugin, in place of the one

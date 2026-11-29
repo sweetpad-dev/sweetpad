@@ -422,7 +422,7 @@ struct Invocation {
     /// The folder of links that run this binary as the Xcode tools it stands
     /// in for, on a host without Xcode's.
     tools: Option<PathBuf>,
-    metal: Option<super::linux_setup::metal::Installation>,
+    metal: Option<super::linux_setup::metal::Toolchain>,
     /// LLVM's multicall binary, which the linker and `dsymutil` stand-ins run.
     llvm: Option<PathBuf>,
     /// Where the toolset a host without Xcode needs goes (see [`toolset`]).
@@ -542,9 +542,11 @@ impl Invocation {
         let parameters_file = inputs.join("build-parameters.json");
 
         let host = DarwinSdk::for_host()?;
-        let metal = host
-            .as_ref()
-            .and_then(|_| super::linux_setup::metal::installed());
+        let metal = if host.is_some() {
+            super::linux_setup::metal::Toolchain::selected()?
+        } else {
+            None
+        };
         let tools = host
             .as_ref()
             .map(|h| {
@@ -553,7 +555,7 @@ impl Invocation {
                     &h.bundle,
                     metal
                         .as_ref()
-                        .map(super::linux_setup::metal::Installation::bin),
+                        .map(super::linux_setup::metal::Toolchain::bin),
                 )
             })
             .transpose()?;
@@ -1138,6 +1140,10 @@ fn tools_fingerprint(exe: &Path, bundle: &Path, metal: Option<&Path>) -> String 
     .into_bytes();
     if let Some(bin) = metal {
         identity.extend(bin.as_os_str().as_encoded_bytes());
+        identity.extend(
+            sweetpad_lib::cache::read_file(&bin.join("../manifest.json"), 64 * 1024)
+                .unwrap_or_default(),
+        );
     }
     if let Ok(meta) = std::fs::metadata(exe) {
         identity.extend(meta.len().to_le_bytes());
@@ -1179,7 +1185,7 @@ const STALE_TOOLS: std::time::Duration = std::time::Duration::from_secs(24 * 60 
 fn link_tools(
     dir: &Path,
     llvm: Option<&Path>,
-    metal: Option<&super::linux_setup::metal::Installation>,
+    metal: Option<&super::linux_setup::metal::Toolchain>,
 ) -> Result<(), CliError> {
     let fail = |e: std::io::Error| {
         CliError::new(format!(
@@ -1190,7 +1196,7 @@ fn link_tools(
     let exe = std::env::current_exe().map_err(fail)?;
     let links = stand_in_links(&exe, llvm);
     let intact = |dir: &Path| {
-        (metal.is_none() || dir.join(super::linux_setup::metal::MANIFEST).is_file())
+        metal.is_none_or(|tools| tools.recorded_in(dir))
             && links.iter().all(|(name, target)| {
                 std::fs::read_link(dir.join(name)).is_ok_and(|t| t == *target)
             })

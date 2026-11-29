@@ -1,5 +1,4 @@
-//! The optional Apple Windows Metal installation. Publish the paths only after
-//! both Apple executables produce a library under the private Wine prefix.
+//! Select the shader compiler for Linux builds and install the optional Apple tools under Wine.
 mod launcher;
 
 use std::fs;
@@ -17,11 +16,10 @@ use crate::cli::{CliError, ErrorKind, apple_account};
 pub(crate) use launcher::run_tool;
 pub(crate) const TOOLS: [&str; 2] = ["metal", "metallib"];
 #[cfg(any(not(target_os = "linux"), target_arch = "x86_64"))]
-pub(crate) const MISSING: &str =
-    "This build needs the Metal shader tools. Run 'sweetpad setup metal', then retry your build.";
+pub(crate) const MISSING: &str = "This build needs the Metal shader tools. Run 'sweetpad setup metal' or set SWEETPAD_METAL_TOOLS to the bin directory of a sweetpad-metal release.";
 #[cfg(all(target_os = "linux", not(target_arch = "x86_64")))]
-pub(crate) const MISSING: &str = "This build needs the Metal shader tools. Use x86-64 Linux with 'sweetpad setup metal', or build on macOS.";
-pub(crate) const MANIFEST: &str = "installation.json";
+pub(crate) const MISSING: &str = "This build needs the Metal shader tools. Set SWEETPAD_METAL_TOOLS to the bin directory of a sweetpad-metal release for this Linux host.";
+const MANIFEST: &str = "installation.json";
 const BIN: &str = "metal/32023/bin";
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -33,24 +31,89 @@ pub(crate) struct Installation {
     pub(crate) version: String,
 }
 
-impl Installation {
+/// The shader tools pinned to a single Swift Build invocation.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(untagged)]
+pub(crate) enum Toolchain {
+    Wine(Installation),
+    Standalone { standalone_bin: PathBuf },
+}
+
+impl Toolchain {
+    pub(crate) fn selected() -> Result<Option<Self>, CliError> {
+        match std::env::var_os("SWEETPAD_METAL_TOOLS") {
+            Some(dir) => Self::standalone(Path::new(&dir)).map(Some),
+            None => Ok(installed().map(Self::Wine)),
+        }
+    }
+
+    fn standalone(dir: &Path) -> Result<Self, CliError> {
+        let invalid = |path: &Path| {
+            CliError::new(format!(
+                "SWEETPAD_METAL_TOOLS needs the bin directory of a sweetpad-metal release with executable metal and metallib tools. Couldn't use {}.",
+                path.display()
+            ))
+            .kind(ErrorKind::ToolMissing)
+        };
+        let bin = dir.canonicalize().map_err(|_| invalid(dir))?;
+        for name in TOOLS {
+            let tool = bin.join(name);
+            if !super::executable(&tool) {
+                return Err(invalid(&tool));
+            }
+        }
+        Ok(Self::Standalone {
+            standalone_bin: bin,
+        })
+    }
+
     fn read(dir: &Path) -> Option<Self> {
         let bytes = cache::read_file(&dir.join(MANIFEST), 16 * 1024).ok()?;
         let tools: Self = serde_json::from_slice(&bytes).ok()?;
-        (tools.package == apple_account::METAL_RELEASE
-            && super::executable(&tools.wine)
-            && TOOLS
-                .iter()
-                .all(|tool| tools.bin.join(format!("{tool}.exe")).is_file()))
-        .then_some(tools)
+        match &tools {
+            Self::Wine(wine) if !wine.available() => None,
+            Self::Standalone { standalone_bin } if !standalone_bin.is_absolute() => None,
+            _ => Some(tools),
+        }
     }
 
     pub(crate) fn bin(&self) -> &Path {
-        &self.bin
+        match self {
+            Self::Wine(wine) => &wine.bin,
+            Self::Standalone { standalone_bin } => standalone_bin,
+        }
+    }
+
+    pub(crate) fn recorded_in(&self, dir: &Path) -> bool {
+        Self::read(dir).is_some_and(|saved| {
+            std::mem::discriminant(&saved) == std::mem::discriminant(self)
+                && saved.bin() == self.bin()
+        })
     }
 
     pub(crate) fn save(&self, dir: &Path) -> std::io::Result<()> {
-        cache::write_file(&dir.join(MANIFEST), &serde_json::to_vec(self)?)
+        save_manifest(dir, self)
+    }
+}
+
+fn save_manifest(dir: &Path, tools: &impl Serialize) -> std::io::Result<()> {
+    cache::write_file(&dir.join(MANIFEST), &serde_json::to_vec(tools)?)
+}
+
+impl Installation {
+    fn read(dir: &Path) -> Option<Self> {
+        match Toolchain::read(dir)? {
+            Toolchain::Wine(wine) => Some(wine),
+            Toolchain::Standalone { .. } => None,
+        }
+    }
+
+    fn available(&self) -> bool {
+        self.package == apple_account::METAL_RELEASE
+            && super::executable(&self.wine)
+            && TOOLS
+                .iter()
+                .all(|tool| self.bin.join(format!("{tool}.exe")).is_file())
     }
 }
 
@@ -187,7 +250,7 @@ pub(crate) fn install(
     tools.version = probe(&tools, &stage).map_err(CliError::new)?;
     fs::rename(&payload, &generation).map_err(io_error)?;
     tools.bin = generation.join(BIN);
-    tools.save(&root).map_err(io_error)?;
+    save_manifest(&root, &tools).map_err(io_error)?;
     Ok((tools, false))
 }
 
@@ -231,4 +294,39 @@ fn probe(tools: &Installation, parent: &Path) -> Result<String, String> {
         .unwrap_or("Apple Metal")
         .trim()
         .into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn standalone_builds_pin_both_executable_tools_in_their_own_manifest() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        let root = crate::cli::testdir::TempDir::new("standalone-metal-selection");
+        let release = root.join("release bin");
+        fs::create_dir(&release).unwrap();
+        let alias = root.join("current");
+        symlink(&release, &alias).unwrap();
+        for name in TOOLS {
+            fs::write(release.join(name), b"tool").unwrap();
+        }
+        assert!(Toolchain::standalone(&alias).is_err());
+        fs::set_permissions(release.join("metal"), fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(
+            Toolchain::standalone(&alias)
+                .unwrap_err()
+                .to_string()
+                .contains("metallib")
+        );
+        fs::set_permissions(release.join("metallib"), fs::Permissions::from_mode(0o755)).unwrap();
+        let tools = Toolchain::standalone(&alias).unwrap();
+        tools.save(&root).unwrap();
+        assert!(tools.recorded_in(&root));
+        assert_eq!(
+            Toolchain::read(&root).unwrap().bin(),
+            release.canonicalize().unwrap()
+        );
+        assert!(Installation::read(&root).is_none());
+    }
 }

@@ -1,9 +1,9 @@
 //! Swift Build passes POSIX paths, including joined search options. Wine's
 //! private prefix maps drive Z to the Unix root.
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
+use std::process::{Command, ExitCode, ExitStatus};
 
-use super::{Installation, MISSING, installed};
+use super::{Installation, MISSING, Toolchain};
 
 pub(super) fn windows(path: &Path) -> String {
     format!("Z:{}", path.display())
@@ -129,14 +129,38 @@ fn execute(tool: &str, args: &[String]) -> Result<ExitCode, String> {
     // Build tasks can run with a filtered environment. Use the installation
     // recorded beside this launcher, even when setup later selects another.
     let launcher = std::env::args_os().next().map(PathBuf::from);
-    let tools = launcher
+    let saved = launcher
         .as_deref()
         .and_then(Path::parent)
         .filter(|dir| !dir.as_os_str().is_empty())
-        .and_then(Installation::read)
-        .or_else(|| super::super::on_path(tool).and_then(|p| Installation::read(p.parent()?)))
-        .or_else(installed)
-        .ok_or(MISSING)?;
+        .and_then(Toolchain::read)
+        .or_else(|| super::super::on_path(tool).and_then(|p| Toolchain::read(p.parent()?)));
+    let tools = match saved {
+        Some(tools) => tools,
+        None => Toolchain::selected()
+            .map_err(|error| error.to_string())?
+            .ok_or(MISSING)?,
+    };
+    let status = match tools {
+        Toolchain::Standalone { standalone_bin } => {
+            let executable = standalone_bin.join(tool);
+            Command::new(&executable)
+                .arg("--native-only")
+                .args(args)
+                .status()
+                .map_err(|e| format!("Couldn't start {}: {e}", executable.display()))?
+        }
+        Toolchain::Wine(tools) => execute_wine(&tools, tool, args)?,
+    };
+    Ok(ExitCode::from(
+        status
+            .code()
+            .and_then(|n| u8::try_from(n).ok())
+            .unwrap_or(1),
+    ))
+}
+
+fn execute_wine(tools: &Installation, tool: &str, args: &[String]) -> Result<ExitStatus, String> {
     let mut command = if tool == "metal"
         && args.iter().any(|v| {
             Path::new(v)
@@ -171,12 +195,7 @@ fn execute(tool: &str, args: &[String]) -> Result<ExitCode, String> {
         let deps = std::fs::read_to_string(path).map_err(failed)?;
         std::fs::write(path, unix_dependencies(&deps)).map_err(failed)?;
     }
-    Ok(ExitCode::from(
-        status
-            .code()
-            .and_then(|code| u8::try_from(code).ok())
-            .unwrap_or(1),
-    ))
+    Ok(status)
 }
 
 #[allow(clippy::print_stderr)] // Raw diagnostic for the process invoking the compiler.

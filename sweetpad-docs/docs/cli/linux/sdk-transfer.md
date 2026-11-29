@@ -29,6 +29,12 @@ To prepare just the host packages and Swift, run `sweetpad setup --no-sdk`. This
 
 ### Optional Metal shader tools
 
+On arm64 or x86-64 Linux, an extracted sweetpad-metal release can compile shaders with its native Clang frontend, AIR finalizer and library linker. Set `SWEETPAD_METAL_TOOLS` to the absolute path of its `bin` directory for the build. Swift Build pins both tools to that release and passes the project's target and Metal language version through. [sweetpad-metal 0.1.3 binaries and coverage](https://github.com/sweetpad-dev/sweetpad-metal/releases/tag/v0.1.3)
+
+```sh
+SWEETPAD_METAL_TOOLS=/opt/sweetpad-metal-0.1.3-linux-arm64/bin sweetpad build
+```
+
 Projects that compile `.metal` files can opt in to an experimental Wine integration on x86-64 Linux. Apple’s license for Metal Developer Tools for Windows 6.2, section 2A(i) of the installer’s `LICENSE.txt`, limits shader processing to Windows systems you own or control. Apple’s public developer agreement and the package documentation do not establish permission for automated downloads or execution on Linux. [Apple’s Metal tools](https://developer.apple.com/metal/tools/) · [Apple Developer Agreement](https://developer.apple.com/support/downloads/terms/apple-developer-agreement/Apple-Developer-Agreement-20250318-English.pdf)
 
 After SDK setup, run the following command with your [saved Apple session](#use-a-saved-apple-session).
