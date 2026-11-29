@@ -7,7 +7,7 @@ use clap::{Args, Subcommand};
 #[derive(Debug, Args)]
 pub struct SessionArgs {
     /// Private Sweetpad session JSON. CI can mount this file read-only.
-    #[arg(long, env = "SWEETPAD_APPLE_SESSION_FILE")]
+    #[arg(long, env = "SWEETPAD_APPLE_SESSION_FILE", global = true)]
     pub session_file: Option<PathBuf>,
 }
 

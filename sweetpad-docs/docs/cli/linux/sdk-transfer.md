@@ -34,10 +34,10 @@ Projects that compile `.metal` files can opt in to an experimental Wine integrat
 After SDK setup, run the following command with your [saved Apple session](#use-a-saved-apple-session).
 
 ```bash
-sweetpad setup --metal
+sweetpad setup metal
 ```
 
-Setup checks for Wine and uses 7-Zip to unpack Apple’s installer. To install missing packages with APT or pacman, add `--install-system-packages`. Setup caches the download privately, then compiles and links a test shader before saving the tool paths. Retry your original `sweetpad build` command from any shell using the same home and cache.
+Setup checks for Wine and uses 7-Zip to unpack Apple’s installer. To install missing packages with APT or pacman, run `sweetpad setup metal --install-system-packages`. Setup caches the download privately, then compiles and links a test shader before saving the tool paths. Retry your original `sweetpad build` command from any shell using the same home and cache.
 
 Apple pairs the 6.2 Windows tools with Xcode 26.2. SweetPad passes the project’s deployment target and Metal language version to the compiler. With a macOS 27.0 target, compiler `32023.850` accepts Metal 3.0 and 4.0 and rejects 4.1. For that target and Metal 3.0, the Windows compiler records AIR 2.8 in the library’s export table. Xcode 27.2 records AIR 2.9.
 

@@ -5,7 +5,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use clap::Args;
+use clap::{Args, Subcommand};
 use serde_json::{Value, json};
 
 use super::sdk::{ImportArgs, Report, default_sdk, home};
@@ -13,49 +13,83 @@ use crate::cli::linux_setup::{self, host, metal, swift};
 use crate::cli::{CliError, CommandResult, Context, ErrorKind, Rendered};
 
 #[derive(Debug, Args)]
-#[allow(clippy::struct_excessive_bools)] // independent setup options
+#[command(subcommand_negates_reqs = true)]
+pub struct SetupArgs {
+    #[command(subcommand)]
+    action: Option<Action>,
+    #[command(flatten)]
+    toolchain: Option<ToolchainArgs>,
+    #[command(flatten)]
+    session: super::auth::SessionArgs,
+    /// Install missing host packages with APT or pacman (uses sudo unless root).
+    #[arg(long, global = true, conflicts_with = "skip_system_packages")]
+    install_system_packages: bool,
+    /// Skip host package installation. Toolchain setup continues past its package check.
+    #[arg(long, global = true)]
+    skip_system_packages: bool,
+}
+
+#[derive(Debug, Subcommand)]
+enum Action {
+    /// Set up Apple's Metal shader tools through Wine on x86-64 Linux (experimental).
+    ///
+    /// Apple's 6.2 license specifies Windows systems for shader processing.
+    #[command(long_flag_alias = "metal")]
+    Metal,
+}
+
+#[derive(Debug, Args)]
 #[command(group(
     clap::ArgGroup::new("source")
         .required(true)
-        .args(["sdk_archive", "xcode", "no_sdk", "metal"]),
+        .args(["sdk_archive", "xcode", "no_sdk"]),
 ))]
-pub struct SetupArgs {
+struct ToolchainArgs {
     /// Sweetpad SDK export with its checksum, or a private Xcode .xip/.aea archive.
     #[arg(long = "sdk")]
-    pub sdk_archive: Option<PathBuf>,
+    sdk_archive: Option<PathBuf>,
     /// Download this Xcode release from Apple, then import its SDKs.
     #[arg(long)]
-    pub xcode: Option<String>,
+    xcode: Option<String>,
     /// Set up the host packages and Swift only, without a Darwin SDK.
     #[arg(long)]
-    pub no_sdk: bool,
-    /// Set up Apple's Metal shader tools through Wine on x86-64 Linux (experimental).
-    /// Apple's 6.2 license specifies Windows systems for shader processing.
-    #[arg(long, conflicts_with_all = ["aea_key_file", "aea_public_key_file", "sdk_path", "replace_sdk", "env_file"])]
-    pub metal: bool,
-    #[command(flatten)]
-    pub session: super::auth::SessionArgs,
-    /// Install missing host packages with APT or pacman (uses sudo unless root).
-    #[arg(long, conflicts_with = "skip_system_packages")]
-    pub install_system_packages: bool,
-    /// Continue setup even if some host packages are missing.
-    #[arg(long)]
-    pub skip_system_packages: bool,
+    no_sdk: bool,
     /// AEA symmetric key or Apple FCS private key file, for offline decryption.
     #[arg(long)]
-    pub aea_key_file: Option<PathBuf>,
+    aea_key_file: Option<PathBuf>,
     /// AEA signing public key file, if the archive does not embed it.
     #[arg(long)]
-    pub aea_public_key_file: Option<PathBuf>,
+    aea_public_key_file: Option<PathBuf>,
     /// Destination for the extracted SDK.
     #[arg(long)]
-    pub sdk_path: Option<PathBuf>,
+    sdk_path: Option<PathBuf>,
     /// Replace a different SDK after successful import.
     #[arg(long)]
-    pub replace_sdk: bool,
+    replace_sdk: bool,
     /// Shell environment file for running Swift by hand (default: ~/.config/sweetpad/linux-env.sh).
     #[arg(long)]
-    pub env_file: Option<PathBuf>,
+    env_file: Option<PathBuf>,
+}
+
+impl SetupArgs {
+    fn toolchain_options(&self) -> Result<Option<&ToolchainArgs>, CliError> {
+        // Clap validates each argument scope before propagating global options.
+        // Check for conflicting flags given on opposite sides of `metal`.
+        if self.install_system_packages && self.skip_system_packages {
+            return Err(CliError::new(
+                "--install-system-packages conflicts with --skip-system-packages",
+            )
+            .kind(ErrorKind::Usage));
+        }
+        match (&self.action, self.toolchain.as_ref()) {
+            (None, Some(options)) => Ok(Some(options)),
+            (Some(Action::Metal), None) => Ok(None),
+            _ => Err(CliError::new(
+                "Run 'sweetpad setup metal' separately from SDK setup options.",
+            )
+            .kind(ErrorKind::Usage)),
+        }
+    }
 }
 
 /// One setup step's outcome: what it found or did.
@@ -118,6 +152,7 @@ impl Steps<'_> {
 
 #[allow(clippy::too_many_lines)] // the steps, in order
 pub fn run(ctx: &mut Context, args: &SetupArgs) -> CommandResult {
+    let toolchain = args.toolchain_options()?;
     if !cfg!(target_os = "linux") || !cfg!(any(target_arch = "aarch64", target_arch = "x86_64")) {
         return Err(
             CliError::new("sweetpad setup runs on ARM64 or x86_64 Linux").kind(ErrorKind::Usage),
@@ -126,15 +161,15 @@ pub fn run(ctx: &mut Context, args: &SetupArgs) -> CommandResult {
     let pins = super::sdk::toolchain();
     let host =
         host::current(&pins.host_packages).map_err(|e| CliError::new(e).kind(ErrorKind::Usage))?;
-    if args.metal {
+    let Some(toolchain) = toolchain else {
         return setup_metal(ctx, args, &host);
-    }
+    };
     for warning in &host.warnings {
         ctx.out.warn(warning);
     }
     // The Xcode download and the archive check fail before anything is
     // installed.
-    let downloaded = args
+    let downloaded = toolchain
         .xcode
         .as_ref()
         .map(|version| {
@@ -150,7 +185,7 @@ pub fn run(ctx: &mut Context, args: &SetupArgs) -> CommandResult {
             )
         })
         .transpose()?;
-    let archive = args
+    let archive = toolchain
         .sdk_archive
         .as_deref()
         .or_else(|| {
@@ -168,7 +203,7 @@ pub fn run(ctx: &mut Context, args: &SetupArgs) -> CommandResult {
     if let Some(archive) = &archive {
         crate::cli::sdk_import::check(archive, &pins.sdk_toolchain()).map_err(CliError::new)?;
     }
-    let destination = std::path::absolute(args.sdk_path.clone().unwrap_or_else(default_sdk))
+    let destination = std::path::absolute(toolchain.sdk_path.clone().unwrap_or_else(default_sdk))
         .map_err(|e| CliError::new(format!("resolve SDK destination: {e}")))?;
     let interactive = ctx.out.is_interactive();
     let mut steps = Steps {
@@ -239,9 +274,9 @@ pub fn run(ctx: &mut Context, args: &SetupArgs) -> CommandResult {
                     appintents_phrases: None,
                     build_machine_os_build: None,
                     install_path: Some(destination.clone()),
-                    replace: args.replace_sdk,
-                    aea_key_file: args.aea_key_file.clone(),
-                    aea_public_key_file: args.aea_public_key_file.clone(),
+                    replace: toolchain.replace_sdk,
+                    aea_key_file: toolchain.aea_key_file.clone(),
+                    aea_public_key_file: toolchain.aea_public_key_file.clone(),
                 },
                 note,
             )
@@ -258,7 +293,8 @@ pub fn run(ctx: &mut Context, args: &SetupArgs) -> CommandResult {
     }
 
     let env_file = std::path::absolute(
-        args.env_file
+        toolchain
+            .env_file
             .clone()
             .unwrap_or_else(|| home().join(".config/sweetpad/linux-env.sh")),
     )
@@ -419,37 +455,80 @@ mod tests {
     use super::*;
     use crate::cli::testdir::TempDir;
 
-    #[test]
-    fn metal_is_a_standalone_setup_source() {
-        use crate::cli::Cli;
+    fn parse_setup(args: &[&str]) -> Result<SetupArgs, String> {
+        use crate::cli::{Cli, Resource};
         use clap::Parser;
-        assert!(
-            Cli::try_parse_from([
-                "sweetpad",
-                "setup",
-                "--metal",
-                "--install-system-packages",
-                "--session-file",
-                "/private/session"
-            ])
-            .is_ok()
-        );
-        for conflicting in [
-            vec!["--sdk", "archive"],
-            vec!["--xcode", "27.2"],
-            vec!["--no-sdk"],
-            vec!["--replace-sdk"],
-        ] {
-            assert!(
-                Cli::try_parse_from(
-                    ["sweetpad", "setup", "--metal"]
-                        .into_iter()
-                        .chain(conflicting)
-                )
-                .is_err()
-            );
+
+        let cli = Cli::try_parse_from(
+            ["sweetpad", "setup"]
+                .into_iter()
+                .chain(args.iter().copied()),
+        )
+        .map_err(|e| e.to_string())?;
+        let Some(Resource::Setup(options)) = cli.resource else {
+            panic!("expected setup")
+        };
+        options.toolchain_options().map_err(|e| e.to_string())?;
+        Ok(options)
+    }
+
+    #[test]
+    fn metal_subcommand_and_legacy_flag_share_setup_options() {
+        for name in ["metal", "--metal"] {
+            for args in [
+                [
+                    name,
+                    "--install-system-packages",
+                    "--session-file",
+                    "/private/session",
+                    "--json",
+                ],
+                [
+                    "--json",
+                    "--session-file",
+                    "/private/session",
+                    "--install-system-packages",
+                    name,
+                ],
+            ] {
+                let options = parse_setup(&args).unwrap();
+                assert!(matches!(options.action, Some(Action::Metal)));
+                assert!(options.install_system_packages);
+                assert_eq!(
+                    options.session.session_file.as_deref(),
+                    Some(Path::new("/private/session"))
+                );
+            }
         }
-        assert!(Cli::try_parse_from(["sweetpad", "setup"]).is_err());
+    }
+
+    #[test]
+    fn metal_setup_rejects_sdk_options_and_conflicting_package_flags() {
+        for sdk_option in [
+            &["--sdk", "archive"][..],
+            &["--xcode", "27.2"],
+            &["--no-sdk"],
+            &["--replace-sdk"],
+        ] {
+            assert!(parse_setup(&[&["metal"], sdk_option].concat()).is_err());
+            assert!(parse_setup(&[sdk_option, &["metal"]].concat()).is_err());
+        }
+        assert!(
+            parse_setup(&[
+                "--skip-system-packages",
+                "metal",
+                "--install-system-packages"
+            ])
+            .is_err()
+        );
+        assert!(parse_setup(&[]).is_err());
+        assert!(
+            parse_setup(&["--no-sdk"])
+                .unwrap()
+                .toolchain
+                .unwrap()
+                .no_sdk
+        );
     }
 
     #[test]

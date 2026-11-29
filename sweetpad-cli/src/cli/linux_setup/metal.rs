@@ -18,9 +18,9 @@ pub(crate) use launcher::run_tool;
 pub(crate) const TOOLS: [&str; 2] = ["metal", "metallib"];
 #[cfg(any(not(target_os = "linux"), target_arch = "x86_64"))]
 pub(crate) const MISSING: &str =
-    "This build needs the Metal shader tools. Run 'sweetpad setup --metal', then retry your build.";
+    "This build needs the Metal shader tools. Run 'sweetpad setup metal', then retry your build.";
 #[cfg(all(target_os = "linux", not(target_arch = "x86_64")))]
-pub(crate) const MISSING: &str = "This build needs the Metal shader tools. Use x86-64 Linux with 'sweetpad setup --metal', or build on macOS.";
+pub(crate) const MISSING: &str = "This build needs the Metal shader tools. Use x86-64 Linux with 'sweetpad setup metal', or build on macOS.";
 pub(crate) const MANIFEST: &str = "installation.json";
 const BIN: &str = "metal/32023/bin";
 
@@ -87,7 +87,7 @@ fn require_program(
         }
     }
     let alternative = if host.manager.is_some() {
-        ", or run 'sweetpad setup --metal --install-system-packages'"
+        ", or run 'sweetpad setup metal --install-system-packages'"
     } else {
         ""
     };

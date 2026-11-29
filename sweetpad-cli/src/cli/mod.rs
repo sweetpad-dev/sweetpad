@@ -813,7 +813,7 @@ pub enum Resource {
         #[command(subcommand)]
         action: commands::sdk::Action,
     },
-    /// Install the pinned Linux toolchain and import private SDK files.
+    /// Set up the Linux toolchain, Apple SDKs, and optional Metal shader tools.
     Setup(commands::setup::SetupArgs),
     /// Diagnose the local Apple build toolchain.
     Doctor(commands::doctor::DoctorArgs),
