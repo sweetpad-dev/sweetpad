@@ -69,8 +69,11 @@ jobs:
           '
       - name: Test project plugins with the pinned Linux toolchain
         run: |
-          docker run --rm --platform linux/${{ matrix.docker_arch }} -v "$PWD:/src:ro" "swift:${{ steps.swift.outputs.version }}-bookworm" \
+          docker run --rm --platform linux/${{ matrix.docker_arch }} -v "$PWD:/src:ro" "swift:${{ steps.swift.outputs.version }}-bookworm" bash -euc '
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -yqq --no-install-recommends python3
             python3 /src/sweetpad-cli/plugin-host/Tests/check.py /src/swift-helpers/libexec/sweetpad/sweetpad-plugin-host
+          '
       - name: Check the helpers start with no Swift installed
         run: |
           docker run --rm --platform linux/${{ matrix.docker_arch }} -v "$PWD/swift-helpers:/helpers:ro" debian:12 bash -euc '
