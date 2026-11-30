@@ -67,6 +67,8 @@ def check(archive, out):
 
     alive = run("swbuild-is-alive", [libexec / "swbuild", "isAlive"])
     assert "yes" in alive.stdout, alive.stdout
+    swift_version = json.loads((libexec / "sweetpad-swift-build.json").read_text())["swift"]
+    assert run("plugin-host", [libexec / "sweetpad-plugin-host", "--version"]).stdout.strip() == swift_version
     capability = plugin_capability(libexec / "sweetpad-macros", env)
     assert capability["protocolVersion"] >= 7, capability
     # LLVM's multicall binary runs as the tool its argv[0] names.
@@ -83,7 +85,7 @@ def check(archive, out):
         host = dict(line.rstrip("\n").split("=", 1) for line in source if "=" in line)
     report = {"passed": True, "host": host.get("PRETTY_NAME", "").strip('"'), "machine": os.uname().machine,
               "swiftInstalled": False, "pluginProtocolVersion": capability["protocolVersion"],
-              "checks": ["helper linkage", "swbuild starts its service", "macro plugin handshake",
+              "checks": ["helper linkage", "swbuild starts its service", "pinned SwiftPM plugin host", "macro plugin handshake",
                          "LLD and dsymutil start", "doctor finds packaged helpers"]}
     (out / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))

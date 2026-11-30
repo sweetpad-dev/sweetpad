@@ -2267,6 +2267,7 @@ name = "sweetpad-lib"
 version = "0.1.31"
 dependencies = [
  "libc",
+ "serde",
  "serde_json",
  "unicode-normalization",
 ]

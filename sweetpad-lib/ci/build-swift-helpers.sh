@@ -9,6 +9,8 @@
 #   sweetpad-macros
 #              the plugin for Apple's macros that Linux has no working build
 #              of (SwiftData's, #Predicate, #Preview), from sweetpad-cli/macros
+#   sweetpad-plugin-host
+#              the libSwiftPM host for Xcode target build-tool plugins
 #
 # The Swift runtime and Foundation libraries they load are copied from the
 # pinned toolchain beside them, and their only RUNPATH is $ORIGIN, so they
@@ -78,6 +80,16 @@ section "sweetpad-macros"
 swift build --jobs "$JOBS" -c release "${FLAGS[@]}" --package-path "$REPO/sweetpad-cli/macros" \
   --scratch-path "$CACHE/sweetpad-macros" --product sweetpad-macros
 
+section "sweetpad-plugin-host"
+PLUGIN_HOST="$CACHE/sweetpad-plugin-host"
+swift build --jobs "$JOBS" -c release "${FLAGS[@]}" --package-path "$REPO/sweetpad-cli/plugin-host" \
+  --scratch-path "$PLUGIN_HOST" --force-resolved-versions --product sweetpad-plugin-host
+# --version comes from the linked libSwiftPM, independent of the swift on PATH.
+[[ "$(LD_LIBRARY_PATH="$RUNTIME" "$PLUGIN_HOST/release/sweetpad-plugin-host" --version)" == "$SWIFT_VERSION" ]] || {
+  echo "error: sweetpad-plugin-host must link SwiftPM from Swift $SWIFT_VERSION" >&2
+  exit 1
+}
+
 section "Staging into $OUT"
 LIBEXEC="$OUT/libexec/sweetpad"
 LICENSES="$OUT/licenses/swift-build"
@@ -87,14 +99,14 @@ KEEP="$(mktemp -d)"
 for kept in llvm sweetpad-llvm.json; do
   [ ! -e "$LIBEXEC/$kept" ] || mv "$LIBEXEC/$kept" "$KEEP/"
 done
-rm -rf "$LIBEXEC" "$LICENSES" "$OUT/licenses/sweetpad-macros" "$OUT/licenses/swift" "$OUT/licenses/ncurses"
+rm -rf "$LIBEXEC" "$LICENSES" "$OUT/licenses/sweetpad-macros" "$OUT/licenses/sweetpad-plugin-host" "$OUT/licenses/swift" "$OUT/licenses/ncurses"
 mkdir -p "$LIBEXEC" "$LICENSES/patches"
 for kept in "$KEEP"/*; do
   [ ! -e "$kept" ] || mv "$kept" "$LIBEXEC/"
 done
 rmdir "$KEEP"
 install -m 755 "$SWB/.build/release/swbuild" "$SWB/.build/release/SWBBuildServiceBundle" \
-  "$CACHE/sweetpad-macros/release/sweetpad-macros" "$LIBEXEC/"
+  "$CACHE/sweetpad-macros/release/sweetpad-macros" "$PLUGIN_HOST/release/sweetpad-plugin-host" "$LIBEXEC/"
 for bundle in "$SWB"/.build/release/SwiftBuild_*.resources "$SWB"/.build/release/SwiftBuild_*.bundle; do
   [ ! -d "$bundle" ] || cp -R "$bundle" "$LIBEXEC/"
 done
@@ -103,7 +115,8 @@ done
 # and no separate libtinfo.so.6.
 needed() { readelf -d "$1" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p'; }
 host_library() { ldconfig -p | awk -v name="$1" '$1 == name { print $NF; exit }'; }
-queue=("$LIBEXEC/swbuild" "$LIBEXEC/SWBBuildServiceBundle" "$LIBEXEC/sweetpad-macros")
+helpers=("$LIBEXEC/swbuild" "$LIBEXEC/SWBBuildServiceBundle" "$LIBEXEC/sweetpad-macros" "$LIBEXEC/sweetpad-plugin-host")
+queue=("${helpers[@]}")
 while [ ${#queue[@]} -gt 0 ]; do
   for library in $(needed "${queue[0]}"); do
     source=
@@ -119,18 +132,24 @@ while [ ${#queue[@]} -gt 0 ]; do
   done
   queue=("${queue[@]:1}")
 done
-strip "$LIBEXEC/swbuild" "$LIBEXEC/SWBBuildServiceBundle" "$LIBEXEC/sweetpad-macros" "$LIBEXEC"/*.so*
+strip "${helpers[@]}" "$LIBEXEC"/*.so*
 # A library copied from the host has the host's RUNPATH, usually none.
 for library in "$LIBEXEC"/libncurses.so.6 "$LIBEXEC"/libtinfo.so.6; do
   [ ! -f "$library" ] || patchelf --set-rpath '$ORIGIN' "$library"
 done
 printf '{"swiftBuild":"%s","patches":"%s","swift":"%s"}\n' "$SWIFT_BUILD_VERSION" "$DIGEST" "$SWIFT_VERSION" > "$LIBEXEC/sweetpad-swift-build.json"
 cp "$SWB/LICENSE.txt" "$LICENSES/LICENSE.txt"
-for checkout in "$SWB"/.build/checkouts/*; do
-  for file in "$checkout"/LICENSE* "$checkout"/NOTICE*; do
-    [ ! -f "$file" ] || { mkdir -p "$LICENSES/dependencies/$(basename "$checkout")"; cp "$file" "$LICENSES/dependencies/$(basename "$checkout")/"; }
+dependency_licenses() {
+  local checkout file dest
+  for checkout in "$1"/*; do
+    dest="$2/$(basename "$checkout")"
+    for file in "$checkout"/LICENSE* "$checkout"/NOTICE*; do
+      [ ! -f "$file" ] || { mkdir -p "$dest"; cp "$file" "$dest/"; }
+    done
   done
-done
+}
+dependency_licenses "$SWB/.build/checkouts" "$LICENSES/dependencies"
+dependency_licenses "$PLUGIN_HOST/checkouts" "$OUT/licenses/sweetpad-plugin-host"
 for file in "$CACHE"/sweetpad-macros/checkouts/swift-syntax/LICENSE*; do
   [ ! -f "$file" ] || { mkdir -p "$OUT/licenses/sweetpad-macros/swift-syntax"; cp "$file" "$OUT/licenses/sweetpad-macros/swift-syntax/"; }
 done

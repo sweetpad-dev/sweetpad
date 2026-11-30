@@ -51,12 +51,12 @@ def validate_static(path):
                     raise ValueError("release CLI must be static: DT_NEEDED is present")
 
 
-HELPERS = ("swbuild", "SWBBuildServiceBundle", "sweetpad-macros")
+HELPERS = ("swbuild", "SWBBuildServiceBundle", "sweetpad-macros", "sweetpad-plugin-host")
 # What the helpers may load from the host. Everything else comes from
 # libexec/sweetpad, through a RUNPATH of $ORIGIN alone.
 SYSTEM_LIBRARIES = {"libc.so.6", "libm.so.6", "libdl.so.2", "libpthread.so.0", "librt.so.1", "libutil.so.1",
                     "ld-linux-aarch64.so.1", "ld-linux-x86-64.so.2", "libstdc++.so.6", "libgcc_s.so.1",
-                    "libsqlite3.so.0"}
+                    "libsqlite3.so.0", "libcurl.so.4"}
 
 
 # Debian 12, the oldest host the package supports: glibc 2.36 and GCC 12's
@@ -259,7 +259,7 @@ def debian_depends(repo=REPO):
     packages `sweetpad setup` would install, so that apt installs them and
     setup finds them ready."""
     hosts = json.loads((repo / "sweetpad-lib/ci/linux-toolchain.json").read_text())["hostPackages"]
-    depends = ["ca-certificates", "libc6 (>= 2.36)", "libgcc-s1", "libstdc++6", "libsqlite3-0"]
+    depends = ["ca-certificates", "libc6 (>= 2.36)", "libgcc-s1", "libstdc++6", "libsqlite3-0", "libcurl4 | libcurl4t64"]
     depends += [name for name in hosts["apt"] if name not in depends]
     return depends
 

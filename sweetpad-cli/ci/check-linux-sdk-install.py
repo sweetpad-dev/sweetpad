@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the iOS sample and watchOS test fixture with the packaged CLI and a fresh home.
+"""Build the iOS app, project plugin and watchOS test fixtures with the packaged CLI and a fresh home.
 
 Bubblewrap exposes no developer home, source checkout, signing files, or app
 build cache. The private SDK and the public compiler are prerequisites; Swift
@@ -24,6 +24,8 @@ def check(args):
     work.mkdir()
     fixture = Path(__file__).resolve().parent.parent / "fixtures/watch-link"
     shutil.copytree(fixture, work / "WatchLink", ignore=shutil.ignore_patterns(".build", "xcuserdata"))
+    generator = Path(__file__).resolve().parents[2] / "sweetpad-lib/ci/fixture-build-tool-plugin"
+    shutil.copytree(generator, work / "PluginApp", ignore=shutil.ignore_patterns(".build", "xcuserdata"))
     with tarfile.open(args.archive) as source:
         source.extractall(unpacked, filter="data")
     manifest = json.loads((unpacked / "manifest.json").read_text())
@@ -66,12 +68,15 @@ sweetpad build --project /work/Example/LinuxApp.xcodeproj --scheme LinuxApp \
 sweetpad test build --project /work/WatchLink/WatchLink.xcodeproj --scheme WatchProbe \
   --destination 'generic/platform=watchOS Simulator,arch=arm64' --json --non-interactive -- \
   -derivedDataPath /work/WatchDerivedData CODE_SIGNING_ALLOWED=NO OTHER_LDFLAGS=-lz > /work/watch-build.json
+sweetpad build --project /work/PluginApp/PluginApp.xcodeproj --scheme PluginApp \
+  --destination 'generic/platform=iOS Simulator,arch=arm64' --json --non-interactive -- \
+  -derivedDataPath /work/PluginDerivedData CODE_SIGNING_ALLOWED=NO > /work/plugin-build.json
 '''
     result = subprocess.run([*command, "/bin/bash", "-c", script], capture_output=True, text=True, timeout=600)
     (out / "sandbox.stdout").write_text(result.stdout)
     (out / "sandbox.stderr").write_text(result.stderr)
     if result.returncode:
-        for name in ("build.json", "watch-build.json"):
+        for name in ("build.json", "watch-build.json", "plugin-build.json"):
             envelope = work / name
             if envelope.exists():
                 print(envelope.read_text())
@@ -79,6 +84,11 @@ sweetpad test build --project /work/WatchLink/WatchLink.xcodeproj --scheme Watch
         result.check_returncode()
     build = json.loads((work / "build.json").read_text())
     assert build["ok"] and build["data"]["built"]
+    generated = json.loads((work / "plugin-build.json").read_text())
+    assert generated["ok"] and generated["data"]["built"], generated
+    app = work / Path(generated["data"]["productPath"]).relative_to("/work")
+    assert (app / "PluginInputs.txt").read_text() == "App.swift"
+    assert any((work / "PluginDerivedData").rglob("Objects-normal/arm64/Generated.o"))
     product = work / Path(build["data"]["productPath"]).relative_to("/work")
     executable = product / "LinuxApp"
     assert executable.is_file()
@@ -103,12 +113,13 @@ sweetpad test build --project /work/WatchLink/WatchLink.xcodeproj --scheme Watch
               "developerHomeVisible": False, "networkAvailable": False, "appBuildCacheReused": False,
               "toolchainsReadOnly": True, "sdkReadOnly": True, "signingMaterialAvailable": False,
               "installedBinarySha256": manifest["files"]["sweetpad"], "packagedSwiftHelpers": True,
-              "watchSimulatorBinaries": watch_binaries, "product": str(product), "executableDescription": description,
+              "watchSimulatorBinaries": watch_binaries, "projectPluginProduct": str(app),
+              "product": str(product), "executableDescription": description,
               "scope": "Fresh app build from the installed release artifact; compiler and SDK installation are explicit prerequisites."}
     (out / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
     if not args.keep_build_cache:
-        for build_dir in ["DerivedData", "WatchDerivedData"]:
+        for build_dir in ["DerivedData", "WatchDerivedData", "PluginDerivedData"]:
             for relative in ["Build/Intermediates.noindex", "ModuleCache.noindex", "SDKStatCaches.noindex", "Index.noindex"]:
                 shutil.rmtree(work / build_dir / relative, ignore_errors=True)
 

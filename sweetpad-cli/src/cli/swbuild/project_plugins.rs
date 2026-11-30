@@ -225,6 +225,7 @@ mod tests {
             resources: resources.map(|p| project.join(p)).to_vec(),
             directory: project,
             development_region: "en".into(),
+            kind: "library",
             plugins: vec![],
         };
         // The proxy already contains the placeholder from a build with no sources.
