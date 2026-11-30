@@ -100,6 +100,13 @@ fn main() -> ExitCode {
     {
         return code;
     }
+    #[cfg(all(target_os = "linux", feature = "embedded-swiftpm"))]
+    if let [internal, swiftpm, operation] = args.as_slice()
+        && internal == "internal"
+        && swiftpm == "swiftpm"
+    {
+        return sweetpad_cli::swiftpm::run(operation);
+    }
     match args.first().map(String::as_str) {
         Some("vscode") => ExitCode::from(sweetpad_cli::vscode_cli::run(&args[1..])),
         _ => sweetpad_cli::cli::run(&args),

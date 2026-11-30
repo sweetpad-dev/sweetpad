@@ -36,7 +36,7 @@ def check(host, root):
                    targets=[target])
 
     def plan():
-        return subprocess.run([host], input=json.dumps(request, default=str), capture_output=True, text=True, timeout=120)
+        return subprocess.run(host, input=json.dumps(request, default=str), capture_output=True, text=True, timeout=120)
 
     result = plan()
     assert result.returncode == 0, result.stderr
@@ -61,4 +61,4 @@ def check(host, root):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as temporary:
-        check(Path(sys.argv[1]).resolve(), Path(temporary))
+        check([str(Path(sys.argv[1]).resolve()), *sys.argv[2:]], Path(temporary))

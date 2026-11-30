@@ -71,9 +71,7 @@ pub(super) fn prepare(
         "configuration": configuration, "platform": platform.os, "toolchainBin": swift.bin,
         "targets": requests,
     });
-    let helper = sweetpad_lib::xcode::linux_helper("sweetpad-plugin-host", "SWEETPAD_PLUGIN_HOST")
-        .ok_or_else(|| CliError::new("missing sweetpad-plugin-host in libexec/sweetpad; install the matching Linux helpers"))?;
-    let mut command = Command::new(helper);
+    let mut command = plugin_command()?;
     codesign::hide_from_package_plugins(&mut command);
     command.env("GIT_TERMINAL_PROMPT", "0");
     if let Some(sysroot) = &invocation.package_sysroot {
@@ -86,7 +84,7 @@ pub(super) fn prepare(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|e| process::spawn_error("sweetpad-plugin-host", &e))?;
+        .map_err(|e| process::spawn_error(&command.get_program().to_string_lossy(), &e))?;
     let sent = serde_json::to_writer(child.stdin.take().expect("piped stdin"), &request);
     let result = child
         .wait_with_output()
@@ -103,8 +101,12 @@ pub(super) fn prepare(
     if !diagnostics.trim().is_empty() {
         out.note(diagnostics.trim_end());
     }
-    let mut plans: BTreeMap<String, PluginPlan> = serde_json::from_slice(&result.stdout)
-        .map_err(|e| CliError::new(format!("invalid response from sweetpad-plugin-host: {e}")))?;
+    let mut plans: BTreeMap<String, PluginPlan> =
+        serde_json::from_slice(&result.stdout).map_err(|e| {
+            CliError::new(format!(
+                "invalid response from the project plugin planner: {e}"
+            ))
+        })?;
     for target in &targets {
         let plan = plans
             .remove(&target.guid)
@@ -112,4 +114,20 @@ pub(super) fn prepare(
         project_plugins::attach_plan(pif, target, plan).map_err(CliError::new)?;
     }
     Ok(())
+}
+
+#[cfg(feature = "embedded-swiftpm")]
+fn plugin_command() -> Result<Command, CliError> {
+    let executable = std::env::current_exe()
+        .map_err(|error| CliError::new(format!("finding SweetPad for plugin planning: {error}")))?;
+    let mut command = Command::new(executable);
+    command.args(["internal", "swiftpm", "plan"]);
+    Ok(command)
+}
+
+#[cfg(not(feature = "embedded-swiftpm"))]
+fn plugin_command() -> Result<Command, CliError> {
+    let helper = sweetpad_lib::xcode::linux_helper("sweetpad-plugin-host", "SWEETPAD_PLUGIN_HOST")
+        .ok_or_else(|| CliError::new("missing sweetpad-plugin-host in libexec/sweetpad; install the matching Linux helpers"))?;
+    Ok(Command::new(helper))
 }

@@ -13,6 +13,9 @@ description = "The `sweetpad` command-line interface over sweetpad-core."
 name = "sweetpad"
 path = "src/bin/sweetpad.rs"
 
+[features]
+embedded-swiftpm = []
+
 [dependencies]
 sweetpad-lib.workspace = true
 sweetpad-core.workspace = true

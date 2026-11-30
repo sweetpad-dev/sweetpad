@@ -189,19 +189,12 @@ struct TargetPlan: Encodable {
     var resources: [AbsolutePath] = []
 }
 
-@main struct PluginHost {
-    static func main() async {
-        if CommandLine.arguments.dropFirst() == ["--version"] {
-            print(SwiftVersion.current.displayString)
-            return
-        }
-        do {
-            let request = try JSONDecoder().decode(Request.self, from: FileHandle.standardInput.readDataToEndOfFile())
-            let plan = try await request.plan()
-            FileHandle.standardOutput.write(try JSONEncoder().encode(plan))
-        } catch {
-            log("sweetpad-plugin-host: \(error)")
-            exit(1)
-        }
+public enum PluginPlanner {
+    public static var version: String { SwiftVersion.current.displayString }
+
+    public static func plan(_ input: Data) async throws -> Data {
+        let request = try JSONDecoder().decode(Request.self, from: input)
+        let plan = try await request.plan()
+        return try JSONEncoder().encode(plan)
     }
 }

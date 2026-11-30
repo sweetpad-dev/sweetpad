@@ -6,4 +6,6 @@
 //! SweetPad extension.
 
 pub mod cli;
+#[cfg(all(target_os = "linux", feature = "embedded-swiftpm"))]
+pub mod swiftpm;
 pub mod vscode_cli;

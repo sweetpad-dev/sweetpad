@@ -1,6 +1,16 @@
 use std::{env, fmt::Write as _, fs, path::Path, process::Command};
 
 fn main() {
+    if env::var_os("CARGO_FEATURE_EMBEDDED_SWIFTPM").is_some()
+        && env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux")
+    {
+        println!("cargo:rerun-if-env-changed=SWEETPAD_SWIFTPM_LIBRARY_DIR");
+        println!("cargo:rerun-if-changed=plugin-host/link-musl.sh");
+        let directory = env::var("SWEETPAD_SWIFTPM_LIBRARY_DIR")
+            .expect("set SWEETPAD_SWIFTPM_LIBRARY_DIR to the SwiftPM static product directory");
+        println!("cargo:rerun-if-changed={directory}/libSweetPadSwiftPM.a");
+        println!("cargo:rustc-link-search=native={directory}");
+    }
     embed_injection_client();
     embed_setup_resources();
     emit_lib_dir();
