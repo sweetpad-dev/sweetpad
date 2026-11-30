@@ -1,0 +1,57 @@
+name: Embedded SwiftPM prototype
+on:
+  push:
+    branches: [experiment/embedded-swiftpm-musl]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: embedded-swiftpm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.arch }} static CLI and plugin execution
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: x86_64, runner: ubuntu-24.04}
+          - {arch: aarch64, runner: ubuntu-24.04-arm}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned Rust musl target
+        run: rustup target add "$(uname -m)-unknown-linux-musl"
+      - name: Build and test with the pinned Swift toolchain
+        run: |
+          pins=sweetpad-lib/ci/linux-toolchain.json
+          swift_version=$(jq -r .swift "$pins")
+          sdk_version=$(jq -r .swiftStaticSDK.version "$pins")
+          checksum=$(jq -r .swiftStaticSDK.sha256 "$pins")
+          tag="swift-$swift_version-RELEASE"
+          url="https://download.swift.org/${tag,,}/static-sdk/$tag/${tag}_static-linux-$sdk_version.artifactbundle.tar.gz"
+          mkdir -p "$RUNNER_TEMP/embedded"
+          docker run --rm -w /src -v "$PWD:/src" -v "$RUNNER_TEMP/embedded:/out" \
+            -v "$(rustc --print sysroot):/opt/rust:ro" -e SDK_URL="$url" -e SDK_CHECKSUM="$checksum" \
+            "swift:$swift_version-bookworm" bash -euo pipefail -c '
+              apt-get update -qq
+              DEBIAN_FRONTEND=noninteractive apt-get install -yqq --no-install-recommends \
+                binutils cmake musl-tools ninja-build pkg-config python3
+              export PATH="/opt/rust/bin:$PATH"
+              git config --global --add safe.directory /src
+              mkdir -p /tmp/sdks
+              swift sdk install --swift-sdks-path /tmp/sdks "$SDK_URL" --checksum "$SDK_CHECKSUM"
+              sweetpad-cli/plugin-host/build-musl.sh /tmp/sdks /tmp/build
+              binary="/out/sweetpad-$(uname -m)-unknown-linux-musl"
+              strip -o "$binary" "/tmp/build/cargo/$(uname -m)-unknown-linux-musl/release/sweetpad"
+              "$binary" internal swiftpm version
+              python3 sweetpad-cli/plugin-host/Tests/check.py "$binary" internal swiftpm plan
+            '
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sweetpad-${{ matrix.arch }}-unknown-linux-musl
+          path: ${{ runner.temp }}/embedded/sweetpad-${{ matrix.arch }}-unknown-linux-musl
+          if-no-files-found: error
+          retention-days: 7

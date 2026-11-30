@@ -1,5 +1,9 @@
 {
   "swift": "6.4.2",
+  "swiftStaticSDK": {
+    "version": "0.1.0",
+    "sha256": "3786b179936d9cc9e266dd506bd1654176358d7b25288e243359f4d17cc4dc5a"
+  },
   "swiftBuild": "6.4.0",
   "llvm": "23.1.5",
   "llvmSourceSha256": "fb50b1eac93ddeb3aa8dab4cfe324dff74f4a9c2bdee6160c9e36188f8d06a6e",

@@ -1,5 +1,6 @@
 """Exercise the shipped host and standard SwiftPM plugins on Linux without an Apple SDK."""
 import json
+import os
 import platform
 from pathlib import Path
 import shutil
@@ -49,7 +50,23 @@ def check(host, root):
     sources = [Path(p) for p in plan_for_target["sources"]]
     assert [s.name for s in sources] == ["Generated.swift", "Prebuilt.swift"]
     assert not sources[0].exists() and sources[1].read_text().strip() == "let prebuilt = 42"
-    assert [Path(p).name for p in plan_for_target["resources"]] == ["PluginInputs.txt"]
+    resource, = map(Path, plan_for_target["resources"])
+    assert resource.name == "PluginInputs.txt"
+
+    products = request["hostProducts"]
+    products.mkdir(parents=True)
+    subprocess.run(["swiftc", GEN / "Sources/GenTool/main.swift", "-o", products / "GenTool"], check=True)
+    tool, *arguments = command["commandLine"]
+    tool = tool.replace("${BUILD_DIR}", str(products.parent)).replace("${CONFIGURATION}", "Debug")
+    subprocess.run([tool, *arguments], cwd=command["workingDirectory"],
+                   env={**os.environ, **dict(command["environment"])}, check=True)
+    assert resource.read_text().splitlines() == sorted(path.name for path in members)
+
+    main = root / "main.swift"
+    main.write_text("print(generatedGreeting, prebuilt)\n")
+    consumer = root / "consumer"
+    subprocess.run(["swiftc", *members, *sources, main, "-o", consumer], check=True)
+    assert subprocess.check_output([consumer], text=True).strip() == "hello from the plugin 42"
 
     (project / "fail-planning").touch()
     failure = plan()
