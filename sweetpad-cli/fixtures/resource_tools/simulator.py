@@ -1,4 +1,4 @@
-"""Type-check the original CoMaps calls and load the Linux-built nib and catalog in UIKit."""
+"""Compare Linux-built fixtures with Xcode in UIKit. Pass --comaps to include the pinned corpus."""
 import argparse
 import hashlib
 import json
@@ -10,11 +10,12 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
-from compile import (CATALOGS, COMAPS_ICONS, FIXTURES, IOS_TARGET, NAVIGATION, WIDGET, compile_gap_bundle, compile_image_bundle,
-                     compile_variant_bundle, write_bundle_info)
+from compile import (CATALOGS, COMAPS_ICONS, FIXTURES, IOS_TARGET, NAVIGATION, WIDGET,
+                     compile_fixtures, compile_image_bundle, write_bundle_info)
 
 HERE = Path(__file__).resolve().parent
-BUNDLE_ID = "dev.sweetpad.CoMapsProbe"
+COMAPS = FIXTURES / "comaps"
+COMAPS_BUNDLE_ID = "dev.sweetpad.CoMapsProbe"
 
 
 def xcrun(*args):
@@ -30,7 +31,7 @@ def create_iphone(simctl):
         for device in entries:
             model = device["deviceTypeIdentifier"]
             if ".iPhone-" in model:
-                return xcrun(*simctl, "create", "SweetPad CoMaps", model, runtime)
+                return xcrun(*simctl, "create", "SweetPad resource tools", model, runtime)
     raise SystemExit("The selected Xcode needs an iPhone simulator with iOS 17 or later")
 
 
@@ -99,9 +100,9 @@ def compare_symbol_catalog(linux, native_rows, catalog, count):
     sets = sorted(catalog.rglob("*.symbolset"))
     names = sorted(path.stem for path in sets)
     if len(sets) != count or any({key[0] for key in compiled} != set(names) for compiled in (expected, actual)):
-        raise SystemExit(f"Expected {count} CoMaps symbols in both catalogs for {catalog}")
+        raise SystemExit(f"Expected {count} symbols in both catalogs for {catalog}")
     # Xcode versions can also materialize interpolated masters and cache different point sizes.
-    # Compare the authored masters here. UIKit exercises all 27 weight/size combinations below.
+    # Compare the authored masters here. The full CoMaps probe also exercises all 27 weights and sizes in UIKit.
     sizes = {"S": "Small", "M": "Medium", "L": "Large"}
     authored = set()
     for path in sets:
@@ -133,7 +134,7 @@ def compile_comaps_reference(resources, app, reference_output, icon_reader):
     bundle.mkdir()
     write_bundle_info(bundle)
     xcrun("actool", catalog, "--platform", "iphonesimulator", "--target-device", "iphone",
-          "--target-device", "ipad", "--minimum-deployment-target", "15.6", "--bundle-identifier", BUNDLE_ID,
+          "--target-device", "ipad", "--minimum-deployment-target", "15.6", "--bundle-identifier", COMAPS_BUNDLE_ID,
           *COMAPS_ICONS, "--output-partial-info-plist", bundle / "IconInfo.plist", "--compile", bundle)
     rows = json.loads(xcrun("assetutil", "--info", bundle / "Assets.car"))
     compare_slots(app, bundle, resources / "CoMapsIconInfo.plist", ["Icon", "Debug Icon"], icon_reader, icons_only=True)
@@ -157,7 +158,6 @@ def compile_comaps_reference(resources, app, reference_output, icon_reader):
     linux_widget = app / "LinuxWidget.bundle"
     compile_image_bundle(native_widget, [widget_catalog])
     if reference_output:
-        reference_output.mkdir(parents=True, exist_ok=True)
         for native in [bundle, native_widget]:
             shutil.copyfile(native / "Assets.car", reference_output / (native.stem + ".car"))
     shutil.copytree(resources / linux_widget.name, linux_widget)
@@ -165,78 +165,93 @@ def compile_comaps_reference(resources, app, reference_output, icon_reader):
     app_symbols = compare_symbol_catalog(app, rows, catalog, 55)
     widget_symbols = compare_symbol_catalog(linux_widget, widget_rows, widget_catalog, 1)
     (app / "CoMapsSymbols.json").write_text(json.dumps({"app": app_symbols, "widget": widget_symbols}))
-    return len(names)
 
 
-def check(resources, simctl, simulator, reference_output):
+def prepare_fixtures(resources, app, icon_reader, reference_output):
+    compile_fixtures(app, "Xcode")
+    for kind in ["Variants", "PDFMasks", "Slots", "Symbols"]:
+        linux, native = app / f"Linux{kind}.bundle", app / f"Xcode{kind}.bundle"
+        shutil.copytree(resources / linux.name, linux)
+        if reference_output:
+            shutil.copyfile(native / "Assets.car", reference_output / f"{native.stem}.car")
+        if kind in {"Variants", "PDFMasks"}:
+            expected, actual = rendition_manifest(native), rendition_manifest(linux)
+            if not expected or actual != expected:
+                raise SystemExit(f"{kind} image renditions differ\\nXcode: {expected}\\nLinux: {actual}")
+            print(f"{kind}: matched {len(expected)} Xcode image and vector renditions", flush=True)
+    linux, native = app / "LinuxSlots.bundle", app / "XcodeSlots.bundle"
+    compare_slots(linux, native, linux / "IconInfo.plist", ["MapIcon"], icon_reader)
+    check_design_markers(native)
+    native = app / "XcodeSymbols.bundle"
+    rows = json.loads(xcrun("assetutil", "--info", native / "Assets.car"))
+    compare_symbol_catalog(app / "LinuxSymbols.bundle", rows, CATALOGS / "LayeredSymbols.xcassets", 1)
+
+
+def typecheck(target, sdk, symbols, calls):
+    subprocess.run(["xcrun", "--sdk", "iphoneos", "swiftc", "-typecheck", "-sdk", sdk, "-target",
+                    f"arm64-apple-ios{target}", symbols, calls], check=True)
+    print(f"{calls.name} type-checks for iOS {target}", flush=True)
+
+
+def run_probe(app, simctl, simulator, sdk, target, sources, comaps):
+    bundle_id = f"dev.sweetpad.ResourceProbe.ios{target.replace('.', '-')}"
+    flags = ["-D", "COMAPS"] if comaps else []
+    subprocess.run(["xcrun", "--sdk", "iphonesimulator", "swiftc", "-parse-as-library", *flags, *sources,
+                    "-sdk", sdk, "-target", f"{platform.machine()}-apple-ios{target}-simulator",
+                    "-o", app / app.stem], check=True)
+    with (app / "Info.plist").open("wb") as f:
+        plistlib.dump({"CFBundleIdentifier": bundle_id, "CFBundleExecutable": app.stem, "CFBundleName": app.stem,
+                       "CFBundlePackageType": "APPL", "CFBundleVersion": "1", "CFBundleShortVersionString": "1.0",
+                       "CFBundleDevelopmentRegion": "en", "UIApplicationSceneManifest": {"UIApplicationSupportsMultipleScenes": False},
+                       "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "MinimumOSVersion": target}, f)
+    subprocess.run(["codesign", "--force", "--sign", "-", app], check=True)
+    subprocess.run(["xcrun", *simctl, "install", simulator, app], check=True, timeout=180)
+    log = subprocess.run(["xcrun", *simctl, "launch", "--console-pty", "--terminate-running-process", simulator, bundle_id],
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=240)
+    lines = log.stdout.splitlines()
+    markers = ["Resource fixtures passed"]
+    if comaps:
+        markers.append("CoMaps corpus passed")
+    if log.returncode or not all(marker in lines for marker in markers):
+        raise SystemExit(f"iOS {target} resource probe failed\n{log.stdout}")
+    for line in lines:
+        if line.startswith("Compared ") or line in markers:
+            print(line, flush=True)
+
+
+def check(resources, simctl, simulator, reference_output, comaps):
     device_sdk = xcrun("--sdk", "iphoneos", "--show-sdk-path")
     sim_sdk = xcrun("--sdk", "iphonesimulator", "--show-sdk-path")
+    if reference_output:
+        reference_output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        app = Path(tmp) / "CoMapsProbe.app"
+        app = Path(tmp) / "ResourceProbe.app"
         app.mkdir()
-        for filename in ["TimeSelector.nib", "LinuxNavigation.nib", "Assets.car"]:
-            shutil.copyfile(resources / filename, app / filename)
-        linux = app / "LinuxVariants.bundle"
-        native = app / "XcodeVariants.bundle"
-        shutil.copytree(resources / linux.name, linux)
-        compile_variant_bundle(native)
-        linux_masks = app / "LinuxPDFMasks.bundle"
-        native_masks = app / "XcodePDFMasks.bundle"
-        shutil.copytree(resources / linux_masks.name, linux_masks)
-        compile_image_bundle(native_masks, [CATALOGS / "PdfMasks.xcassets"])
         icon_reader = app.parent / "icon-pixels"
         subprocess.run(["xcrun", "clang", "-fobjc-arc", "-framework", "Foundation", "-framework", "CoreGraphics",
                         HERE / "IconPixels.m", "-o", icon_reader], check=True)
-        linux_slots, native_slots = app / "LinuxSlots.bundle", app / "XcodeSlots.bundle"
-        shutil.copytree(resources / linux_slots.name, linux_slots)
-        compile_gap_bundle(native_slots)
-        check_design_markers(native_slots)
-        compare_slots(linux_slots, native_slots, linux_slots / "IconInfo.plist", ["MapIcon"], icon_reader)
-        pdf_count = compile_comaps_reference(resources, app, reference_output, icon_reader)
+        prepare_fixtures(resources, app, icon_reader, reference_output)
+        probes = sorted(HERE.glob("*.swift"))
+        for target in ["15.6", "17.0"]:
+            typecheck(target, device_sdk, resources / f"FixtureSymbols-{target}.swift", FIXTURES / "actool/AssetCalls.swift")
+        if not comaps:
+            run_probe(app, simctl, simulator, sim_sdk, "15.6", probes, comaps=False)
+            return
+        for filename in ["TimeSelector.nib", "LinuxNavigation.nib", "Assets.car"]:
+            shutil.copyfile(resources / filename, app / filename)
+        compile_comaps_reference(resources, app, reference_output, icon_reader)
         xcrun("ibtool", "--module", "CoMaps", "--target-device", "iphone", "--minimum-deployment-target", "15.6",
               "--compile", app / "XcodeNavigation.nib", resources / NAVIGATION.name)
-        expected = rendition_manifest(native) + rendition_manifest(native_masks)
-        actual = rendition_manifest(linux) + rendition_manifest(linux_masks)
-        if actual != expected:
-            raise SystemExit(f"Image renditions differ\nXcode: {expected}\nLinux: {actual}")
-        print(f"Matched {len(expected)} Xcode image and vector renditions", flush=True)
         for target in ["15.6", "17.0"]:
-            bundle_id = f"{BUNDLE_ID}.ios{target.replace('.', '-')}"
             symbols = resources / f"Symbols-{target}.swift"
-            swift = ["swiftc", "-module-name", "CoMapsProbe", symbols, HERE / "Images.swift"]
-            subprocess.run(["xcrun", "--sdk", "iphoneos", *swift, "-typecheck", "-sdk", device_sdk, "-target", f"arm64-apple-ios{target}"], check=True)
-            print(f"CoMaps calls type-check for iOS {target}", flush=True)
-            subprocess.run(["xcrun", "--sdk", "iphonesimulator", *swift, "-parse-as-library", HERE / "PickerApp.swift",
-                            HERE / "ResourceVariants.swift", HERE / "ImageDirection.swift", HERE / "NavigationControl.swift",
-                            HERE / "PDFMasks.swift", HERE / "CustomSymbols.swift", HERE / "CoMapsGapProbe.swift",
-                            HERE / "CoMapsAppearances.swift",
-                            "-sdk", sim_sdk,
-                            "-target", f"{platform.machine()}-apple-ios{target}-simulator", "-o", app / "CoMapsProbe"], check=True)
-            with (app / "Info.plist").open("wb") as f:
-                plistlib.dump({"CFBundleIdentifier": bundle_id, "CFBundleExecutable": "CoMapsProbe",
-                               "CFBundleName": "CoMapsProbe", "CFBundlePackageType": "APPL",
-                               "CFBundleVersion": "1", "CFBundleShortVersionString": "1.0", "CFBundleDevelopmentRegion": "en",
-                               "UIApplicationSceneManifest": {"UIApplicationSupportsMultipleScenes": False},
-                               "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "MinimumOSVersion": target}, f)
-            subprocess.run(["codesign", "--force", "--sign", "-", app], check=True)
-            subprocess.run(["xcrun", *simctl, "install", simulator, app], check=True, timeout=180)
-            log = subprocess.run(["xcrun", *simctl, "launch", "--console-pty", "--terminate-running-process",
-                                  simulator, bundle_id], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=240)
-            lines = log.stdout.splitlines()
-            symbol_result = next((line for line in lines if line.startswith("Compared CoMaps symbols")), None)
-            if log.returncode or not symbol_result or "CoMaps resources and variant bundles passed" not in lines:
-                raise SystemExit(f"CoMaps iOS {target} probe failed\n{log.stdout}")
-            print(symbol_result, flush=True)
-            for line in lines:
-                if line.startswith("Compared CoMaps interface") or line.startswith("Compared CoMaps appearances"):
-                    print(line, flush=True)
-            print(f"iOS {target} build passed the CoMaps nib, size-class and layout-direction checks "
-                  f"and compared {pdf_count} PDF images with Xcode at 1x, 2x and 3x", flush=True)
+            typecheck(target, device_sdk, symbols, COMAPS / "Images.swift")
+            run_probe(app, simctl, simulator, sim_sdk, target, [*probes, *sorted(COMAPS.glob("*.swift")), symbols], comaps=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("resources", type=Path, help="output of compile.py")
+    parser.add_argument("--comaps", action="store_true", help="also run the corpus compiled with --comaps CHECKOUT")
     parser.add_argument("--simulator", help="reuse a simulator by UDID (otherwise create and delete a test iPhone)")
     parser.add_argument("--device-set", type=Path)
     parser.add_argument("--reference-output", type=Path, help="save the Xcode catalogs to reproduce a comparison")
@@ -245,7 +260,7 @@ if __name__ == "__main__":
     simulator = args.simulator or create_iphone(simctl)
     try:
         subprocess.run(["xcrun", *simctl, "bootstatus", simulator, "-b"], check=True, timeout=600)
-        check(args.resources.resolve(), simctl, simulator, args.reference_output)
+        check(args.resources.resolve(), simctl, simulator, args.reference_output, args.comaps)
     finally:
         if not args.simulator:
             subprocess.run(["xcrun", *simctl, "shutdown", simulator], check=False, timeout=60)

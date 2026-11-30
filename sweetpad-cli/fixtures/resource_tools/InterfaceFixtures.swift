@@ -4,6 +4,16 @@ import WebKit
 
 @objc(CoMapsProbeLayout) private final class CoMapsProbeLayout: UICollectionViewLayout {}
 
+@objc(ResourcePickerOwner)
+@MainActor private final class PickerOwner: NSObject {
+    @IBOutlet var picker: UIDatePicker!
+    private(set) var changes = 0
+    @IBAction func timeChanged(_ sender: UIDatePicker) {
+        precondition(sender === picker)
+        changes += 1
+    }
+}
+
 @MainActor private func rgba(_ color: UIColor?) -> String {
     guard let color else { return "nil" }
     var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
@@ -88,10 +98,15 @@ import WebKit
     values["web.background"] = rgba(web.backgroundColor)
     values["web.media"] = String(web.configuration.mediaTypesRequiringUserActionForPlayback.rawValue)
 
-    let cells = nib("CoMapsCells")
+    let owner = PickerOwner()
+    let cells = UINib(nibName: "CoMapsCells", bundle: bundle).instantiate(withOwner: owner)
     let cell = cells.compactMap { $0 as? UITableViewCell }.first!
     let item = cells.compactMap { $0 as? UICollectionViewCell }.first!
     let picker = view(cell, 302, UIDatePicker.self)
+    precondition(owner.picker === picker && picker.datePickerMode == .time &&
+                 picker.minuteInterval == 5 && picker.preferredDatePickerStyle == .wheels)
+    picker.sendActions(for: .valueChanged)
+    precondition(owner.changes == 1, "Disconnected date-picker action in \(bundle)")
     values["cell.tint"] = rgba(cell.tintColor)
     values["cell.contentTint"] = rgba(cell.contentView.tintColor)
     values["cell.contentBackground"] = rgba(cell.contentView.backgroundColor)
@@ -166,7 +181,7 @@ import WebKit
 }
 
 @available(iOS 17.0, *)
-@MainActor func checkCoMapsGaps(linux: Bundle, xcode: Bundle, on parent: UIViewController) {
+@MainActor func checkInterfaceFixtures(linux: Bundle, xcode: Bundle, on parent: UIViewController) {
     let expected = gapObservations(xcode, on: parent)
     let actual = gapObservations(linux, on: parent)
     let differences = Set(expected.keys).union(actual.keys).sorted().compactMap { key -> String? in
@@ -179,5 +194,5 @@ import WebKit
     precondition(expected["table.indicatorInsets"] == "{44, 0, 0, 0}" && expected["picker.locale"] == "ru")
     precondition(expected["search.defaultHeight"] == "false" && expected["container.embedded"] == "true")
     precondition(expected["button.normalImage"] != "nil" && expected["button.configuredImage"] != expected["button.selectedImage"])
-    print("Compared CoMaps interface and asset fixtures: \(expected.count) UIKit observations matched Xcode")
+    print("Compared interface and asset fixtures: \(expected.count) UIKit observations matched Xcode")
 }

@@ -1,6 +1,6 @@
-"""Compile the CoMaps resources on Linux and export inputs for simulator.py on macOS.
+"""Compile the checked-in actool and ibtool fixtures for the UIKit probe.
 
-Use the CoMaps revision pinned in .github/workflows/sweetpad-lib.yaml.
+Pass --comaps CHECKOUT to also compile the corpus pinned in resource-tools.yaml.
 """
 import argparse
 from pathlib import Path
@@ -37,7 +37,7 @@ def compile_image_bundle(bundle, catalogs, binary=None):
 def compile_variant_bundle(bundle, binary=None):
     """Build the same inputs with the Linux CLI or the installed Xcode tools."""
     compile_image_bundle(bundle, [CATALOGS / "SizeClasses.xcassets", CATALOGS / "Direction.xcassets"], binary)
-    for source in ["Base.lproj/AttributedLabels.xib", "ButtonStateColors.xib"]:
+    for source in ["Base.lproj/AttributedLabels.xib", "ButtonStateColors.xib", "ConstraintPrecedence.xib"]:
         xib = FIXTURES / "ibtool" / source
         run_tool(["ibtool", "--module", "App", *IOS_TARGET, "--compile", bundle / (xib.stem + ".nib"), xib], binary)
 
@@ -59,7 +59,21 @@ def compile_gap_bundle(bundle, binary=None):
               interfaces / "CoMapsAdaptiveViews.xib"], binary)
 
 
-def compile_resources(binary, checkout, out):
+def compile_fixtures(out, prefix, binary=None):
+    compile_variant_bundle(out / f"{prefix}Variants.bundle", binary)
+    compile_gap_bundle(out / f"{prefix}Slots.bundle", binary)
+    compile_image_bundle(out / f"{prefix}PDFMasks.bundle", [CATALOGS / "PdfMasks.xcassets"], binary)
+    compile_image_bundle(out / f"{prefix}Symbols.bundle", [CATALOGS / "LayeredSymbols.xcassets"], binary)
+
+
+def generate_symbols(binary, catalog, out, stem, bundle_id):
+    for target in ["15.6", "17.0"]:
+        run_tool(["actool", catalog, "--platform", "iphonesimulator", "--target-device", "iphone", "--target-device", "ipad",
+                  "--bundle-identifier", bundle_id, "--minimum-deployment-target", target,
+                  "--generate-swift-asset-symbols", out / f"{stem}-{target}.swift"], binary)
+
+
+def compile_comaps(binary, checkout, out):
     maps = checkout / "iphone/Maps"
     xibs = sorted(maps.rglob("*.xib"))
     storyboards = sorted(maps.rglob("*.storyboard"))
@@ -86,9 +100,7 @@ def compile_resources(binary, checkout, out):
 
     common = ["actool", maps / "Images.xcassets", "--platform", "iphonesimulator",
               "--target-device", "iphone", "--target-device", "ipad", "--bundle-identifier", "dev.sweetpad.CoMapsProbe"]
-    for target in ["15.6", "17.0"]:
-        subprocess.run([*common, "--minimum-deployment-target", target, "--generate-swift-asset-symbols",
-                        out / f"Symbols-{target}.swift"], executable=binary, check=True)
+    generate_symbols(binary, maps / "Images.xcassets", out, "Symbols", "dev.sweetpad.CoMapsProbe")
     subprocess.run([*common, "--minimum-deployment-target", "15.6", *COMAPS_ICONS,
                     "--output-partial-info-plist", out / "CoMapsIconInfo.plist", "--compile", out],
                    executable=binary, check=True)
@@ -98,15 +110,16 @@ def compile_resources(binary, checkout, out):
     shutil.make_archive(str(out / "CoMapsImages"), "zip", maps, "Images.xcassets")
     compile_image_bundle(out / "LinuxWidget.bundle", [maps / WIDGET], binary)
     shutil.make_archive(str(out / "CoMapsWidget"), "zip", maps, WIDGET)
-    compile_variant_bundle(out / "LinuxVariants.bundle", binary)
-    compile_gap_bundle(out / "LinuxSlots.bundle", binary)
-    compile_image_bundle(out / "LinuxPDFMasks.bundle", [CATALOGS / "PdfMasks.xcassets"], binary)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
-    parser.add_argument("checkout", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--comaps", type=Path, metavar="CHECKOUT")
     args = parser.parse_args()
-    compile_resources(args.binary.resolve(), args.checkout.resolve(), args.output.resolve())
+    binary, out = args.binary.resolve(), args.output.resolve()
+    compile_fixtures(out, "Linux", binary)
+    generate_symbols(binary, CATALOGS / "CoMapsSlots.xcassets", out, "FixtureSymbols", "dev.sweetpad.ResourceProbe")
+    if args.comaps:
+        compile_comaps(binary, args.comaps.resolve(), out)

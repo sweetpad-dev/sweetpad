@@ -1,0 +1,106 @@
+name: Resource tools
+
+on:
+  pull_request:
+    paths: &resource_paths
+      - ".github/workflows/resource-tools.yaml"
+      - "sweetpad-cli/fixtures/actool/**"
+      - "sweetpad-cli/fixtures/ibtool/**"
+      - "sweetpad-cli/fixtures/resource_tools/**"
+      - "sweetpad-cli/src/cli/actool/**"
+      - "sweetpad-cli/src/cli/ibtool/**"
+      - "sweetpad-cli/src/cli/bom.rs"
+      - "sweetpad-cli/src/cli/keyed_archive.rs"
+      - "sweetpad-cli/src/cli/xml_plist.rs"
+      - "sweetpad-cli/src/bin/sweetpad.rs"
+      - "sweetpad-lib/src/bplist.rs"
+      - "sweetpad-lib/src/pbxproj.rs"
+      - "sweetpad-lib/src/xcode_hash.rs"
+      - "sweetpad-lib/src/xcscheme.rs"
+      - "sweetpad-cli/Cargo.toml"
+      - "sweetpad-lib/Cargo.toml"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+  push:
+    branches: [main]
+    paths: *resource_paths
+  workflow_dispatch:
+    inputs:
+      full_comaps:
+        description: Also run the pinned CoMaps resource sweep
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: actool and ibtool · ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.full_comaps && '["ubuntu-24.04", "ubuntu-24.04-arm"]' || '["ubuntu-24.04"]') }}
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -qq && sudo apt-get install -y libssl-dev pkg-config
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --locked -p sweetpad-cli --bin sweetpad
+      - name: Check out the pinned CoMaps resources
+        if: inputs.full_comaps
+        uses: actions/checkout@v7
+        with:
+          repository: comaps/comaps
+          ref: 27ea5a9b92b266abe6d1b690e02ad5c89bf95217
+          path: .build/comaps-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /iphone/Maps/**/*.xib
+            /iphone/Maps/**/*.storyboard
+            /iphone/Maps/**/Contents.json
+            /iphone/Maps/Images.xcassets/
+            /iphone/Maps/CoMapsWidgetExtension/Assets.xcassets/
+      - name: Check fixture coverage against CoMaps
+        if: inputs.full_comaps && matrix.os == 'ubuntu-24.04'
+        run: python3 sweetpad-cli/fixtures/resource_gaps.py .build/comaps-source/iphone/Maps --require-covered
+      - name: Compile resources on Linux
+        run: >-
+          python3 sweetpad-cli/fixtures/resource_tools/compile.py target/debug/sweetpad "$RUNNER_TEMP/resources"
+          ${{ inputs.full_comaps && '--comaps .build/comaps-source' || '' }}
+      - uses: actions/upload-artifact@v7
+        if: matrix.os == 'ubuntu-24.04'
+        with:
+          name: linux-resources
+          path: ${{ runner.temp }}/resources
+          if-no-files-found: error
+          retention-days: 1
+
+  uikit:
+    name: actool and ibtool · UIKit
+    needs: compile
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux-resources
+          path: ${{ runner.temp }}/resources
+      - name: Compare Linux resources with Xcode on an iPhone simulator
+        run: >-
+          python3 sweetpad-cli/fixtures/resource_tools/simulator.py "$RUNNER_TEMP/resources"
+          --reference-output "$RUNNER_TEMP/xcode-resources" ${{ inputs.full_comaps && '--comaps' || '' }}
+      - name: Save Xcode catalogs for a failed comparison
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xcode-resources
+          path: ${{ runner.temp }}/xcode-resources
+          if-no-files-found: ignore
+          retention-days: 1
