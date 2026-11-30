@@ -17,60 +17,29 @@ extension UIView {
     }
 }
 
-@main final class App: UIResponder, UIApplicationDelegate {
-    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
-                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        let config = UISceneConfiguration(name: nil, sessionRole: session.role)
-        config.delegateClass = Scene.self
-        return config
+@available(iOS 17.0, *)
+@MainActor func checkCoMapsResources(on controller: UIViewController) {
+    let objects = UINib(nibName: "TimeSelector", bundle: .main).instantiate(withOwner: nil)
+    guard let cell = objects.first as? TimeSelectorCell,
+          let open = cell.openTimePicker, let close = cell.closeTimePicker else {
+        fatalError("TimeSelector.nib did not connect both date-picker outlets")
     }
-}
+    precondition(open !== close && [open, close].allSatisfy {
+        $0.datePickerMode == .time && $0.minuteInterval == 5 &&
+        $0.preferredDatePickerStyle == .wheels && $0.locale?.identifier == "ru"
+    }, "Date-picker settings differ from the XIB")
+    open.sendActions(for: .valueChanged)
+    close.sendActions(for: .valueChanged)
+    precondition(cell.actions == ["open", "close"], "Date pickers called the wrong actions")
+    checkCoMapsImages()
 
-final class Scene: UIResponder, UIWindowSceneDelegate {
-    var window: UIWindow?
-
-    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
-        guard let scene = scene as? UIWindowScene else { return }
-        let window = UIWindow(windowScene: scene)
-        let controller = UIViewController()
-        window.rootViewController = controller
-        self.window = window
-        window.makeKeyAndVisible()
-        DispatchQueue.main.async {
-            let objects = UINib(nibName: "TimeSelector", bundle: .main).instantiate(withOwner: nil)
-            guard let cell = objects.first as? TimeSelectorCell,
-                  let open = cell.openTimePicker, let close = cell.closeTimePicker else {
-                fatalError("TimeSelector.nib did not connect both date-picker outlets")
-            }
-            precondition(open !== close && [open, close].allSatisfy {
-                $0.datePickerMode == .time && $0.minuteInterval == 5 &&
-                $0.preferredDatePickerStyle == .wheels && $0.locale?.identifier == "ru"
-            }, "Date-picker settings differ from the XIB")
-            open.sendActions(for: .valueChanged)
-            close.sendActions(for: .valueChanged)
-            precondition(cell.actions == ["open", "close"], "Date pickers called the wrong actions")
-            checkCoMapsImages()
-            guard #available(iOS 17.0, *) else { fatalError("Trait override checks need an iOS 17 or newer simulator") }
-            func variants(_ name: String) -> Bundle {
-                guard let url = Bundle.main.url(forResource: name, withExtension: "bundle"),
-                      let bundle = Bundle(url: url) else { fatalError("Missing \(name) bundle") }
-                return bundle
-            }
-            let xcode = variants("XcodeVariants"), linux = variants("LinuxVariants")
-            for bundle in [xcode, linux] {
-                checkResourceVariants(in: bundle)
-            }
-            for nib in ["XcodeNavigation", "LinuxNavigation"] { checkNavigationControl(nib, on: controller) }
-            checkImageDirections(linux: linux, xcode: xcode, on: controller)
-            checkCoMapsGaps(linux: variants("LinuxSlots"), xcode: variants("XcodeSlots"), on: controller)
-            checkCoMapsAppearances(xcode: variants("XcodeCoMaps"))
-            checkPDFMasks(linuxMasks: variants("LinuxPDFMasks"), xcodeMasks: variants("XcodePDFMasks"),
-                          xcodeCoMaps: variants("XcodeCoMaps"))
-            checkCustomSymbols(xcode: variants("XcodeCoMaps"), linuxWidget: variants("LinuxWidget"),
-                               xcodeWidget: variants("XcodeWidget"))
-            print("CoMaps resources and variant bundles passed")
-            fflush(stdout)
-            exit(0)
-        }
+    for nib in ["XcodeNavigation", "LinuxNavigation"] { checkNavigationControl(nib, on: controller) }
+    for name in ["ic_24px_manager", "ic_menu_question", "ic_search_mode_list"] {
+        for scale: CGFloat in [1, 2, 3] { checkMirror(name, in: .main, scale: scale, on: controller) }
     }
+    let xcode = resourceBundle("XcodeCoMaps")
+    checkCoMapsAppearances(xcode: xcode)
+    checkCoMapsPDFs(xcode: xcode)
+    checkCustomSymbols(xcode: xcode, linuxWidget: resourceBundle("LinuxWidget"), xcodeWidget: resourceBundle("XcodeWidget"))
+    print("CoMaps corpus passed")
 }

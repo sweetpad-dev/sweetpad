@@ -1,27 +1,6 @@
 import UIKit
 
-private struct AlphaRaster {
-    let width: Int
-    let height: Int
-    let pixels: [UInt8]
-
-    @MainActor init(_ name: String, in bundle: Bundle, traits: UITraitCollection) {
-        guard let image = UIImage(named: name, in: bundle, compatibleWith: traits),
-              let raster = image.cgImage, image.scale == traits.displayScale else {
-            fatalError("Missing \(name) at \(traits.displayScale)x in \(bundle.bundleURL.lastPathComponent)")
-        }
-        width = raster.width
-        height = raster.height
-        let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
-                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-        context.setBlendMode(.copy)
-        context.draw(raster, in: CGRect(x: 0, y: 0, width: width, height: height))
-        let rgba = context.data!.assumingMemoryBound(to: UInt8.self)
-        pixels = (0..<(width * height)).map { rgba[$0 * 4 + 3] }
-    }
-
-    subscript(x: Int, y: Int) -> UInt8 { pixels[y * width + x] }
-
+private extension AlphaRaster {
     func checkInterior(against reference: AlphaRaster, name: String, scale: Int) {
         precondition(width == reference.width && height == reference.height, "\(name) has different dimensions at \(scale)x")
         precondition(pixels.contains { $0 > 0 } && reference.pixels.contains { $0 > 0 },
@@ -43,25 +22,14 @@ private struct AlphaRaster {
 }
 
 @available(iOS 17.0, *)
-@MainActor func checkPDFMasks(linuxMasks: Bundle, xcodeMasks: Bundle, xcodeCoMaps: Bundle) {
+@MainActor func checkCoMapsPDFs(xcode: Bundle) {
     let list = Bundle.main.url(forResource: "CoMapsPDFs", withExtension: "json")!
     let names = try! JSONDecoder().decode([String].self, from: Data(contentsOf: list))
     for scale in 1...3 {
-        let traits = UITraitCollection {
-            $0.displayScale = CGFloat(scale)
-            $0.layoutDirection = .leftToRight
-            $0.userInterfaceStyle = .light
-        }
-        for bundle in [xcodeMasks, linuxMasks] {
-            let mask = AlphaRaster("AlphaCutout", in: bundle, traits: traits)
-            precondition(mask.width == 16 * scale && mask.height == 12 * scale, "Wrong AlphaCutout dimensions at \(scale)x")
-            precondition(mask[0, 0] == 0 && mask[3 * scale, 3 * scale] == 255 && mask[6 * scale, 6 * scale] == 0,
-                         "Lost the AlphaCutout mask at \(scale)x in \(bundle.bundleURL.lastPathComponent)")
-            precondition(abs(Int(mask[8 * scale, 6 * scale]) - 128) <= 1, "Wrong partial alpha in \(bundle)")
-        }
+        let traits = pdfTraits(scale: scale)
         for name in names {
             autoreleasepool {
-                let reference = AlphaRaster(name, in: xcodeCoMaps, traits: traits)
+                let reference = AlphaRaster(name, in: xcode, traits: traits)
                 let linux = AlphaRaster(name, in: .main, traits: traits)
                 linux.checkInterior(against: reference, name: name, scale: scale)
                 if name == "ic_booking_plus" || name == "ic_booking_minus" {
@@ -76,4 +44,5 @@ private struct AlphaRaster {
             }
         }
     }
+    print("Compared \(names.count) CoMaps PDF masks at 1x, 2x and 3x")
 }

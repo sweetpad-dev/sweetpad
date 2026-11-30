@@ -85,3 +85,50 @@ private func matchesRGB(_ color: UIColor?, _ red: CGFloat, _ green: CGFloat, _ b
         check("AdaptiveVector", .compact, .regular, [0, 0, 255], scale: CGFloat(scale))
     }
 }
+
+@available(iOS 17.0, *)
+@MainActor func checkConstraintPrecedence(in bundle: Bundle, on parent: UIViewController) {
+    let nib = "ConstraintPrecedence"
+    guard let view = UINib(nibName: nib, bundle: bundle).instantiate(withOwner: nil).first as? UIView,
+          let panel = view.subviews.first,
+          let width = panel.constraints.first(where: { $0.firstAttribute == .width && $0.secondItem == nil }) else {
+        fatalError("Missing panel width in \(nib) in \(bundle)")
+    }
+    checkWidthVariants(width, of: panel, in: view, on: parent, nib: nib)
+}
+
+@available(iOS 17.0, *)
+@MainActor func checkWidthVariants(_ width: NSLayoutConstraint, of panel: UIView, in view: UIView,
+                                  on parent: UIViewController, nib: String) {
+    precondition(width.priority == .defaultHigh && width.isActive)
+    let host = UIViewController()
+    parent.addChild(host)
+    host.view.frame = CGRect(x: 0, y: 0, width: 768, height: 200)
+    parent.view.addSubview(host.view)
+    host.didMove(toParent: parent)
+    defer {
+        host.willMove(toParent: nil)
+        host.view.removeFromSuperview()
+        host.removeFromParent()
+    }
+    host.view.addSubview(view)
+    NSLayoutConstraint.activate([
+        view.leadingAnchor.constraint(equalTo: host.view.leadingAnchor),
+        view.trailingAnchor.constraint(equalTo: host.view.trailingAnchor),
+        view.topAnchor.constraint(equalTo: host.view.topAnchor),
+    ])
+    func check(_ horizontal: UIUserInterfaceSizeClass, _ vertical: UIUserInterfaceSizeClass, _ points: CGFloat) {
+        host.traitOverrides.horizontalSizeClass = horizontal
+        host.traitOverrides.verticalSizeClass = vertical
+        panel.updateTraitsIfNeeded()
+        host.view.layoutIfNeeded()
+        precondition(panel.traitCollection.horizontalSizeClass == horizontal && panel.traitCollection.verticalSizeClass == vertical)
+        precondition(width.constant == points && panel.bounds.width == points,
+                     "\(nib) \(horizontal.rawValue)/\(vertical.rawValue): expected \(points), got constant \(width.constant), width \(panel.bounds.width)")
+    }
+    check(.regular, .compact, 128)
+    check(.compact, .compact, 72)
+    check(.compact, .regular, 88)
+    check(.regular, .regular, 88)
+    check(.regular, .compact, 128)
+}
