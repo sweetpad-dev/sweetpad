@@ -1,0 +1,32 @@
+name: LintProbe
+options:
+  bundleIdPrefix: dev.sweetpad.check
+packages:
+  SwiftLintPlugins:
+    url: https://github.com/SimplyDanny/SwiftLintPlugins.git
+    exactVersion: 0.65.1
+settings:
+  base:
+    CODE_SIGNING_ALLOWED: NO
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  App:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Project/App]
+  AppTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Project/Tests, Project/App/Shared.swift]
+    buildToolPlugins:
+      - plugin: SwiftLintBuildToolPlugin
+        package: SwiftLintPlugins
+schemes:
+  LintProbe:
+    build:
+      targets:
+        App: all
+    test:
+      targets: [AppTests]

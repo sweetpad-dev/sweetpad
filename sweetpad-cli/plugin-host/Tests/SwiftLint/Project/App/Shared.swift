@@ -1,0 +1,1 @@
+let sharedValue = 42
