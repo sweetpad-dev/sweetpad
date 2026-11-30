@@ -29,6 +29,11 @@ of the patch files in `patches/`, applied to the release tag named in
 repository with swift-syntax, whose license is in
 `../sweetpad-macros/swift-syntax/`.
 
+`sweetpad-plugin-host` is built from `sweetpad-cli/plugin-host` and the
+unmodified Swift Package Manager release matching the bundled Swift toolchain.
+The package lockfile records its upstream revisions. Their licenses are in
+`../sweetpad-plugin-host/`.
+
 The `lib*.so` files beside them are the Swift runtime, Dispatch and
 Foundation libraries of the Swift release named in
 `sweetpad-swift-build.json`, unmodified apart from stripped symbol tables.

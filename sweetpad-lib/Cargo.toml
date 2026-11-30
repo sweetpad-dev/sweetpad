@@ -10,6 +10,7 @@ description = "Interface-agnostic utilities for Xcode project files (pbxproj, xc
 
 [dependencies]
 libc.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 unicode-normalization.workspace = true
 

@@ -35,7 +35,7 @@ These build on Linux:
 - Asset catalogs, storyboards, XIBs, String Catalogs, and strings files
 - Core Data models and common mapping models
 - SwiftData, Predicate, Preview, SwiftUI Entry, and TipKit macros
-- Build-tool plugins on package targets and Xcode project targets. For project targets, SweetPad runs the SwiftPM `BuildToolPlugin` entry point. The plugin and its tools must run on Linux.
+- Build-tool plugins on package targets and Xcode project targets. For a project target, the bundled SwiftPM host passes its source and resource members to each `BuildToolPlugin` in declaration order. Prebuild commands run during planning. Swift Build runs ordinary commands and builds their outputs as part of the owning target. The plugin and its tools must run on Linux.
 - App Intents metadata and shortcut language models
 - Metal shader libraries on x86-64, with Apple’s Metal tools configured by `sweetpad setup metal`. [Metal setup](./sdk-transfer.md#optional-metal-shader-tools)
 - Icon Composer icons, as static light, dark, and tinted images

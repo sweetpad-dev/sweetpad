@@ -401,26 +401,33 @@ fn guids(dependencies: &Json) -> Vec<&str> {
         .collect()
 }
 
-/// Every file reference in a group tree, by GUID, as an absolute path.
-pub(crate) fn file_paths(tree: &Json, dir: &Path) -> HashMap<String, PathBuf> {
-    fn visit(node: &Json, parent: &Path, dir: &Path, out: &mut HashMap<String, PathBuf>) {
+/// Visit the children first so consumers can expand localized variant groups.
+pub(crate) fn visit_file_references(tree: &Json, dir: &Path, mut visit: impl FnMut(&Json, &Path)) {
+    fn walk(node: &Json, parent: &Path, dir: &Path, visit: &mut impl FnMut(&Json, &Path)) {
         let path = node["path"].as_str().unwrap_or_default();
         let here = match node["sourceTree"].as_str() {
             Some("<absolute>") => PathBuf::from(path),
             Some("SOURCE_ROOT") => dir.join(path),
             _ => parent.join(path),
         };
+        for child in node["children"].as_array().into_iter().flatten() {
+            walk(child, &here, dir, visit);
+        }
+        visit(node, &here);
+    }
+    walk(tree, dir, dir, &mut visit);
+}
+
+/// Every file reference in a group tree, by GUID, as an absolute path.
+pub(crate) fn file_paths(tree: &Json, dir: &Path) -> HashMap<String, PathBuf> {
+    let mut out = HashMap::new();
+    visit_file_references(tree, dir, |node, path| {
         if node["type"] == "file"
             && let Some(guid) = node["guid"].as_str()
         {
-            out.insert(guid.to_string(), here.clone());
+            out.insert(guid.to_string(), path.to_owned());
         }
-        for child in node["children"].as_array().into_iter().flatten() {
-            visit(child, &here, dir, out);
-        }
-    }
-    let mut out = HashMap::new();
-    visit(tree, dir, dir, &mut out);
+    });
     out
 }
 

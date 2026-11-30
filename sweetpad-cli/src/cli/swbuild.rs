@@ -34,6 +34,8 @@ use crate::cli::xcodebuild::{self, BuildAction, BuildPlan, CommandPreview};
 use crate::cli::{CliError, ErrorKind, process};
 
 mod host_macros;
+// The optional Swift Build engine on Darwin uses the installed SwiftPM.
+#[cfg_attr(target_os = "linux", path = "swbuild/project_plugins_linux.rs")]
 mod project_plugins;
 pub(crate) mod scheme_actions;
 mod test_manifest;

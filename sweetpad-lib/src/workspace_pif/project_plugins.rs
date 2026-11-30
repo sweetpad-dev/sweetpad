@@ -1,8 +1,9 @@
 //! Evaluate project-target plugin attachments with SwiftPM, then attach the
 //! resulting build commands and generated files to their owning Xcode target.
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::{
@@ -10,9 +11,11 @@ use super::{
     packages::{dependency, literal},
 };
 use crate::destination::Platform;
-use crate::pif::file_paths;
+use crate::pif::{file_paths, visit_file_references};
 
 /// An Xcode target and the package plugins it runs for the selected destination.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PluginTarget {
     pub guid: String,
     pub name: String,
@@ -20,7 +23,46 @@ pub struct PluginTarget {
     pub development_region: String,
     pub sources: Vec<PathBuf>,
     pub resources: Vec<PathBuf>,
-    pub plugins: Vec<(String, String)>,
+    pub kind: &'static str,
+    pub plugins: Vec<PluginReference>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PluginReference {
+    pub product: String,
+    pub package: String,
+    /// Names accepted by context.tool(named:) and their Swift Build executable product names.
+    pub built_tools: BTreeMap<String, String>,
+}
+
+fn dependencies<'a>(object: &'a Value, by_guid: &HashMap<&str, &'a Value>) -> Vec<&'a Value> {
+    object["contents"]["dependencies"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|dep| by_guid.get(dep["guid"].as_str()?).copied())
+        .collect()
+}
+
+fn built_tools(product: &Value, by_guid: &HashMap<&str, &Value>) -> BTreeMap<String, String> {
+    let mut tools = BTreeMap::new();
+    for plugin in dependencies(product, by_guid) {
+        for dependency in dependencies(plugin, by_guid) {
+            let target = &dependency["contents"];
+            if target["productTypeIdentifier"] != "com.apple.product-type.tool" {
+                continue;
+            }
+            let settings = &target["buildConfigurations"][0]["buildSettings"];
+            if let Some(name) = settings["TARGET_NAME"].as_str() {
+                tools.insert(name.to_owned(), name.to_owned());
+                if let Some(module) = settings["PRODUCT_MODULE_NAME"].as_str() {
+                    tools.insert(module.to_owned(), name.to_owned());
+                }
+            }
+        }
+    }
+    tools
 }
 
 /// Find attachments reachable from the selected scheme's target GUIDs.
@@ -28,6 +70,7 @@ pub struct PluginTarget {
 /// whose name differs from its package works for local and remote packages.
 #[must_use]
 pub fn targets(pif: &[Value], roots: &[String], platform: Option<&Platform>) -> Vec<PluginTarget> {
+    let by_guid = targets_by_guid(pif);
     let owners: HashMap<_, _> = pif
         .iter()
         .filter(|o| o["type"] == "project")
@@ -46,23 +89,24 @@ pub fn targets(pif: &[Value], roots: &[String], platform: Option<&Platform>) -> 
             .copied()
     };
     let mut result = Vec::new();
-    for (obj, products) in attachments(pif, roots, platform) {
+    for (obj, products) in attachments(&by_guid, roots, platform) {
         let Some(project) = owner(obj) else { continue };
         let target = &obj["contents"];
         let plugins = products
             .into_iter()
             .filter_map(|(product, name)| {
-                Some((
-                    name,
-                    owner(product)?["guid"]
+                Some(PluginReference {
+                    product: name,
+                    built_tools: built_tools(product, &by_guid),
+                    package: owner(product)?["guid"]
                         .as_str()?
                         .strip_prefix("PACKAGE:")?
                         .to_owned(),
-                ))
+                })
             })
             .collect();
         let directory = PathBuf::from(project["projectDirectory"].as_str().unwrap_or_default());
-        let files = file_paths(&project["groupTree"], &directory);
+        let files = member_paths(&project["groupTree"], &directory);
         let inputs = |kind: &str| {
             target["buildPhases"]
                 .as_array()
@@ -71,7 +115,9 @@ pub fn targets(pif: &[Value], roots: &[String], platform: Option<&Platform>) -> 
                 .filter(|p| p["type"] == kind)
                 .flat_map(|p| p["buildFiles"].as_array().into_iter().flatten())
                 .filter(|f| enabled(f, platform))
-                .filter_map(|f| files.get(f["fileReference"].as_str()?).cloned())
+                .filter_map(|f| files.get(f["fileReference"].as_str()?))
+                .flatten()
+                .cloned()
                 .collect()
         };
         result.push(PluginTarget {
@@ -82,12 +128,43 @@ pub fn targets(pif: &[Value], roots: &[String], platform: Option<&Platform>) -> 
                 .as_str()
                 .unwrap_or("en")
                 .to_owned(),
+            kind: match target["productTypeIdentifier"].as_str().unwrap_or_default() {
+                "com.apple.product-type.bundle.unit-test"
+                | "com.apple.product-type.bundle.ui-testing" => "test",
+                "com.apple.product-type.application" | "com.apple.product-type.tool" => {
+                    "executable"
+                }
+                _ => "library",
+            },
             sources: inputs("com.apple.buildphase.sources"),
             resources: inputs("com.apple.buildphase.resources"),
             plugins,
         });
     }
     result
+}
+
+fn member_paths(tree: &Value, directory: &Path) -> HashMap<String, Vec<PathBuf>> {
+    let mut files: HashMap<String, Vec<PathBuf>> = HashMap::new();
+    visit_file_references(tree, directory, |node, path| {
+        let Some(guid) = node["guid"].as_str() else {
+            return;
+        };
+        let paths = match node["type"].as_str() {
+            Some("file" | "versionGroup") => vec![path.to_owned()],
+            Some("variantGroup") => node["children"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|child| files.get(child["guid"].as_str()?))
+                .flatten()
+                .cloned()
+                .collect(),
+            _ => return,
+        };
+        files.insert(guid.to_owned(), paths);
+    });
+    files
 }
 
 fn enabled(item: &Value, platform: Option<&Platform>) -> bool {
@@ -108,16 +185,18 @@ fn enabled(item: &Value, platform: Option<&Platform>) -> bool {
 
 type Attachments<'a> = (&'a Value, Vec<(&'a Value, String)>);
 
+fn targets_by_guid(pif: &[Value]) -> HashMap<&str, &Value> {
+    pif.iter()
+        .filter(|o| o["type"] == "target")
+        .filter_map(|o| Some((o["contents"]["guid"].as_str()?, o)))
+        .collect()
+}
+
 fn attachments<'a>(
-    pif: &'a [Value],
+    by_guid: &HashMap<&str, &'a Value>,
     roots: &[String],
     platform: Option<&Platform>,
 ) -> Vec<Attachments<'a>> {
-    let by_guid: HashMap<_, _> = pif
-        .iter()
-        .filter(|o| o["type"] == "target")
-        .filter_map(|o| Some((o["contents"]["guid"].as_str()?, o)))
-        .collect();
     let mut pending: Vec<_> = roots.iter().map(String::as_str).collect();
     let mut seen = HashSet::new();
     let mut result = Vec::new();
@@ -169,7 +248,7 @@ pub fn project_target_plugins(pif: &[Value], names: &[String]) -> Vec<(String, S
         .filter(|o| o["type"] == "target" && names.iter().any(|n| o["contents"]["name"] == *n))
         .filter_map(|o| Some(o["contents"]["guid"].as_str()?.to_owned()))
         .collect::<Vec<_>>();
-    attachments(pif, &roots, None)
+    attachments(&targets_by_guid(pif), &roots, None)
         .into_iter()
         .flat_map(|(t, plugins)| {
             plugins.into_iter().map(move |(_, name)| {
@@ -203,11 +282,11 @@ impl PluginTarget {
         let plugins = self
             .plugins
             .iter()
-            .map(|(name, identity)| {
+            .map(|plugin| {
                 format!(
                     ".plugin(name: {}, package: {})",
-                    literal(name),
-                    literal(identity)
+                    literal(&plugin.product),
+                    literal(&plugin.package)
                 )
             })
             .collect::<Vec<_>>()
@@ -278,32 +357,11 @@ pub fn attach(
         ));
     }
     let paths = file_paths(&project["groupTree"], root);
-    let t = pif
-        .iter()
-        .position(|o| o["contents"]["guid"] == target.guid)
-        .ok_or("missing project target")?;
-    let old = pif[t]["signature"].clone();
-    let p = pif
-        .iter()
-        .position(|o| {
-            o["type"] == "project"
-                && o["contents"]["targets"]
-                    .as_array()
-                    .is_some_and(|a| a.contains(&old))
-        })
-        .ok_or("missing owning project")?;
-    let mut contents = pif[t]["contents"].take();
     // A command that emits a resource lives on SwiftPM's bundle target,
     // even if it also produces a source for the module.
     let tasks = proxy_targets
         .iter()
         .flat_map(|t| t["customTasks"].as_array().into_iter().flatten());
-    let mut commands = contents["customTasks"]
-        .as_array()
-        .cloned()
-        .unwrap_or_default();
-    commands.extend(tasks.cloned());
-    contents["customTasks"] = Value::Array(commands);
     let mut found = BTreeSet::new();
     for phase in proxy_targets
         .iter()
@@ -325,6 +383,62 @@ pub fn attach(
             }
         }
     }
+    attach_outputs(pif, target, tasks.cloned(), found)
+}
+
+/// Commands and classified output paths from the Linux libSwiftPM host.
+#[derive(Deserialize)]
+pub struct PluginPlan {
+    pub commands: Vec<Value>,
+    pub sources: Vec<PathBuf>,
+    pub resources: Vec<PathBuf>,
+}
+
+pub fn attach_plan(
+    pif: &mut [Value],
+    target: &PluginTarget,
+    plan: PluginPlan,
+) -> Result<(), String> {
+    let files = plan
+        .sources
+        .iter()
+        .map(|p| ("com.apple.buildphase.sources", p))
+        .chain(
+            plan.resources
+                .iter()
+                .map(|p| ("com.apple.buildphase.resources", p)),
+        )
+        .collect();
+    attach_outputs(pif, target, plan.commands, files)
+}
+
+fn attach_outputs(
+    pif: &mut [Value],
+    target: &PluginTarget,
+    tasks: impl IntoIterator<Item = Value>,
+    found: BTreeSet<(&str, &PathBuf)>,
+) -> Result<(), String> {
+    let t = pif
+        .iter()
+        .position(|o| o["contents"]["guid"] == target.guid)
+        .ok_or("missing project target")?;
+    let old = pif[t]["signature"].clone();
+    let p = pif
+        .iter()
+        .position(|o| {
+            o["type"] == "project"
+                && o["contents"]["targets"]
+                    .as_array()
+                    .is_some_and(|a| a.contains(&old))
+        })
+        .ok_or("missing owning project")?;
+    let mut contents = pif[t]["contents"].take();
+    let mut commands = contents["customTasks"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    commands.extend(tasks);
+    contents["customTasks"] = Value::Array(commands);
     for (index, (kind, path)) in found.into_iter().enumerate() {
         let id = format!("{}::PLUGIN_OUTPUT_{index}", target.guid);
         add_generated_file(&mut pif[p]["contents"], &mut contents, kind, path, &id)?;
@@ -399,6 +513,44 @@ mod tests {
     use super::*;
 
     #[test]
+    fn project_members_and_plugin_tools_come_from_the_selected_target() {
+        let file = |guid: &str, path: &str| json!({"guid":guid,"type":"file","path":path});
+        let dep = |guid: &str| json!({"guid":guid});
+        let phase =
+            |kind: &str, guid: &str| json!({"type":kind,"buildFiles":[{"fileReference":guid}]});
+        let plugin = |name: &str| {
+            json!({"type":"target","signature":name,"contents":{
+            "guid":format!("PACKAGE-PRODUCT:{name}"),"name":format!("{name}-product"),"type":"aggregate",
+            "dependencies":[dep("PACKAGE-TARGET:Generator")]}})
+        };
+        let pif = [
+            json!({"type":"project","contents":{"projectDirectory":"/app","targets":["T"],"groupTree":{"children":[
+                file("member","Shared/Member.swift"), file("other","Shared/AnotherTarget.swift"),
+                {"guid":"strings","type":"variantGroup","children":[file("base","en.lproj/Info.strings")]}
+            ]}}}),
+            json!({"type":"project","contents":{"guid":"PACKAGE:tools","targets":["Second","First","module","tool"]}}),
+            json!({"type":"target","signature":"T","contents":{"guid":"T","name":"AppTests",
+                "productTypeIdentifier":"com.apple.product-type.bundle.unit-test","dependencies":[dep("PACKAGE-PRODUCT:Second"),dep("PACKAGE-PRODUCT:First")],
+                "buildPhases":[phase("com.apple.buildphase.sources","member"),phase("com.apple.buildphase.resources","strings")]}}),
+            plugin("First"),
+            plugin("Second"),
+            json!({"type":"target","signature":"module","contents":{"guid":"PACKAGE-TARGET:Generator","dependencies":[dep("PACKAGE-PRODUCT:Tool")]}}),
+            json!({"type":"target","signature":"tool","contents":{"guid":"PACKAGE-PRODUCT:Tool","productTypeIdentifier":"com.apple.product-type.tool",
+                "buildConfigurations":[{"buildSettings":{"TARGET_NAME":"PublishedTool","PRODUCT_MODULE_NAME":"ToolModule"}}]}}),
+        ];
+        let targets = targets(&pif, &["T".into()], None);
+        assert_eq!(targets.len(), 1);
+        let t = &targets[0];
+        assert_eq!(t.kind, "test");
+        assert_eq!(t.directory, Path::new("/app"));
+        assert_eq!(t.sources, [Path::new("/app/Shared/Member.swift")]);
+        assert_eq!(t.resources, [Path::new("/app/en.lproj/Info.strings")]);
+        let plugins: Vec<_> = t.plugins.iter().map(|p| p.product.as_str()).collect();
+        assert_eq!(plugins, ["Second", "First"]);
+        assert_eq!(t.plugins[0].built_tools["ToolModule"], "PublishedTool");
+    }
+
+    #[test]
     fn a_resource_bundle_command_and_its_generated_files_join_the_app_once() {
         let root = Path::new("/proxy");
         let outputs = Path::new("/scratch/plugins/outputs");
@@ -425,6 +577,7 @@ mod tests {
             development_region: "en".into(),
             sources: vec![],
             resources: vec![],
+            kind: "library",
             plugins: vec![],
         };
         attach(&mut pif, &target, &dumped, root, outputs).unwrap();

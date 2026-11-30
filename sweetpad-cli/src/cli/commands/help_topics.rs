@@ -177,6 +177,8 @@ Linux builds (Swift Build, where there is no Xcode):
                             with sweetpad in libexec/sweetpad
   SWEETPAD_MACROS           the sweetpad-macros plugin, in place of the one
                             installed with sweetpad in libexec/sweetpad
+  SWEETPAD_PLUGIN_HOST      the SwiftPM host for project build-tool plugins,
+                            in place of the one installed with sweetpad
   SWEETPAD_CODE_SIGN_P12    the .p12 files holding the identities builds
                             and exports sign with, separated by ':'; each
                             may hold several, as Keychain Access exports them

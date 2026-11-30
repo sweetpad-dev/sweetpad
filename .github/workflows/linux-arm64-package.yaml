@@ -34,7 +34,7 @@ permissions:
   contents: read
 jobs:
   swift-helpers:
-    name: ${{ matrix.arch }} Swift Build and macro plugin
+    name: ${{ matrix.arch }} Swift helpers
     strategy:
       fail-fast: false
       matrix:
@@ -51,7 +51,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: swift-helpers
-          key: swift-helpers-${{ matrix.arch }}-${{ hashFiles('sweetpad-lib/ci/build-swift-helpers.sh', 'sweetpad-lib/ci/swift-helpers-NOTICE.md', 'sweetpad-lib/ci/swift-build-*.patch', 'sweetpad-lib/ci/swift-llbuild-*.patch', 'sweetpad-lib/ci/swift-build-Package.resolved', 'sweetpad-lib/ci/linux-toolchain.json', 'sweetpad-cli/macros/**') }}
+          key: swift-helpers-${{ matrix.arch }}-${{ hashFiles('sweetpad-lib/ci/build-swift-helpers.sh', 'sweetpad-lib/ci/swift-helpers-NOTICE.md', 'sweetpad-lib/ci/swift-build-*.patch', 'sweetpad-lib/ci/swift-llbuild-*.patch', 'sweetpad-lib/ci/swift-build-Package.resolved', 'sweetpad-lib/ci/linux-toolchain.json', 'sweetpad-cli/macros/**', 'sweetpad-cli/plugin-host/**') }}
       - name: Read the pinned Swift
         id: swift
         run: echo "version=$(jq -r .swift sweetpad-lib/ci/linux-toolchain.json)" >> "$GITHUB_OUTPUT"
@@ -67,13 +67,18 @@ jobs:
             bash /src/sweetpad-lib/ci/build-swift-helpers.sh /src/swift-helpers
             chown -R "$(stat -c %u:%g /src)" /src/swift-helpers
           '
+      - name: Test project plugins with the pinned Linux toolchain
+        run: |
+          docker run --rm --platform linux/${{ matrix.docker_arch }} -v "$PWD:/src:ro" "swift:${{ steps.swift.outputs.version }}-bookworm" \
+            python3 /src/sweetpad-cli/plugin-host/Tests/check.py /src/swift-helpers/libexec/sweetpad/sweetpad-plugin-host
       - name: Check the helpers start with no Swift installed
         run: |
           docker run --rm --platform linux/${{ matrix.docker_arch }} -v "$PWD/swift-helpers:/helpers:ro" debian:12 bash -euc '
             apt-get update -qq
-            DEBIAN_FRONTEND=noninteractive apt-get install -yqq libsqlite3-0 libstdc++6 libcap2 libselinux1
+            DEBIAN_FRONTEND=noninteractive apt-get install -yqq libsqlite3-0 libcurl4 libstdc++6 libcap2 libselinux1
             /helpers/libexec/sweetpad/bwrap --version
             ! command -v swift
+            /helpers/libexec/sweetpad/sweetpad-plugin-host --version
             /helpers/libexec/sweetpad/swbuild --version
             /helpers/libexec/sweetpad/sweetpad-macros --help > /dev/null
           '
@@ -211,7 +216,7 @@ jobs:
             -v "$PWD/sweetpad-cli/ci:/validation/sweetpad-cli/ci:ro" \
             -v "$RUNNER_TEMP/package-smoke:/reports" ubuntu:24.04 bash -euc '
               apt-get update -qq
-              DEBIAN_FRONTEND=noninteractive apt-get install -yqq python3 ca-certificates libsqlite3-0
+              DEBIAN_FRONTEND=noninteractive apt-get install -yqq python3 ca-certificates libsqlite3-0 libcurl4
               python3 /validation/sweetpad-cli/ci/check-linux-package.py --archive "$(find /artifacts -maxdepth 1 -name "*.tar.gz")" --out /reports/install
             '
       - name: Check Debian install, upgrade and removal
@@ -285,10 +290,10 @@ jobs:
             -v "$RUNNER_TEMP/helpers:/reports" "$IMAGE" bash -euc '
               if command -v apt-get >/dev/null; then
                 apt-get update -qq
-                DEBIAN_FRONTEND=noninteractive apt-get install -yqq python3 ca-certificates libsqlite3-0 libstdc++6
+                DEBIAN_FRONTEND=noninteractive apt-get install -yqq python3 ca-certificates libsqlite3-0 libcurl4 libstdc++6
               else
                 pacman -Syu --noconfirm
-                pacman -S --needed --noconfirm python sqlite gcc-libs
+                pacman -S --needed --noconfirm python sqlite curl gcc-libs
               fi
               python3 /validation/check-linux-helpers.py --archive "$(find /artifacts -maxdepth 1 -name "*.tar.gz")" --out /reports/run
             '
