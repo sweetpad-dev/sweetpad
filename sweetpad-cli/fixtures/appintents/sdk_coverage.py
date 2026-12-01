@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 BASELINE = "27.2"
 CHECKLIST = HERE / f"sdk-{BASELINE}.md"
 EXAMPLES = {"result.OpensIntent+ProvidesDialog", "result.OpensIntent+ShowsSnippetView", "summary.table"}
+CONTENT_TYPES = HERE.parents[1] / "src/cli/appintents/metadata/content_types.rs"
 
 
 def checklist():
@@ -146,6 +147,24 @@ def check(keys, declarations, version, update=False, directory=HERE, export=None
     print(f"iOS {version}: {len(keys)} classified entries, {sum(map(len, declarations.values()))} declarations")
 
 
+def header_content_types(header):
+    """The UTType constants in UTCoreTypes.h order, each with its identifier."""
+    parts = header.split("UT_EXPORT UTType *const UTType")
+    return [re.findall(r"UTI: (\S+)", before)[-1] for before in parts[:-1]]
+
+
+def check_content_types(header, table, version):
+    # Xcode registers a file entity's content type by its position in this header, so an
+    # insertion renumbers every constant after it. The table marks constants newer than iOS 26.
+    major = version_number(version)[0]
+    expected = [uti for uti, ios in re.findall(r'\(\s*"\w+",\s*"([^"]+)",\s*(\d+),?\s*\)', table) if int(ios) <= major]
+    actual = header_content_types(header)
+    if actual != expected:
+        diff = difflib.unified_diff(expected, actual, CONTENT_TYPES.name, f"iOS {version} UTCoreTypes.h", lineterm="")
+        raise ValueError("UTType constants changed. Update the extractor's content type table.\n" + "\n".join(diff))
+    print(f"iOS {version}: {len(actual)} UTType constants in content type order")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--update-signatures", action="store_true", help="record reviewed overloads for the selected SDK")
@@ -160,6 +179,8 @@ def main():
                         "-output-dir", str(path)], check=True)
         keys, declarations = inventory(json.loads(f.read_text()) for f in sorted(path.glob("*.symbols.json")))
         check(keys, declarations, version, args.update_signatures, export=args.export_signatures)
+    header = Path(sdk) / "System/Library/Frameworks/UniformTypeIdentifiers.framework/Headers/UTCoreTypes.h"
+    check_content_types(header.read_text(), CONTENT_TYPES.read_text(), version)
 
 
 if __name__ == "__main__":

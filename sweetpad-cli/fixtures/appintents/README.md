@@ -77,4 +77,6 @@ On an SDK upgrade, inspect new declarations, overloads and registration changes.
 Add evidence to the versioned checklist, regenerate the affected fixtures, then
 run `sdk_coverage.py --update-signatures` and replay the fresh captures with
 `verify_registration.py CAPTURES --update-registrations` to record the reviewed
-baselines. The workflow performs read-only checks on PRs and weekly.
+baselines. If the SDK check reports changed `UTType` constants, update
+`content_types.rs` to the new `UTCoreTypes.h` order. The workflow performs
+read-only checks on PRs and weekly.
