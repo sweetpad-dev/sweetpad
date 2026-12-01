@@ -1,7 +1,53 @@
 use super::{
-    RegistrationFormat, Value, argument, array, availability, conforms, identifier, json, literal,
-    localized, parameters, properties, property, text, visibility,
+    RegistrationFormat, Value, argument, array, conforms, content_types::CONTENT_TYPES,
+    declared_availability, identifier, json, known_protocols, literal, localized, parameters,
+    properties, property, text, visibility,
 };
+
+/// Entity protocols that register an `{"empty":{}}` entry in `systemProtocolMetadata` (`V2`).
+const ENTITY_PROTOCOLS: &[(&str, &str)] = &[
+    (
+        "FileEntity",
+        "com.apple.appintents.entity.PersistentFileIdentifiable",
+    ),
+    ("IndexedEntity", "com.apple.appintents.entity.Indexed"),
+    (
+        "OwnershipProvidingEntity",
+        "com.apple.appintents.entity.OwnershipProviding",
+    ),
+    ("SyncableEntity", "com.apple.appintents.entity.Syncable"),
+    (
+        "URLRepresentableEntity",
+        "com.apple.appintents.entity.URLRepresentable",
+    ),
+    (
+        "UniqueAppEntity",
+        "com.apple.appintents.entity.SingleEntity",
+    ),
+];
+
+/// Every `*Entity` protocol in the iOS 27.2 SDK that registration encodes.
+const KNOWN_ENTITY_PROTOCOLS: &[&str] = &[
+    "AppEntity",
+    "FileEntity",
+    "IndexedEntity",
+    "OwnershipProvidingEntity",
+    "SyncableEntity",
+    "TransientAppEntity",
+    "URLRepresentableEntity",
+    "UniqueAppEntity",
+];
+
+/// Every `*Enum` protocol in the iOS 27.2 SDK that registration encodes.
+const KNOWN_ENUM_PROTOCOLS: &[&str] = &["AppEnum", "URLRepresentableEnum"];
+
+/// Every `*Query` protocol in the iOS 27.2 SDK that registration encodes.
+const KNOWN_QUERY_PROTOCOLS: &[&str] = &[
+    "EntityQuery",
+    "EnumerableEntityQuery",
+    "IndexedEntityQuery",
+    "UniqueAppEntityQuery",
+];
 
 fn alias<'a>(value: &'a Value, name: &str) -> Option<&'a str> {
     array(&value["associatedTypeAliases"])
@@ -33,6 +79,7 @@ fn display(value: &Value) -> Result<Value, String> {
 }
 
 pub(super) fn enumeration(value: &Value, format: RegistrationFormat) -> Result<Value, String> {
+    known_protocols(value, "Enum", KNOWN_ENUM_PROTOCOLS, "enum")?;
     let cases = property(value, "caseDisplayRepresentations")
         .ok_or("AppEnum has no constant caseDisplayRepresentations")?;
     if cases["valueKind"] != "Dictionary" {
@@ -58,7 +105,7 @@ pub(super) fn enumeration(value: &Value, format: RegistrationFormat) -> Result<V
             .ok_or("AppEnum has no typeDisplayRepresentation")?,
     )?;
     let mut result = json!({
-        "assistantDefinedSchemas":[],"availabilityAnnotations":availability(),"cases":entries,
+        "assistantDefinedSchemas":[],"availabilityAnnotations":declared_availability(value),"cases":entries,
         "displayTypeName":localized(&title),"effectiveBundleIdentifiers":[],
         "fullyQualifiedTypeName":value["typeName"],"identifier":identifier(value),"isSystem":false,
         "mangledTypeName":value["mangledTypeName"],"mangledTypeNameByBundleIdentifier":{},
@@ -71,23 +118,42 @@ pub(super) fn enumeration(value: &Value, format: RegistrationFormat) -> Result<V
 }
 
 pub(super) fn entity(value: &Value, format: RegistrationFormat) -> Result<Value, String> {
+    known_protocols(value, "Entity", KNOWN_ENTITY_PROTOCOLS, "entity")?;
     let title = literal(
         property(value, "typeDisplayRepresentation")
             .ok_or("AppEntity has no typeDisplayRepresentation")?,
     )?;
+    // A transient entity has no query: its DefaultQuery is the SDK's private placeholder.
+    let transient = conforms(value, "TransientAppEntity");
+    let mut protocols = Vec::new();
+    let mut protocols_v2 = Vec::new();
+    for (swift_protocol, protocol) in ENTITY_PROTOCOLS {
+        if !conforms(value, swift_protocol) {
+            continue;
+        }
+        protocols.extend([json!(protocol), json!({"empty":{}})]);
+        // Only the V2 list carries a file entity's content types.
+        let v2 = if *swift_protocol == "FileEntity" {
+            json!({"persistentFileIdentifiableEntity":{"supportedContentTypes":file_content_types(value, format)?}})
+        } else {
+            json!({"empty":{}})
+        };
+        protocols_v2.extend([json!(protocol), v2]);
+    }
     let mut result = json!({
-        "assistantDefinedSchemas":[],"availabilityAnnotations":availability(),"displayTypeName":localized(&title),
+        "assistantDefinedSchemas":[],"availabilityAnnotations":declared_availability(value),"displayTypeName":localized(&title),
         "effectiveBundleIdentifiers":[],
         "fullyQualifiedTypeName":value["typeName"],"mangledTypeName":value["mangledTypeName"],
         "mangledTypeNameByBundleIdentifier":{},"properties":[],"requiredCapabilities":[],
-        "systemProtocolMetadata":[],"systemProtocolMetadataV2":[],"transient":false,
+        "systemProtocolMetadata":protocols,"systemProtocolMetadataV2":protocols_v2,"transient":transient,
         "typeName":identifier(value),"visibilityMetadata":visibility(),
     });
     if format == RegistrationFormat::Current {
-        result["entitySyncMetadata"] = json!({"entitySyncType":0});
+        result["entitySyncMetadata"] =
+            json!({"entitySyncType":u8::from(conforms(value, "SyncableEntity"))});
         result["typeSpecificMetadata"] = json!([]);
     }
-    if let Some(query) = alias(value, "DefaultQuery") {
+    if !transient && let Some(query) = alias(value, "DefaultQuery") {
         result["defaultQueryIdentifier"] = json!(query);
     }
     result["properties"] = Value::Array(
@@ -101,6 +167,40 @@ pub(super) fn entity(value: &Value, format: RegistrationFormat) -> Result<Value,
             .cloned()
             .collect(),
     );
+    Ok(result)
+}
+
+fn file_content_types(value: &Value, format: RegistrationFormat) -> Result<Vec<Value>, String> {
+    let id = identifier(value);
+    let declared = property(value, "supportedContentTypes")
+        .filter(|p| p["valueKind"] == "Array")
+        .ok_or_else(|| format!("FileEntity '{id}' has no constant supportedContentTypes"))?;
+    let mut result = Vec::new();
+    for item in array(&declared["value"]) {
+        if item["valueKind"] == "MemberReference"
+            && item["value"]["baseType"] == "UniformTypeIdentifiers.UTType"
+        {
+            let member = text(&item["value"]["memberLabel"]);
+            // Xcode 26 numbers the constants without the ones a later SDK inserted.
+            let (index, (_, uti, _)) = CONTENT_TYPES
+                .iter()
+                .filter(|(_, _, ios)| format == RegistrationFormat::Current || *ios == 0)
+                .enumerate()
+                .find(|(_, (name, _, _))| *name == member)
+                .ok_or_else(|| {
+                    format!("unsupported content type 'UTType.{member}' in entity '{id}'")
+                })?;
+            result.push(json!({"constantIndex":index,"identifier":uti}));
+        } else if let Some(exported) =
+            argument(item, "exportedAs").filter(|_| item["valueKind"] == "InitCall")
+        {
+            result.push(json!(literal(exported)?));
+        } else {
+            return Err(format!(
+                "supportedContentTypes in entity '{id}' must list UTType constants or UTType(exportedAs:)"
+            ));
+        }
+    }
     Ok(result)
 }
 
@@ -118,13 +218,23 @@ pub(super) fn query(value: &Value, types: &[Value]) -> Result<Value, String> {
     if conforms(value, "EntityStringQuery") || conforms(value, "EntityPropertyQuery") {
         return Err("App Intents string/property queries need additional metadata support".into());
     }
+    known_protocols(value, "Query", KNOWN_QUERY_PROTOCOLS, "query")?;
+    // Enumerable queries (including unique-entity queries) and Spotlight-indexed queries
+    // each add a capability bit.
+    let capabilities = 0x42
+        | u16::from(conforms(value, "EnumerableEntityQuery"))
+        | if conforms(value, "IndexedEntityQuery") {
+            0x100
+        } else {
+            0
+        };
     let entity = alias(value, "Entity").ok_or("EntityQuery has no Entity associated type")?;
     let entity_name = entity.split_once('.').map_or(entity, |(_, n)| n);
     let default = types.iter().any(|t| {
         conforms(t, "AppEntity") && alias(t, "DefaultQuery") == Some(text(&value["typeName"]))
     });
     Ok(json!({
-        "availabilityAnnotations":availability(),"capabilities":66,"defaultQueryForEntity":default,
+        "availabilityAnnotations":declared_availability(value),"capabilities":capabilities,"defaultQueryForEntity":default,
         "effectiveBundleIdentifiers":[],"entityType":entity_name,"fullyQualifiedIdentifier":value["typeName"],
         "identifier":identifier(value),"mangledTypeName":value["mangledTypeName"],"mangledTypeNameByBundleIdentifier":{},
         "parameters":[],"queryType":identifier(value),"resultValueType":{"entity":{"wrapper":{"typeName":entity_name}}},

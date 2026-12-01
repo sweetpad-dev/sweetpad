@@ -3,6 +3,7 @@
 use serde_json::{Value, json};
 use std::fmt::Write as _;
 
+mod content_types;
 mod parameters;
 mod representations;
 use representations::{entity, enumeration, query};
@@ -35,7 +36,7 @@ fn identifier(value: &Value) -> &str {
 fn availability() -> Value {
     json!({"LNPlatformNameWildcard":{"introducedVersion":"*"}})
 }
-fn action_availability(value: &Value) -> Value {
+fn declared_availability(value: &Value) -> Value {
     let mut annotations = availability();
     for attribute in array(&value["availabilityAttributes"]) {
         let platform = match text(&attribute["platform"]) {
@@ -104,6 +105,25 @@ fn boolean(value: &Value, name: &str, default: bool) -> Result<bool, String> {
     }
 }
 
+/// Rejects an `AppIntents` protocol named `*{suffix}` that registration has no encoding for,
+/// so a protocol from a newer SDK fails the build instead of registering incomplete metadata.
+fn known_protocols(value: &Value, suffix: &str, known: &[&str], kind: &str) -> Result<(), String> {
+    let names = array(&value["conformances"]).iter().map(text).chain(
+        array(&value["allConformances"])
+            .iter()
+            .map(|c| text(&c["protocolName"])),
+    );
+    for name in names.filter_map(|n| n.strip_prefix("AppIntents.")) {
+        if name.ends_with(suffix) && !known.contains(&name) {
+            return Err(format!(
+                "unsupported App Intents protocol '{name}' in {kind} '{}'",
+                identifier(value)
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn argument<'a>(value: &'a Value, label: &str) -> Option<&'a Value> {
     array(&value["value"]["arguments"])
         .iter()
@@ -167,6 +187,9 @@ pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, Strin
             continue;
         }
         let id = identifier(value);
+        if conforms(value, "AppUnionValue") || conforms(value, "AppUnionValueCasesProviding") {
+            return Err(format!("@UnionValue type '{id}' is not supported yet"));
+        }
         if conforms(value, "AppEnum") {
             result["enums"]
                 .as_array_mut()
@@ -180,11 +203,13 @@ pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, Strin
             result["queries"][id] = query(value, types)?;
         }
         if conforms(value, "AppIntent") || conforms(value, "WidgetConfigurationIntent") {
-            result["actions"][id] = action(value, types, format)?;
+            let action = action(value, types, format)?;
+            let key = text(&action["identifier"]).to_owned();
+            result["actions"][key] = action;
         }
         if conforms(value, "AppShortcutsProvider") {
             result["autoShortcutProviderMangledName"] = value["mangledTypeName"].clone();
-            result["autoShortcuts"] = shortcuts(value)?;
+            result["autoShortcuts"] = shortcuts(value, types)?;
         }
     }
     Ok(result)
@@ -205,27 +230,32 @@ pub(super) fn strings_data(types: &[Value], metadata: &Value) -> Option<Value> {
     Some(json!({"source":property["file"],"tables":{"AppShortcuts":entries},"version":2}))
 }
 
+/// The registered identifier. A migrated SiriKit intent keeps its custom intent class name.
+fn action_identifier(value: &Value) -> Result<String, String> {
+    if !conforms(value, "CustomIntentMigratedAppIntent") {
+        return Ok(identifier(value).to_owned());
+    }
+    literal(property(value, "intentClassName").ok_or_else(|| {
+        format!(
+            "intent '{}' has no constant intentClassName",
+            identifier(value)
+        )
+    })?)
+}
+
 fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<Value, String> {
     let id = identifier(value);
+    let known: Vec<&str> = EMPTY_SYSTEM_PROTOCOLS
+        .iter()
+        .map(|(swift_protocol, _)| *swift_protocol)
+        .chain(KNOWN_INTENT_PROTOCOLS.iter().copied())
+        .collect();
+    known_protocols(value, "Intent", &known, "intent")?;
     let widget = conforms(value, "WidgetConfigurationIntent");
+    // Widget and control configuration intents stay out of the top-level action list.
+    let configuration = widget || conforms(value, "ControlConfigurationIntent");
     let snippet = conforms(value, "SnippetIntent");
-    let requires_open_app = [
-        "CameraCaptureIntent",
-        "PlayVideoIntent",
-        "ShowInAppSearchResultsIntent",
-        "StartWorkoutIntent",
-    ]
-    .into_iter()
-    .find(|protocol| conforms(value, protocol));
-    let default_open = requires_open_app.is_some() || conforms(value, "OpenIntent");
-    let open = boolean(value, "openAppWhenRun", default_open)?;
-    if let Some(protocol) = requires_open_app
-        && !open
-    {
-        return Err(format!(
-            "'{protocol}' requires openAppWhenRun to be true in intent '{id}'"
-        ));
-    }
+    let open = open_app_when_run(value, id)?;
     let (flags, output) = action_result(value, types)?;
     // Native registration hides a snippet without an output value unless the author opts in.
     let discoverable = boolean(value, "isDiscoverable", !snippet || output.is_some())?;
@@ -253,17 +283,23 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
     )?;
     let mut action = json!({
         "assistantDefinedSchemaTraits":[],"assistantDefinedSchemas":[],"authenticationPolicy":authentication,
-        "availabilityAnnotations":action_availability(value),"effectiveBundleIdentifiers":[],
-        "fullyQualifiedTypeName":value["typeName"],"identifier":id,"isAuthPolExplicit":property(value,"authenticationPolicy").is_some(),
+        "availabilityAnnotations":declared_availability(value),"effectiveBundleIdentifiers":[],
+        "fullyQualifiedTypeName":value["typeName"],"identifier":action_identifier(value)?,"isAuthPolExplicit":property(value,"authenticationPolicy").is_some(),
         "mangledTypeName":value["mangledTypeName"],
         "mangledTypeNameByBundleIdentifier":{},"mangledTypeNameByBundleIdentifierV2":{},
         "mangledTypeNameV2":value["mangledTypeName"],"openAppWhenRun":open,
-        "isDiscoverable":discoverable && !widget,"outputFlags":flags | if widget {8} else {0},"parameters":[],"presentationStyle":0,
-        "requiredCapabilities":[],"supportedModes":if open {2}else{1},
+        "isDiscoverable":discoverable && !configuration,"outputFlags":flags,"parameters":[],"presentationStyle":0,
+        "requiredCapabilities":[],"supportedModes":supported_modes(value, open),
         "systemProtocolMetadata":[],"systemProtocolMetadataV2":[],"systemProtocols":[],
         "title":localized(&title),"typeSpecificMetadata":[],"visibilityMetadata":visibility(),
     });
     action["visibilityMetadata"]["isDiscoverable"] = json!(discoverable);
+    if conforms(value, "CustomIntentMigratedAppIntent") {
+        action["customIntentClassName"] = action["identifier"].clone();
+    }
+    if conforms(value, "DeprecatedAppIntent") {
+        action["deprecationMetadata"] = deprecation(value, types, id)?;
+    }
     for (protocol, metadata) in system_protocols(value, id)? {
         action["systemProtocolMetadata"]
             .as_array_mut()
@@ -306,7 +342,36 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
 
 /// Protocols that emit `systemProtocols` and `systemProtocolMetadata` (`V2`) entries
 /// with an empty payload (`{"empty":{}}`).
-const EMPTY_SYSTEM_PROTOCOLS: [(&str, &str); 16] = [
+const EMPTY_SYSTEM_PROTOCOLS: &[(&str, &str)] = &[
+    (
+        "CancellableIntent",
+        "com.apple.link.systemProtocol.Cancellable",
+    ),
+    (
+        "ControlConfigurationIntent",
+        "com.apple.link.systemProtocol.ControlConfiguration",
+    ),
+    (
+        "ForegroundContinuableIntent",
+        "com.apple.link.systemProtocol.ForegroundContinuable",
+    ),
+    (
+        "LongRunningIntent",
+        "com.apple.link.systemProtocol.LongRunning",
+    ),
+    (
+        "ProgressReportingIntent",
+        "com.apple.link.systemProtocol.ProgressReporting",
+    ),
+    (
+        "SetFocusFilterIntent",
+        "com.apple.link.systemProtocol.FocusConfiguration",
+    ),
+    ("SetValueIntent", "com.apple.link.systemProtocol.SetValue"),
+    (
+        "URLRepresentableIntent",
+        "com.apple.link.systemProtocol.URLRepresentable",
+    ),
     (
         "WidgetConfigurationIntent",
         "com.apple.link.systemProtocol.WidgetConfiguration",
@@ -358,6 +423,72 @@ const EMPTY_SYSTEM_PROTOCOLS: [(&str, &str); 16] = [
     ("UndoableIntent", "com.apple.link.systemProtocol.Undoable"),
 ];
 
+/// Every `*Intent` protocol in the iOS 27.2 SDK that registration encodes. The ones outside
+/// the system protocol tables register nothing beyond their own fields.
+const KNOWN_INTENT_PROTOCOLS: &[&str] = &[
+    "AppIntent",
+    "SystemIntent",
+    "PlayVideoIntent",
+    "ShowInAppSearchResultsIntent",
+    "CustomIntentMigratedAppIntent",
+    "DeprecatedAppIntent",
+    "PredictableIntent",
+    "TargetContentProvidingIntent",
+];
+
+fn open_app_when_run(value: &Value, id: &str) -> Result<bool, String> {
+    let requires_open_app = [
+        "CameraCaptureIntent",
+        "PlayVideoIntent",
+        "ShowInAppSearchResultsIntent",
+        "StartWorkoutIntent",
+    ]
+    .into_iter()
+    .find(|protocol| conforms(value, protocol));
+    let default_open = requires_open_app.is_some() || conforms(value, "OpenIntent");
+    let open = boolean(value, "openAppWhenRun", default_open)?;
+    if let Some(protocol) = requires_open_app
+        && !open
+    {
+        return Err(format!(
+            "'{protocol}' requires openAppWhenRun to be true in intent '{id}'"
+        ));
+    }
+    Ok(open)
+}
+
+fn supported_modes(value: &Value, open: bool) -> u8 {
+    // A foreground-continuable intent registers its own pair of modes.
+    match (conforms(value, "ForegroundContinuableIntent"), open) {
+        (false, false) => 1,
+        (false, true) => 2,
+        (true, true) => 4,
+        (true, false) => 8,
+    }
+}
+
+fn deprecation(value: &Value, types: &[Value], id: &str) -> Result<Value, String> {
+    let call = property(value, "deprecation")
+        .filter(|p| p["valueKind"] == "InitCall")
+        .ok_or_else(|| format!("intent '{id}' has no constant deprecation"))?;
+    let message = argument(call, "message").map(literal).transpose()?;
+    // Xcode registers this placeholder when the deprecation names only a replacement.
+    let mut metadata = json!({"messageText":localized(message.as_deref().unwrap_or("Deprecated"))});
+    if let Some(replacement) =
+        argument(call, "replacedBy").filter(|r| r["valueKind"] != "NilLiteral")
+    {
+        let name = text(&replacement["value"]["type"]);
+        let target = types
+            .iter()
+            .find(|t| replacement["valueKind"] == "Type" && t["typeName"] == name)
+            .ok_or_else(|| {
+                format!("unsupported deprecation replacement '{name}' in intent '{id}'")
+            })?;
+        metadata["replacedByIntentIdentifier"] = json!(action_identifier(target)?);
+    }
+    Ok(metadata)
+}
+
 fn system_protocols(value: &Value, id: &str) -> Result<Vec<(&'static str, Value)>, String> {
     let mut result: Vec<(&'static str, Value)> = Vec::new();
     let mut push = |protocol: &'static str, metadata: Value| {
@@ -402,30 +533,6 @@ fn system_protocols(value: &Value, id: &str) -> Result<Vec<(&'static str, Value)
             "com.apple.link.systemProtocol.ShowInAppStringSearchResults",
             json!({"showInAppStringSearchResults":{"searchScopes":scopes}}),
         );
-    }
-    // Every SystemIntent refiner in the iOS 27.2 SDK maps to a system protocol above, so a
-    // SystemIntent conformance that maps to none comes from a protocol this table lacks.
-    let refined = result.iter().any(|(protocol, _)| {
-        !matches!(
-            *protocol,
-            "com.apple.link.systemProtocol.WidgetConfiguration"
-                | "com.apple.link.systemProtocol.Snippet"
-        )
-    });
-    if conforms(value, "SystemIntent") && !refined {
-        let adopted: Vec<&str> = array(&value["conformances"])
-            .iter()
-            .filter_map(|c| text(c).strip_prefix("AppIntents."))
-            .filter(|c| c.ends_with("Intent") && !matches!(*c, "AppIntent" | "SystemIntent"))
-            .collect();
-        let protocols = if adopted.is_empty() {
-            "SystemIntent".to_owned()
-        } else {
-            adopted.join("', '")
-        };
-        return Err(format!(
-            "unsupported SystemIntent protocol '{protocols}' in intent '{id}'"
-        ));
     }
     Ok(result)
 }
@@ -500,6 +607,10 @@ fn action_result(value: &Value, types: &[Value]) -> Result<(u8, Option<Value>), 
         .iter()
         .filter(|a| a["typeAliasName"] == "PerformResult")
     {
+        // An intent that never returns, such as a configuration or URL-opening intent.
+        if alias["substitutedTypeName"] == "Swift.Never" {
+            flags |= 8;
+        }
         for requirement in array(&alias["opaqueTypeProtocolRequirements"]) {
             match text(requirement) {
                 "AppIntents.OpensIntent" => flags |= 1,
@@ -595,31 +706,37 @@ fn summary_parameter(value: &Value) -> Option<&str> {
     text(&components[0]["label"]).strip_prefix('$')
 }
 
-fn shortcuts(provider: &Value) -> Result<Value, String> {
+fn shortcuts(provider: &Value, types: &[Value]) -> Result<Value, String> {
     let value =
         property(provider, "appShortcuts").ok_or("an AppShortcutsProvider has no appShortcuts")?;
     let mut items = Vec::new();
-    shortcut_items(value, &mut items)?;
+    shortcut_items(value, types, &mut items)?;
     Ok(Value::Array(items))
 }
 
-fn shortcut_items(value: &Value, items: &mut Vec<Value>) -> Result<(), String> {
+fn shortcut_items(value: &Value, types: &[Value], items: &mut Vec<Value>) -> Result<(), String> {
     match text(&value["valueKind"]) {
         "Builder" => {
             for member in array(&value["value"]["members"]) {
-                shortcut_items(&member["element"], items)?;
+                shortcut_items(&member["element"], types, items)?;
             }
         }
         "Array" => {
             for item in array(&value["value"]) {
-                shortcut_items(item, items)?;
+                shortcut_items(item, types, items)?;
             }
         }
         "InitCall" if value["value"]["type"] == "AppIntents.AppShortcut" => {
             let intent = argument(value, "intent").ok_or("an AppShortcut has no intent")?;
-            let intent = text(&intent["type"])
-                .split_once('.')
-                .map_or(text(&intent["type"]), |(_, n)| n);
+            // A shortcut names the intent by its registered identifier, which is the
+            // custom intent class name for a migrated SiriKit intent.
+            let intent = match types.iter().find(|t| t["typeName"] == intent["type"]) {
+                Some(declaration) => action_identifier(declaration)?,
+                None => text(&intent["type"])
+                    .split_once('.')
+                    .map_or(text(&intent["type"]), |(_, n)| n)
+                    .to_owned(),
+            };
             let phrases = argument(value, "phrases").ok_or("an AppShortcut has no phrases")?;
             let templates = array(&phrases["value"])
                 .iter()
@@ -749,12 +866,22 @@ mod tests {
             ("Types.swiftconstvalues", "Types.actionsdata"),
             ("Files.swiftconstvalues", "Files.actionsdata"),
             (
+                "IntentProtocolsProbe.swiftconstvalues",
+                "IntentProtocolsProbe.actionsdata",
+            ),
+            (
+                "EntityProtocolsProbe.swiftconstvalues",
+                "EntityProtocolsProbe.actionsdata",
+            ),
+            (
                 "ResultProtocols.swiftconstvalues",
                 "ResultProtocols.actionsdata",
             ),
         ] {
-            let types: Vec<Value> =
+            let mut types: Vec<Value> =
                 serde_json::from_slice(&std::fs::read(dir.join(input)).unwrap()).unwrap();
+            // The processor entry point orders declarations by type name, as Xcode does.
+            types.sort_by(|a, b| text(&a["typeName"]).cmp(text(&b["typeName"])));
             let mut actual = extract(&types, "27B52").unwrap();
             let mut expected: Value =
                 serde_json::from_slice(&std::fs::read(dir.join(expected)).unwrap()).unwrap();
@@ -847,8 +974,8 @@ mod tests {
         assert_eq!(action["supportedModes"], 1);
     }
     #[test]
-    fn system_intent_without_a_known_refiner_is_rejected() {
-        let intent = |conformances: &[&str]| {
+    fn unknown_app_intents_protocols_are_rejected() {
+        let declaration = |conformances: &[&str]| {
             json!({
                 "typeName": "Probe.FutureProbe",
                 "mangledTypeName": "5Probe06FutureB0V",
@@ -859,28 +986,42 @@ mod tests {
                 "associatedTypeAliases": []
             })
         };
-        for (conformances, protocol) in [
+        for (conformances, message) in [
             (
                 &[
                     "AppIntents.FutureIntent",
                     "AppIntents.SystemIntent",
                     "AppIntents.AppIntent",
                 ][..],
-                "FutureIntent",
+                "unsupported App Intents protocol 'FutureIntent' in intent 'FutureProbe'",
             ),
             (
-                &["AppIntents.SystemIntent", "AppIntents.AppIntent"][..],
-                "SystemIntent",
+                &[
+                    "AppIntents.AssistantSchemaIntent",
+                    "AppIntents.AssistantIntent",
+                    "AppIntents.AppIntent",
+                ][..],
+                "unsupported App Intents protocol 'AssistantSchemaIntent' in intent 'FutureProbe'",
+            ),
+            (
+                &["AppIntents.AssistantSchemaEntity", "AppIntents.AppEntity"][..],
+                "unsupported App Intents protocol 'AssistantSchemaEntity' in entity 'FutureProbe'",
+            ),
+            (
+                &[
+                    "AppIntents.AppUnionValue",
+                    "AppIntents.TypeDisplayRepresentable",
+                ][..],
+                "@UnionValue type 'FutureProbe' is not supported yet",
             ),
         ] {
-            let err = extract(&[intent(conformances)], "27B52").unwrap_err();
-            assert!(
-                err.contains(&format!(
-                    "unsupported SystemIntent protocol '{protocol}' in intent 'FutureProbe'"
-                )),
-                "{err}"
-            );
+            let err = extract(&[declaration(conformances)], "27B52").unwrap_err();
+            assert!(err.contains(message), "{err}");
         }
+        // A direct SystemIntent conformance has no refiner and registers nothing extra.
+        let direct = declaration(&["AppIntents.SystemIntent", "AppIntents.AppIntent"]);
+        let action = &extract(&[direct], "27B52").unwrap()["actions"]["FutureProbe"];
+        assert_eq!(action["systemProtocols"], json!([]));
     }
     #[test]
     fn system_protocol_errors_report_invalid_options_and_targets() {

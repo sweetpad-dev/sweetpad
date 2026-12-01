@@ -58,6 +58,16 @@ pub(super) fn value_type(name: &str, types: &[Value]) -> Result<Value, String> {
     Err(format!("unsupported App Intents value type '{name}'"))
 }
 
+/// An entity value the system can look up: transient entities have no query.
+fn queryable(kind: &Value, types: &[Value]) -> bool {
+    let Some(entity) = kind.pointer("/entity/wrapper/typeName") else {
+        return false;
+    };
+    !types
+        .iter()
+        .any(|t| identifier(t) == entity && conforms(t, "TransientAppEntity"))
+}
+
 fn element_type(kind: &Value) -> &Value {
     kind.pointer("/array/wrapper/memberValueType")
         .unwrap_or(kind)
@@ -116,7 +126,7 @@ pub(super) fn parameter(
         literal(dialog)?;
     }
     let mut parameter = json!({
-        "capabilities":u8::from(default.is_some()),"dynamicOptionsSupport":u8::from(element_type(&kind).get("entity").is_some()),
+        "capabilities":u8::from(default.is_some()),"dynamicOptionsSupport":u8::from(queryable(element_type(&kind), types)),
         "inputConnectionBehavior":connection,"isInput":connection == 2,"isOptional":is_optional,
         "name":value["label"],"resolvableInputTypes":resolvers(&kind),
         "title":localized(&title),"typeSpecificMetadata":[],"valueType":kind,

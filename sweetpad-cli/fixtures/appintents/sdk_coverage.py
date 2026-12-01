@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 BASELINE = "27.2"
 CHECKLIST = HERE / f"sdk-{BASELINE}.md"
 EXAMPLES = {"result.OpensIntent+ProvidesDialog", "result.OpensIntent+ShowsSnippetView", "summary.table"}
+CONTENT_TYPES = HERE.parents[1] / "src/cli/appintents/metadata/content_types.rs"
 
 
 def checklist():
@@ -56,6 +57,14 @@ def inventory(graphs):
     aliases = {}
     keys = set(EXAMPLES)
     declarations = defaultdict(set)
+    # A protocol refining a registered kind can change what Xcode writes for an adopting type,
+    # so a new one has to be classified before the extractor ships against its SDK.
+    for root in ("AppIntent", "AppEntity", "AppEnum", "EntityQuery"):
+        for uid in descendants(root) - {roots[root]}:
+            # Types from other modules, such as Never, appear only as relationship endpoints.
+            s = symbols.get(uid)
+            if s and s["kind"]["identifier"] == "swift.protocol" and not s["pathComponents"][-1].startswith("_"):
+                keys.add("protocol." + ".".join(s["pathComponents"]))
 
     def record(s):
         path = ".".join(s["pathComponents"])
@@ -138,6 +147,24 @@ def check(keys, declarations, version, update=False, directory=HERE, export=None
     print(f"iOS {version}: {len(keys)} classified entries, {sum(map(len, declarations.values()))} declarations")
 
 
+def header_content_types(header):
+    """The UTType constants in UTCoreTypes.h order, each with its identifier."""
+    parts = header.split("UT_EXPORT UTType *const UTType")
+    return [re.findall(r"UTI: (\S+)", before)[-1] for before in parts[:-1]]
+
+
+def check_content_types(header, table, version):
+    # Xcode registers a file entity's content type by its position in this header, so an
+    # insertion renumbers every constant after it. The table marks constants newer than iOS 26.
+    major = version_number(version)[0]
+    expected = [uti for uti, ios in re.findall(r'\(\s*"\w+",\s*"([^"]+)",\s*(\d+),?\s*\)', table) if int(ios) <= major]
+    actual = header_content_types(header)
+    if actual != expected:
+        diff = difflib.unified_diff(expected, actual, CONTENT_TYPES.name, f"iOS {version} UTCoreTypes.h", lineterm="")
+        raise ValueError("UTType constants changed. Update the extractor's content type table.\n" + "\n".join(diff))
+    print(f"iOS {version}: {len(actual)} UTType constants in content type order")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--update-signatures", action="store_true", help="record reviewed overloads for the selected SDK")
@@ -152,6 +179,8 @@ def main():
                         "-output-dir", str(path)], check=True)
         keys, declarations = inventory(json.loads(f.read_text()) for f in sorted(path.glob("*.symbols.json")))
         check(keys, declarations, version, args.update_signatures, export=args.export_signatures)
+    header = Path(sdk) / "System/Library/Frameworks/UniformTypeIdentifiers.framework/Headers/UTCoreTypes.h"
+    check_content_types(header.read_text(), CONTENT_TYPES.read_text(), version)
 
 
 if __name__ == "__main__":

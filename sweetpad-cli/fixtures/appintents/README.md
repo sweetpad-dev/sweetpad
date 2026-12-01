@@ -18,7 +18,8 @@ The language-model test compares decoded phrases and negative examples.
 It ignores native phrase order and generation timestamps.
 
 Registration covers basic intents, primitive parameters, enums, entities,
-queries, widget configuration, system intent protocols, authentication policies,
+queries, widget configuration, the intent, entity, enum, and query protocols in
+the SDK checklist, authentication policies,
 App Shortcuts, `String.IntentInputOptions`, output flags, and plain parameter summaries.
 The input options probe covers scalar strings, arrays, and sets. The summary
 probes cover omitted text, an explicit empty string, interpolation, and a
@@ -26,18 +27,21 @@ trailing list of parameters. The `*.actions.json` files hold the probe actions.
 Assistant schemas, explicit supported modes, other custom parameter options,
 conditional summaries, summaries with a localization table, and dependency
 metadata currently stop extraction with an error.
-A system intent also stops extraction when it adopts a `SystemIntent` protocol
-the extractor doesn't map, or sets `openAppWhenRun` to false where the protocol
-requires the app to open. So do search criteria other than `StringSearchCriteria`,
-and video categories or search scopes that aren't constant cases from the iOS 27.2 SDK.
+A type also stops extraction when it adopts an `AppIntents` intent, entity, enum,
+or query protocol missing from the SDK checklist, and so does a `@UnionValue` type.
+A system intent stops extraction when it sets `openAppWhenRun` to false where the
+protocol requires the app to open. So do search criteria other than
+`StringSearchCriteria`, video categories or search scopes that aren't constant cases
+from the iOS 27.2 SDK, and file entity content types other than `UTType` constants
+and `UTType(exportedAs:)`.
 Localized shortcut phrase models and availability beyond the platform annotations
 in the snippet probe need more coverage. Device registration and Siri interaction
 require separate runtime tests.
 
 ## SDK upgrade checks
 
-The iOS 27.2 checklist links each parameter option, result protocol, and summary
-form to its evidence. It also lists the two result compositions involving
+The iOS 27.2 checklist links each parameter option, result protocol, summary
+form, and adopted protocol to its evidence. It also lists the two result compositions involving
 `OpensIntent`. The iOS 26.5 and 27.2 inventories record the public overloads
 within each family. Xcode 26.6 uses an earlier enum and entity schema and infers
 an instance parameter named `parameterSummary` from its name and type. Xcode
@@ -65,7 +69,7 @@ The replay compares every field in `extract.actionsdata` and `version.json`
 for each supported probe. It checks the two generator identities separately
 and preserves the pairing of keys and values in unordered metadata. It also
 checks native controls and the named diagnostics for unsupported declarations.
-The SDK-specific fingerprints cover both documents for all eight native probes,
+The SDK-specific fingerprints cover both documents for all ten native probes,
 including the negative cases. The replay checks the Xcode build identifier
 literally before computing fingerprints that can be compared across builds.
 
@@ -73,4 +77,6 @@ On an SDK upgrade, inspect new declarations, overloads and registration changes.
 Add evidence to the versioned checklist, regenerate the affected fixtures, then
 run `sdk_coverage.py --update-signatures` and replay the fresh captures with
 `verify_registration.py CAPTURES --update-registrations` to record the reviewed
-baselines. The workflow performs read-only checks on PRs and weekly.
+baselines. If the SDK check reports changed `UTType` constants, update
+`content_types.rs` to the new `UTCoreTypes.h` order. The workflow performs
+read-only checks on PRs and weekly.
