@@ -34,10 +34,12 @@ PROBES = {
     "ResultProtocols": ("ResultProtocols", "ResultProtocols.actionsdata"),
     "Unsupported": ("Unsupported", None),
 }
-# Probes Xcode must refuse to build. The capture records the UTType constants this Xcode named
-# in its errors, for the replay to check against the extractor's own rejections.
-REJECTED = {"ContentTypesRejected": "ContentTypesRejected"}
-REJECTED_TYPE = re.compile(r"Could not determine the identifier of '\.(\w+)'")
+# Probes Xcode must refuse to build, each with the error it must report. The capture records
+# what this Xcode named in its errors, for the replay to check against the extractor's own.
+REJECTED = {
+    "ContentTypesRejected": re.compile(r"Could not determine the identifier of '\.(\w+)'"),
+    "ComputedDeprecationRejected": re.compile(r"(Expected 'IntentDeprecation' to be provided a text and/or replaced by symbol)"),
+}
 
 def capture(*args):
     return subprocess.check_output(args, text=True).strip()
@@ -92,7 +94,7 @@ def main():
         work = Path(tmp)
         (work / "Host.swift").write_text('import SwiftUI\n@main struct ProbeApp: App { var body: some Scene { WindowGroup { Text("Metadata") } } }\n')
         spec = {"name": "AppIntentsOracle", "options": {"deploymentTarget": {"iOS": "18.0"}}, "targets": {}}
-        modules = {**{source: module for source, (module, _) in PROBES.items()}, **REJECTED}
+        modules = {**{source: module for source, (module, _) in PROBES.items()}, **{source: source for source in REJECTED}}
         for source, module in modules.items():
             spec["targets"][module] = {"type": "application", "platform": "iOS",
                 "sources": [{"path": str(HERE / f"{source}.swift")}, {"path": "Host.swift"}],
@@ -111,13 +113,13 @@ def main():
             objects = derived / f"Build/Intermediates.noindex/AppIntentsOracle.build/Debug-iphonesimulator/{module}.build"
             return result, objects / "Objects-normal/arm64"
 
-        for source, module in REJECTED.items():
+        for source, error in REJECTED.items():
             if args.only and source != args.only:
                 continue
-            result, objects = build(module)
-            rejected = sorted(set(REJECTED_TYPE.findall(result.stdout + result.stderr)))
+            result, objects = build(source)
+            rejected = sorted(set(error.findall(result.stdout + result.stderr)))
             if not result.returncode or not rejected:
-                raise RuntimeError(f"{source}: expected Xcode to reject UTType constants\n" + result.stdout + result.stderr)
+                raise RuntimeError(f"{source}: expected Xcode to fail with '{error.pattern}'\n" + result.stdout + result.stderr)
             values = json.loads((objects / f"{source}.swiftconstvalues").read_text())
             normalize_paths(values)
             if args.export_registration:

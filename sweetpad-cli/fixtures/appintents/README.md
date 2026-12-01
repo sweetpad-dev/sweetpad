@@ -35,8 +35,8 @@ protocol requires the app to open. So do search criteria other than
 from the iOS 27.2 SDK, and `UTType` initializers whose first argument is not a string
 literal. A `UTType` constant also stops extraction when the target
 Xcode fails the build on it: `.jpegxl` with Xcode 27.2, and nine more constants with
-Xcode 26.6. Entity properties declared with `@ComputedProperty` or `@DeferredProperty`
-and a computed `intentClassName` stop extraction too. Each Apple Intelligence schema is a
+Xcode 26.6. Entity properties declared with `@ComputedProperty` or `@DeferredProperty` stop
+extraction too. Each Apple Intelligence schema is a
 diagnostic row in the SDK checklist.
 Localized shortcut phrase models and availability beyond the platform annotations
 in the snippet probe need more coverage. Device registration and Siri interaction
@@ -75,7 +75,9 @@ and preserves the pairing of keys and values in unordered metadata. It also
 checks native controls and the named diagnostics for unsupported declarations.
 The SDK-specific fingerprints cover both documents for all eleven native probes,
 including the negative cases. Xcode must fail to build `ContentTypesRejected`, and
-the replay checks that Xcode names the same `UTType` constants the extractor rejects. The replay checks the Xcode build identifier
+the replay checks that Xcode names the same `UTType` constants the extractor rejects.
+Xcode must also fail to build `ComputedDeprecationRejected`, and the extractor must
+stop on its computed deprecation message. The replay checks the Xcode build identifier
 literally before computing fingerprints that can be compared across builds.
 
 On an SDK upgrade, inspect new declarations, overloads and registration changes.

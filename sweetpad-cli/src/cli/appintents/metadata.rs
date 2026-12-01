@@ -230,17 +230,18 @@ pub(super) fn strings_data(types: &[Value], metadata: &Value) -> Option<Value> {
     Some(json!({"source":property["file"],"tables":{"AppShortcuts":entries},"version":2}))
 }
 
+/// A migrated SiriKit intent's constant class name. Xcode registers a migrated intent with a
+/// computed class name like any other intent, under its type name.
+fn custom_intent_class_name(value: &Value) -> Option<String> {
+    conforms(value, "CustomIntentMigratedAppIntent")
+        .then(|| property(value, "intentClassName"))
+        .flatten()
+        .and_then(|class_name| literal(class_name).ok())
+}
+
 /// The registered identifier. A migrated SiriKit intent keeps its custom intent class name.
-fn action_identifier(value: &Value) -> Result<String, String> {
-    if !conforms(value, "CustomIntentMigratedAppIntent") {
-        return Ok(identifier(value).to_owned());
-    }
-    let id = identifier(value);
-    let class_name = property(value, "intentClassName")
-        .ok_or_else(|| format!("intent '{id}' has no constant intentClassName"))?;
-    literal(class_name).map_err(|_| {
-        format!("intent '{id}' has a computed intentClassName, which is not supported yet")
-    })
+fn action_identifier(value: &Value) -> String {
+    custom_intent_class_name(value).unwrap_or_else(|| identifier(value).to_owned())
 }
 
 fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<Value, String> {
@@ -284,7 +285,7 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
     let mut action = json!({
         "assistantDefinedSchemaTraits":[],"assistantDefinedSchemas":[],"authenticationPolicy":authentication,
         "availabilityAnnotations":declared_availability(value),"effectiveBundleIdentifiers":[],
-        "fullyQualifiedTypeName":value["typeName"],"identifier":action_identifier(value)?,"isAuthPolExplicit":property(value,"authenticationPolicy").is_some(),
+        "fullyQualifiedTypeName":value["typeName"],"identifier":action_identifier(value),"isAuthPolExplicit":property(value,"authenticationPolicy").is_some(),
         "mangledTypeName":value["mangledTypeName"],
         "mangledTypeNameByBundleIdentifier":{},"mangledTypeNameByBundleIdentifierV2":{},
         "mangledTypeNameV2":value["mangledTypeName"],"openAppWhenRun":open,
@@ -294,8 +295,8 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
         "title":localized(&title),"typeSpecificMetadata":[],"visibilityMetadata":visibility(),
     });
     action["visibilityMetadata"]["isDiscoverable"] = json!(discoverable);
-    if conforms(value, "CustomIntentMigratedAppIntent") {
-        action["customIntentClassName"] = action["identifier"].clone();
+    if let Some(class_name) = custom_intent_class_name(value) {
+        action["customIntentClassName"] = json!(class_name);
     }
     if conforms(value, "DeprecatedAppIntent") {
         action["deprecationMetadata"] = deprecation(value, types, id)?;
@@ -471,7 +472,13 @@ fn deprecation(value: &Value, types: &[Value], id: &str) -> Result<Value, String
     let call = property(value, "deprecation")
         .filter(|p| p["valueKind"] == "InitCall")
         .ok_or_else(|| format!("intent '{id}' has no constant deprecation"))?;
-    let message = argument(call, "message").map(literal).transpose()?;
+    let message = argument(call, "message")
+        .map(|message| {
+            literal(message).map_err(|_| {
+                format!("intent '{id}' has a computed deprecation message, which Xcode fails the build on")
+            })
+        })
+        .transpose()?;
     // Xcode registers this placeholder when the deprecation names only a replacement.
     let mut metadata = json!({"messageText":localized(message.as_deref().unwrap_or("Deprecated"))});
     if let Some(replacement) =
@@ -484,7 +491,7 @@ fn deprecation(value: &Value, types: &[Value], id: &str) -> Result<Value, String
             .ok_or_else(|| {
                 format!("unsupported deprecation replacement '{name}' in intent '{id}'")
             })?;
-        metadata["replacedByIntentIdentifier"] = json!(action_identifier(target)?);
+        metadata["replacedByIntentIdentifier"] = json!(action_identifier(target));
     }
     Ok(metadata)
 }
@@ -731,7 +738,7 @@ fn shortcut_items(value: &Value, types: &[Value], items: &mut Vec<Value>) -> Res
             // A shortcut names the intent by its registered identifier, which is the
             // custom intent class name for a migrated SiriKit intent.
             let intent = match types.iter().find(|t| t["typeName"] == intent["type"]) {
-                Some(declaration) => action_identifier(declaration)?,
+                Some(declaration) => action_identifier(declaration),
                 None => text(&intent["type"])
                     .split_once('.')
                     .map_or(text(&intent["type"]), |(_, n)| n)
@@ -1092,7 +1099,8 @@ mod tests {
             ],
             "associatedTypeAliases": []
         });
-        assert!(extract(&[intent], "27B52").is_err());
+        let err = extract(&[intent], "27B52").unwrap_err();
+        assert!(err.contains("has a computed deprecation message"), "{err}");
     }
     #[test]
     fn content_type_initializers_without_a_string_literal_stop_extraction() {

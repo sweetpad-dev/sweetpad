@@ -35,6 +35,21 @@ struct CustomIntentMigratedProbe: CustomIntentMigratedAppIntent {
     func perform() async throws -> some IntentResult { .result() }
 }
 
+// Xcode registers a migrated intent with a computed class name under its type name.
+struct ComputedClassNameProbe: CustomIntentMigratedAppIntent {
+    static let title: LocalizedStringResource = "Computed class name"
+    static var intentClassName: String { ["Computed", "ClassName"].joined() }
+    func perform() async throws -> some IntentResult { .result() }
+}
+
+struct ReplacedByComputedProbe: DeprecatedAppIntent {
+    static let title: LocalizedStringResource = "Replaced by computed"
+    static var deprecation: IntentDeprecation<ComputedClassNameProbe> {
+        IntentDeprecation(replacedBy: ComputedClassNameProbe.self)
+    }
+    func perform() async throws -> some IntentResult { .result() }
+}
+
 struct DeprecatedMessageProbe: DeprecatedAppIntent {
     static let title: LocalizedStringResource = "Deprecated message"
     static var deprecation: IntentDeprecation<Never> {

@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[2] / "sweetpad-lib/ci"))
 from bundle_comparison import differences, normalize_registration
-from regen import PROBES, REJECTED
+from regen import PROBES
 from sdk_coverage import BASELINE, CONTENT_TYPES, checklist, content_types, reviewed_baseline, version_number
 
 
@@ -75,7 +75,6 @@ def verify_diagnostics(captures, work, binary):
         "TableProbe": "unsupported parameterSummary argument 'table'",
         "RangeProbe": "unsupported App Intents parameter option 'inclusiveRange'",
         "OptionsProviderProbe": "unsupported App Intents parameter option 'optionsProvider'",
-        "ComputedClassNameProbe": "intent 'ComputedClassNameProbe' has a computed intentClassName",
     }
     entity_errors = {
         "ComputedPropertyProbe": "not supported yet: property 'length' in entity 'ComputedPropertyProbe'",
@@ -113,7 +112,7 @@ def verify_diagnostics(captures, work, binary):
 
 def verify_rejected_content_types(captures, work, binary):
     """Xcode names exactly the listed UTType constants the extractor rejects, and the extractor stops on each."""
-    (source,) = REJECTED
+    source = "ContentTypesRejected"
     types = read(captures / source / f"{source}.swiftconstvalues")
     native = read(captures / source / "rejected.json")
     version = read(captures / "ContentTypesProbe/version.json")["toolsVersion"]
@@ -138,6 +137,22 @@ def verify_rejected_content_types(captures, work, binary):
         path.write_text(json.dumps(isolated))
         extract(binary, work / f"{source}-{member}", [path], source, version, f"unsupported content type 'UTType.{member}'")
     return len(native)
+
+
+def verify_rejected_deprecation(captures, work, binary):
+    """Xcode fails the build on each computed deprecation message, and the extractor stops on each."""
+    source = "ComputedDeprecationRejected"
+    equal(f"{source}/Xcode errors", ["Expected 'IntentDeprecation' to be provided a text and/or replaced by symbol"],
+          read(captures / source / "rejected.json"))
+    version = read(captures / "IntentProtocolsProbe/version.json")["toolsVersion"]
+    for intent in read(captures / source / f"{source}.swiftconstvalues"):
+        name = intent["typeName"].removeprefix(source + ".")
+        if not name.endswith("Probe"):
+            continue
+        path = work / f"{source}-{name}.swiftconstvalues"
+        path.write_text(json.dumps([intent]))
+        extract(binary, work / f"{source}-{name}", [path], source, version,
+                f"intent '{name}' has a computed deprecation message")
 
 
 def registration_fingerprints(captures, build):
@@ -199,6 +214,10 @@ def verify(captures, binary, update=False):
         except (ValueError, OSError, KeyError) as error:
             failures.append(f"content type rejections: {error!r}")
         try:
+            verify_rejected_deprecation(captures, work, binary)
+        except (ValueError, OSError) as error:
+            failures.append(f"deprecation rejection: {error!r}")
+        try:
             fingerprints = registration_fingerprints(captures, build)
             if not update:
                 baseline = reviewed_baseline(sdk, "registration.json", HERE)
@@ -210,7 +229,7 @@ def verify(captures, binary, update=False):
         if update:
             (HERE / f"sdk-{sdk}-registration.json").write_text(json.dumps(fingerprints, indent=2, sort_keys=True) + "\n")
         print(f"{total} actions matched; {native} native diagnostic probes, {labels} option diagnostics "
-              f"and {rejected} rejected UTType constants passed")
+              f"and {rejected} rejected UTType constants and the rejected deprecation passed")
 
 
 if __name__ == "__main__":

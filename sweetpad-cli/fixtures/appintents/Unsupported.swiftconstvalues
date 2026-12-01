@@ -1210,122 +1210,6 @@
     "allConformances": [
       {
         "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.CustomIntentMigratedAppIntent"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.AppIntent"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.PersistentlyIdentifiable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents._SupportsAppDependencies"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.Sendable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.SendableMetatype"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.BitwiseCopyable"
-      }
-    ],
-    "associatedTypeAliases": [
-      {
-        "opaqueTypeProtocolRequirements": [
-          "AppIntents.IntentResult"
-        ],
-        "opaqueTypeSameTypeRequirements": [],
-        "substitutedMangledTypeName": "11Unsupported22ComputedClassNameProbeV7performQryYaKFQOy_Qo_",
-        "substitutedTypeName": "some AppIntents.IntentResult",
-        "typeAliasName": "PerformResult"
-      },
-      {
-        "opaqueTypeProtocolRequirements": [
-          "AppIntents.ParameterSummary"
-        ],
-        "opaqueTypeSameTypeRequirements": [],
-        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy11Unsupported22ComputedClassNameProbeV_Qo_",
-        "substitutedTypeName": "some AppIntents.ParameterSummary",
-        "typeAliasName": "SummaryContent"
-      }
-    ],
-    "conformances": [
-      "AppIntents.CustomIntentMigratedAppIntent",
-      "AppIntents.AppIntent",
-      "AppIntents.PersistentlyIdentifiable",
-      "AppIntents._SupportsAppDependencies",
-      "Swift.Sendable",
-      "Swift.SendableMetatype",
-      "Swift.BitwiseCopyable"
-    ],
-    "file": "Unsupported.swift",
-    "kind": "struct",
-    "line": 46,
-    "mangledTypeName": "11Unsupported22ComputedClassNameProbeV",
-    "properties": [
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "false",
-        "isStatic": "true",
-        "label": "title",
-        "line": 47,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "Foundation.LocalizedStringResource",
-        "value": "Computed class name",
-        "valueKind": "RawLiteral"
-      },
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "true",
-        "isStatic": "true",
-        "label": "intentClassName",
-        "line": 48,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "Swift.String",
-        "value": {
-          "baseValue": {
-            "value": [
-              {
-                "value": "Computed",
-                "valueKind": "RawLiteral"
-              },
-              {
-                "value": "ClassName",
-                "valueKind": "RawLiteral"
-              }
-            ],
-            "valueKind": "Array"
-          },
-          "calls": [
-            {
-              "arguments": [
-                {
-                  "label": "separator",
-                  "type": "Swift.String",
-                  "valueKind": "Runtime"
-                }
-              ],
-              "memberLabel": "joined"
-            }
-          ]
-        },
-        "valueKind": "MemberFunctionCall"
-      }
-    ],
-    "typeName": "Unsupported.ComputedClassNameProbe"
-  },
-  {
-    "allConformances": [
-      {
-        "conformanceDefiningModule": "Unsupported",
         "protocolName": "AppIntents.AppEntity"
       },
       {
@@ -1419,7 +1303,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 53,
+    "line": 47,
     "mangledTypeName": "11Unsupported21ComputedPropertyProbeV",
     "properties": [
       {
@@ -1427,7 +1311,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "id",
-        "line": 56,
+        "line": 50,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "valueKind": "Runtime"
@@ -1479,7 +1363,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "typeDisplayRepresentation",
-        "line": 54,
+        "line": 48,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.TypeDisplayRepresentation",
         "value": "Computed",
@@ -1490,7 +1374,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "defaultQuery",
-        "line": 55,
+        "line": 49,
         "mangledTypeName": "n/a - deprecated",
         "type": "Unsupported.ComputedPropertyQuery",
         "value": {
@@ -1514,7 +1398,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "length",
-        "line": 57,
+        "line": 51,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.Int",
         "valueKind": "Runtime"
@@ -1524,7 +1408,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "displayRepresentation",
-        "line": 58,
+        "line": 52,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -1625,7 +1509,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 62,
+    "line": 56,
     "mangledTypeName": "11Unsupported21ComputedPropertyQueryV",
     "properties": [],
     "typeName": "Unsupported.ComputedPropertyQuery"
@@ -1727,7 +1611,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 67,
+    "line": 61,
     "mangledTypeName": "11Unsupported21DeferredPropertyProbeV",
     "properties": [
       {
@@ -1735,7 +1619,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "id",
-        "line": 70,
+        "line": 64,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "valueKind": "Runtime"
@@ -1777,7 +1661,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "typeDisplayRepresentation",
-        "line": 68,
+        "line": 62,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.TypeDisplayRepresentation",
         "value": "Deferred",
@@ -1788,7 +1672,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "defaultQuery",
-        "line": 69,
+        "line": 63,
         "mangledTypeName": "n/a - deprecated",
         "type": "Unsupported.DeferredPropertyQuery",
         "value": {
@@ -1812,7 +1696,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "summary",
-        "line": 71,
+        "line": 65,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "valueKind": "Runtime"
@@ -1822,7 +1706,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "displayRepresentation",
-        "line": 72,
+        "line": 66,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -1923,7 +1807,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 76,
+    "line": 70,
     "mangledTypeName": "11Unsupported21DeferredPropertyQueryV",
     "properties": [],
     "typeName": "Unsupported.DeferredPropertyQuery"

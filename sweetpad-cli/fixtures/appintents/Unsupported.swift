@@ -43,12 +43,6 @@ struct OptionsProviderProbe: AppIntent {
     func perform() async throws -> some IntentResult { .result() }
 }
 
-struct ComputedClassNameProbe: CustomIntentMigratedAppIntent {
-    static let title: LocalizedStringResource = "Computed class name"
-    static var intentClassName: String { ["Computed", "ClassName"].joined() }
-    func perform() async throws -> some IntentResult { .result() }
-}
-
 @available(iOS 26.0, *)
 struct ComputedPropertyProbe: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Computed"
