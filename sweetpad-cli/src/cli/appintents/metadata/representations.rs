@@ -119,6 +119,18 @@ pub(super) fn enumeration(value: &Value, format: RegistrationFormat) -> Result<V
 
 pub(super) fn entity(value: &Value, format: RegistrationFormat) -> Result<Value, String> {
     known_protocols(value, "Entity", KNOWN_ENTITY_PROTOCOLS, "entity")?;
+    // @ComputedProperty and @DeferredProperty expand to an EntityProperty built from a getter,
+    // which Xcode registers as a property and this extractor does not read yet.
+    if let Some(macro_property) = properties(value).iter().find(|p| {
+        p["valueKind"] == "InitCall"
+            && (argument(p, "getter").is_some() || argument(p, "asyncGetter").is_some())
+    }) {
+        return Err(format!(
+            "@ComputedProperty and @DeferredProperty are not supported yet: property '{}' in entity '{}'",
+            text(&macro_property["label"]).trim_start_matches('_'),
+            identifier(value)
+        ));
+    }
     let title = literal(
         property(value, "typeDisplayRepresentation")
             .ok_or("AppEntity has no typeDisplayRepresentation")?,
@@ -196,6 +208,11 @@ fn file_content_types(value: &Value, format: RegistrationFormat) -> Result<Vec<V
         } else if let Some(exported) =
             argument(item, "exportedAs").filter(|_| item["valueKind"] == "InitCall")
         {
+            if argument(item, "conformingTo").is_some_and(|p| p["valueKind"] != "NilLiteral") {
+                return Err(format!(
+                    "UTType(exportedAs:conformingTo:) is not supported yet in entity '{id}'"
+                ));
+            }
             result.push(json!(literal(exported)?));
         } else {
             return Err(format!(

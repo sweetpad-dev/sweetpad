@@ -75,20 +75,29 @@ def verify_diagnostics(captures, work, binary):
         "TableProbe": "unsupported parameterSummary argument 'table'",
         "RangeProbe": "unsupported App Intents parameter option 'inclusiveRange'",
         "OptionsProviderProbe": "unsupported App Intents parameter option 'optionsProvider'",
+        "ComputedClassNameProbe": "intent 'ComputedClassNameProbe' has a computed intentClassName",
+    }
+    entity_errors = {
+        "ComputedPropertyProbe": "not supported yet: property 'length' in entity 'ComputedPropertyProbe'",
+        "DeferredPropertyProbe": "not supported yet: property 'summary' in entity 'DeferredPropertyProbe'",
+        "ImportedTypeProbe": "supportedContentTypes in entity 'ImportedTypeProbe' must list UTType constants",
+        "ExportedParentProbe": "UTType(exportedAs:conformingTo:) is not supported yet in entity 'ExportedParentProbe'",
     }
     native = captures / "Unsupported"
     version = read(native / "version.json")["toolsVersion"]
     types = read(native / "Unsupported.swiftconstvalues")
-    equal("native diagnostic probes", sorted(case_errors), sorted(read(native / "extract.actionsdata")["actions"]))
+    registration = read(native / "extract.actionsdata")
+    equal("native diagnostic probes", sorted(case_errors), sorted(registration["actions"]))
+    equal("native diagnostic entities", sorted(entity_errors), sorted(registration["entities"]))
     # A failing declaration stops the processor. Isolate them so a prior error cannot mask the next one.
     def run_case(tag, declarations, error):
         path = work / (tag + ".swiftconstvalues")
         path.write_text(json.dumps(declarations))
         extract(binary, work / tag, [path], "Unsupported", version, error)
 
-    for name, message in case_errors.items():
-        intent = next(t for t in types if t["typeName"] == "Unsupported." + name)
-        run_case(name, [intent], message)
+    for name, message in {**case_errors, **entity_errors}.items():
+        declaration = next(t for t in types if t["typeName"] == "Unsupported." + name)
+        run_case(name, [declaration], message)
 
     # Exercise the argument-label guard separately from Swift overload resolution.
     # Each row classified Diagnostic must still reject that exact option.
@@ -101,7 +110,7 @@ def verify_diagnostics(captures, work, binary):
         param = next(p for p in intent["properties"] if p["label"] == "text")
         param["propertyWrappers"][0]["arguments"].append({"label": label, "valueKind": "RawLiteral", "value": "1"})
         run_case(label, [intent], f"unsupported App Intents parameter option '{label}'")
-    return len(case_errors), len(options)
+    return len(case_errors) + len(entity_errors), len(options)
 
 
 def verify_rejected_content_types(captures, work, binary):

@@ -235,12 +235,12 @@ fn action_identifier(value: &Value) -> Result<String, String> {
     if !conforms(value, "CustomIntentMigratedAppIntent") {
         return Ok(identifier(value).to_owned());
     }
-    literal(property(value, "intentClassName").ok_or_else(|| {
-        format!(
-            "intent '{}' has no constant intentClassName",
-            identifier(value)
-        )
-    })?)
+    let id = identifier(value);
+    let class_name = property(value, "intentClassName")
+        .ok_or_else(|| format!("intent '{id}' has no constant intentClassName"))?;
+    literal(class_name).map_err(|_| {
+        format!("intent '{id}' has a computed intentClassName, which is not supported yet")
+    })
 }
 
 fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<Value, String> {
@@ -1057,6 +1057,10 @@ mod tests {
                 "unsupported App Intents protocol 'AssistantSchemaEntity' in entity 'FutureProbe'",
             ),
             (
+                &["AppIntents.AssistantSchemaEnum", "AppIntents.AppEnum"][..],
+                "unsupported App Intents protocol 'AssistantSchemaEnum' in enum 'FutureProbe'",
+            ),
+            (
                 &[
                     "AppIntents.AppUnionValue",
                     "AppIntents.TypeDisplayRepresentable",
@@ -1071,6 +1075,52 @@ mod tests {
         let direct = declaration(&["AppIntents.SystemIntent", "AppIntents.AppIntent"]);
         let action = &extract(&[direct], "27B52").unwrap()["actions"]["FutureProbe"];
         assert_eq!(action["systemProtocols"], json!([]));
+    }
+    #[test]
+    fn computed_deprecation_message_stops_extraction() {
+        // Xcode fails the build on this message too: "Expected a literal".
+        let intent = json!({
+            "typeName": "Probe.ComputedProbe",
+            "mangledTypeName": "5Probe08ComputedB0V",
+            "conformances": ["AppIntents.DeprecatedAppIntent", "AppIntents.AppIntent"],
+            "properties": [
+                {"label": "title", "isStatic": "true", "valueKind": "RawLiteral", "value": "Computed"},
+                {"label": "deprecation", "isStatic": "true", "valueKind": "InitCall", "value": {
+                    "type": "AppIntents.IntentDeprecation<Swift.Never>",
+                    "arguments": [{"label": "message", "valueKind": "StaticFunctionCall", "value": {}}]
+                }}
+            ],
+            "associatedTypeAliases": []
+        });
+        assert!(extract(&[intent], "27B52").is_err());
+    }
+    #[test]
+    fn content_types_other_than_constants_and_declared_types_stop_extraction() {
+        let types: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/EntityProtocolsProbe.swiftconstvalues"
+        ))
+        .unwrap();
+        let entity = types
+            .iter()
+            .position(|t| t["typeName"] == "EntityProtocolsProbe.FileProbeEntity")
+            .unwrap();
+        let listing = types[entity]["properties"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|p| p["label"] == "supportedContentTypes")
+            .unwrap();
+        for label in ["filenameExtension", "mimeType", "importedAs", "identifier"] {
+            let mut probe = types.clone();
+            probe[entity]["properties"][listing]["value"] = json!([{
+                "valueKind": "InitCall",
+                "value": {"type": "UniformTypeIdentifiers.UTType", "arguments": [
+                    {"label": label, "valueKind": "RawLiteral", "value": "md"}
+                ]}
+            }]);
+            let err = extract(&probe, "27B52").unwrap_err();
+            assert!(err.contains("must list UTType constants"), "{label}: {err}");
+        }
     }
     #[test]
     fn system_protocol_errors_report_invalid_options_and_targets() {
