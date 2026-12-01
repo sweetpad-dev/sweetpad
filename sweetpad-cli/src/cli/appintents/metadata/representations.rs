@@ -1,5 +1,6 @@
 use super::{
-    RegistrationFormat, Value, argument, array, conforms, content_types::CONTENT_TYPES,
+    RegistrationFormat, Value, argument, array, conforms,
+    content_types::{CONTENT_TYPES, constant_index},
     declared_availability, identifier, json, known_protocols, literal, localized, parameters,
     properties, property, text, visibility,
 };
@@ -193,20 +194,25 @@ fn file_content_types(value: &Value, format: RegistrationFormat) -> Result<Vec<V
             && item["value"]["baseType"] == "UniformTypeIdentifiers.UTType"
         {
             let member = text(&item["value"]["memberLabel"]);
-            let row = CONTENT_TYPES.iter().find(|row| row.0 == member);
-            // Each Xcode numbers the constants its own way and fails the build on some of them.
-            let index = row.and_then(|row| match format {
-                RegistrationFormat::Xcode26 => row.3,
-                RegistrationFormat::Current => row.4,
+            // Each Xcode fails the build on some of the constants.
+            let position = CONTENT_TYPES.iter().position(|row| {
+                row.0 == member
+                    && match format {
+                        RegistrationFormat::Xcode26 => row.3,
+                        RegistrationFormat::Current => row.4,
+                    }
             });
-            let (Some(&(_, uti, ..)), Some(index)) = (row, index) else {
+            let (Some(position), Some(index)) =
+                (position, position.and_then(|p| constant_index(p, format)))
+            else {
                 return Err(format!(
                     "unsupported content type 'UTType.{member}' in entity '{id}'"
                 ));
             };
+            let uti = CONTENT_TYPES[position].1;
             result.push(json!({"constantIndex":index,"identifier":uti}));
         } else if item["valueKind"] == "InitCall" {
-            result.push(initialized_content_type(item, id)?);
+            result.push(initialized_content_type(item, id, format)?);
         } else {
             return Err(format!(
                 "supportedContentTypes in entity '{id}' must list UTType constants or initializers"
@@ -228,9 +234,13 @@ const CONTENT_TYPE_STRINGS: &[&str] = &[
 ];
 
 /// Xcode registers a `UTType` initializer by its first string, even one that is not an identifier:
-/// `UTType(filenameExtension: "md")` registers `"md"`. A string naming a known constant registers
-/// as that constant on every Xcode, including the constants that Xcode fails the build on.
-fn initialized_content_type(item: &Value, id: &str) -> Result<Value, String> {
+/// `UTType(filenameExtension: "md")` registers `"md"`. A string naming a constant the build Mac
+/// knows registers as that constant, including the constants that Xcode fails the build on.
+fn initialized_content_type(
+    item: &Value,
+    id: &str,
+    format: RegistrationFormat,
+) -> Result<Value, String> {
     let string = array(&item["value"]["arguments"])
         .first()
         .filter(|a| {
@@ -242,7 +252,8 @@ fn initialized_content_type(item: &Value, id: &str) -> Result<Value, String> {
         .ok_or_else(|| {
             format!("UTType initializers in entity '{id}' must take a string literal")
         })?;
-    Ok(match CONTENT_TYPES.iter().position(|row| row.1 == string) {
+    let position = CONTENT_TYPES.iter().position(|row| row.1 == string);
+    Ok(match position.and_then(|p| constant_index(p, format)) {
         Some(index) => json!({"constantIndex":index,"identifier":string}),
         None => json!(string),
     })

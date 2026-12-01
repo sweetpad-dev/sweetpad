@@ -86,6 +86,9 @@ run `sdk_coverage.py --update-signatures` and replay the fresh captures with
 `verify_registration.py CAPTURES --update-registrations` to record the reviewed
 baselines. If the SDK check reports a new `UTType` constant, add it to
 `ContentTypesProbe.swift`, or to `ContentTypesRejected.swift` when Xcode fails the
-build on it. Build the probe with each Xcode and record the `constantIndex` in
-`content_types.rs`. Xcode numbers the constants from its own table, which differs
-from the order in `UTCoreTypes.h`. CI runs these checks on pushes to `main` and weekly.
+build on it. Build the probe with each Xcode and add the constant to `content_types.rs`
+at the position Xcode numbers it, with whether each Xcode builds it. Xcode numbers
+the constants the build Mac knows, in an order that differs from `UTCoreTypes.h`, so
+the same Xcode numbers them differently on macOS 26 and macOS 27. The extractor
+follows macOS 26 for Xcode 26 and macOS 27 for Xcode 27, so replay Xcode 26 captures
+from a macOS 26 runner. CI runs these checks on pushes to `main` and weekly.

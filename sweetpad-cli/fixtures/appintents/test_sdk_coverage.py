@@ -48,10 +48,10 @@ class SDKCoverageTests(unittest.TestCase):
              "availability": [{"domain": "macOS", "introduced": {"major": 11}}, {"domain": "iOS", "introduced": {"major": 14}}]},
             {"pathComponents": ["UTType", "init(filenameExtension:)"], "kind": {"identifier": "swift.init"}}]}
         self.assertEqual(sdk.sdk_content_types([graph]), {"item": 14})
-        table = ('("item", "public.item", 0, Some(0), Some(0)),\n'
-                 '("markdown", "net.daringfireball.markdown", 27, None, Some(50)),\n'
-                 '(\n    "jpegxl",\n    "public.jpeg-xl",\n    0,\n    None,\n    None,\n),')
-        self.assertEqual(sdk.content_types(table)["markdown"], ("net.daringfireball.markdown", 27, None, 50))
+        table = ('("item", "public.item", 0, true, true),\n'
+                 '("markdown", "net.daringfireball.markdown", 27, false, true),\n'
+                 '(\n    "jpegxl",\n    "public.jpeg-xl",\n    0,\n    false,\n    false,\n),')
+        self.assertEqual(sdk.content_types(table)["markdown"], ("net.daringfireball.markdown", 27, False, True))
         members = {"item": 14, "markdown": 27, "jpegxl": 18}
         sdk.check_content_types(members, table, "27.2")
         # An older SDK has no constant introduced after it.

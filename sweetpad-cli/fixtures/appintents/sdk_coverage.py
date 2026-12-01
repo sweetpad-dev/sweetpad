@@ -173,14 +173,12 @@ def check(keys, declarations, version, update=False, directory=HERE, export=None
     print(f"iOS {version}: {len(keys)} classified entries ({summary}), {sum(map(len, declarations.values()))} declarations")
 
 
-CONTENT_TYPE_ROW = re.compile(r'\(\s*"(\w+)",\s*"([^"]+)",\s*(\d+),\s*(None|Some\(\d+\)),\s*(None|Some\(\d+\)),?\s*\)')
+CONTENT_TYPE_ROW = re.compile(r'\(\s*"(\w+)",\s*"([^"]+)",\s*(\d+),\s*(true|false),\s*(true|false),?\s*\)')
 
 
 def content_types(table):
-    """The extractor's UTType rows: member to (identifier, iOS major if newer than 26, Xcode 26 index, current index)."""
-    def index(value):
-        return None if value == "None" else int(value.removeprefix("Some(").removesuffix(")"))
-    return {member: (uti, int(since), index(xcode26), index(current))
+    """The extractor's UTType rows: member to (identifier, iOS major if newer than 26, Xcode 26 builds it, current Xcode builds it)."""
+    return {member: (uti, int(since), xcode26 == "true", current == "true")
             for member, uti, since, xcode26, current in CONTENT_TYPE_ROW.findall(table)}
 
 

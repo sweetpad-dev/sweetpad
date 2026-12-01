@@ -127,7 +127,7 @@ def verify_rejected_content_types(captures, work, binary):
         raise ValueError(f"{source}: no supportedContentTypes")
 
     listed = [item["value"]["memberLabel"] for item in listing(types)["value"]]
-    equal(f"{source}/rejected constants", sorted(m for m in listed if rows[m][column] is None), native)
+    equal(f"{source}/rejected constants", sorted(m for m in listed if not rows[m][column]), native)
     # The processor stops at the first rejection, so check each constant on its own.
     for member in native:
         isolated = deepcopy(types)
