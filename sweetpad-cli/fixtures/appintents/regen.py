@@ -27,6 +27,8 @@ PROBES = {
     "InputOptionsProbe": ("InputOptionsProbe", "InputOptionsProbe.actions.json"),
     "OutputProbe": ("OutputProbe", "OutputProbe.actions.json"),
     "SystemProtocolsProbe": ("SystemProtocolsProbe", "SystemProtocolsProbe.actions.json"),
+    "IntentProtocolsProbe": ("IntentProtocolsProbe", "IntentProtocolsProbe.actionsdata"),
+    "EntityProtocolsProbe": ("EntityProtocolsProbe", "EntityProtocolsProbe.actionsdata"),
     "ResultProtocols": ("ResultProtocols", "ResultProtocols.actionsdata"),
     "Unsupported": ("Unsupported", None),
 }

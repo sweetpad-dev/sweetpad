@@ -1,11 +1,11 @@
 # iOS App Intents SDK coverage
 
-Xcode 27.2 (27B52) and Xcode 26.6 (17F113) expose the same 63 checklist entries. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, and the App Intent summary builders. Each match applies to the Swift types and constant expressions in the linked probe.
+Xcode 27.2 (27B52) exposes 114 checklist entries. Xcode 26.6 (17F113) exposes the same entries except the protocols iOS 27 introduced. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, the App Intent summary builders, and protocols refining `AppIntent`, `AppEntity`, `AppEnum` and `EntityQuery`. Each match applies to the Swift types and constant expressions in the linked probe.
 
 | Xcode | iOS SDK | Public declarations including overloads | Native registration |
 | --- | --- | ---: | --- |
-| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Seven probe fingerprints](sdk-26.5-registration.json) |
-| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Seven probe fingerprints](sdk-27.2-registration.json) |
+| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Ten probe fingerprints](sdk-26.5-registration.json) |
+| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Ten probe fingerprints](sdk-27.2-registration.json) |
 
 CI compares the installed SDK’s public symbol graph, including overlays, with the most recent reviewed snapshot at or below that SDK version. It checks additions, removals and changes to overloads, including declarations that reuse existing labels. The registration check also compares fresh Xcode output to Linux and to the native fingerprints in the table. [SDK check](sdk_coverage.py) · [Registration check](verify_registration.py)
 
@@ -97,6 +97,65 @@ CI compares the installed SDK’s public symbol graph, including overlays, with 
 | `summary.When` | Diagnostic | [WhenProbe](Unsupported.swift#L3) · [extractor diagnostic](verify_registration.py#L70) |
 | `summary.table` | Diagnostic | [TableProbe](Unsupported.swift#L24) · [extractor diagnostic](verify_registration.py#L70) |
 
+
 An explicit non-nil localization table is covered by `summary.table`. The two plain summary initializers accepting a table match with its default nil value. The conditional probe exercises both branches of `When` and includes `Case` and `DefaultCase` in a single `Switch`; the extractor rejects the enclosing condition.
 
 For the 20 unsupported parameter labels, the test adds each label to a valid compiler capture and requires a named error at the public extractor entry point. Range and dynamic options also have native Swift probes. Supported type identifiers for file contents and the constant input options are limited to the values in their probes. Siri presentation, runtime prompts and interaction with a rendered snippet are outside this registration comparison.
+
+## Adopted protocols
+
+| Declaration | Classification | Evidence |
+| --- | --- | --- |
+| `protocol.AppUnionValueCasesProviding` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
+| `protocol.AssistantEntity` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
+| `protocol.AssistantEnum` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
+| `protocol.AssistantIntent` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
+| `protocol.AssistantSchemaEntity` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
+| `protocol.AssistantSchemaEnum` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
+| `protocol.AssistantSchemaIntent` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
+| `protocol.AudioPlaybackIntent` | Match | [AudioPlaybackProbe](SystemProtocolsProbe.swift#L25) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.AudioRecordingIntent` | Match | [AudioRecordingProbe](SystemProtocolsProbe.swift#L30) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.AudioStartingIntent` | Match | [AudioStartingProbe](SystemProtocolsProbe.swift#L36) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.CameraCaptureIntent` | Match | [CameraCaptureProbe](SystemProtocolsProbe.swift#L41) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.CancellableIntent` | Match | [CancellableProbe](IntentProtocolsProbe.swift#L19) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
+| `protocol.ControlConfigurationIntent` | Match | [ControlConfigurationProbe](IntentProtocolsProbe.swift#L24) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
+| `protocol.CustomIntentMigratedAppIntent` | Match | [CustomIntentMigratedProbe](IntentProtocolsProbe.swift#L29) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
+| `protocol.DeleteIntent` | Match | [DeleteProbe](SystemProtocolsProbe.swift#L46) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.DeprecatedAppIntent` | Match | [DeprecatedMessageProbe](IntentProtocolsProbe.swift#L35) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
+| `protocol.EntityPropertyQuery` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L219) |
+| `protocol.EntityStringQuery` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L219) |
+| `protocol.EnumerableEntityQuery` | Match | [EnumerableProbeQuery](EntityProtocolsProbe.swift#L95) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.FileEntity` | Match | [FileProbeEntity](EntityProtocolsProbe.swift#L20) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.ForegroundContinuableIntent` | Match | [ForegroundContinuableProbe](IntentProtocolsProbe.swift#L52) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
+| `protocol.IndexedEntity` | Match | [IndexedProbeEntity](EntityProtocolsProbe.swift#L7) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.IndexedEntityQuery` | Match | [IndexedListProbeQuery](EntityProtocolsProbe.swift#L175) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.LiveActivityIntent` | Match | [LiveActivityProbe](SystemProtocolsProbe.swift#L52) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.LiveActivityStartingIntent` | Match | [LiveActivityStartingProbe](SystemProtocolsProbe.swift#L58) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.LongRunningIntent` | Match | [LongRunningProbe](IntentProtocolsProbe.swift#L114) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
+| `protocol.OpenIntent` | Match | [OpenEntityProbe](SystemProtocolsProbe.swift#L63) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.OwnershipProvidingEntity` | Match | [OwnedProbeEntity](EntityProtocolsProbe.swift#L159) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.PauseWorkoutIntent` | Match | [PauseWorkoutProbe](SystemProtocolsProbe.swift#L75) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.PlayVideoIntent` | Match | [PlayVideoProbe](SystemProtocolsProbe.swift#L80) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.PredictableIntent` | Match | [PredictableProbe](IntentProtocolsProbe.swift#L64) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
+| `protocol.ProgressReportingIntent` | Match | [ProgressReportingProbe](IntentProtocolsProbe.swift#L75) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
+| `protocol.PushToTalkTransmissionIntent` | Match | [PushToTalkProbe](SystemProtocolsProbe.swift#L94) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.ResumeWorkoutIntent` | Match | [ResumeWorkoutProbe](SystemProtocolsProbe.swift#L99) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.SetFocusFilterIntent` | Match | [FocusFilterProbe](IntentProtocolsProbe.swift#L80) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
+| `protocol.SetValueIntent` | Match | [SetValueProbe](IntentProtocolsProbe.swift#L89) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
+| `protocol.ShowInAppSearchResultsIntent` | Match | [ShowInAppSearchDefaultProbe](SystemProtocolsProbe.swift#L104) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.SnippetIntent` | Match | [ConfirmationSnippet](ResultProtocols.swift#L18) · [Xcode registration](ResultProtocols.actionsdata) |
+| `protocol.StartWorkoutIntent` | Match | [StartWorkoutProbe](SystemProtocolsProbe.swift#L124) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.SyncableEntity` | Match | [SyncableProbeEntity](EntityProtocolsProbe.swift#L144) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.SystemIntent` | Match | [LiveActivityProbe](SystemProtocolsProbe.swift#L52) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.TargetContentProvidingIntent` | Match | [TargetContentProbe](IntentProtocolsProbe.swift#L96) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
+| `protocol.TransientAppEntity` | Match | [TransientProbeEntity](EntityProtocolsProbe.swift#L62) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.UISceneAppIntent` | Match | [SceneProbe](IntentProtocolsProbe.swift#L101) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
+| `protocol.URLRepresentableEntity` | Match | [URLProbeEntity](EntityProtocolsProbe.swift#L37) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.URLRepresentableEnum` | Match | [URLProbeEnum](EntityProtocolsProbe.swift#L53) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.URLRepresentableIntent` | Match | [URLRepresentableProbe](IntentProtocolsProbe.swift#L105) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
+| `protocol.UndoableIntent` | Match | [UndoableProbe](SystemProtocolsProbe.swift#L135) · [Xcode actions](SystemProtocolsProbe.actions.json) |
+| `protocol.UniqueAppEntity` | Match | [UniqueProbeEntity](EntityProtocolsProbe.swift#L73) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.UniqueAppEntityQuery` | Match | [UniqueProbeQuery](EntityProtocolsProbe.swift#L82) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.WidgetConfigurationIntent` | Match | [ConfigurationIntent](Types.swift#L43) · [Types.actionsdata](Types.actionsdata) |
+
+Each row is a protocol refining `AppIntent`, `AppEntity`, `AppEnum` or `EntityQuery`. A matched protocol either adds its registration fields or, like `PredictableIntent`, registers nothing beyond the adopting type. The extractor rejects an intent, entity, enum or query protocol from the `AppIntents` module that this table doesn't list. `StartDiveIntent` is watchOS only, so the iOS inventory leaves it out; a unit test covers it ([test](../../src/cli/appintents/metadata.rs#L937)). File entity content types are limited to the `UTType` constants in `UTCoreTypes.h` and `UTType(exportedAs:)`.

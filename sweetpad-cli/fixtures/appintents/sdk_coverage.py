@@ -56,6 +56,14 @@ def inventory(graphs):
     aliases = {}
     keys = set(EXAMPLES)
     declarations = defaultdict(set)
+    # A protocol refining a registered kind can change what Xcode writes for an adopting type,
+    # so a new one has to be classified before the extractor ships against its SDK.
+    for root in ("AppIntent", "AppEntity", "AppEnum", "EntityQuery"):
+        for uid in descendants(root) - {roots[root]}:
+            # Types from other modules, such as Never, appear only as relationship endpoints.
+            s = symbols.get(uid)
+            if s and s["kind"]["identifier"] == "swift.protocol" and not s["pathComponents"][-1].startswith("_"):
+                keys.add("protocol." + ".".join(s["pathComponents"]))
 
     def record(s):
         path = ".".join(s["pathComponents"])
