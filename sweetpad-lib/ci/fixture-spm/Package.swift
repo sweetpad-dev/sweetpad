@@ -1,5 +1,5 @@
 // swift-tools-version:5.9
-// A tiny Swift package (executable + test) used by the cli-smoke job to exercise
+// A tiny Swift package (executable + test) used by ci/smoke.sh to exercise
 // the CLI's SPM paths: scheme list, build, test, and `app run` (swift run).
 import PackageDescription
 

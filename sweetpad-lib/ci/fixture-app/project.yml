@@ -1,4 +1,4 @@
-# Minimal runnable iOS + macOS app used by the `cli-smoke` workflow to exercise
+# Minimal runnable iOS + macOS app used by `ci/smoke.sh` to exercise
 # the standalone `sweetpad` CLI against real xcodebuild/simctl. Generated on CI
 # with XcodeGen (`xcodegen generate`); the resulting .xcodeproj is not committed.
 name: SweetpadCIApp
