@@ -16,14 +16,21 @@ def symbol(name, kind, uid=None):
 
 
 class SDKCoverageTests(unittest.TestCase):
-    def test_new_parameter_result_and_summary_are_unclassified(self):
+    def test_new_parameter_result_summary_and_protocol_are_unclassified(self):
+        roots = ["AppIntent", "AppEntity", "AppEnum", "EntityQuery"]
         symbols = [symbol("IntentResult", "protocol"), symbol("ParameterSummary", "protocol"),
                    symbol("KnownResult", "protocol"), symbol("FutureResult", "protocol"),
-                   symbol("NewSummary", "struct"), symbol("IntentParameter.init(title:future:)", "init")]
-        edges = [("KnownResult", "IntentResult"), ("FutureResult", "KnownResult"), ("NewSummary", "ParameterSummary")]
+                   symbol("NewSummary", "struct"), symbol("IntentParameter.init(title:future:)", "init"),
+                   *(symbol(root, "protocol") for root in roots), symbol("FutureIntent", "protocol"),
+                   symbol("_PrivateIntent", "protocol"), symbol("ConformingIntent", "struct")]
+        # Never's conformance arrives as an edge from a symbol in another module.
+        edges = [("KnownResult", "IntentResult"), ("FutureResult", "KnownResult"), ("NewSummary", "ParameterSummary"),
+                 ("FutureIntent", "AppIntent"), ("_PrivateIntent", "AppIntent"), ("ConformingIntent", "AppIntent"),
+                 ("s:s5NeverO", "AppIntent")]
         keys, declarations = sdk.inventory([{"symbols": symbols, "relationships": [
             {"kind": "conformsTo", "source": src, "target": dst} for src, dst in edges]}])
-        unknown = {"parameter.future", "result.FutureResult", "summary.NewSummary"}
+        self.assertFalse({"protocol._PrivateIntent", "protocol.ConformingIntent"} & keys)
+        unknown = {"parameter.future", "result.FutureResult", "summary.NewSummary", "protocol.FutureIntent"}
         self.assertTrue(unknown <= keys)
         with patch.object(sdk, "checklist", return_value=dict.fromkeys(keys - unknown, "Match")):
             with self.assertRaises(ValueError) as failed:
