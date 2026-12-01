@@ -116,3 +116,9 @@ struct LongRunningProbe: LongRunningIntent {
     func perform() async throws -> some IntentResult { .result() }
 }
 #endif
+
+struct IntentProtocolsShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: CustomIntentMigratedProbe(), phrases: ["Migrate in \(.applicationName)"], shortTitle: "Migrate", systemImageName: "arrow.right")
+    }
+}

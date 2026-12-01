@@ -209,7 +209,7 @@ pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, Strin
         }
         if conforms(value, "AppShortcutsProvider") {
             result["autoShortcutProviderMangledName"] = value["mangledTypeName"].clone();
-            result["autoShortcuts"] = shortcuts(value)?;
+            result["autoShortcuts"] = shortcuts(value, types)?;
         }
     }
     Ok(result)
@@ -706,31 +706,37 @@ fn summary_parameter(value: &Value) -> Option<&str> {
     text(&components[0]["label"]).strip_prefix('$')
 }
 
-fn shortcuts(provider: &Value) -> Result<Value, String> {
+fn shortcuts(provider: &Value, types: &[Value]) -> Result<Value, String> {
     let value =
         property(provider, "appShortcuts").ok_or("an AppShortcutsProvider has no appShortcuts")?;
     let mut items = Vec::new();
-    shortcut_items(value, &mut items)?;
+    shortcut_items(value, types, &mut items)?;
     Ok(Value::Array(items))
 }
 
-fn shortcut_items(value: &Value, items: &mut Vec<Value>) -> Result<(), String> {
+fn shortcut_items(value: &Value, types: &[Value], items: &mut Vec<Value>) -> Result<(), String> {
     match text(&value["valueKind"]) {
         "Builder" => {
             for member in array(&value["value"]["members"]) {
-                shortcut_items(&member["element"], items)?;
+                shortcut_items(&member["element"], types, items)?;
             }
         }
         "Array" => {
             for item in array(&value["value"]) {
-                shortcut_items(item, items)?;
+                shortcut_items(item, types, items)?;
             }
         }
         "InitCall" if value["value"]["type"] == "AppIntents.AppShortcut" => {
             let intent = argument(value, "intent").ok_or("an AppShortcut has no intent")?;
-            let intent = text(&intent["type"])
-                .split_once('.')
-                .map_or(text(&intent["type"]), |(_, n)| n);
+            // A shortcut names the intent by its registered identifier, which is the
+            // custom intent class name for a migrated SiriKit intent.
+            let intent = match types.iter().find(|t| t["typeName"] == intent["type"]) {
+                Some(declaration) => action_identifier(declaration)?,
+                None => text(&intent["type"])
+                    .split_once('.')
+                    .map_or(text(&intent["type"]), |(_, n)| n)
+                    .to_owned(),
+            };
             let phrases = argument(value, "phrases").ok_or("an AppShortcut has no phrases")?;
             let templates = array(&phrases["value"])
                 .iter()

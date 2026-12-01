@@ -106,13 +106,13 @@ For the 20 unsupported parameter labels, the test adds each label to a valid com
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
-| `protocol.AppUnionValueCasesProviding` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
-| `protocol.AssistantEntity` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
-| `protocol.AssistantEnum` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
-| `protocol.AssistantIntent` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
-| `protocol.AssistantSchemaEntity` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
-| `protocol.AssistantSchemaEnum` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
-| `protocol.AssistantSchemaIntent` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L971) |
+| `protocol.AppUnionValueCasesProviding` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L977) |
+| `protocol.AssistantEntity` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L977) |
+| `protocol.AssistantEnum` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L977) |
+| `protocol.AssistantIntent` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L977) |
+| `protocol.AssistantSchemaEntity` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L977) |
+| `protocol.AssistantSchemaEnum` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L977) |
+| `protocol.AssistantSchemaIntent` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L977) |
 | `protocol.AudioPlaybackIntent` | Match | [AudioPlaybackProbe](SystemProtocolsProbe.swift#L25) · [Xcode actions](SystemProtocolsProbe.actions.json) |
 | `protocol.AudioRecordingIntent` | Match | [AudioRecordingProbe](SystemProtocolsProbe.swift#L30) · [Xcode actions](SystemProtocolsProbe.actions.json) |
 | `protocol.AudioStartingIntent` | Match | [AudioStartingProbe](SystemProtocolsProbe.swift#L36) · [Xcode actions](SystemProtocolsProbe.actions.json) |
@@ -158,4 +158,4 @@ For the 20 unsupported parameter labels, the test adds each label to a valid com
 | `protocol.UniqueAppEntityQuery` | Match | [UniqueProbeQuery](EntityProtocolsProbe.swift#L82) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `protocol.WidgetConfigurationIntent` | Match | [ConfigurationIntent](Types.swift#L43) · [Types.actionsdata](Types.actionsdata) |
 
-Each row is a protocol refining `AppIntent`, `AppEntity`, `AppEnum` or `EntityQuery`. A matched protocol either adds its registration fields or, like `PredictableIntent`, registers nothing beyond the adopting type. The extractor rejects an intent, entity, enum or query protocol from the `AppIntents` module that this table doesn't list. `StartDiveIntent` is watchOS only, so the iOS inventory leaves it out; a unit test covers it ([test](../../src/cli/appintents/metadata.rs#L937)). File entity content types are limited to the `UTType` constants in `UTCoreTypes.h` and `UTType(exportedAs:)`.
+Each row is a protocol refining `AppIntent`, `AppEntity`, `AppEnum` or `EntityQuery`. A matched protocol either adds its registration fields or, like `PredictableIntent`, registers nothing beyond the adopting type. The extractor rejects an intent, entity, enum or query protocol from the `AppIntents` module that this table doesn't list. `StartDiveIntent` is watchOS only, so the iOS inventory leaves it out; a unit test covers it ([test](../../src/cli/appintents/metadata.rs#L943)). File entity content types are limited to the `UTType` constants in `UTCoreTypes.h` and `UTType(exportedAs:)`.

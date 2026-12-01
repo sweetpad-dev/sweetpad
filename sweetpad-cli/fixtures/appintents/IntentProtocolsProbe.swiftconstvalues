@@ -2111,5 +2111,114 @@
       }
     ],
     "typeName": "IntentProtocolsProbe.LongRunningProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppShortcutsProvider"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [],
+    "conformances": [
+      "AppIntents.AppShortcutsProvider",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 120,
+    "mangledTypeName": "20IntentProtocolsProbe0aB9ShortcutsV",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "appShortcuts",
+        "line": 121,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<AppIntents.AppShortcut>",
+        "value": {
+          "members": [
+            {
+              "element": {
+                "value": {
+                  "arguments": [
+                    {
+                      "label": "intent",
+                      "type": "IntentProtocolsProbe.CustomIntentMigratedProbe",
+                      "value": {
+                        "arguments": [],
+                        "type": "IntentProtocolsProbe.CustomIntentMigratedProbe"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    {
+                      "label": "phrases",
+                      "type": "Swift.Array<AppIntents.AppShortcutPhrase<IntentProtocolsProbe.CustomIntentMigratedProbe>>",
+                      "value": [
+                        {
+                          "value": {
+                            "segments": [
+                              {
+                                "value": "Migrate in ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "name": "applicationName"
+                                },
+                                "valueKind": "Enum"
+                              },
+                              {
+                                "value": "",
+                                "valueKind": "RawLiteral"
+                              }
+                            ]
+                          },
+                          "valueKind": "InterpolatedStringLiteral"
+                        }
+                      ],
+                      "valueKind": "Array"
+                    },
+                    {
+                      "label": "shortTitle",
+                      "type": "Foundation.LocalizedStringResource",
+                      "value": "Migrate",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "systemImageName",
+                      "type": "Swift.String",
+                      "value": "arrow.right",
+                      "valueKind": "RawLiteral"
+                    }
+                  ],
+                  "type": "AppIntents.AppShortcut"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            }
+          ],
+          "type": "AppIntents.AppShortcutsBuilder"
+        },
+        "valueKind": "Builder"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.IntentProtocolsShortcuts"
   }
 ]
