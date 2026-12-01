@@ -116,6 +116,26 @@ enum RegistrationFormat {
     Current,
 }
 
+fn resolved_entity(
+    value: &Value,
+    types: &[Value],
+    format: RegistrationFormat,
+) -> Result<Value, String> {
+    let mut entity = entity(value, format)?;
+    entity["properties"] = json!(representations::entity_properties(
+        &entity["properties"],
+        types
+    )?);
+    Ok(entity)
+}
+
+fn associated_type<'a>(value: &'a Value, name: &str) -> Option<&'a str> {
+    array(&value["associatedTypeAliases"])
+        .iter()
+        .find(|a| a["typeAliasName"] == name)
+        .map(|a| text(&a["substitutedTypeName"]))
+}
+
 pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, String> {
     // Swift Build supplies XCODE_PRODUCT_BUILD_VERSION. Xcode 26 uses the 17-series builds.
     let format = match xcode_build.as_bytes() {
@@ -154,12 +174,7 @@ pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, Strin
                 .push(enumeration(value, format)?);
         }
         if conforms(value, "AppEntity") {
-            let mut entity = entity(value, format)?;
-            entity["properties"] = json!(representations::entity_properties(
-                &entity["properties"],
-                types
-            )?);
-            result["entities"][id] = entity;
+            result["entities"][id] = resolved_entity(value, types, format)?;
         }
         if conforms(value, "EntityQuery") {
             result["queries"][id] = query(value, types)?;
@@ -194,7 +209,23 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
     let id = identifier(value);
     let widget = conforms(value, "WidgetConfigurationIntent");
     let snippet = conforms(value, "SnippetIntent");
-    let open = boolean(value, "openAppWhenRun", false)?;
+    let requires_open_app = [
+        "CameraCaptureIntent",
+        "PlayVideoIntent",
+        "ShowInAppSearchResultsIntent",
+        "StartWorkoutIntent",
+    ]
+    .into_iter()
+    .find(|protocol| conforms(value, protocol));
+    let default_open = requires_open_app.is_some() || conforms(value, "OpenIntent");
+    let open = boolean(value, "openAppWhenRun", default_open)?;
+    if let Some(protocol) = requires_open_app
+        && !open
+    {
+        return Err(format!(
+            "'{protocol}' requires openAppWhenRun to be true in intent '{id}'"
+        ));
+    }
     let (flags, output) = action_result(value, types)?;
     // Native registration hides a snippet without an output value unless the author opts in.
     let discoverable = boolean(value, "isDiscoverable", !snippet || output.is_some())?;
@@ -233,22 +264,23 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
         "title":localized(&title),"typeSpecificMetadata":[],"visibilityMetadata":visibility(),
     });
     action["visibilityMetadata"]["isDiscoverable"] = json!(discoverable);
-    for (applies, protocol) in [
-        (widget, "com.apple.link.systemProtocol.WidgetConfiguration"),
-        (snippet, "com.apple.link.systemProtocol.Snippet"),
-    ] {
-        if applies {
-            action["systemProtocolMetadata"]
-                .as_array_mut()
-                .unwrap()
-                .extend([json!(protocol), json!({"empty":{}})]);
-            action["systemProtocols"]
-                .as_array_mut()
-                .unwrap()
-                .push(json!(protocol));
-        }
+    for (protocol, metadata) in system_protocols(value, id)? {
+        action["systemProtocolMetadata"]
+            .as_array_mut()
+            .unwrap()
+            .extend([json!(protocol), metadata]);
+        action["systemProtocols"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!(protocol));
     }
     action["systemProtocolMetadataV2"] = action["systemProtocolMetadata"].clone();
+    if let Some(entity_metadata) = entity_action_metadata(value, types, format, id)? {
+        action["typeSpecificMetadata"]
+            .as_array_mut()
+            .unwrap()
+            .extend(entity_metadata);
+    }
     if let Some(description) = property(value, "description") {
         action["descriptionMetadata"] =
             json!({"descriptionText":localized(&literal(description)?),"searchKeywords":[]});
@@ -270,6 +302,194 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
         action["outputType"] = output;
     }
     Ok(action)
+}
+
+/// Protocols that emit `systemProtocols` and `systemProtocolMetadata` (`V2`) entries
+/// with an empty payload (`{"empty":{}}`).
+const EMPTY_SYSTEM_PROTOCOLS: [(&str, &str); 16] = [
+    (
+        "WidgetConfigurationIntent",
+        "com.apple.link.systemProtocol.WidgetConfiguration",
+    ),
+    ("SnippetIntent", "com.apple.link.systemProtocol.Snippet"),
+    (
+        "AudioPlaybackIntent",
+        "com.apple.link.systemProtocol.AudioStarting",
+    ),
+    (
+        "AudioStartingIntent",
+        "com.apple.link.systemProtocol.AudioStarting",
+    ),
+    (
+        "AudioRecordingIntent",
+        "com.apple.link.systemProtocol.AudioRecording",
+    ),
+    (
+        "CameraCaptureIntent",
+        "com.apple.link.systemProtocol.CameraCapture",
+    ),
+    ("DeleteIntent", "com.apple.link.systemProtocol.DeleteEntity"),
+    (
+        "LiveActivityIntent",
+        "com.apple.link.systemProtocol.SessionStarting",
+    ),
+    (
+        "LiveActivityStartingIntent",
+        "com.apple.link.systemProtocol.SessionStarting",
+    ),
+    ("OpenIntent", "com.apple.link.systemProtocol.OpenEntity"),
+    (
+        "PauseWorkoutIntent",
+        "com.apple.link.systemProtocol.PauseWorkout",
+    ),
+    (
+        "PushToTalkTransmissionIntent",
+        "com.apple.link.systemProtocol.PushToTalkTransmission",
+    ),
+    (
+        "ResumeWorkoutIntent",
+        "com.apple.link.systemProtocol.ResumeWorkout",
+    ),
+    ("StartDiveIntent", "com.apple.link.systemProtocol.StartDive"),
+    (
+        "StartWorkoutIntent",
+        "com.apple.link.systemProtocol.StartWorkout",
+    ),
+    ("UndoableIntent", "com.apple.link.systemProtocol.Undoable"),
+];
+
+fn system_protocols(value: &Value, id: &str) -> Result<Vec<(&'static str, Value)>, String> {
+    let mut result: Vec<(&'static str, Value)> = Vec::new();
+    let mut push = |protocol: &'static str, metadata: Value| {
+        if !result.iter().any(|(existing, _)| *existing == protocol) {
+            result.push((protocol, metadata));
+        }
+    };
+    for (swift_protocol, link_protocol) in EMPTY_SYSTEM_PROTOCOLS {
+        if conforms(value, swift_protocol) {
+            push(link_protocol, json!({"empty":{}}));
+        }
+    }
+    if conforms(value, "PlayVideoIntent") {
+        let categories = enum_array_property(
+            value,
+            "supportedCategories",
+            &["movies", "tv", "freeform"],
+            id,
+        )?
+        .ok_or_else(|| format!("PlayVideoIntent '{id}' has no constant supportedCategories"))?;
+        push(
+            "com.apple.link.systemProtocol.PlayVideo",
+            json!({"playVideo":{"supportedCategories":categories}}),
+        );
+    }
+    if conforms(value, "ShowInAppSearchResultsIntent") {
+        let criteria = associated_type(value, "Criteria").unwrap_or_default();
+        if criteria != "AppIntents.StringSearchCriteria" {
+            return Err(format!(
+                "unsupported ShowInAppSearchResultsIntent criteria '{criteria}' in intent '{id}'"
+            ));
+        }
+        let scopes = enum_array_property(
+            value,
+            "searchScopes",
+            &["general", "movies", "tv", "freeformVideo"],
+            id,
+        )?
+        .filter(|scopes| !scopes.is_empty())
+        .unwrap_or_else(|| vec!["general".to_owned()]);
+        push(
+            "com.apple.link.systemProtocol.ShowInAppStringSearchResults",
+            json!({"showInAppStringSearchResults":{"searchScopes":scopes}}),
+        );
+    }
+    // Every SystemIntent refiner in the iOS 27.2 SDK maps to a system protocol above, so a
+    // SystemIntent conformance that maps to none comes from a protocol this table lacks.
+    let refined = result.iter().any(|(protocol, _)| {
+        !matches!(
+            *protocol,
+            "com.apple.link.systemProtocol.WidgetConfiguration"
+                | "com.apple.link.systemProtocol.Snippet"
+        )
+    });
+    if conforms(value, "SystemIntent") && !refined {
+        let adopted: Vec<&str> = array(&value["conformances"])
+            .iter()
+            .filter_map(|c| text(c).strip_prefix("AppIntents."))
+            .filter(|c| c.ends_with("Intent") && !matches!(*c, "AppIntent" | "SystemIntent"))
+            .collect();
+        let protocols = if adopted.is_empty() {
+            "SystemIntent".to_owned()
+        } else {
+            adopted.join("', '")
+        };
+        return Err(format!(
+            "unsupported SystemIntent protocol '{protocols}' in intent '{id}'"
+        ));
+    }
+    Ok(result)
+}
+
+fn enum_array_property(
+    value: &Value,
+    name: &str,
+    allowed: &[&str],
+    id: &str,
+) -> Result<Option<Vec<String>>, String> {
+    let Some(prop) = properties(value)
+        .iter()
+        .find(|p| p["label"] == name && p["isStatic"] == "true")
+    else {
+        return Ok(None);
+    };
+    if prop["valueKind"] != "Array" {
+        return Err(format!("{name} must be a constant array in intent '{id}'"));
+    }
+    let mut items = Vec::new();
+    for item in array(&prop["value"]) {
+        let case = text(&item["value"]["name"]);
+        if item["valueKind"] != "Enum" || !allowed.contains(&case) {
+            return Err(format!("unsupported {name} case '{case}' in intent '{id}'"));
+        }
+        items.push(case.to_owned());
+    }
+    Ok(Some(items))
+}
+
+fn entity_action_metadata(
+    value: &Value,
+    types: &[Value],
+    format: RegistrationFormat,
+    id: &str,
+) -> Result<Option<[Value; 4]>, String> {
+    let alias = if conforms(value, "OpenIntent") {
+        "Value"
+    } else if conforms(value, "DeleteIntent") {
+        "Entity"
+    } else {
+        return Ok(None);
+    };
+    let target_name = associated_type(value, alias)
+        .ok_or_else(|| format!("intent '{id}' has no {alias} associated type"))?;
+    let target = types
+        .iter()
+        .find(|t| t["typeName"] == target_name)
+        .ok_or_else(|| format!("unsupported target type '{target_name}' in intent '{id}'"))?;
+    let metadata = if conforms(target, "AppEntity") {
+        json!({"entityMetadata":{"wrapper":resolved_entity(target, types, format)?}})
+    } else if conforms(target, "AppEnum") {
+        json!({"enumMetadata":{"wrapper":enumeration(target, format)?}})
+    } else {
+        return Err(format!(
+            "unsupported target type '{target_name}' in intent '{id}'"
+        ));
+    };
+    Ok(Some([
+        json!("LNActionTypeMetadataKeyEntityType"),
+        json!({"string":{"wrapper":identifier(target)}}),
+        json!("LNActionTypeMetadataKeyEntityMetadata"),
+        metadata,
+    ]))
 }
 
 fn action_result(value: &Value, types: &[Value]) -> Result<(u8, Option<Value>), String> {
@@ -493,13 +713,23 @@ mod tests {
         match value {
             Value::Object(object) => {
                 for (key, v) in object {
-                    if key == "resolvableInputTypes" {
+                    if key == "resolvableInputTypes" || key == "systemProtocols" {
                         v.as_array_mut().unwrap().sort_by_key(Value::to_string);
-                    } else if key == "typeSpecificMetadata" {
+                    } else if matches!(
+                        key.as_str(),
+                        "typeSpecificMetadata"
+                            | "systemProtocolMetadata"
+                            | "systemProtocolMetadataV2"
+                    ) {
                         // A flat key/value list that Xcode writes in hash order.
                         let values = v.as_array_mut().unwrap();
                         let mut pairs: Vec<Vec<Value>> =
                             values.chunks(2).map(<[Value]>::to_vec).collect();
+                        for pair in &mut pairs {
+                            if let Some(val) = pair.get_mut(1) {
+                                normalize_collections(val);
+                            }
+                        }
                         pairs.sort_by_key(|pair| pair[0].to_string());
                         *values = pairs.concat();
                     } else {
@@ -569,7 +799,7 @@ mod tests {
     #[test]
     fn probe_actions_match_xcode() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/appintents");
-        for probe in ["InputOptionsProbe", "OutputProbe"] {
+        for probe in ["InputOptionsProbe", "OutputProbe", "SystemProtocolsProbe"] {
             let read = |name: String| -> Value {
                 serde_json::from_slice(&std::fs::read(dir.join(name)).unwrap()).unwrap()
             };
@@ -581,6 +811,164 @@ mod tests {
             normalize(&mut expected);
             assert_eq!(actual, expected, "{probe}");
         }
+    }
+    #[test]
+    fn start_dive_intent_emits_start_dive_system_protocol() {
+        // StartDiveIntent is watchOS-only (@available(iOS, unavailable)), so it cannot
+        // live in the iOS SystemProtocolsProbe fixture.
+        let types = vec![json!({
+            "typeName": "WatchProbe.StartDiveProbe",
+            "mangledTypeName": "10WatchProbe09StartDiveB0V",
+            "conformances": ["AppIntents.StartDiveIntent", "AppIntents.SystemIntent", "AppIntents.AppIntent"],
+            "allConformances": [
+                {"protocolName": "AppIntents.StartDiveIntent"},
+                {"protocolName": "AppIntents.SystemIntent"},
+                {"protocolName": "AppIntents.AppIntent"}
+            ],
+            "properties": [
+                {"label": "title", "isStatic": "true", "valueKind": "RawLiteral", "value": "Start dive"}
+            ],
+            "associatedTypeAliases": []
+        })];
+        let action = &extract(&types, "27B52").unwrap()["actions"]["StartDiveProbe"];
+        assert_eq!(
+            action["systemProtocols"],
+            json!(["com.apple.link.systemProtocol.StartDive"])
+        );
+        assert_eq!(
+            action["systemProtocolMetadata"],
+            json!(["com.apple.link.systemProtocol.StartDive", {"empty": {}}])
+        );
+        assert_eq!(
+            action["systemProtocolMetadataV2"],
+            action["systemProtocolMetadata"]
+        );
+        assert_eq!(action["openAppWhenRun"], false);
+        assert_eq!(action["supportedModes"], 1);
+    }
+    #[test]
+    fn system_intent_without_a_known_refiner_is_rejected() {
+        let intent = |conformances: &[&str]| {
+            json!({
+                "typeName": "Probe.FutureProbe",
+                "mangledTypeName": "5Probe06FutureB0V",
+                "conformances": conformances,
+                "properties": [
+                    {"label": "title", "isStatic": "true", "valueKind": "RawLiteral", "value": "Future"}
+                ],
+                "associatedTypeAliases": []
+            })
+        };
+        for (conformances, protocol) in [
+            (
+                &[
+                    "AppIntents.FutureIntent",
+                    "AppIntents.SystemIntent",
+                    "AppIntents.AppIntent",
+                ][..],
+                "FutureIntent",
+            ),
+            (
+                &["AppIntents.SystemIntent", "AppIntents.AppIntent"][..],
+                "SystemIntent",
+            ),
+        ] {
+            let err = extract(&[intent(conformances)], "27B52").unwrap_err();
+            assert!(
+                err.contains(&format!(
+                    "unsupported SystemIntent protocol '{protocol}' in intent 'FutureProbe'"
+                )),
+                "{err}"
+            );
+        }
+    }
+    #[test]
+    fn system_protocol_errors_report_invalid_options_and_targets() {
+        let base: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/SystemProtocolsProbe.swiftconstvalues"
+        ))
+        .unwrap();
+
+        for (intent_name, protocol) in [
+            ("CameraCaptureProbe", "CameraCaptureIntent"),
+            ("PlayVideoProbe", "PlayVideoIntent"),
+            (
+                "ShowInAppSearchDefaultProbe",
+                "ShowInAppSearchResultsIntent",
+            ),
+            ("StartWorkoutProbe", "StartWorkoutIntent"),
+        ] {
+            let mut types = base.clone();
+            let intent = types
+                .iter_mut()
+                .find(|t| identifier(t) == intent_name)
+                .unwrap();
+            intent["properties"].as_array_mut().unwrap().push(json!({
+                "label": "openAppWhenRun",
+                "isStatic": "true",
+                "valueKind": "RawLiteral",
+                "value": "false"
+            }));
+            let err = extract(&types, "27B52").unwrap_err();
+            assert!(
+                err.contains(&format!("'{protocol}' requires openAppWhenRun to be true")),
+                "{intent_name}: {err}"
+            );
+        }
+
+        let mut types = base.clone();
+        let play = types
+            .iter_mut()
+            .find(|t| identifier(t) == "PlayVideoProbe")
+            .unwrap();
+        let cats = play["properties"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|p| p["label"] == "supportedCategories")
+            .unwrap();
+        cats["value"][0]["value"]["name"] = json!("futureCategory");
+        assert!(
+            extract(&types, "27B52")
+                .unwrap_err()
+                .contains("unsupported supportedCategories case 'futureCategory'")
+        );
+
+        let mut types = base.clone();
+        let search = types
+            .iter_mut()
+            .find(|t| identifier(t) == "ShowInAppSearchDefaultProbe")
+            .unwrap();
+        let criteria = search["associatedTypeAliases"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|a| a["typeAliasName"] == "Criteria")
+            .unwrap();
+        criteria["substitutedTypeName"] = json!("SystemProtocolsProbe.CustomCriteria");
+        assert!(
+            extract(&types, "27B52")
+                .unwrap_err()
+                .contains("unsupported ShowInAppSearchResultsIntent criteria")
+        );
+
+        let mut types = base;
+        let open = types
+            .iter_mut()
+            .find(|t| identifier(t) == "OpenEntityProbe")
+            .unwrap();
+        let target = open["associatedTypeAliases"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|a| a["typeAliasName"] == "Value")
+            .unwrap();
+        target["substitutedTypeName"] = json!("ExternalModule.UnknownEntity");
+        assert!(
+            extract(&types, "27B52")
+                .unwrap_err()
+                .contains("unsupported target type 'ExternalModule.UnknownEntity'")
+        );
     }
     #[test]
     fn unsupported_swift_declarations_report_the_rejected_option_or_summary() {

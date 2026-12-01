@@ -44,6 +44,9 @@ pub(super) fn value_type(name: &str, types: &[Value]) -> Result<Value, String> {
     if name == "AppIntents.IntentFile" {
         return Ok(json!({"intents":{"wrapper":{"typeIdentifier":12}}}));
     }
+    if name == "AppIntents.StringSearchCriteria" {
+        return Ok(json!({"searchCriteria":{"wrapper":{"typeIdentifier":0}}}));
+    }
     if let Some(value) = types.iter().find(|t| t["typeName"] == name) {
         if conforms(value, "AppEnum") {
             return Ok(json!({"linkEnumeration":{"wrapper":{"identifier":identifier(value)}}}));
@@ -53,6 +56,11 @@ pub(super) fn value_type(name: &str, types: &[Value]) -> Result<Value, String> {
         }
     }
     Err(format!("unsupported App Intents value type '{name}'"))
+}
+
+fn element_type(kind: &Value) -> &Value {
+    kind.pointer("/array/wrapper/memberValueType")
+        .unwrap_or(kind)
 }
 
 pub(super) fn parameter(
@@ -108,7 +116,7 @@ pub(super) fn parameter(
         literal(dialog)?;
     }
     let mut parameter = json!({
-        "capabilities":u8::from(default.is_some()),"dynamicOptionsSupport":u8::from(kind.get("entity").is_some()),
+        "capabilities":u8::from(default.is_some()),"dynamicOptionsSupport":u8::from(element_type(&kind).get("entity").is_some()),
         "inputConnectionBehavior":connection,"isInput":connection == 2,"isOptional":is_optional,
         "name":value["label"],"resolvableInputTypes":resolvers(&kind),
         "title":localized(&title),"typeSpecificMetadata":[],"valueType":kind,
@@ -195,11 +203,7 @@ fn input_options(arguments: &[Value], parameter: &mut Value) -> Result<(), Strin
     else {
         return Ok(());
     };
-    let kind = &parameter["valueType"];
-    let member = kind
-        .pointer("/array/wrapper/memberValueType")
-        .unwrap_or(kind);
-    if member["primitive"]["wrapper"]["typeIdentifier"] != 0 {
+    if element_type(&parameter["valueType"])["primitive"]["wrapper"]["typeIdentifier"] != 0 {
         return Err("inputOptions requires a String parameter".into());
     }
     if options["valueKind"] != "InitCall"

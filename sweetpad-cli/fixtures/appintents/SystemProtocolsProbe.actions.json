@@ -1,0 +1,1545 @@
+{
+  "AudioPlaybackProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.AudioPlaybackProbe",
+    "identifier": "AudioPlaybackProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe013AudioPlaybackC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe013AudioPlaybackC0V",
+    "openAppWhenRun": false,
+    "outputFlags": 0,
+    "parameters": [],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 1,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.AudioStarting",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.AudioStarting",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.AudioStarting"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Audio playback"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "AudioRecordingProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.AudioRecordingProbe",
+    "identifier": "AudioRecordingProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe014AudioRecordingC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe014AudioRecordingC0V",
+    "openAppWhenRun": false,
+    "outputFlags": 0,
+    "parameters": [],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 1,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.AudioRecording",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.AudioRecording",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.AudioRecording"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Audio recording"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "AudioStartingProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameIOS": {
+        "deprecatedVersion": "17.0"
+      },
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.AudioStartingProbe",
+    "identifier": "AudioStartingProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe013AudioStartingC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe013AudioStartingC0V",
+    "openAppWhenRun": false,
+    "outputFlags": 0,
+    "parameters": [],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 1,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.AudioStarting",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.AudioStarting",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.AudioStarting"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Audio starting"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "CameraCaptureProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.CameraCaptureProbe",
+    "identifier": "CameraCaptureProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe013CameraCaptureC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe013CameraCaptureC0V",
+    "openAppWhenRun": true,
+    "outputFlags": 0,
+    "parameters": [],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 2,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.CameraCapture",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.CameraCapture",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.CameraCapture"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Camera capture"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "CombinedProtocolsProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.CombinedProtocolsProbe",
+    "identifier": "CombinedProtocolsProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe08CombinedbC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe08CombinedbC0V",
+    "openAppWhenRun": false,
+    "outputFlags": 0,
+    "parameters": [],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 1,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.SessionStarting",
+      {
+        "empty": {}
+      },
+      "com.apple.link.systemProtocol.AudioStarting",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.SessionStarting",
+      {
+        "empty": {}
+      },
+      "com.apple.link.systemProtocol.AudioStarting",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.SessionStarting",
+      "com.apple.link.systemProtocol.AudioStarting"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Combined protocols"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "DeduplicatedProtocolsProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameIOS": {
+        "deprecatedVersion": "17.0"
+      },
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.DeduplicatedProtocolsProbe",
+    "identifier": "DeduplicatedProtocolsProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe012DeduplicatedbC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe012DeduplicatedbC0V",
+    "openAppWhenRun": false,
+    "outputFlags": 0,
+    "parameters": [],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 1,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.AudioStarting",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.AudioStarting",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.AudioStarting"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Deduplicated protocols"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "DeleteProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.DeleteProbe",
+    "identifier": "DeleteProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe06DeleteC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe06DeleteC0V",
+    "openAppWhenRun": false,
+    "outputFlags": 0,
+    "parameters": [
+      {
+        "capabilities": 0,
+        "dynamicOptionsSupport": 1,
+        "inputConnectionBehavior": 0,
+        "isInput": false,
+        "isOptional": false,
+        "name": "entities",
+        "resolvableInputTypes": [],
+        "title": {
+          "alternatives": [],
+          "key": "Entities"
+        },
+        "typeSpecificMetadata": [],
+        "valueType": {
+          "array": {
+            "wrapper": {
+              "capabilities": 3,
+              "memberValueType": {
+                "entity": {
+                  "wrapper": {
+                    "typeName": "SystemProbeEntity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 1,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.DeleteEntity",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.DeleteEntity",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.DeleteEntity"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Delete"
+    },
+    "typeSpecificMetadata": [
+      "LNActionTypeMetadataKeyEntityMetadata",
+      {
+        "entityMetadata": {
+          "wrapper": {
+            "assistantDefinedSchemas": [],
+            "availabilityAnnotations": {
+              "LNPlatformNameWildcard": {
+                "introducedVersion": "*"
+              }
+            },
+            "defaultQueryIdentifier": "SystemProtocolsProbe.SystemProbeEntityQuery",
+            "displayTypeName": {
+              "alternatives": [],
+              "key": "Item"
+            },
+            "effectiveBundleIdentifiers": [],
+            "entitySyncMetadata": {
+              "entitySyncType": 0
+            },
+            "fullyQualifiedTypeName": "SystemProtocolsProbe.SystemProbeEntity",
+            "mangledTypeName": "20SystemProtocolsProbe0aC6EntityV",
+            "mangledTypeNameByBundleIdentifier": {},
+            "properties": [
+              {
+                "capabilities": 0,
+                "identifier": "label",
+                "isOptional": false,
+                "title": {
+                  "alternatives": [],
+                  "key": "Label"
+                },
+                "valueType": {
+                  "primitive": {
+                    "wrapper": {
+                      "typeIdentifier": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "requiredCapabilities": [],
+            "systemProtocolMetadata": [],
+            "systemProtocolMetadataV2": [],
+            "transient": false,
+            "typeName": "SystemProbeEntity",
+            "typeSpecificMetadata": [],
+            "visibilityMetadata": {
+              "assistantOnly": false,
+              "isDiscoverable": true
+            }
+          }
+        }
+      },
+      "LNActionTypeMetadataKeyEntityType",
+      {
+        "string": {
+          "wrapper": "SystemProbeEntity"
+        }
+      }
+    ],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "LiveActivityProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.LiveActivityProbe",
+    "identifier": "LiveActivityProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe012LiveActivityC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe012LiveActivityC0V",
+    "openAppWhenRun": false,
+    "outputFlags": 0,
+    "parameters": [],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 1,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.SessionStarting",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.SessionStarting",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.SessionStarting"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Live activity"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "LiveActivityStartingProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameIOS": {
+        "deprecatedVersion": "17.0"
+      },
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.LiveActivityStartingProbe",
+    "identifier": "LiveActivityStartingProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe020LiveActivityStartingC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe020LiveActivityStartingC0V",
+    "openAppWhenRun": false,
+    "outputFlags": 0,
+    "parameters": [],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 1,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.SessionStarting",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.SessionStarting",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.SessionStarting"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Live activity starting"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "OpenEntityProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.OpenEntityProbe",
+    "identifier": "OpenEntityProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe010OpenEntityC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe010OpenEntityC0V",
+    "openAppWhenRun": true,
+    "outputFlags": 0,
+    "parameters": [
+      {
+        "capabilities": 0,
+        "dynamicOptionsSupport": 1,
+        "inputConnectionBehavior": 0,
+        "isInput": false,
+        "isOptional": false,
+        "name": "target",
+        "resolvableInputTypes": [],
+        "title": {
+          "alternatives": [],
+          "key": "Target"
+        },
+        "typeSpecificMetadata": [],
+        "valueType": {
+          "entity": {
+            "wrapper": {
+              "typeName": "SystemProbeEntity"
+            }
+          }
+        }
+      }
+    ],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 2,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.OpenEntity",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.OpenEntity",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.OpenEntity"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Open entity"
+    },
+    "typeSpecificMetadata": [
+      "LNActionTypeMetadataKeyEntityMetadata",
+      {
+        "entityMetadata": {
+          "wrapper": {
+            "assistantDefinedSchemas": [],
+            "availabilityAnnotations": {
+              "LNPlatformNameWildcard": {
+                "introducedVersion": "*"
+              }
+            },
+            "defaultQueryIdentifier": "SystemProtocolsProbe.SystemProbeEntityQuery",
+            "displayTypeName": {
+              "alternatives": [],
+              "key": "Item"
+            },
+            "effectiveBundleIdentifiers": [],
+            "entitySyncMetadata": {
+              "entitySyncType": 0
+            },
+            "fullyQualifiedTypeName": "SystemProtocolsProbe.SystemProbeEntity",
+            "mangledTypeName": "20SystemProtocolsProbe0aC6EntityV",
+            "mangledTypeNameByBundleIdentifier": {},
+            "properties": [
+              {
+                "capabilities": 0,
+                "identifier": "label",
+                "isOptional": false,
+                "title": {
+                  "alternatives": [],
+                  "key": "Label"
+                },
+                "valueType": {
+                  "primitive": {
+                    "wrapper": {
+                      "typeIdentifier": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "requiredCapabilities": [],
+            "systemProtocolMetadata": [],
+            "systemProtocolMetadataV2": [],
+            "transient": false,
+            "typeName": "SystemProbeEntity",
+            "typeSpecificMetadata": [],
+            "visibilityMetadata": {
+              "assistantOnly": false,
+              "isDiscoverable": true
+            }
+          }
+        }
+      },
+      "LNActionTypeMetadataKeyEntityType",
+      {
+        "string": {
+          "wrapper": "SystemProbeEntity"
+        }
+      }
+    ],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "OpenEnumProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.OpenEnumProbe",
+    "identifier": "OpenEnumProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe08OpenEnumC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe08OpenEnumC0V",
+    "openAppWhenRun": false,
+    "outputFlags": 0,
+    "parameters": [
+      {
+        "capabilities": 0,
+        "dynamicOptionsSupport": 0,
+        "inputConnectionBehavior": 0,
+        "isInput": false,
+        "isOptional": false,
+        "name": "target",
+        "resolvableInputTypes": [],
+        "title": {
+          "alternatives": [],
+          "key": "Target"
+        },
+        "typeSpecificMetadata": [],
+        "valueType": {
+          "linkEnumeration": {
+            "wrapper": {
+              "identifier": "SystemProbeEnum"
+            }
+          }
+        }
+      }
+    ],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 1,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.OpenEntity",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.OpenEntity",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.OpenEntity"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Open enum"
+    },
+    "typeSpecificMetadata": [
+      "LNActionTypeMetadataKeyEntityMetadata",
+      {
+        "enumMetadata": {
+          "wrapper": {
+            "assistantDefinedSchemas": [],
+            "availabilityAnnotations": {
+              "LNPlatformNameWildcard": {
+                "introducedVersion": "*"
+              }
+            },
+            "cases": [
+              {
+                "displayRepresentation": {
+                  "title": {
+                    "alternatives": [],
+                    "key": "Alpha"
+                  }
+                },
+                "identifier": "alpha"
+              }
+            ],
+            "displayTypeName": {
+              "alternatives": [],
+              "key": "Choice"
+            },
+            "effectiveBundleIdentifiers": [],
+            "fullyQualifiedTypeName": "SystemProtocolsProbe.SystemProbeEnum",
+            "identifier": "SystemProbeEnum",
+            "isSystem": false,
+            "mangledTypeName": "20SystemProtocolsProbe0aC4EnumO",
+            "mangledTypeNameByBundleIdentifier": {},
+            "systemProtocolMetadata": [],
+            "visibilityMetadata": {
+              "assistantOnly": false,
+              "isDiscoverable": true
+            }
+          }
+        }
+      },
+      "LNActionTypeMetadataKeyEntityType",
+      {
+        "string": {
+          "wrapper": "SystemProbeEnum"
+        }
+      }
+    ],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "PauseWorkoutProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.PauseWorkoutProbe",
+    "identifier": "PauseWorkoutProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe012PauseWorkoutC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe012PauseWorkoutC0V",
+    "openAppWhenRun": false,
+    "outputFlags": 0,
+    "parameters": [],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 1,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.PauseWorkout",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.PauseWorkout",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.PauseWorkout"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Pause workout"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "PlayVideoEmptyProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.PlayVideoEmptyProbe",
+    "identifier": "PlayVideoEmptyProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe014PlayVideoEmptyC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe014PlayVideoEmptyC0V",
+    "openAppWhenRun": true,
+    "outputFlags": 0,
+    "parameters": [
+      {
+        "capabilities": 0,
+        "dynamicOptionsSupport": 0,
+        "inputConnectionBehavior": 0,
+        "isInput": false,
+        "isOptional": false,
+        "name": "term",
+        "resolvableInputTypes": [
+          {
+            "kindValue": 0,
+            "valueType": {
+              "primitive": {
+                "wrapper": {
+                  "typeIdentifier": 2
+                }
+              }
+            }
+          },
+          {
+            "kindValue": 0,
+            "valueType": {
+              "array": {
+                "wrapper": {
+                  "capabilities": 3,
+                  "memberValueType": {
+                    "primitive": {
+                      "wrapper": {
+                        "typeIdentifier": 2
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "kindValue": 0,
+            "valueType": {
+              "primitive": {
+                "wrapper": {
+                  "typeIdentifier": 0
+                }
+              }
+            }
+          }
+        ],
+        "title": {
+          "alternatives": [],
+          "key": "Term"
+        },
+        "typeSpecificMetadata": [],
+        "valueType": {
+          "primitive": {
+            "wrapper": {
+              "typeIdentifier": 0
+            }
+          }
+        }
+      }
+    ],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 2,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.PlayVideo",
+      {
+        "playVideo": {
+          "supportedCategories": []
+        }
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.PlayVideo",
+      {
+        "playVideo": {
+          "supportedCategories": []
+        }
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.PlayVideo"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Play video empty"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "PlayVideoProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.PlayVideoProbe",
+    "identifier": "PlayVideoProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe09PlayVideoC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe09PlayVideoC0V",
+    "openAppWhenRun": true,
+    "outputFlags": 0,
+    "parameters": [
+      {
+        "capabilities": 0,
+        "dynamicOptionsSupport": 0,
+        "inputConnectionBehavior": 0,
+        "isInput": false,
+        "isOptional": false,
+        "name": "term",
+        "resolvableInputTypes": [
+          {
+            "kindValue": 0,
+            "valueType": {
+              "primitive": {
+                "wrapper": {
+                  "typeIdentifier": 2
+                }
+              }
+            }
+          },
+          {
+            "kindValue": 0,
+            "valueType": {
+              "array": {
+                "wrapper": {
+                  "capabilities": 3,
+                  "memberValueType": {
+                    "primitive": {
+                      "wrapper": {
+                        "typeIdentifier": 2
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "kindValue": 0,
+            "valueType": {
+              "primitive": {
+                "wrapper": {
+                  "typeIdentifier": 0
+                }
+              }
+            }
+          }
+        ],
+        "title": {
+          "alternatives": [],
+          "key": "Term"
+        },
+        "typeSpecificMetadata": [],
+        "valueType": {
+          "primitive": {
+            "wrapper": {
+              "typeIdentifier": 0
+            }
+          }
+        }
+      }
+    ],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 2,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.PlayVideo",
+      {
+        "playVideo": {
+          "supportedCategories": [
+            "movies",
+            "tv",
+            "freeform"
+          ]
+        }
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.PlayVideo",
+      {
+        "playVideo": {
+          "supportedCategories": [
+            "movies",
+            "tv",
+            "freeform"
+          ]
+        }
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.PlayVideo"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Play video"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "PushToTalkProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.PushToTalkProbe",
+    "identifier": "PushToTalkProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe010PushToTalkC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe010PushToTalkC0V",
+    "openAppWhenRun": false,
+    "outputFlags": 0,
+    "parameters": [],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 1,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.PushToTalkTransmission",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.PushToTalkTransmission",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.PushToTalkTransmission"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Push to talk"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "ResumeWorkoutProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.ResumeWorkoutProbe",
+    "identifier": "ResumeWorkoutProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe013ResumeWorkoutC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe013ResumeWorkoutC0V",
+    "openAppWhenRun": false,
+    "outputFlags": 0,
+    "parameters": [],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 1,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.ResumeWorkout",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.ResumeWorkout",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.ResumeWorkout"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Resume workout"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "ShowInAppSearchDefaultProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.ShowInAppSearchDefaultProbe",
+    "identifier": "ShowInAppSearchDefaultProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe022ShowInAppSearchDefaultC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe022ShowInAppSearchDefaultC0V",
+    "openAppWhenRun": true,
+    "outputFlags": 0,
+    "parameters": [
+      {
+        "capabilities": 0,
+        "dynamicOptionsSupport": 0,
+        "inputConnectionBehavior": 0,
+        "isInput": false,
+        "isOptional": false,
+        "name": "criteria",
+        "resolvableInputTypes": [],
+        "title": {
+          "alternatives": [],
+          "key": "Criteria"
+        },
+        "typeSpecificMetadata": [],
+        "valueType": {
+          "searchCriteria": {
+            "wrapper": {
+              "typeIdentifier": 0
+            }
+          }
+        }
+      }
+    ],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 2,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.ShowInAppStringSearchResults",
+      {
+        "showInAppStringSearchResults": {
+          "searchScopes": [
+            "general"
+          ]
+        }
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.ShowInAppStringSearchResults",
+      {
+        "showInAppStringSearchResults": {
+          "searchScopes": [
+            "general"
+          ]
+        }
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.ShowInAppStringSearchResults"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Search default"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "ShowInAppSearchEmptyScopesProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.ShowInAppSearchEmptyScopesProbe",
+    "identifier": "ShowInAppSearchEmptyScopesProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe026ShowInAppSearchEmptyScopesC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe026ShowInAppSearchEmptyScopesC0V",
+    "openAppWhenRun": true,
+    "outputFlags": 0,
+    "parameters": [
+      {
+        "capabilities": 0,
+        "dynamicOptionsSupport": 0,
+        "inputConnectionBehavior": 0,
+        "isInput": false,
+        "isOptional": false,
+        "name": "criteria",
+        "resolvableInputTypes": [],
+        "title": {
+          "alternatives": [],
+          "key": "Criteria"
+        },
+        "typeSpecificMetadata": [],
+        "valueType": {
+          "searchCriteria": {
+            "wrapper": {
+              "typeIdentifier": 0
+            }
+          }
+        }
+      }
+    ],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 2,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.ShowInAppStringSearchResults",
+      {
+        "showInAppStringSearchResults": {
+          "searchScopes": [
+            "general"
+          ]
+        }
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.ShowInAppStringSearchResults",
+      {
+        "showInAppStringSearchResults": {
+          "searchScopes": [
+            "general"
+          ]
+        }
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.ShowInAppStringSearchResults"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Search empty scopes"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "ShowInAppSearchScopesProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.ShowInAppSearchScopesProbe",
+    "identifier": "ShowInAppSearchScopesProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe021ShowInAppSearchScopesC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe021ShowInAppSearchScopesC0V",
+    "openAppWhenRun": true,
+    "outputFlags": 0,
+    "parameters": [
+      {
+        "capabilities": 0,
+        "dynamicOptionsSupport": 0,
+        "inputConnectionBehavior": 0,
+        "isInput": false,
+        "isOptional": false,
+        "name": "criteria",
+        "resolvableInputTypes": [],
+        "title": {
+          "alternatives": [],
+          "key": "Criteria"
+        },
+        "typeSpecificMetadata": [],
+        "valueType": {
+          "searchCriteria": {
+            "wrapper": {
+              "typeIdentifier": 0
+            }
+          }
+        }
+      }
+    ],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 2,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.ShowInAppStringSearchResults",
+      {
+        "showInAppStringSearchResults": {
+          "searchScopes": [
+            "general",
+            "movies",
+            "tv",
+            "freeformVideo"
+          ]
+        }
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.ShowInAppStringSearchResults",
+      {
+        "showInAppStringSearchResults": {
+          "searchScopes": [
+            "general",
+            "movies",
+            "tv",
+            "freeformVideo"
+          ]
+        }
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.ShowInAppStringSearchResults"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Search scopes"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "StartWorkoutProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.StartWorkoutProbe",
+    "identifier": "StartWorkoutProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe012StartWorkoutC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe012StartWorkoutC0V",
+    "openAppWhenRun": true,
+    "outputFlags": 0,
+    "parameters": [
+      {
+        "capabilities": 0,
+        "dynamicOptionsSupport": 0,
+        "inputConnectionBehavior": 0,
+        "isInput": false,
+        "isOptional": false,
+        "name": "workoutStyle",
+        "resolvableInputTypes": [],
+        "title": {
+          "alternatives": [],
+          "key": "Style"
+        },
+        "typeSpecificMetadata": [],
+        "valueType": {
+          "linkEnumeration": {
+            "wrapper": {
+              "identifier": "SystemProbeEnum"
+            }
+          }
+        }
+      }
+    ],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 2,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.StartWorkout",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.StartWorkout",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.StartWorkout"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Start workout"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  },
+  "UndoableProbe": {
+    "assistantDefinedSchemaTraits": [],
+    "assistantDefinedSchemas": [],
+    "authenticationPolicy": 0,
+    "availabilityAnnotations": {
+      "LNPlatformNameIOS": {
+        "introducedVersion": "26.0"
+      },
+      "LNPlatformNameWildcard": {
+        "introducedVersion": "*"
+      }
+    },
+    "effectiveBundleIdentifiers": [],
+    "fullyQualifiedTypeName": "SystemProtocolsProbe.UndoableProbe",
+    "identifier": "UndoableProbe",
+    "isAuthPolExplicit": false,
+    "isDiscoverable": true,
+    "mangledTypeName": "20SystemProtocolsProbe08UndoableC0V",
+    "mangledTypeNameByBundleIdentifier": {},
+    "mangledTypeNameByBundleIdentifierV2": {},
+    "mangledTypeNameV2": "20SystemProtocolsProbe08UndoableC0V",
+    "openAppWhenRun": false,
+    "outputFlags": 0,
+    "parameters": [],
+    "presentationStyle": 0,
+    "requiredCapabilities": [],
+    "supportedModes": 1,
+    "systemProtocolMetadata": [
+      "com.apple.link.systemProtocol.Undoable",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocolMetadataV2": [
+      "com.apple.link.systemProtocol.Undoable",
+      {
+        "empty": {}
+      }
+    ],
+    "systemProtocols": [
+      "com.apple.link.systemProtocol.Undoable"
+    ],
+    "title": {
+      "alternatives": [],
+      "key": "Undoable"
+    },
+    "typeSpecificMetadata": [],
+    "visibilityMetadata": {
+      "assistantOnly": false,
+      "isDiscoverable": true
+    }
+  }
+}

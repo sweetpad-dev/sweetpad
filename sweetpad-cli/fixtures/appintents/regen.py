@@ -26,6 +26,7 @@ PROBES = {
     "Files": ("FileProbe", "Files.actionsdata"),
     "InputOptionsProbe": ("InputOptionsProbe", "InputOptionsProbe.actions.json"),
     "OutputProbe": ("OutputProbe", "OutputProbe.actions.json"),
+    "SystemProtocolsProbe": ("SystemProtocolsProbe", "SystemProtocolsProbe.actions.json"),
     "ResultProtocols": ("ResultProtocols", "ResultProtocols.actionsdata"),
     "Unsupported": ("Unsupported", None),
 }
