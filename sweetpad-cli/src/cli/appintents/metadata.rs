@@ -403,6 +403,30 @@ fn system_protocols(value: &Value, id: &str) -> Result<Vec<(&'static str, Value)
             json!({"showInAppStringSearchResults":{"searchScopes":scopes}}),
         );
     }
+    // Every SystemIntent refiner in the iOS 27.2 SDK maps to a system protocol above, so a
+    // SystemIntent conformance that maps to none comes from a protocol this table lacks.
+    let refined = result.iter().any(|(protocol, _)| {
+        !matches!(
+            *protocol,
+            "com.apple.link.systemProtocol.WidgetConfiguration"
+                | "com.apple.link.systemProtocol.Snippet"
+        )
+    });
+    if conforms(value, "SystemIntent") && !refined {
+        let adopted: Vec<&str> = array(&value["conformances"])
+            .iter()
+            .filter_map(|c| text(c).strip_prefix("AppIntents."))
+            .filter(|c| c.ends_with("Intent") && !matches!(*c, "AppIntent" | "SystemIntent"))
+            .collect();
+        let protocols = if adopted.is_empty() {
+            "SystemIntent".to_owned()
+        } else {
+            adopted.join("', '")
+        };
+        return Err(format!(
+            "unsupported SystemIntent protocol '{protocols}' in intent '{id}'"
+        ));
+    }
     Ok(result)
 }
 
@@ -821,6 +845,42 @@ mod tests {
         );
         assert_eq!(action["openAppWhenRun"], false);
         assert_eq!(action["supportedModes"], 1);
+    }
+    #[test]
+    fn system_intent_without_a_known_refiner_is_rejected() {
+        let intent = |conformances: &[&str]| {
+            json!({
+                "typeName": "Probe.FutureProbe",
+                "mangledTypeName": "5Probe06FutureB0V",
+                "conformances": conformances,
+                "properties": [
+                    {"label": "title", "isStatic": "true", "valueKind": "RawLiteral", "value": "Future"}
+                ],
+                "associatedTypeAliases": []
+            })
+        };
+        for (conformances, protocol) in [
+            (
+                &[
+                    "AppIntents.FutureIntent",
+                    "AppIntents.SystemIntent",
+                    "AppIntents.AppIntent",
+                ][..],
+                "FutureIntent",
+            ),
+            (
+                &["AppIntents.SystemIntent", "AppIntents.AppIntent"][..],
+                "SystemIntent",
+            ),
+        ] {
+            let err = extract(&[intent(conformances)], "27B52").unwrap_err();
+            assert!(
+                err.contains(&format!(
+                    "unsupported SystemIntent protocol '{protocol}' in intent 'FutureProbe'"
+                )),
+                "{err}"
+            );
+        }
     }
     #[test]
     fn system_protocol_errors_report_invalid_options_and_targets() {

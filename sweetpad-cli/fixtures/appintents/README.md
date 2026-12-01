@@ -26,6 +26,10 @@ trailing list of parameters. The `*.actions.json` files hold the probe actions.
 Assistant schemas, explicit supported modes, other custom parameter options,
 conditional summaries, summaries with a localization table, and dependency
 metadata currently stop extraction with an error.
+A system intent also stops extraction when it adopts a `SystemIntent` protocol
+the extractor doesn't map, or sets `openAppWhenRun` to false where the protocol
+requires the app to open. So do search criteria other than `StringSearchCriteria`,
+and video categories or search scopes that aren't constant cases from the iOS 27.2 SDK.
 Localized shortcut phrase models and availability beyond the platform annotations
 in the snippet probe need more coverage. Device registration and Siri interaction
 require separate runtime tests.
