@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -29,9 +30,14 @@ PROBES = {
     "SystemProtocolsProbe": ("SystemProtocolsProbe", "SystemProtocolsProbe.actions.json"),
     "IntentProtocolsProbe": ("IntentProtocolsProbe", "IntentProtocolsProbe.actionsdata"),
     "EntityProtocolsProbe": ("EntityProtocolsProbe", "EntityProtocolsProbe.actionsdata"),
+    "ContentTypesProbe": ("ContentTypesProbe", "ContentTypesProbe.actionsdata"),
     "ResultProtocols": ("ResultProtocols", "ResultProtocols.actionsdata"),
     "Unsupported": ("Unsupported", None),
 }
+# Probes Xcode must refuse to build. The capture records the UTType constants this Xcode named
+# in its errors, for the replay to check against the extractor's own rejections.
+REJECTED = {"ContentTypesRejected": "ContentTypesRejected"}
+REJECTED_TYPE = re.compile(r"Could not determine the identifier of '\.(\w+)'")
 
 def capture(*args):
     return subprocess.check_output(args, text=True).strip()
@@ -69,7 +75,7 @@ def decompress(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--only", choices=PROBES)
+    parser.add_argument("--only", choices=[*PROBES, *REJECTED])
     parser.add_argument("--export-registration", type=Path,
                         help="export fresh complete registrations and compiler inputs for Linux replay, without updating fixtures")
     args = parser.parse_args()
@@ -86,7 +92,8 @@ def main():
         work = Path(tmp)
         (work / "Host.swift").write_text('import SwiftUI\n@main struct ProbeApp: App { var body: some Scene { WindowGroup { Text("Metadata") } } }\n')
         spec = {"name": "AppIntentsOracle", "options": {"deploymentTarget": {"iOS": "18.0"}}, "targets": {}}
-        for source, (module, _) in PROBES.items():
+        modules = {**{source: module for source, (module, _) in PROBES.items()}, **REJECTED}
+        for source, module in modules.items():
             spec["targets"][module] = {"type": "application", "platform": "iOS",
                 "sources": [{"path": str(HERE / f"{source}.swift")}, {"path": "Host.swift"}],
                 "settings": {"base": {"GENERATE_INFOPLIST_FILE": "YES", "SWIFT_VERSION": "6.0", "SWIFT_EMIT_LOC_STRINGS": "YES",
@@ -94,26 +101,48 @@ def main():
         save_json(work / "project.json", spec)
         subprocess.run(["xcodegen", "generate", "--spec", str(work / "project.json"), "--project", str(work)], check=True)
         derived = work / "DerivedData"
-        for source, (module, expected) in PROBES.items():
-            if args.only and source != args.only:
-                continue
+
+        def build(module):
             command = [str(sweetpad), "build", "--developer-dir", str(developer),
                 "--project", str(work / "AppIntentsOracle.xcodeproj"), "--scheme", module,
                 "--destination", "generic/platform=iOS Simulator", "--json", "--non-interactive",
                 "--", "-derivedDataPath", str(derived), "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES", "CODE_SIGNING_ALLOWED=NO"]
             result = subprocess.run(command, capture_output=True, text=True)
+            objects = derived / f"Build/Intermediates.noindex/AppIntentsOracle.build/Debug-iphonesimulator/{module}.build"
+            return result, objects / "Objects-normal/arm64"
+
+        for source, module in REJECTED.items():
+            if args.only and source != args.only:
+                continue
+            result, objects = build(module)
+            rejected = sorted(set(REJECTED_TYPE.findall(result.stdout + result.stderr)))
+            if not result.returncode or not rejected:
+                raise RuntimeError(f"{source}: expected Xcode to reject UTType constants\n" + result.stdout + result.stderr)
+            values = json.loads((objects / f"{source}.swiftconstvalues").read_text())
+            normalize_paths(values)
+            if args.export_registration:
+                dest = args.export_registration / source
+                dest.mkdir(parents=True, exist_ok=True)
+                save_json(dest / f"{source}.swiftconstvalues", values)
+                save_json(dest / "rejected.json", rejected)
+            else:
+                outputs[f"{source}.swiftconstvalues"] = json.dumps(values, indent=2, sort_keys=True).encode() + b"\n"
+                outputs[f"{source}.json"] = json.dumps(rejected, indent=2).encode() + b"\n"
+        for source, (module, expected) in PROBES.items():
+            if args.only and source != args.only:
+                continue
+            result, objects = build(module)
             if result.returncode:
                 raise RuntimeError(result.stdout + result.stderr)
             report = json.loads(result.stdout)
             if not report.get("data", {}).get("built"):
                 raise RuntimeError(result.stdout + result.stderr)
-            objects = derived / f"Build/Intermediates.noindex/AppIntentsOracle.build/Debug-iphonesimulator/{module}.build"
-            constants = objects / f"Objects-normal/arm64/{source}.swiftconstvalues"
+            constants = objects / f"{source}.swiftconstvalues"
             metadata = Path(report["data"]["productPath"]) / "Metadata.appintents"
             if args.export_registration:
                 dest = args.export_registration / source
                 dest.mkdir(parents=True, exist_ok=True)
-                for path in sorted(constants.parent.glob("*.swiftconstvalues")):
+                for path in sorted(objects.glob("*.swiftconstvalues")):
                     values = json.loads(path.read_text())
                     normalize_paths(values)
                     save_json(dest / path.name, values)
@@ -135,7 +164,7 @@ def main():
             else:
                 outputs[expected] = (metadata / "extract.actionsdata").read_bytes()
             if source == "DataApp":
-                strings = json.loads((objects / "Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata").read_text())
+                strings = json.loads((objects / "ExtractedAppShortcutsMetadata.stringsdata").read_text())
                 normalize_paths(strings)
                 outputs["Shortcuts.stringsdata"] = json.dumps(strings, indent=2, sort_keys=True).encode() + b"\n"
                 outputs["DataApp.nlu"] = decompress(metadata / "nlu/nlu.lzfse")

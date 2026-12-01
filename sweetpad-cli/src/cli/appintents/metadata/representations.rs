@@ -181,15 +181,17 @@ fn file_content_types(value: &Value, format: RegistrationFormat) -> Result<Vec<V
             && item["value"]["baseType"] == "UniformTypeIdentifiers.UTType"
         {
             let member = text(&item["value"]["memberLabel"]);
-            // Xcode 26 numbers the constants without the ones a later SDK inserted.
-            let (index, (_, uti, _)) = CONTENT_TYPES
-                .iter()
-                .filter(|(_, _, ios)| format == RegistrationFormat::Current || *ios == 0)
-                .enumerate()
-                .find(|(_, (name, _, _))| *name == member)
-                .ok_or_else(|| {
-                    format!("unsupported content type 'UTType.{member}' in entity '{id}'")
-                })?;
+            let row = CONTENT_TYPES.iter().find(|row| row.0 == member);
+            // Each Xcode numbers the constants its own way and fails the build on some of them.
+            let index = row.and_then(|row| match format {
+                RegistrationFormat::Xcode26 => row.3,
+                RegistrationFormat::Current => row.4,
+            });
+            let (Some(&(_, uti, ..)), Some(index)) = (row, index) else {
+                return Err(format!(
+                    "unsupported content type 'UTType.{member}' in entity '{id}'"
+                ));
+            };
             result.push(json!({"constantIndex":index,"identifier":uti}));
         } else if let Some(exported) =
             argument(item, "exportedAs").filter(|_| item["valueKind"] == "InitCall")

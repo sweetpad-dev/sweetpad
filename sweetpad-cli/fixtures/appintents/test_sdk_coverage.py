@@ -38,20 +38,26 @@ class SDKCoverageTests(unittest.TestCase):
         for name in unknown:
             self.assertIn("Unclassified SDK declaration: " + name, str(failed.exception))
 
-    def test_content_type_order_follows_the_sdk_header(self):
-        def header(*types):
-            return "".join(f"/** UTI: {uti} */\nUT_EXPORT UTType *const UTType{name} NS_REFINED_FOR_SWIFT;\n"
-                           for name, uti in types)
-        table = '("item", "public.item", 0),\n("markdown", "net.daringfireball.markdown", 27),\n(\n    "text",\n    "public.text",\n    0,\n),'
-        item, markdown, text = ("Item", "public.item"), ("Markdown", "net.daringfireball.markdown"), ("Text", "public.text")
-        sdk.check_content_types(header(item, markdown, text), table, "27.2")
+    def test_content_type_table_matches_the_sdk_members(self):
+        graph = {"symbols": [
+            {"pathComponents": ["UTType", "item"], "kind": {"identifier": "swift.type.property"},
+             "availability": [{"domain": "macOS", "introduced": {"major": 11}}, {"domain": "iOS", "introduced": {"major": 14}}]},
+            {"pathComponents": ["UTType", "init(filenameExtension:)"], "kind": {"identifier": "swift.init"}}]}
+        self.assertEqual(sdk.sdk_content_types([graph]), {"item": 14})
+        table = ('("item", "public.item", 0, Some(0), Some(0)),\n'
+                 '("markdown", "net.daringfireball.markdown", 27, None, Some(50)),\n'
+                 '(\n    "jpegxl",\n    "public.jpeg-xl",\n    0,\n    None,\n    None,\n),')
+        self.assertEqual(sdk.content_types(table)["markdown"], ("net.daringfireball.markdown", 27, None, 50))
+        members = {"item": 14, "markdown": 27, "jpegxl": 18}
+        sdk.check_content_types(members, table, "27.2")
         # An older SDK has no constant introduced after it.
-        sdk.check_content_types(header(item, text), table, "26.5")
-        inserted = header(item, ("CSV", "public.csv"), markdown, text)
-        with self.assertRaisesRegex(ValueError, "UTType constants changed"):
-            sdk.check_content_types(inserted, table, "28.0")
-        with self.assertRaisesRegex(ValueError, "UTType constants changed"):
-            sdk.check_content_types(header(item, text, markdown), table, "27.2")
+        sdk.check_content_types({"item": 14, "jpegxl": 18}, table, "26.5")
+        with self.assertRaisesRegex(ValueError, "UTType.csv is not in"):
+            sdk.check_content_types({**members, "csv": 28}, table, "28.0")
+        with self.assertRaisesRegex(ValueError, "UTType.markdown is missing"):
+            sdk.check_content_types({"item": 14, "jpegxl": 18}, table, "27.2")
+        with self.assertRaisesRegex(ValueError, "UTType.markdown is iOS 26"):
+            sdk.check_content_types({**members, "markdown": 26}, table, "27.2")
 
     def test_new_overload_with_previously_classified_labels_fails(self):
         name = "IntentParameter.init(title:)"
