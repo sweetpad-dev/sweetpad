@@ -80,8 +80,6 @@ def verify_diagnostics(captures, work, binary):
     entity_errors = {
         "ComputedPropertyProbe": "not supported yet: property 'length' in entity 'ComputedPropertyProbe'",
         "DeferredPropertyProbe": "not supported yet: property 'summary' in entity 'DeferredPropertyProbe'",
-        "ImportedTypeProbe": "supportedContentTypes in entity 'ImportedTypeProbe' must list UTType constants",
-        "ExportedParentProbe": "UTType(exportedAs:conformingTo:) is not supported yet in entity 'ExportedParentProbe'",
     }
     native = captures / "Unsupported"
     version = read(native / "version.json")["toolsVersion"]

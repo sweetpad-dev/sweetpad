@@ -37,9 +37,31 @@ struct CommonContentTypesQuery: EntityQuery {
     func entities(for identifiers: [FileEntityIdentifier]) async throws -> [CommonContentTypes] { [] }
 }
 
+// Xcode registers each initializer by its first string, as a constant when the string names one.
+struct ContentTypeForms: FileEntity {
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Forms"
+    static let defaultQuery = ContentTypeFormsQuery()
+    static let supportedContentTypes: [UTType] = [
+        UTType("public.png")!, UTType("dev.sweetpad.unknown")!, UTType("public.jpeg-xl")!,
+        UTType("public.css")!, UTType("net.daringfireball.markdown")!,
+        UTType(importedAs: "dev.sweetpad.imported"), UTType(importedAs: "public.pdf", conformingTo: .data),
+        UTType(exportedAs: "public.png"), UTType(exportedAs: "dev.sweetpad.child", conformingTo: .data),
+        UTType(filenameExtension: "md")!, UTType(filenameExtension: "public.png", conformingTo: .text)!,
+        UTType(mimeType: "text/markdown")!, UTType(mimeType: "public.css", conformingTo: .text)!,
+        UTType(tag: "md", tagClass: .filenameExtension, conformingTo: nil)!,
+    ]
+    var id: FileEntityIdentifier
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "Forms") }
+}
+
+struct ContentTypeFormsQuery: EntityQuery {
+    func entities(for identifiers: [FileEntityIdentifier]) async throws -> [ContentTypeForms] { [] }
+}
+
 struct ContentTypesIntent: AppIntent {
     static let title: LocalizedStringResource = "Content types"
     @Parameter(title: "Common") var common: CommonContentTypes
+    @Parameter(title: "Forms") var forms: ContentTypeForms
     func perform() async throws -> some IntentResult { .result() }
 }
 
@@ -63,7 +85,8 @@ struct LatestContentTypes: FileEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Latest"
     static let defaultQuery = LatestContentTypesQuery()
     static let supportedContentTypes: [UTType] = [
-        .markdown,
+        .markdown, UTType(identifier: "public.png", allowUndeclared: true)!,
+        UTType(identifier: "dev.sweetpad.undeclared", allowUndeclared: false)!,
     ]
     var id: FileEntityIdentifier
     var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "Latest") }

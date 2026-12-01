@@ -1,6 +1,6 @@
 # iOS App Intents SDK coverage
 
-Xcode 27.2 (27B52) exposes 445 checklist entries: 80 match Xcode, 1 has no effect on registration, and 364 stop extraction with a named diagnostic. Xcode 26.6 (17F113) exposes 312 of them, without the declarations iOS 27 introduced. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, the App Intent summary builders, protocols refining `AppIntent`, `AppEntity`, `AppEnum` and `EntityQuery`, Apple Intelligence schemas, the `AppIntents` macros, `UTType` initializers for file entity content types, and two computed forms of matched declarations. Each match applies to the Swift types and constant expressions in the linked probe. `sdk_coverage.py` prints the count for each classification.
+Xcode 27.2 (27B52) exposes 445 checklist entries: 86 match Xcode, 1 has no effect on registration, and 358 stop extraction with a named diagnostic. Xcode 26.6 (17F113) exposes 312 of them, without the declarations iOS 27 introduced. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, the App Intent summary builders, protocols refining `AppIntent`, `AppEntity`, `AppEnum` and `EntityQuery`, Apple Intelligence schemas, the `AppIntents` macros, `UTType` initializers for file entity content types, and two computed forms of matched declarations. Each match applies to the Swift types and constant expressions in the linked probe. `sdk_coverage.py` prints the count for each classification.
 
 | Xcode | iOS SDK | Public declarations including overloads | Native registration |
 | --- | --- | ---: | --- |
@@ -495,18 +495,18 @@ Each row is a schema an intent, entity or enum adopts with `@AppIntent(schema:)`
 
 ## File entity content type forms
 
-Each row is a `UTType` initializer a file entity's `supportedContentTypes` can call instead of listing a constant.
+Each row is a `UTType` initializer a file entity's `supportedContentTypes` can call instead of listing a constant. Xcode registers the initializer's first string, even a filename extension or MIME type, and registers a string that names a known constant as that constant.
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
-| `contentType.init(_:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L219) · [test](../../src/cli/appintents/metadata.rs#L1098) |
-| `contentType.init(exportedAs:conformingTo:)` | Match | [FileProbeEntity](EntityProtocolsProbe.swift#L20) · [Xcode registration](EntityProtocolsProbe.actionsdata) · [a parent type is a diagnostic](../../src/cli/appintents/metadata/representations.rs#L213) |
-| `contentType.init(filenameExtension:conformingTo:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L219) · [test](../../src/cli/appintents/metadata.rs#L1098) |
-| `contentType.init(from:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L219) · [test](../../src/cli/appintents/metadata.rs#L1098) |
-| `contentType.init(identifier:allowUndeclared:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L219) · [test](../../src/cli/appintents/metadata.rs#L1098) |
-| `contentType.init(importedAs:conformingTo:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L219) · [ImportedTypeProbe](Unsupported.swift#L81) |
-| `contentType.init(mimeType:conformingTo:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L219) · [test](../../src/cli/appintents/metadata.rs#L1098) |
-| `contentType.init(tag:tagClass:conformingTo:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L219) · [test](../../src/cli/appintents/metadata.rs#L1098) |
+| `contentType.init(_:)` | Match | [ContentTypeForms](ContentTypesProbe.swift#L41) · [Xcode registration](ContentTypesProbe.actionsdata) |
+| `contentType.init(exportedAs:conformingTo:)` | Match | [ContentTypeForms](ContentTypesProbe.swift#L41) · [Xcode registration](ContentTypesProbe.actionsdata) |
+| `contentType.init(filenameExtension:conformingTo:)` | Match | [ContentTypeForms](ContentTypesProbe.swift#L41) · [Xcode registration](ContentTypesProbe.actionsdata) |
+| `contentType.init(from:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L243) · [test](../../src/cli/appintents/metadata.rs#L1098) |
+| `contentType.init(identifier:allowUndeclared:)` | Match | [LatestContentTypes](ContentTypesProbe.swift#L84) · [Xcode registration](ContentTypesProbe.actionsdata) |
+| `contentType.init(importedAs:conformingTo:)` | Match | [ContentTypeForms](ContentTypesProbe.swift#L41) · [Xcode registration](ContentTypesProbe.actionsdata) |
+| `contentType.init(mimeType:conformingTo:)` | Match | [ContentTypeForms](ContentTypesProbe.swift#L41) · [Xcode registration](ContentTypesProbe.actionsdata) |
+| `contentType.init(tag:tagClass:conformingTo:)` | Match | [ContentTypeForms](ContentTypesProbe.swift#L41) · [Xcode registration](ContentTypesProbe.actionsdata) |
 
 ## Computed values
 

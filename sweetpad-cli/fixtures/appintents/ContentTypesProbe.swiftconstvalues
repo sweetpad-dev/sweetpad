@@ -1167,6 +1167,519 @@
     "allConformances": [
       {
         "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "AppIntents.FileEntity"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "AppIntents.AppEntity"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "AppIntents.DisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "Swift.Identifiable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "AppIntents.InstanceDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "17ContentTypesProbe0A14TypeFormsQueryV",
+        "substitutedTypeName": "ContentTypesProbe.ContentTypeFormsQuery",
+        "typeAliasName": "DefaultQuery"
+      },
+      {
+        "substitutedMangledTypeName": "10AppIntents20FileEntityIdentifierV",
+        "substitutedTypeName": "AppIntents.FileEntityIdentifier",
+        "typeAliasName": "ID"
+      },
+      {
+        "substitutedMangledTypeName": "17ContentTypesProbe0A9TypeFormsV",
+        "substitutedTypeName": "ContentTypesProbe.ContentTypeForms",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "17ContentTypesProbe0A9TypeFormsV",
+        "substitutedTypeName": "ContentTypesProbe.ContentTypeForms",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy17ContentTypesProbe0F9TypeFormsVG",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<ContentTypesProbe.ContentTypeForms>",
+        "typeAliasName": "Specification"
+      }
+    ],
+    "conformances": [
+      "AppIntents.FileEntity",
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "file": "ContentTypesProbe.swift",
+    "kind": "struct",
+    "line": 41,
+    "mangledTypeName": "17ContentTypesProbe0A9TypeFormsV",
+    "properties": [
+      {
+        "file": "ContentTypesProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "id",
+        "line": 53,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.FileEntityIdentifier",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ContentTypesProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 42,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Forms",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ContentTypesProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "defaultQuery",
+        "line": 43,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "ContentTypesProbe.ContentTypeFormsQuery",
+        "value": {
+          "arguments": [],
+          "type": "ContentTypesProbe.ContentTypeFormsQuery"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ContentTypesProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "supportedContentTypes",
+        "line": 44,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<UniformTypeIdentifiers.UTType>",
+        "value": [
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "",
+                  "type": "Swift.String",
+                  "value": "public.png",
+                  "valueKind": "RawLiteral"
+                }
+              ],
+              "type": "Swift.Optional<UniformTypeIdentifiers.UTType>"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "",
+                  "type": "Swift.String",
+                  "value": "dev.sweetpad.unknown",
+                  "valueKind": "RawLiteral"
+                }
+              ],
+              "type": "Swift.Optional<UniformTypeIdentifiers.UTType>"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "",
+                  "type": "Swift.String",
+                  "value": "public.jpeg-xl",
+                  "valueKind": "RawLiteral"
+                }
+              ],
+              "type": "Swift.Optional<UniformTypeIdentifiers.UTType>"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "",
+                  "type": "Swift.String",
+                  "value": "public.css",
+                  "valueKind": "RawLiteral"
+                }
+              ],
+              "type": "Swift.Optional<UniformTypeIdentifiers.UTType>"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "",
+                  "type": "Swift.String",
+                  "value": "net.daringfireball.markdown",
+                  "valueKind": "RawLiteral"
+                }
+              ],
+              "type": "Swift.Optional<UniformTypeIdentifiers.UTType>"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "importedAs",
+                  "type": "Swift.String",
+                  "value": "dev.sweetpad.imported",
+                  "valueKind": "RawLiteral"
+                },
+                {
+                  "label": "conformingTo",
+                  "type": "Swift.Optional<UniformTypeIdentifiers.UTType>",
+                  "valueKind": "NilLiteral"
+                }
+              ],
+              "type": "UniformTypeIdentifiers.UTType"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "importedAs",
+                  "type": "Swift.String",
+                  "value": "public.pdf",
+                  "valueKind": "RawLiteral"
+                },
+                {
+                  "label": "conformingTo",
+                  "type": "Swift.Optional<UniformTypeIdentifiers.UTType>",
+                  "value": {
+                    "baseType": "UniformTypeIdentifiers.UTType",
+                    "memberLabel": "data"
+                  },
+                  "valueKind": "MemberReference"
+                }
+              ],
+              "type": "UniformTypeIdentifiers.UTType"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "exportedAs",
+                  "type": "Swift.String",
+                  "value": "public.png",
+                  "valueKind": "RawLiteral"
+                },
+                {
+                  "label": "conformingTo",
+                  "type": "Swift.Optional<UniformTypeIdentifiers.UTType>",
+                  "valueKind": "NilLiteral"
+                }
+              ],
+              "type": "UniformTypeIdentifiers.UTType"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "exportedAs",
+                  "type": "Swift.String",
+                  "value": "dev.sweetpad.child",
+                  "valueKind": "RawLiteral"
+                },
+                {
+                  "label": "conformingTo",
+                  "type": "Swift.Optional<UniformTypeIdentifiers.UTType>",
+                  "value": {
+                    "baseType": "UniformTypeIdentifiers.UTType",
+                    "memberLabel": "data"
+                  },
+                  "valueKind": "MemberReference"
+                }
+              ],
+              "type": "UniformTypeIdentifiers.UTType"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "filenameExtension",
+                  "type": "Swift.String",
+                  "value": "md",
+                  "valueKind": "RawLiteral"
+                },
+                {
+                  "label": "conformingTo",
+                  "type": "UniformTypeIdentifiers.UTType",
+                  "valueKind": "Runtime"
+                }
+              ],
+              "type": "Swift.Optional<UniformTypeIdentifiers.UTType>"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "filenameExtension",
+                  "type": "Swift.String",
+                  "value": "public.png",
+                  "valueKind": "RawLiteral"
+                },
+                {
+                  "label": "conformingTo",
+                  "type": "UniformTypeIdentifiers.UTType",
+                  "value": {
+                    "baseType": "UniformTypeIdentifiers.UTType",
+                    "memberLabel": "text"
+                  },
+                  "valueKind": "MemberReference"
+                }
+              ],
+              "type": "Swift.Optional<UniformTypeIdentifiers.UTType>"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "mimeType",
+                  "type": "Swift.String",
+                  "value": "text/markdown",
+                  "valueKind": "RawLiteral"
+                },
+                {
+                  "label": "conformingTo",
+                  "type": "UniformTypeIdentifiers.UTType",
+                  "valueKind": "Runtime"
+                }
+              ],
+              "type": "Swift.Optional<UniformTypeIdentifiers.UTType>"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "mimeType",
+                  "type": "Swift.String",
+                  "value": "public.css",
+                  "valueKind": "RawLiteral"
+                },
+                {
+                  "label": "conformingTo",
+                  "type": "UniformTypeIdentifiers.UTType",
+                  "value": {
+                    "baseType": "UniformTypeIdentifiers.UTType",
+                    "memberLabel": "text"
+                  },
+                  "valueKind": "MemberReference"
+                }
+              ],
+              "type": "Swift.Optional<UniformTypeIdentifiers.UTType>"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "tag",
+                  "type": "Swift.String",
+                  "value": "md",
+                  "valueKind": "RawLiteral"
+                },
+                {
+                  "label": "tagClass",
+                  "type": "UniformTypeIdentifiers.UTTagClass",
+                  "value": {
+                    "baseType": "UniformTypeIdentifiers.UTTagClass",
+                    "memberLabel": "filenameExtension"
+                  },
+                  "valueKind": "MemberReference"
+                },
+                {
+                  "label": "conformingTo",
+                  "type": "Swift.Optional<UniformTypeIdentifiers.UTType>",
+                  "valueKind": "NilLiteral"
+                }
+              ],
+              "type": "Swift.Optional<UniformTypeIdentifiers.UTType>"
+            },
+            "valueKind": "InitCall"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "file": "ContentTypesProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "displayRepresentation",
+        "line": 54,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.DisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Forms",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ],
+          "type": "AppIntents.DisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "ContentTypesProbe.ContentTypeForms"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "AppIntents.EntityQuery"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "AppIntents.DynamicOptionsProvider"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "17ContentTypesProbe0A9TypeFormsV",
+        "substitutedTypeName": "ContentTypesProbe.ContentTypeForms",
+        "typeAliasName": "Entity"
+      },
+      {
+        "substitutedMangledTypeName": "Say17ContentTypesProbe0A9TypeFormsVG",
+        "substitutedTypeName": "Swift.Array<ContentTypesProbe.ContentTypeForms>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "Say17ContentTypesProbe0A9TypeFormsVG",
+        "substitutedTypeName": "Swift.Array<ContentTypesProbe.ContentTypeForms>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "17ContentTypesProbe0A9TypeFormsV",
+        "substitutedTypeName": "ContentTypesProbe.ContentTypeForms",
+        "typeAliasName": "DefaultValue"
+      }
+    ],
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ContentTypesProbe.swift",
+    "kind": "struct",
+    "line": 57,
+    "mangledTypeName": "17ContentTypesProbe0A14TypeFormsQueryV",
+    "properties": [],
+    "typeName": "ContentTypesProbe.ContentTypeFormsQuery"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ContentTypesProbe",
         "protocolName": "AppIntents.AppIntent"
       },
       {
@@ -1215,7 +1728,7 @@
     ],
     "file": "ContentTypesProbe.swift",
     "kind": "struct",
-    "line": 40,
+    "line": 61,
     "mangledTypeName": "17ContentTypesProbe0aB6IntentV",
     "properties": [
       {
@@ -1223,7 +1736,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_common",
-        "line": 42,
+        "line": 63,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<ContentTypesProbe.CommonContentTypes>",
         "value": {
@@ -1267,9 +1780,55 @@
       {
         "file": "ContentTypesProbe.swift",
         "isComputed": "false",
+        "isStatic": "false",
+        "label": "_forms",
+        "line": 64,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ContentTypesProbe.ContentTypeForms>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Forms",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ContentTypesProbe.ContentTypeForms>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ContentTypesProbe.ContentTypeForms>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ContentTypesProbe.swift",
+        "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 41,
+        "line": 62,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Content types",
@@ -1280,7 +1839,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "common",
-        "line": 42,
+        "line": 63,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -1293,7 +1852,7 @@
               }
             ],
             "file": "ContentTypesProbe.swift",
-            "line": 42,
+            "line": 63,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -1341,9 +1900,80 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$common",
-        "line": 42,
+        "line": 63,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<ContentTypesProbe.CommonContentTypes>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ContentTypesProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "forms",
+        "line": 64,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Forms",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ContentTypesProbe.swift",
+            "line": 64,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ContentTypesProbe.ContentTypeForms",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Forms",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ContentTypesProbe.ContentTypeForms>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ContentTypesProbe.ContentTypeForms>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ContentTypesProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$forms",
+        "line": 64,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ContentTypesProbe.ContentTypeForms>",
         "valueKind": "Runtime"
       }
     ],
@@ -1443,7 +2073,7 @@
     ],
     "file": "ContentTypesProbe.swift",
     "kind": "struct",
-    "line": 47,
+    "line": 69,
     "mangledTypeName": "17ContentTypesProbe05NeweraB0V",
     "properties": [
       {
@@ -1451,7 +2081,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "id",
-        "line": 53,
+        "line": 75,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.FileEntityIdentifier",
         "valueKind": "Runtime"
@@ -1461,7 +2091,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "typeDisplayRepresentation",
-        "line": 48,
+        "line": 70,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.TypeDisplayRepresentation",
         "value": "Newer",
@@ -1472,7 +2102,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "defaultQuery",
-        "line": 49,
+        "line": 71,
         "mangledTypeName": "n/a - deprecated",
         "type": "ContentTypesProbe.NewerContentTypesQuery",
         "value": {
@@ -1486,7 +2116,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "supportedContentTypes",
-        "line": 50,
+        "line": 72,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.Array<UniformTypeIdentifiers.UTType>",
         "value": [
@@ -1554,7 +2184,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "displayRepresentation",
-        "line": 54,
+        "line": 76,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -1647,7 +2277,7 @@
     ],
     "file": "ContentTypesProbe.swift",
     "kind": "struct",
-    "line": 57,
+    "line": 79,
     "mangledTypeName": "17ContentTypesProbe05NeweraB5QueryV",
     "properties": [],
     "typeName": "ContentTypesProbe.NewerContentTypesQuery"
@@ -1754,7 +2384,7 @@
     ],
     "file": "ContentTypesProbe.swift",
     "kind": "struct",
-    "line": 62,
+    "line": 84,
     "mangledTypeName": "17ContentTypesProbe06LatestaB0V",
     "properties": [
       {
@@ -1762,7 +2392,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "id",
-        "line": 68,
+        "line": 91,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.FileEntityIdentifier",
         "valueKind": "Runtime"
@@ -1772,7 +2402,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "typeDisplayRepresentation",
-        "line": 63,
+        "line": 85,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.TypeDisplayRepresentation",
         "value": "Latest",
@@ -1783,7 +2413,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "defaultQuery",
-        "line": 64,
+        "line": 86,
         "mangledTypeName": "n/a - deprecated",
         "type": "ContentTypesProbe.LatestContentTypesQuery",
         "value": {
@@ -1797,7 +2427,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "supportedContentTypes",
-        "line": 65,
+        "line": 87,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.Array<UniformTypeIdentifiers.UTType>",
         "value": [
@@ -1807,6 +2437,46 @@
               "memberLabel": "markdown"
             },
             "valueKind": "MemberReference"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "identifier",
+                  "type": "Swift.String",
+                  "value": "public.png",
+                  "valueKind": "RawLiteral"
+                },
+                {
+                  "label": "allowUndeclared",
+                  "type": "Swift.Bool",
+                  "value": "true",
+                  "valueKind": "RawLiteral"
+                }
+              ],
+              "type": "Swift.Optional<UniformTypeIdentifiers.UTType>"
+            },
+            "valueKind": "InitCall"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "identifier",
+                  "type": "Swift.String",
+                  "value": "dev.sweetpad.undeclared",
+                  "valueKind": "RawLiteral"
+                },
+                {
+                  "label": "allowUndeclared",
+                  "type": "Swift.Bool",
+                  "value": "false",
+                  "valueKind": "RawLiteral"
+                }
+              ],
+              "type": "Swift.Optional<UniformTypeIdentifiers.UTType>"
+            },
+            "valueKind": "InitCall"
           }
         ],
         "valueKind": "Array"
@@ -1816,7 +2486,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "displayRepresentation",
-        "line": 69,
+        "line": 92,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -1917,7 +2587,7 @@
     ],
     "file": "ContentTypesProbe.swift",
     "kind": "struct",
-    "line": 73,
+    "line": 96,
     "mangledTypeName": "17ContentTypesProbe06LatestaB5QueryV",
     "properties": [],
     "typeName": "ContentTypesProbe.LatestContentTypesQuery"
@@ -1982,7 +2652,7 @@
     ],
     "file": "ContentTypesProbe.swift",
     "kind": "struct",
-    "line": 78,
+    "line": 101,
     "mangledTypeName": "17ContentTypesProbe05NeweraB6IntentV",
     "properties": [
       {
@@ -1990,7 +2660,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_newer",
-        "line": 80,
+        "line": 103,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<ContentTypesProbe.NewerContentTypes>",
         "value": {
@@ -2036,7 +2706,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_latest",
-        "line": 81,
+        "line": 104,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<ContentTypesProbe.LatestContentTypes>",
         "value": {
@@ -2082,7 +2752,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 79,
+        "line": 102,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Newer content types",
@@ -2093,7 +2763,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "newer",
-        "line": 80,
+        "line": 103,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -2106,7 +2776,7 @@
               }
             ],
             "file": "ContentTypesProbe.swift",
-            "line": 80,
+            "line": 103,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -2154,7 +2824,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$newer",
-        "line": 80,
+        "line": 103,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<ContentTypesProbe.NewerContentTypes>",
         "valueKind": "Runtime"
@@ -2164,7 +2834,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "latest",
-        "line": 81,
+        "line": 104,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -2177,7 +2847,7 @@
               }
             ],
             "file": "ContentTypesProbe.swift",
-            "line": 81,
+            "line": 104,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -2225,7 +2895,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$latest",
-        "line": 81,
+        "line": 104,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<ContentTypesProbe.LatestContentTypes>",
         "valueKind": "Runtime"

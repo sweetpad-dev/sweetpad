@@ -1,5 +1,4 @@
 import AppIntents
-import UniformTypeIdentifiers
 
 struct WhenProbe: AppIntent {
     static let title: LocalizedStringResource = "Conditional"
@@ -76,30 +75,4 @@ struct DeferredPropertyProbe: AppEntity {
 @available(iOS 26.0, *)
 struct DeferredPropertyQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [DeferredPropertyProbe] { [] }
-}
-
-struct ImportedTypeProbe: FileEntity {
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Imported"
-    static let defaultQuery = ImportedTypeQuery()
-    static let supportedContentTypes: [UTType] = [UTType(importedAs: "com.example.document")]
-    var id: FileEntityIdentifier
-    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "Imported") }
-}
-
-struct ImportedTypeQuery: EntityQuery {
-    func entities(for identifiers: [FileEntityIdentifier]) async throws -> [ImportedTypeProbe] { [] }
-}
-
-struct ExportedParentProbe: FileEntity {
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Exported parent"
-    static let defaultQuery = ExportedParentQuery()
-    static let supportedContentTypes: [UTType] = [
-        UTType(exportedAs: "dev.sweetpad.child-document", conformingTo: .data),
-    ]
-    var id: FileEntityIdentifier
-    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "Exported parent") }
-}
-
-struct ExportedParentQuery: EntityQuery {
-    func entities(for identifiers: [FileEntityIdentifier]) async throws -> [ExportedParentProbe] { [] }
 }

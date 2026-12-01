@@ -1095,7 +1095,7 @@ mod tests {
         assert!(extract(&[intent], "27B52").is_err());
     }
     #[test]
-    fn content_types_other_than_constants_and_declared_types_stop_extraction() {
+    fn content_type_initializers_without_a_string_literal_stop_extraction() {
         let types: Vec<Value> = serde_json::from_str(include_str!(
             "../../../fixtures/appintents/EntityProtocolsProbe.swiftconstvalues"
         ))
@@ -1110,16 +1110,18 @@ mod tests {
             .iter()
             .position(|p| p["label"] == "supportedContentTypes")
             .unwrap();
-        for label in ["filenameExtension", "mimeType", "importedAs", "identifier"] {
+        // Xcode fails the build on a string it cannot read, and init(from:) takes a decoder.
+        let reference = json!({"valueKind": "MemberReference", "value": {"baseType": "Ids", "memberLabel": "png"}});
+        for (label, value) in [("", reference), ("from", json!({"valueKind": "Runtime"}))] {
             let mut probe = types.clone();
+            let mut argument = value;
+            argument["label"] = json!(label);
             probe[entity]["properties"][listing]["value"] = json!([{
                 "valueKind": "InitCall",
-                "value": {"type": "UniformTypeIdentifiers.UTType", "arguments": [
-                    {"label": label, "valueKind": "RawLiteral", "value": "md"}
-                ]}
+                "value": {"type": "Swift.Optional<UniformTypeIdentifiers.UTType>", "arguments": [argument]}
             }]);
             let err = extract(&probe, "27B52").unwrap_err();
-            assert!(err.contains("must list UTType constants"), "{label}: {err}");
+            assert!(err.contains("must take a string literal"), "{label}: {err}");
         }
     }
     #[test]

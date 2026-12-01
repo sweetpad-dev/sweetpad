@@ -51,7 +51,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 4,
+    "line": 3,
     "mangledTypeName": "11Unsupported9WhenProbeV",
     "properties": [
       {
@@ -59,7 +59,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_flag",
-        "line": 6,
+        "line": 5,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Bool>",
         "value": {
@@ -105,7 +105,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 5,
+        "line": 4,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Conditional",
@@ -116,7 +116,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "flag",
-        "line": 6,
+        "line": 5,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -129,7 +129,7 @@
               }
             ],
             "file": "Unsupported.swift",
-            "line": 6,
+            "line": 5,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -177,7 +177,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$flag",
-        "line": 6,
+        "line": 5,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Bool>",
         "valueKind": "Runtime"
@@ -187,7 +187,7 @@
         "isComputed": "true",
         "isStatic": "true",
         "label": "parameterSummary",
-        "line": 7,
+        "line": 6,
         "mangledTypeName": "n/a - deprecated",
         "type": "some AppIntents.ParameterSummary",
         "value": {
@@ -345,7 +345,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 13,
+    "line": 12,
     "mangledTypeName": "11Unsupported11SwitchProbeV",
     "properties": [
       {
@@ -353,7 +353,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_number",
-        "line": 15,
+        "line": 14,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Int>",
         "value": {
@@ -404,7 +404,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 14,
+        "line": 13,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Alternatives",
@@ -415,7 +415,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "number",
-        "line": 15,
+        "line": 14,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -428,7 +428,7 @@
               }
             ],
             "file": "Unsupported.swift",
-            "line": 15,
+            "line": 14,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -481,7 +481,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$number",
-        "line": 15,
+        "line": 14,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Int>",
         "valueKind": "Runtime"
@@ -491,7 +491,7 @@
         "isComputed": "true",
         "isStatic": "true",
         "label": "parameterSummary",
-        "line": 16,
+        "line": 15,
         "mangledTypeName": "n/a - deprecated",
         "type": "some AppIntents.ParameterSummary",
         "value": {
@@ -678,7 +678,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 25,
+    "line": 24,
     "mangledTypeName": "11Unsupported10TableProbeV",
     "properties": [
       {
@@ -686,7 +686,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 26,
+        "line": 25,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Localization table",
@@ -697,7 +697,7 @@
         "isComputed": "true",
         "isStatic": "true",
         "label": "parameterSummary",
-        "line": 27,
+        "line": 26,
         "mangledTypeName": "n/a - deprecated",
         "type": "some AppIntents.ParameterSummary",
         "value": {
@@ -774,7 +774,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 31,
+    "line": 30,
     "mangledTypeName": "11Unsupported10RangeProbeV",
     "properties": [
       {
@@ -782,7 +782,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_count",
-        "line": 33,
+        "line": 32,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Int>",
         "value": {
@@ -845,7 +845,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 32,
+        "line": 31,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Range",
@@ -856,7 +856,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "count",
-        "line": 33,
+        "line": 32,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -886,7 +886,7 @@
               }
             ],
             "file": "Unsupported.swift",
-            "line": 33,
+            "line": 32,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -951,7 +951,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$count",
-        "line": 33,
+        "line": 32,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Int>",
         "valueKind": "Runtime"
@@ -998,7 +998,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 37,
+    "line": 36,
     "mangledTypeName": "11Unsupported7ChoicesV",
     "properties": [],
     "typeName": "Unsupported.Choices"
@@ -1055,7 +1055,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 41,
+    "line": 40,
     "mangledTypeName": "11Unsupported20OptionsProviderProbeV",
     "properties": [
       {
@@ -1063,7 +1063,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_choice",
-        "line": 43,
+        "line": 42,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.String>",
         "value": {
@@ -1113,7 +1113,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 42,
+        "line": 41,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Choices",
@@ -1124,7 +1124,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "choice",
-        "line": 43,
+        "line": 42,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -1146,7 +1146,7 @@
               }
             ],
             "file": "Unsupported.swift",
-            "line": 43,
+            "line": 42,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -1198,7 +1198,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$choice",
-        "line": 43,
+        "line": 42,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.String>",
         "valueKind": "Runtime"
@@ -1268,7 +1268,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 47,
+    "line": 46,
     "mangledTypeName": "11Unsupported22ComputedClassNameProbeV",
     "properties": [
       {
@@ -1276,7 +1276,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 48,
+        "line": 47,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Computed class name",
@@ -1287,7 +1287,7 @@
         "isComputed": "true",
         "isStatic": "true",
         "label": "intentClassName",
-        "line": 49,
+        "line": 48,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "value": {
@@ -1419,7 +1419,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 54,
+    "line": 53,
     "mangledTypeName": "11Unsupported21ComputedPropertyProbeV",
     "properties": [
       {
@@ -1427,7 +1427,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "id",
-        "line": 57,
+        "line": 56,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "valueKind": "Runtime"
@@ -1479,7 +1479,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "typeDisplayRepresentation",
-        "line": 55,
+        "line": 54,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.TypeDisplayRepresentation",
         "value": "Computed",
@@ -1490,7 +1490,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "defaultQuery",
-        "line": 56,
+        "line": 55,
         "mangledTypeName": "n/a - deprecated",
         "type": "Unsupported.ComputedPropertyQuery",
         "value": {
@@ -1514,7 +1514,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "length",
-        "line": 58,
+        "line": 57,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.Int",
         "valueKind": "Runtime"
@@ -1524,7 +1524,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "displayRepresentation",
-        "line": 59,
+        "line": 58,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -1625,7 +1625,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 63,
+    "line": 62,
     "mangledTypeName": "11Unsupported21ComputedPropertyQueryV",
     "properties": [],
     "typeName": "Unsupported.ComputedPropertyQuery"
@@ -1727,7 +1727,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 68,
+    "line": 67,
     "mangledTypeName": "11Unsupported21DeferredPropertyProbeV",
     "properties": [
       {
@@ -1735,7 +1735,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "id",
-        "line": 71,
+        "line": 70,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "valueKind": "Runtime"
@@ -1777,7 +1777,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "typeDisplayRepresentation",
-        "line": 69,
+        "line": 68,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.TypeDisplayRepresentation",
         "value": "Deferred",
@@ -1788,7 +1788,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "defaultQuery",
-        "line": 70,
+        "line": 69,
         "mangledTypeName": "n/a - deprecated",
         "type": "Unsupported.DeferredPropertyQuery",
         "value": {
@@ -1812,7 +1812,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "summary",
-        "line": 72,
+        "line": 71,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "valueKind": "Runtime"
@@ -1822,7 +1822,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "displayRepresentation",
-        "line": 73,
+        "line": 72,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -1923,545 +1923,9 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 77,
+    "line": 76,
     "mangledTypeName": "11Unsupported21DeferredPropertyQueryV",
     "properties": [],
     "typeName": "Unsupported.DeferredPropertyQuery"
-  },
-  {
-    "allConformances": [
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.FileEntity"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.AppEntity"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.AppValue"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.DisplayRepresentable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.Identifiable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.PersistentlyIdentifiable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.TypeDisplayRepresentable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents._IntentValue"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.Sendable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.InstanceDisplayRepresentable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.SendableMetatype"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
-      }
-    ],
-    "associatedTypeAliases": [
-      {
-        "substitutedMangledTypeName": "11Unsupported17ImportedTypeQueryV",
-        "substitutedTypeName": "Unsupported.ImportedTypeQuery",
-        "typeAliasName": "DefaultQuery"
-      },
-      {
-        "substitutedMangledTypeName": "10AppIntents20FileEntityIdentifierV",
-        "substitutedTypeName": "AppIntents.FileEntityIdentifier",
-        "typeAliasName": "ID"
-      },
-      {
-        "substitutedMangledTypeName": "11Unsupported17ImportedTypeProbeV",
-        "substitutedTypeName": "Unsupported.ImportedTypeProbe",
-        "typeAliasName": "ValueType"
-      },
-      {
-        "substitutedMangledTypeName": "11Unsupported17ImportedTypeProbeV",
-        "substitutedTypeName": "Unsupported.ImportedTypeProbe",
-        "typeAliasName": "UnwrappedType"
-      },
-      {
-        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy11Unsupported17ImportedTypeProbeVG",
-        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<Unsupported.ImportedTypeProbe>",
-        "typeAliasName": "Specification"
-      }
-    ],
-    "conformances": [
-      "AppIntents.FileEntity",
-      "AppIntents.AppEntity",
-      "AppIntents.AppValue",
-      "AppIntents.DisplayRepresentable",
-      "Swift.Identifiable",
-      "AppIntents.PersistentlyIdentifiable",
-      "AppIntents.TypeDisplayRepresentable",
-      "AppIntents._IntentValue",
-      "Swift.Sendable",
-      "AppIntents.InstanceDisplayRepresentable",
-      "Swift.SendableMetatype",
-      "Foundation.CustomLocalizedStringResourceConvertible"
-    ],
-    "file": "Unsupported.swift",
-    "kind": "struct",
-    "line": 81,
-    "mangledTypeName": "11Unsupported17ImportedTypeProbeV",
-    "properties": [
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "false",
-        "isStatic": "false",
-        "label": "id",
-        "line": 85,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "AppIntents.FileEntityIdentifier",
-        "valueKind": "Runtime"
-      },
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "false",
-        "isStatic": "true",
-        "label": "typeDisplayRepresentation",
-        "line": 82,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "AppIntents.TypeDisplayRepresentation",
-        "value": "Imported",
-        "valueKind": "RawLiteral"
-      },
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "false",
-        "isStatic": "true",
-        "label": "defaultQuery",
-        "line": 83,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "Unsupported.ImportedTypeQuery",
-        "value": {
-          "arguments": [],
-          "type": "Unsupported.ImportedTypeQuery"
-        },
-        "valueKind": "InitCall"
-      },
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "false",
-        "isStatic": "true",
-        "label": "supportedContentTypes",
-        "line": 84,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "Swift.Array<UniformTypeIdentifiers.UTType>",
-        "value": [
-          {
-            "value": {
-              "arguments": [
-                {
-                  "label": "importedAs",
-                  "type": "Swift.String",
-                  "value": "com.example.document",
-                  "valueKind": "RawLiteral"
-                },
-                {
-                  "label": "conformingTo",
-                  "type": "Swift.Optional<UniformTypeIdentifiers.UTType>",
-                  "valueKind": "NilLiteral"
-                }
-              ],
-              "type": "UniformTypeIdentifiers.UTType"
-            },
-            "valueKind": "InitCall"
-          }
-        ],
-        "valueKind": "Array"
-      },
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "true",
-        "isStatic": "false",
-        "label": "displayRepresentation",
-        "line": 86,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "AppIntents.DisplayRepresentation",
-        "value": {
-          "arguments": [
-            {
-              "label": "title",
-              "type": "Foundation.LocalizedStringResource",
-              "value": "Imported",
-              "valueKind": "RawLiteral"
-            },
-            {
-              "label": "subtitle",
-              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
-              "valueKind": "NilLiteral"
-            },
-            {
-              "label": "image",
-              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
-              "valueKind": "NilLiteral"
-            }
-          ],
-          "type": "AppIntents.DisplayRepresentation"
-        },
-        "valueKind": "InitCall"
-      }
-    ],
-    "typeName": "Unsupported.ImportedTypeProbe"
-  },
-  {
-    "allConformances": [
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.EntityQuery"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.DynamicOptionsProvider"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.PersistentlyIdentifiable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.Sendable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents._SupportsAppDependencies"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.SendableMetatype"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.BitwiseCopyable"
-      }
-    ],
-    "associatedTypeAliases": [
-      {
-        "substitutedMangledTypeName": "11Unsupported17ImportedTypeProbeV",
-        "substitutedTypeName": "Unsupported.ImportedTypeProbe",
-        "typeAliasName": "Entity"
-      },
-      {
-        "substitutedMangledTypeName": "Say11Unsupported17ImportedTypeProbeVG",
-        "substitutedTypeName": "Swift.Array<Unsupported.ImportedTypeProbe>",
-        "typeAliasName": "Result"
-      },
-      {
-        "substitutedMangledTypeName": "Say11Unsupported17ImportedTypeProbeVG",
-        "substitutedTypeName": "Swift.Array<Unsupported.ImportedTypeProbe>",
-        "typeAliasName": "Result"
-      },
-      {
-        "substitutedMangledTypeName": "11Unsupported17ImportedTypeProbeV",
-        "substitutedTypeName": "Unsupported.ImportedTypeProbe",
-        "typeAliasName": "DefaultValue"
-      }
-    ],
-    "conformances": [
-      "AppIntents.EntityQuery",
-      "AppIntents.DynamicOptionsProvider",
-      "AppIntents.PersistentlyIdentifiable",
-      "Swift.Sendable",
-      "AppIntents._SupportsAppDependencies",
-      "Swift.SendableMetatype",
-      "Swift.BitwiseCopyable"
-    ],
-    "file": "Unsupported.swift",
-    "kind": "struct",
-    "line": 89,
-    "mangledTypeName": "11Unsupported17ImportedTypeQueryV",
-    "properties": [],
-    "typeName": "Unsupported.ImportedTypeQuery"
-  },
-  {
-    "allConformances": [
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.FileEntity"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.AppEntity"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.AppValue"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.DisplayRepresentable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.Identifiable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.PersistentlyIdentifiable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.TypeDisplayRepresentable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents._IntentValue"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.Sendable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.InstanceDisplayRepresentable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.SendableMetatype"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
-      }
-    ],
-    "associatedTypeAliases": [
-      {
-        "substitutedMangledTypeName": "11Unsupported19ExportedParentQueryV",
-        "substitutedTypeName": "Unsupported.ExportedParentQuery",
-        "typeAliasName": "DefaultQuery"
-      },
-      {
-        "substitutedMangledTypeName": "10AppIntents20FileEntityIdentifierV",
-        "substitutedTypeName": "AppIntents.FileEntityIdentifier",
-        "typeAliasName": "ID"
-      },
-      {
-        "substitutedMangledTypeName": "11Unsupported19ExportedParentProbeV",
-        "substitutedTypeName": "Unsupported.ExportedParentProbe",
-        "typeAliasName": "ValueType"
-      },
-      {
-        "substitutedMangledTypeName": "11Unsupported19ExportedParentProbeV",
-        "substitutedTypeName": "Unsupported.ExportedParentProbe",
-        "typeAliasName": "UnwrappedType"
-      },
-      {
-        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy11Unsupported19ExportedParentProbeVG",
-        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<Unsupported.ExportedParentProbe>",
-        "typeAliasName": "Specification"
-      }
-    ],
-    "conformances": [
-      "AppIntents.FileEntity",
-      "AppIntents.AppEntity",
-      "AppIntents.AppValue",
-      "AppIntents.DisplayRepresentable",
-      "Swift.Identifiable",
-      "AppIntents.PersistentlyIdentifiable",
-      "AppIntents.TypeDisplayRepresentable",
-      "AppIntents._IntentValue",
-      "Swift.Sendable",
-      "AppIntents.InstanceDisplayRepresentable",
-      "Swift.SendableMetatype",
-      "Foundation.CustomLocalizedStringResourceConvertible"
-    ],
-    "file": "Unsupported.swift",
-    "kind": "struct",
-    "line": 93,
-    "mangledTypeName": "11Unsupported19ExportedParentProbeV",
-    "properties": [
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "false",
-        "isStatic": "false",
-        "label": "id",
-        "line": 99,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "AppIntents.FileEntityIdentifier",
-        "valueKind": "Runtime"
-      },
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "false",
-        "isStatic": "true",
-        "label": "typeDisplayRepresentation",
-        "line": 94,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "AppIntents.TypeDisplayRepresentation",
-        "value": "Exported parent",
-        "valueKind": "RawLiteral"
-      },
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "false",
-        "isStatic": "true",
-        "label": "defaultQuery",
-        "line": 95,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "Unsupported.ExportedParentQuery",
-        "value": {
-          "arguments": [],
-          "type": "Unsupported.ExportedParentQuery"
-        },
-        "valueKind": "InitCall"
-      },
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "false",
-        "isStatic": "true",
-        "label": "supportedContentTypes",
-        "line": 96,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "Swift.Array<UniformTypeIdentifiers.UTType>",
-        "value": [
-          {
-            "value": {
-              "arguments": [
-                {
-                  "label": "exportedAs",
-                  "type": "Swift.String",
-                  "value": "dev.sweetpad.child-document",
-                  "valueKind": "RawLiteral"
-                },
-                {
-                  "label": "conformingTo",
-                  "type": "Swift.Optional<UniformTypeIdentifiers.UTType>",
-                  "value": {
-                    "baseType": "UniformTypeIdentifiers.UTType",
-                    "memberLabel": "data"
-                  },
-                  "valueKind": "MemberReference"
-                }
-              ],
-              "type": "UniformTypeIdentifiers.UTType"
-            },
-            "valueKind": "InitCall"
-          }
-        ],
-        "valueKind": "Array"
-      },
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "true",
-        "isStatic": "false",
-        "label": "displayRepresentation",
-        "line": 100,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "AppIntents.DisplayRepresentation",
-        "value": {
-          "arguments": [
-            {
-              "label": "title",
-              "type": "Foundation.LocalizedStringResource",
-              "value": "Exported parent",
-              "valueKind": "RawLiteral"
-            },
-            {
-              "label": "subtitle",
-              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
-              "valueKind": "NilLiteral"
-            },
-            {
-              "label": "image",
-              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
-              "valueKind": "NilLiteral"
-            }
-          ],
-          "type": "AppIntents.DisplayRepresentation"
-        },
-        "valueKind": "InitCall"
-      }
-    ],
-    "typeName": "Unsupported.ExportedParentProbe"
-  },
-  {
-    "allConformances": [
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.EntityQuery"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.DynamicOptionsProvider"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.PersistentlyIdentifiable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.Sendable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents._SupportsAppDependencies"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.SendableMetatype"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.BitwiseCopyable"
-      }
-    ],
-    "associatedTypeAliases": [
-      {
-        "substitutedMangledTypeName": "11Unsupported19ExportedParentProbeV",
-        "substitutedTypeName": "Unsupported.ExportedParentProbe",
-        "typeAliasName": "Entity"
-      },
-      {
-        "substitutedMangledTypeName": "Say11Unsupported19ExportedParentProbeVG",
-        "substitutedTypeName": "Swift.Array<Unsupported.ExportedParentProbe>",
-        "typeAliasName": "Result"
-      },
-      {
-        "substitutedMangledTypeName": "Say11Unsupported19ExportedParentProbeVG",
-        "substitutedTypeName": "Swift.Array<Unsupported.ExportedParentProbe>",
-        "typeAliasName": "Result"
-      },
-      {
-        "substitutedMangledTypeName": "11Unsupported19ExportedParentProbeV",
-        "substitutedTypeName": "Unsupported.ExportedParentProbe",
-        "typeAliasName": "DefaultValue"
-      }
-    ],
-    "conformances": [
-      "AppIntents.EntityQuery",
-      "AppIntents.DynamicOptionsProvider",
-      "AppIntents.PersistentlyIdentifiable",
-      "Swift.Sendable",
-      "AppIntents._SupportsAppDependencies",
-      "Swift.SendableMetatype",
-      "Swift.BitwiseCopyable"
-    ],
-    "file": "Unsupported.swift",
-    "kind": "struct",
-    "line": 103,
-    "mangledTypeName": "11Unsupported19ExportedParentQueryV",
-    "properties": [],
-    "typeName": "Unsupported.ExportedParentQuery"
   }
 ]

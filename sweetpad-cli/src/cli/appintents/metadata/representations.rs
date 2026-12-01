@@ -205,22 +205,47 @@ fn file_content_types(value: &Value, format: RegistrationFormat) -> Result<Vec<V
                 ));
             };
             result.push(json!({"constantIndex":index,"identifier":uti}));
-        } else if let Some(exported) =
-            argument(item, "exportedAs").filter(|_| item["valueKind"] == "InitCall")
-        {
-            if argument(item, "conformingTo").is_some_and(|p| p["valueKind"] != "NilLiteral") {
-                return Err(format!(
-                    "UTType(exportedAs:conformingTo:) is not supported yet in entity '{id}'"
-                ));
-            }
-            result.push(json!(literal(exported)?));
+        } else if item["valueKind"] == "InitCall" {
+            result.push(initialized_content_type(item, id)?);
         } else {
             return Err(format!(
-                "supportedContentTypes in entity '{id}' must list UTType constants or UTType(exportedAs:)"
+                "supportedContentTypes in entity '{id}' must list UTType constants or initializers"
             ));
         }
     }
     Ok(result)
+}
+
+/// The `UTType` initializers whose first argument is the string Xcode registers.
+const CONTENT_TYPE_STRINGS: &[&str] = &[
+    "",
+    "identifier",
+    "importedAs",
+    "exportedAs",
+    "filenameExtension",
+    "mimeType",
+    "tag",
+];
+
+/// Xcode registers a `UTType` initializer by its first string, even one that is not an identifier:
+/// `UTType(filenameExtension: "md")` registers `"md"`. A string naming a known constant registers
+/// as that constant on every Xcode, including the constants that Xcode fails the build on.
+fn initialized_content_type(item: &Value, id: &str) -> Result<Value, String> {
+    let string = array(&item["value"]["arguments"])
+        .first()
+        .filter(|a| {
+            text(&item["value"]["type"]).contains("UniformTypeIdentifiers.UTType")
+                && CONTENT_TYPE_STRINGS.contains(&text(&a["label"]))
+                && a["valueKind"] == "RawLiteral"
+        })
+        .map(|a| text(&a["value"]))
+        .ok_or_else(|| {
+            format!("UTType initializers in entity '{id}' must take a string literal")
+        })?;
+    Ok(match CONTENT_TYPES.iter().position(|row| row.1 == string) {
+        Some(index) => json!({"constantIndex":index,"identifier":string}),
+        None => json!(string),
+    })
 }
 
 pub(super) fn entity_properties(value: &Value, types: &[Value]) -> Result<Vec<Value>, String> {
