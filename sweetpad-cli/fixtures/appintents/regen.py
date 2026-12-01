@@ -86,6 +86,8 @@ def main():
         save_json(args.export_registration / "sdk.json", {
             "version": capture("xcrun", "--sdk", "iphoneos", "--show-sdk-version"),
             "xcode": capture("xcodebuild", "-version"),
+            # Xcode numbers file content types from the build Mac's own UTType table.
+            "macos": capture("sw_vers", "-productVersion"),
         })
     outputs = {}
     with tempfile.TemporaryDirectory(prefix="sweetpad-appintents-oracle-") as tmp:
