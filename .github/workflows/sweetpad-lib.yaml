@@ -12,6 +12,11 @@ on:
       - "Cargo.lock"
       - "rust-toolchain.toml"
       - ".github/workflows/sweetpad-lib.yaml"
+      - "!sweetpad-lib/*.md"
+      - "!sweetpad-core/*.md"
+      - "!sweetpad-cli/*.md"
+      # Built into the CLI by help_topics.rs.
+      - "sweetpad-cli/LINUX_DEVICES.md"
   pull_request:
     paths:
       - "sweetpad-lib/**"
@@ -22,6 +27,11 @@ on:
       - "Cargo.lock"
       - "rust-toolchain.toml"
       - ".github/workflows/sweetpad-lib.yaml"
+      - "!sweetpad-lib/*.md"
+      - "!sweetpad-core/*.md"
+      - "!sweetpad-cli/*.md"
+      # Built into the CLI by help_topics.rs.
+      - "sweetpad-cli/LINUX_DEVICES.md"
 
 # The fast nets resolve against the committed `sweetpad-lib/xcspec-cache/`, so
 # they need no Xcode and form the always-on regression gate — the BSP
@@ -33,6 +43,12 @@ on:
 #   BSP_CORPUS=1     cargo test -p sweetpad-core --test bsp_corpus_completion
 #   BSP_LIVE_DIFF=1  cargo test -p sweetpad-core --test showbuildsettings_live_diff
 #   python3 sweetpad-lib/scripts/21_mutation_audit.py [--e2e]
+#
+# Clippy and the full test suite on macOS run in macos.yaml.
+
+concurrency:
+  group: sweetpad-lib-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   linux:
@@ -53,33 +69,14 @@ jobs:
       - name: Install pinned Rust toolchain
         run: rustup show
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Format
         run: cargo fmt --all --check
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
-      # Xcode subprocess integration tests run in the macOS job below.
+      # Xcode subprocess integration tests run in macos.yaml.
       - name: Unit tests without Apple SDKs
         run: cargo test --workspace --lib -- --test-threads=1
       - name: Python regression checks
         run: python3 -B -m unittest discover -s sweetpad-lib/ci -p 'test_*.py'
-  check:
-    name: fmt · clippy · test
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install Rust toolchain
-        # Installs the channel + components pinned in rust-toolchain.toml.
-        run: rustup show
-
-      - name: Cache cargo build
-        uses: Swatinem/rust-cache@v2
-
-      - name: Format
-        run: cargo fmt --all --check
-
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-
-      - name: Test
-        run: cargo test --workspace

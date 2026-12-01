@@ -260,7 +260,7 @@ sweetpad project new <Name> [flags]
 
 Generation is a **pure** function (spec → list of files), unit-tested by
 round-tripping the pbxproj through the parser and resolving it with
-`project::open_from_value`; the `cli-smoke` job then scaffolds a project and
+`project::open_from_value`; the macOS CI job (`ci/smoke.sh`) then scaffolds a project and
 builds it with real `xcodebuild`.
 
 ## 4. Output model
@@ -958,7 +958,7 @@ Notes / heuristics:
 - New deps (under the `cli` feature only): `clap_complete`, `dialoguer`, `libc`
   (the last just for the `app run` raw-mode key reader, unix-only).
 
-A **`cli-smoke` GitHub Actions job** (macOS) generates a real iOS app with
+The **macOS GitHub Actions job** (`macos.yaml`) generates a real iOS app with
 XcodeGen (`ci/fixture-app/`) and runs the actual dev loop — `scheme/project/
 settings/destination/simulator/bsp/completions`, then `build start`,
 `test run`, `app run` — against live `xcodebuild`/`simctl`. This is the runtime
@@ -1458,7 +1458,7 @@ dropped along with XCTest; the promoted feature is app UI/code reload (SwiftUI/U
   Simulator`. This sidesteps raw `swift build`'s finicky iOS-sim support and the
   dev-symlink snag from Milestone 1, while SPM still resolves InjectionNext's
   submodules automatically.
-- **Not committed.** The ~4.7 MB dylib is gitignored; CI (`hot-reload-src`) and the
+- **Not committed.** The ~4.7 MB dylib is gitignored; CI (`macos.yaml`, `xcode-tests.yaml`) and the
   release CLI scripts (`build:cli` / `build:cli:universal`) run `build.sh` before
   the cargo build, and `build.rs` embeds whatever is present. Builds without it
   compile fine (empty embed) and fall back to `InjectionNext.app` at runtime.
@@ -1593,14 +1593,13 @@ Xcode replaces it on its next resolve.
 
 ### macOS test harness (permanent)
 
-Hot reload needs macOS + Xcode + a simulator, so it's validated in CI by the
-permanent **`xcode-tests.yaml`** workflow — a reusable matrix harness for any
-Xcode/simulator-requiring test, across Xcode versions (16.x, 26.x; weekly + on
-push/PR). Two jobs:
+Hot reload needs macOS + Xcode + a simulator, so CI runs its e2e in the same
+job as the standalone-CLI e2e (`ci/smoke.sh`): on every push/PR in
+**`macos.yaml`** (macOS 26, newest Xcode), and weekly across Xcode versions
+(16.x, 26.x) in **`xcode-tests.yaml`** (macOS 15).
 
-- **`cli`** — the full standalone-CLI e2e (`ci/smoke.sh`) on each Xcode.
-- **`hot-reload-src`** — the injection e2e (`ci/hot-reload-e2e.sh`) on **both
-  Xcode 16 and 26**: it builds the bundled client (`vendor/injection-client/build.sh`),
+- **Hot-reload e2e** (`ci/hot-reload-e2e.sh`) — the job builds the bundled
+  client (`vendor/injection-client/build.sh`, cached per Xcode build),
   generates the fixture app, and runs the *real* `sweetpad app run --hot
   --hot-selfcheck` (hidden flag) with **no** dylib override, so it exercises the
   client **bundled into the binary** (Milestone 5), for **both** recompilers
@@ -5106,10 +5105,10 @@ tool-spawning code is pinned without a Mac:
   and the handshake parse (version + platform/arch/projectRoot/tmpPath) round-
   trip against captured byte sequences; the resolver→single-file→dylib argv
   transform is an arg-vector snapshot, like `BuildPlan`. The live-injection
-  truth (a save actually swaps in the running sim) lands in the `cli-smoke` job.
+  truth (a save actually swaps in the running sim) lands in the macOS CI job.
 
 The *runtime* truth (does xcodebuild actually build, does the log
-predicate/console attach behave) is exercised by the `cli-smoke` macOS job.
+predicate/console attach behave) is exercised by the macOS CI job (`macos.yaml`).
 Its script, `sweetpad-lib/ci/smoke.sh`, runs on a dev Mac as well. It edits
 scratch copies only, never a tracked file. The simulator it boots and erases
 is one it creates for the run and deletes on exit, or the one

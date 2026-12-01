@@ -756,7 +756,8 @@ All layers are headless and self-labeling (no human in the iteration):
   `SDKROOT=auto`) never had.
 - **Mutation audit** (`scripts/21_mutation_audit.py`): see §4.4.
 
-CI (`.github/workflows/sweetpad-lib.yaml`) runs the fast tier — fmt, clippy
+CI (`.github/workflows/sweetpad-lib.yaml` on Linux, `macos.yaml` on macOS)
+runs the fast tier — fmt, clippy
 `-D warnings`, `cargo test` — on every push/PR; the build-gated tiers run
 locally/nightly against the corpus.
 

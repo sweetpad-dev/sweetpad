@@ -1,0 +1,33 @@
+name: Cancel runs of closed PRs
+
+# A merged or closed PR's queued and running jobs still hold runners, macOS ones
+# among them, until they finish. Cancel them when the PR closes.
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  actions: write
+
+jobs:
+  cancel:
+    # A fork PR's token is read-only, and its branch name can match one of ours.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Cancel the PR branch's unfinished runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.head_ref }}
+          SELF: ${{ github.run_id }}
+        run: |
+          for status in queued in_progress waiting pending requested; do
+            gh api -X GET --paginate "repos/$GH_REPO/actions/runs" \
+              -f branch="$BRANCH" -f event=pull_request -f status="$status" -F per_page=100 \
+              --jq '.workflow_runs[] | select(.id != ($ENV.SELF | tonumber) and .head_repository.full_name == $ENV.GH_REPO) | .id'
+          done | sort -u | while read -r id; do
+            echo "Cancelling run $id"
+            gh api -X POST "repos/$GH_REPO/actions/runs/$id/cancel" >/dev/null \
+              || echo "  run $id finished before it could be cancelled"
+          done

@@ -16,6 +16,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: linux-hosts-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   toolchain:
     name: ${{ matrix.image }} / ${{ matrix.arch }} host tools (no Apple SDK)
@@ -49,6 +52,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # A static binary runs in every image, as the released one does.
       - name: Build the static CLI
         run: cargo build --locked -p sweetpad-cli --bin sweetpad --target ${{ matrix.target }} -j 4

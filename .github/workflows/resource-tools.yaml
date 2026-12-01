@@ -35,6 +35,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: resource-tools-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   compile:
     name: actool and ibtool · ${{ matrix.os }}
@@ -50,6 +54,8 @@ jobs:
       - uses: actions/checkout@v7
       - run: sudo apt-get update -qq && sudo apt-get install -y libssl-dev pkg-config
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo build --locked -p sweetpad-cli --bin sweetpad
       - name: Check out the pinned CoMaps resources
         if: inputs.full_comaps

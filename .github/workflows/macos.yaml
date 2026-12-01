@@ -1,0 +1,169 @@
+name: macOS
+
+# Every check that needs macOS + Xcode 26 runs in one job, so a push takes one
+# runner from the org's five macOS slots, builds the CLI once and restores one
+# Rust cache. Each check runs once the CLI is built, whatever the earlier checks
+# did, so one failure does not hide the others. Older Xcode versions run weekly
+# in xcode-tests.yaml.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "sweetpad-lib/**"
+      - "sweetpad-core/**"
+      - "sweetpad-cli/**"
+      - "sweetpad-vscode/native/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/macos.yaml"
+      # The crates' top-level design docs change often and affect no check.
+      - "!sweetpad-lib/*.md"
+      - "!sweetpad-core/*.md"
+      - "!sweetpad-cli/*.md"
+      # Built into the CLI by help_topics.rs.
+      - "sweetpad-cli/LINUX_DEVICES.md"
+  pull_request:
+    paths: *paths
+  schedule:
+    # Mondays, to catch runner-image Xcode and SDK updates.
+    - cron: "25 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS 26 · Xcode
+    runs-on: macos-26
+    env:
+      # Nothing here reads the CLI's own debug info; skipping it speeds up
+      # compiling and linking and shrinks the cache.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+    outputs:
+      registrations: ${{ steps.upload-registrations.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select the newest stable installed Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Tooling versions
+        id: xcode
+        run: |
+          xcodebuild -version
+          echo "build=$(xcodebuild -version | awk '/Build version/{print $3}')" >> "$GITHUB_OUTPUT"
+          rustup show
+
+      - name: Cache cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      # build.rs embeds the hot-reload injection clients, so they are built
+      # before the CLI. They depend only on the wrapper package and the Xcode
+      # build, which is what the key holds.
+      - name: Cache the bundled injection client
+        id: injection-client
+        uses: actions/cache@v4
+        with:
+          path: sweetpad-cli/vendor/injection-client/prebuilt
+          key: injection-client-${{ steps.xcode.outputs.build }}-${{ hashFiles('sweetpad-cli/vendor/injection-client/Package.swift', 'sweetpad-cli/vendor/injection-client/Sources/**', 'sweetpad-cli/vendor/injection-client/build.sh') }}
+      - name: Build the bundled injection client
+        if: steps.injection-client.outputs.cache-hit != 'true'
+        run: bash sweetpad-cli/vendor/injection-client/build.sh
+
+      - name: Build the sweetpad CLI
+        id: build
+        run: cargo build --locked -p sweetpad-cli --bin sweetpad
+
+      - name: Generate the fixture projects
+        id: fixtures
+        run: |
+          command -v xcodegen || brew install xcodegen
+          (cd sweetpad-lib/ci/fixture-app && xcodegen generate)
+          (cd sweetpad-lib/ci/fixture-catalyst && xcodegen generate)
+
+      - name: Clippy
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: cargo test --workspace
+
+      # Runs real `xcodebuild -sdk macosx -showBuildSettings` and requires the
+      # resolver's IS_MACCATALYST to agree (#264).
+      - name: Catalyst misdetection oracle
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.fixtures.outcome == 'success' }}
+        working-directory: sweetpad-lib
+        env:
+          SWEETPAD_BIN: ${{ github.workspace }}/target/debug/sweetpad
+        run: bash ci/catalyst-oracle.sh
+
+      - name: Classify the public iOS SDK for App Intents
+        if: ${{ !cancelled() }}
+        run: python3 -B -I sweetpad-cli/fixtures/appintents/sdk_coverage.py --export-signatures "$RUNNER_TEMP/sdk-inventory"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: appintents-sdk-inventory
+          path: ${{ runner.temp }}/sdk-inventory
+          if-no-files-found: error
+
+      - name: Capture App Intents registration with Xcode
+        id: registration
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.fixtures.outcome == 'success' }}
+        run: python3 -B -I sweetpad-cli/fixtures/appintents/regen.py --export-registration "$RUNNER_TEMP/registrations"
+      - name: Upload App Intents registrations
+        id: upload-registrations
+        if: ${{ !cancelled() && steps.registration.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: appintents-registrations
+          path: ${{ runner.temp }}/registrations
+          if-no-files-found: error
+
+      - name: End-to-end CLI coverage (app + Swift package)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.fixtures.outcome == 'success' }}
+        working-directory: sweetpad-lib
+        env:
+          SWEETPAD_BIN: ${{ github.workspace }}/target/debug/sweetpad
+        run: bash ci/smoke.sh
+
+      # No SWEETPAD_HOTRELOAD_DYLIB override: the CLI uses the client embedded
+      # at build time, which is the path the release ships.
+      - name: Hot-reload / injection e2e (embedded client)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.fixtures.outcome == 'success' }}
+        working-directory: sweetpad-lib
+        env:
+          SWEETPAD_BIN: ${{ github.workspace }}/target/debug/sweetpad
+        run: bash ci/hot-reload-e2e.sh
+
+  appintents-linux:
+    name: Compare App Intents registrations on Linux
+    needs: macos
+    # Runs whenever the registrations were uploaded, even if a later macOS
+    # check failed.
+    if: ${{ !cancelled() && needs.macos.outputs.registrations != '' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: appintents-registrations
+          path: ${{ runner.temp }}/registrations
+      - run: cargo build --locked -p sweetpad-cli --bin sweetpad
+      - run: python3 -B -I sweetpad-cli/fixtures/appintents/verify_registration.py "$RUNNER_TEMP/registrations"
+      - run: python3 -B -m unittest discover -s sweetpad-cli/fixtures/appintents -p 'test_*.py'

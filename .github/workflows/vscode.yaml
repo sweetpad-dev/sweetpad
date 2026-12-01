@@ -21,6 +21,11 @@ on:
 # suite launches a real VS Code with the extension loaded and drives it against a
 # committed fixture project — so it needs macOS (Xcode for the build case) and a
 # network (VS Code + the CodeLLDB dependency are downloaded on first run).
+
+concurrency:
+  group: vscode-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: unit · e2e
@@ -40,6 +45,8 @@ jobs:
 
       - name: Cache cargo build
         uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
         run: npm ci
