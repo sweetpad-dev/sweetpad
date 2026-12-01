@@ -406,28 +406,7 @@
           {
             "value": {
               "baseType": "UniformTypeIdentifiers.UTType",
-              "memberLabel": "css"
-            },
-            "valueKind": "MemberReference"
-          },
-          {
-            "value": {
-              "baseType": "UniformTypeIdentifiers.UTType",
               "memberLabel": "makefile"
-            },
-            "valueKind": "MemberReference"
-          },
-          {
-            "value": {
-              "baseType": "UniformTypeIdentifiers.UTType",
-              "memberLabel": "heics"
-            },
-            "valueKind": "MemberReference"
-          },
-          {
-            "value": {
-              "baseType": "UniformTypeIdentifiers.UTType",
-              "memberLabel": "linkPresentationMetadata"
             },
             "valueKind": "MemberReference"
           },

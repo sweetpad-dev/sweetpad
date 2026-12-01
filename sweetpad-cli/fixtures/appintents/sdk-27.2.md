@@ -4,8 +4,8 @@ Xcode 27.2 (27B52) exposes 114 checklist entries. Xcode 26.6 (17F113) exposes th
 
 | Xcode | iOS SDK | Public declarations including overloads | Native registration |
 | --- | --- | ---: | --- |
-| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Ten probe fingerprints](sdk-26.5-registration.json) |
-| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Ten probe fingerprints](sdk-27.2-registration.json) |
+| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Eleven probe fingerprints](sdk-26.5-registration.json) |
+| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Eleven probe fingerprints](sdk-27.2-registration.json) |
 
 CI compares the installed SDK’s public symbol graph, including overlays, with the most recent reviewed snapshot at or below that SDK version. It checks additions, removals and changes to overloads, including declarations that reuse existing labels. The registration check also compares fresh Xcode output to Linux and to the native fingerprints in the table. [SDK check](sdk_coverage.py) · [Registration check](verify_registration.py)
 
@@ -125,7 +125,7 @@ For the 20 unsupported parameter labels, the test adds each label to a valid com
 | `protocol.EntityPropertyQuery` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L219) |
 | `protocol.EntityStringQuery` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L219) |
 | `protocol.EnumerableEntityQuery` | Match | [EnumerableProbeQuery](EntityProtocolsProbe.swift#L95) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
-| `protocol.FileEntity` | Match | [FileProbeEntity](EntityProtocolsProbe.swift#L20) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.FileEntity` | Match | [FileProbeEntity](EntityProtocolsProbe.swift#L20) · [Xcode registration](EntityProtocolsProbe.actionsdata) · [content types](ContentTypesProbe.actionsdata) |
 | `protocol.ForegroundContinuableIntent` | Match | [ForegroundContinuableProbe](IntentProtocolsProbe.swift#L52) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
 | `protocol.IndexedEntity` | Match | [IndexedProbeEntity](EntityProtocolsProbe.swift#L7) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `protocol.IndexedEntityQuery` | Match | [IndexedListProbeQuery](EntityProtocolsProbe.swift#L175) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
@@ -158,4 +158,4 @@ For the 20 unsupported parameter labels, the test adds each label to a valid com
 | `protocol.UniqueAppEntityQuery` | Match | [UniqueProbeQuery](EntityProtocolsProbe.swift#L82) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `protocol.WidgetConfigurationIntent` | Match | [ConfigurationIntent](Types.swift#L43) · [Types.actionsdata](Types.actionsdata) |
 
-Each row is a protocol refining `AppIntent`, `AppEntity`, `AppEnum` or `EntityQuery`. A matched protocol either adds its registration fields or, like `PredictableIntent`, registers nothing beyond the adopting type. The extractor rejects an intent, entity, enum or query protocol from the `AppIntents` module that this table doesn't list. `StartDiveIntent` is watchOS only, so the iOS inventory leaves it out; a unit test covers it ([test](../../src/cli/appintents/metadata.rs#L943)). File entity content types are limited to the `UTType` constants in `UTCoreTypes.h` and `UTType(exportedAs:)`. Xcode registers each constant by its position in that header, so the SDK check also compares the header's order with the [extractor's table](../../src/cli/appintents/metadata/content_types.rs).
+Each row is a protocol refining `AppIntent`, `AppEntity`, `AppEnum` or `EntityQuery`. A matched protocol either adds its registration fields or, like `PredictableIntent`, registers nothing beyond the adopting type. The extractor rejects an intent, entity, enum or query protocol from the `AppIntents` module that this table doesn't list. `StartDiveIntent` is watchOS only, so the iOS inventory leaves it out; a unit test covers it ([test](../../src/cli/appintents/metadata.rs#L943)). File entity content types are limited to `UTType` constants and `UTType(exportedAs:)`. Xcode registers each constant by an index from its own table, which differs from `UTCoreTypes.h` and rejects some constants, so the [extractor's table](../../src/cli/appintents/metadata/content_types.rs) comes from building [ContentTypesProbe](ContentTypesProbe.swift) and [ContentTypesRejected](ContentTypesRejected.swift) with each Xcode. The SDK check compares the table with the SDK's `UTType` constants.

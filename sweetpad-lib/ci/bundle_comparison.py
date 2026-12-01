@@ -49,6 +49,9 @@ def normalize_registration(value, *, root=True):
         result = {k: normalize_registration(v, root=False) for k, v in value.items()}
         if root and isinstance(result.get("generator"), dict):
             result["generator"] = {k: v for k, v in result["generator"].items() if k not in {"name", "version"}}
+        if root and isinstance(result.get("enums"), list):
+            # Xcode 26 writes enums in hash order, which changes between builds.
+            result["enums"].sort(key=lambda e: json.dumps(e.get("identifier"), sort_keys=True))
         if "resolvableInputTypes" in result:
             result["resolvableInputTypes"].sort(key=lambda v: json.dumps(v, sort_keys=True))
         if isinstance(result.get("systemProtocols"), list):

@@ -1,0 +1,522 @@
+[
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents.FileEntity"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents.AppEntity"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents.DisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "Swift.Identifiable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents.InstanceDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "20ContentTypesRejected0caB5QueryV",
+        "substitutedTypeName": "ContentTypesRejected.RejectedContentTypesQuery",
+        "typeAliasName": "DefaultQuery"
+      },
+      {
+        "substitutedMangledTypeName": "10AppIntents20FileEntityIdentifierV",
+        "substitutedTypeName": "AppIntents.FileEntityIdentifier",
+        "typeAliasName": "ID"
+      },
+      {
+        "substitutedMangledTypeName": "20ContentTypesRejected0caB0V",
+        "substitutedTypeName": "ContentTypesRejected.RejectedContentTypes",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "20ContentTypesRejected0caB0V",
+        "substitutedTypeName": "ContentTypesRejected.RejectedContentTypes",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy20ContentTypesRejected0hfG0VG",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<ContentTypesRejected.RejectedContentTypes>",
+        "typeAliasName": "Specification"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "18.2",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.FileEntity",
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "file": "ContentTypesRejected.swift",
+    "kind": "struct",
+    "line": 7,
+    "mangledTypeName": "20ContentTypesRejected0caB0V",
+    "properties": [
+      {
+        "file": "ContentTypesRejected.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "id",
+        "line": 13,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.FileEntityIdentifier",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ContentTypesRejected.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 8,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Rejected",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ContentTypesRejected.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "defaultQuery",
+        "line": 9,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "ContentTypesRejected.RejectedContentTypesQuery",
+        "value": {
+          "arguments": [],
+          "type": "ContentTypesRejected.RejectedContentTypesQuery"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ContentTypesRejected.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "supportedContentTypes",
+        "line": 10,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<UniformTypeIdentifiers.UTType>",
+        "value": [
+          {
+            "value": {
+              "baseType": "UniformTypeIdentifiers.UTType",
+              "memberLabel": "css"
+            },
+            "valueKind": "MemberReference"
+          },
+          {
+            "value": {
+              "baseType": "UniformTypeIdentifiers.UTType",
+              "memberLabel": "heics"
+            },
+            "valueKind": "MemberReference"
+          },
+          {
+            "value": {
+              "baseType": "UniformTypeIdentifiers.UTType",
+              "memberLabel": "exr"
+            },
+            "valueKind": "MemberReference"
+          },
+          {
+            "value": {
+              "baseType": "UniformTypeIdentifiers.UTType",
+              "memberLabel": "dng"
+            },
+            "valueKind": "MemberReference"
+          },
+          {
+            "value": {
+              "baseType": "UniformTypeIdentifiers.UTType",
+              "memberLabel": "jpegxl"
+            },
+            "valueKind": "MemberReference"
+          },
+          {
+            "value": {
+              "baseType": "UniformTypeIdentifiers.UTType",
+              "memberLabel": "tarArchive"
+            },
+            "valueKind": "MemberReference"
+          },
+          {
+            "value": {
+              "baseType": "UniformTypeIdentifiers.UTType",
+              "memberLabel": "ahap"
+            },
+            "valueKind": "MemberReference"
+          },
+          {
+            "value": {
+              "baseType": "UniformTypeIdentifiers.UTType",
+              "memberLabel": "geoJSON"
+            },
+            "valueKind": "MemberReference"
+          },
+          {
+            "value": {
+              "baseType": "UniformTypeIdentifiers.UTType",
+              "memberLabel": "linkPresentationMetadata"
+            },
+            "valueKind": "MemberReference"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "file": "ContentTypesRejected.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "displayRepresentation",
+        "line": 14,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.DisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Rejected",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ],
+          "type": "AppIntents.DisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "ContentTypesRejected.RejectedContentTypes"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents.EntityQuery"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents.DynamicOptionsProvider"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "20ContentTypesRejected0caB0V",
+        "substitutedTypeName": "ContentTypesRejected.RejectedContentTypes",
+        "typeAliasName": "Entity"
+      },
+      {
+        "substitutedMangledTypeName": "Say20ContentTypesRejected0caB0VG",
+        "substitutedTypeName": "Swift.Array<ContentTypesRejected.RejectedContentTypes>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "Say20ContentTypesRejected0caB0VG",
+        "substitutedTypeName": "Swift.Array<ContentTypesRejected.RejectedContentTypes>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "20ContentTypesRejected0caB0V",
+        "substitutedTypeName": "ContentTypesRejected.RejectedContentTypes",
+        "typeAliasName": "DefaultValue"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "18.2",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ContentTypesRejected.swift",
+    "kind": "struct",
+    "line": 18,
+    "mangledTypeName": "20ContentTypesRejected0caB5QueryV",
+    "properties": [],
+    "typeName": "ContentTypesRejected.RejectedContentTypesQuery"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ContentTypesRejected",
+        "protocolName": "Swift.SendableMetatype"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20ContentTypesRejected0caB6IntentV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy20ContentTypesRejected0hfgC0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "18.2",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "file": "ContentTypesRejected.swift",
+    "kind": "struct",
+    "line": 23,
+    "mangledTypeName": "20ContentTypesRejected0caB6IntentV",
+    "properties": [
+      {
+        "file": "ContentTypesRejected.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_rejected",
+        "line": 25,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ContentTypesRejected.RejectedContentTypes>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Rejected",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ContentTypesRejected.RejectedContentTypes>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ContentTypesRejected.RejectedContentTypes>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ContentTypesRejected.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 24,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Rejected content types",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ContentTypesRejected.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rejected",
+        "line": 25,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Rejected",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ContentTypesRejected.swift",
+            "line": 25,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ContentTypesRejected.RejectedContentTypes",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Rejected",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ContentTypesRejected.RejectedContentTypes>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ContentTypesRejected.RejectedContentTypes>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ContentTypesRejected.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$rejected",
+        "line": 25,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ContentTypesRejected.RejectedContentTypes>",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ContentTypesRejected.RejectedContentTypesIntent"
+  }
+]

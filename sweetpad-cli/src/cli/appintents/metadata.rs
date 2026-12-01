@@ -824,6 +824,10 @@ mod tests {
             generator.remove("name");
             generator.remove("version");
         }
+        // Xcode 26 writes enums in hash order, which changes between builds.
+        if let Some(enums) = value.get_mut("enums").and_then(Value::as_array_mut) {
+            enums.sort_by_key(|e| e["identifier"].to_string());
+        }
         normalize_collections(value);
     }
     fn normalize_collections(value: &mut Value) {
@@ -877,6 +881,10 @@ mod tests {
                 "ResultProtocols.swiftconstvalues",
                 "ResultProtocols.actionsdata",
             ),
+            (
+                "ContentTypesProbe.swiftconstvalues",
+                "ContentTypesProbe.actionsdata",
+            ),
         ] {
             let mut types: Vec<Value> =
                 serde_json::from_slice(&std::fs::read(dir.join(input)).unwrap()).unwrap();
@@ -888,6 +896,47 @@ mod tests {
             normalize(&mut actual);
             normalize(&mut expected);
             assert_eq!(actual, expected, "{input}");
+        }
+    }
+    #[test]
+    fn content_types_xcode_rejects_stop_extraction() {
+        let types: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ContentTypesRejected.swiftconstvalues"
+        ))
+        .unwrap();
+        let rejected: Vec<String> = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ContentTypesRejected.json"
+        ))
+        .unwrap();
+        let entity = types
+            .iter()
+            .position(|t| property(t, "supportedContentTypes").is_some())
+            .unwrap();
+        let listed = array(&property(&types[entity], "supportedContentTypes").unwrap()["value"]);
+        // Xcode 27.2 rejects only what Xcode named; Xcode 26 rejects every constant in the probe.
+        for item in listed {
+            let member = text(&item["value"]["memberLabel"]);
+            let mut single = types.clone();
+            let index = single[entity]["properties"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .position(|p| p["label"] == "supportedContentTypes")
+                .unwrap();
+            single[entity]["properties"][index]["value"] = json!([item]);
+            let error = format!("unsupported content type 'UTType.{member}'");
+            for (build, rejects) in [
+                ("27B52", rejected.iter().any(|r| r == member)),
+                ("17F113", true),
+            ] {
+                match extract(&single, build) {
+                    Err(message) => assert!(
+                        rejects && message.contains(&error),
+                        "{build} {member}: {message}"
+                    ),
+                    Ok(_) => assert!(!rejects, "{build} accepted UTType.{member}"),
+                }
+            }
         }
     }
     #[test]

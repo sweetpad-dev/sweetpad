@@ -147,22 +147,42 @@ def check(keys, declarations, version, update=False, directory=HERE, export=None
     print(f"iOS {version}: {len(keys)} classified entries, {sum(map(len, declarations.values()))} declarations")
 
 
-def header_content_types(header):
-    """The UTType constants in UTCoreTypes.h order, each with its identifier."""
-    parts = header.split("UT_EXPORT UTType *const UTType")
-    return [re.findall(r"UTI: (\S+)", before)[-1] for before in parts[:-1]]
+CONTENT_TYPE_ROW = re.compile(r'\(\s*"(\w+)",\s*"([^"]+)",\s*(\d+),\s*(None|Some\(\d+\)),\s*(None|Some\(\d+\)),?\s*\)')
 
 
-def check_content_types(header, table, version):
-    # Xcode registers a file entity's content type by its position in this header, so an
-    # insertion renumbers every constant after it. The table marks constants newer than iOS 26.
+def content_types(table):
+    """The extractor's UTType rows: member to (identifier, iOS major if newer than 26, Xcode 26 index, current index)."""
+    def index(value):
+        return None if value == "None" else int(value.removeprefix("Some(").removesuffix(")"))
+    return {member: (uti, int(since), index(xcode26), index(current))
+            for member, uti, since, xcode26, current in CONTENT_TYPE_ROW.findall(table)}
+
+
+def sdk_content_types(graphs):
+    """UTType's static members in the SDK, each with the iOS major that introduced it."""
+    members = {}
+    for graph in graphs:
+        for s in graph["symbols"]:
+            path = s["pathComponents"]
+            if len(path) == 2 and path[0] == "UTType" and s["kind"]["identifier"] == "swift.type.property":
+                members[path[1]] = next((a["introduced"]["major"] for a in s.get("availability", [])
+                                         if a.get("domain") == "iOS" and "introduced" in a), 0)
+    return members
+
+
+def check_content_types(members, table, version):
+    # Building ContentTypesProbe checks Xcode's own numbering. This check catches a constant an
+    # SDK adds, so it is mapped against Xcode before the extractor ships against that SDK.
+    rows = content_types(table)
     major = version_number(version)[0]
-    expected = [uti for uti, ios in re.findall(r'\(\s*"\w+",\s*"([^"]+)",\s*(\d+),?\s*\)', table) if int(ios) <= major]
-    actual = header_content_types(header)
-    if actual != expected:
-        diff = difflib.unified_diff(expected, actual, CONTENT_TYPES.name, f"iOS {version} UTCoreTypes.h", lineterm="")
-        raise ValueError("UTType constants changed. Update the extractor's content type table.\n" + "\n".join(diff))
-    print(f"iOS {version}: {len(actual)} UTType constants in content type order")
+    expected = {m for m, (_, since, _, _) in rows.items() if since <= major}
+    errors = [f"UTType.{m} is not in the extractor's content type table" for m in sorted(members.keys() - expected)]
+    errors += [f"UTType.{m} is missing from the iOS {version} SDK" for m in sorted(expected - members.keys())]
+    errors += [f"UTType.{m} is iOS {members[m]} in the SDK; the table says {rows[m][1] or 'iOS 26 or earlier'}"
+               for m in sorted(expected & members.keys()) if (members[m] if members[m] > 26 else 0) != rows[m][1]]
+    if errors:
+        raise ValueError("UTType constants changed. Map them against Xcode with ContentTypesProbe.\n" + "\n".join(errors))
+    print(f"iOS {version}: {len(members)} UTType constants classified")
 
 
 def main():
@@ -174,14 +194,17 @@ def main():
     version = subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-version"], text=True).strip()
     with tempfile.TemporaryDirectory(prefix="sweetpad-intents-sdk-") as tmp:
         path = Path(tmp)
-        subprocess.run(["xcrun", "--sdk", "iphoneos", "swift-symbolgraph-extract", "-module-name", "AppIntents",
-                        "-target", f"arm64-apple-ios{version}", "-sdk", sdk, "-minimum-access-level", "public",
-                        "-output-dir", str(path)], check=True)
-        keys, declarations = inventory(json.loads(f.read_text()) for f in sorted(path.glob("*.symbols.json")))
-        check(keys, declarations, version, args.update_signatures, export=args.export_signatures)
-    header = Path(sdk) / "System/Library/Frameworks/UniformTypeIdentifiers.framework/Headers/UTCoreTypes.h"
-    check_content_types(header.read_text(), CONTENT_TYPES.read_text(), version)
+        for module in ("AppIntents", "UniformTypeIdentifiers"):
+            (path / module).mkdir()
+            subprocess.run(["xcrun", "--sdk", "iphoneos", "swift-symbolgraph-extract", "-module-name", module,
+                            "-target", f"arm64-apple-ios{version}", "-sdk", sdk, "-minimum-access-level", "public",
+                            "-output-dir", str(path / module)], check=True)
 
+        def graphs(module):
+            return [json.loads(f.read_text()) for f in sorted((path / module).glob("*.symbols.json"))]
+        keys, declarations = inventory(graphs("AppIntents"))
+        check(keys, declarations, version, args.update_signatures, export=args.export_signatures)
+        check_content_types(sdk_content_types(graphs("UniformTypeIdentifiers")), CONTENT_TYPES.read_text(), version)
 
 if __name__ == "__main__":
     main()

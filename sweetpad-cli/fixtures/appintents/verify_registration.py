@@ -6,6 +6,7 @@ from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -14,8 +15,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[2] / "sweetpad-lib/ci"))
 from bundle_comparison import differences, normalize_registration
-from regen import PROBES
-from sdk_coverage import BASELINE, checklist, reviewed_baseline, version_number
+from regen import PROBES, REJECTED
+from sdk_coverage import BASELINE, CONTENT_TYPES, checklist, content_types, reviewed_baseline, version_number
 
 
 def read(path):
@@ -103,6 +104,35 @@ def verify_diagnostics(captures, work, binary):
     return len(case_errors), len(options)
 
 
+def verify_rejected_content_types(captures, work, binary):
+    """Xcode names exactly the listed UTType constants the extractor rejects, and the extractor stops on each."""
+    (source,) = REJECTED
+    types = read(captures / source / f"{source}.swiftconstvalues")
+    native = read(captures / source / "rejected.json")
+    version = read(captures / "ContentTypesProbe/version.json")["toolsVersion"]
+    column = 2 if re.match(r"17[A-Z]", version) else 3
+    rows = content_types(CONTENT_TYPES.read_text())
+
+    def listing(declarations):
+        for declaration in declarations:
+            for member in declaration.get("properties", []):
+                if member["label"] == "supportedContentTypes":
+                    return member
+        raise ValueError(f"{source}: no supportedContentTypes")
+
+    listed = [item["value"]["memberLabel"] for item in listing(types)["value"]]
+    equal(f"{source}/rejected constants", sorted(m for m in listed if rows[m][column] is None), native)
+    # The processor stops at the first rejection, so check each constant on its own.
+    for member in native:
+        isolated = deepcopy(types)
+        property_ = listing(isolated)
+        property_["value"] = [i for i in property_["value"] if i["value"]["memberLabel"] == member]
+        path = work / f"{source}-{member}.swiftconstvalues"
+        path.write_text(json.dumps(isolated))
+        extract(binary, work / f"{source}-{member}", [path], source, version, f"unsupported content type 'UTType.{member}'")
+    return len(native)
+
+
 def registration_fingerprints(captures, build):
     fingerprints = {}
     for source in PROBES:
@@ -158,6 +188,10 @@ def verify(captures, binary, update=False):
         except ValueError as error:
             failures.append(str(error))
         try:
+            rejected = verify_rejected_content_types(captures, work, binary)
+        except (ValueError, OSError, KeyError) as error:
+            failures.append(f"content type rejections: {error!r}")
+        try:
             fingerprints = registration_fingerprints(captures, build)
             if not update:
                 baseline = reviewed_baseline(sdk, "registration.json", HERE)
@@ -168,7 +202,8 @@ def verify(captures, binary, update=False):
             raise ValueError("\n\n".join(failures))
         if update:
             (HERE / f"sdk-{sdk}-registration.json").write_text(json.dumps(fingerprints, indent=2, sort_keys=True) + "\n")
-        print(f"{total} actions matched; {native} native diagnostic probes and {labels} option diagnostics passed")
+        print(f"{total} actions matched; {native} native diagnostic probes, {labels} option diagnostics "
+              f"and {rejected} rejected UTType constants passed")
 
 
 if __name__ == "__main__":

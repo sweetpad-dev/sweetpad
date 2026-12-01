@@ -21,7 +21,7 @@ struct FileProbeEntity: FileEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Document"
     static let defaultQuery = FileProbeQuery()
     static let supportedContentTypes: [UTType] = [
-        .plainText, .item, .css, .makefile, .heics, .linkPresentationMetadata,
+        .plainText, .item, .makefile,
         UTType(exportedAs: "dev.sweetpad.probe-document"),
     ]
     var id: FileEntityIdentifier

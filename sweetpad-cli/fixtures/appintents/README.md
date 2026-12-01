@@ -33,7 +33,9 @@ A system intent stops extraction when it sets `openAppWhenRun` to false where th
 protocol requires the app to open. So do search criteria other than
 `StringSearchCriteria`, video categories or search scopes that aren't constant cases
 from the iOS 27.2 SDK, and file entity content types other than `UTType` constants
-and `UTType(exportedAs:)`.
+and `UTType(exportedAs:)`. A `UTType` constant also stops extraction when the target
+Xcode fails the build on it: `.jpegxl` with Xcode 27.2, and nine more constants with
+Xcode 26.6.
 Localized shortcut phrase models and availability beyond the platform annotations
 in the snippet probe need more coverage. Device registration and Siri interaction
 require separate runtime tests.
@@ -69,14 +71,17 @@ The replay compares every field in `extract.actionsdata` and `version.json`
 for each supported probe. It checks the two generator identities separately
 and preserves the pairing of keys and values in unordered metadata. It also
 checks native controls and the named diagnostics for unsupported declarations.
-The SDK-specific fingerprints cover both documents for all ten native probes,
-including the negative cases. The replay checks the Xcode build identifier
+The SDK-specific fingerprints cover both documents for all eleven native probes,
+including the negative cases. Xcode must fail to build `ContentTypesRejected`, and
+the replay checks that Xcode names the same `UTType` constants the extractor rejects. The replay checks the Xcode build identifier
 literally before computing fingerprints that can be compared across builds.
 
 On an SDK upgrade, inspect new declarations, overloads and registration changes.
 Add evidence to the versioned checklist, regenerate the affected fixtures, then
 run `sdk_coverage.py --update-signatures` and replay the fresh captures with
 `verify_registration.py CAPTURES --update-registrations` to record the reviewed
-baselines. If the SDK check reports changed `UTType` constants, update
-`content_types.rs` to the new `UTCoreTypes.h` order. The workflow performs
-read-only checks on PRs and weekly.
+baselines. If the SDK check reports a new `UTType` constant, add it to
+`ContentTypesProbe.swift`, or to `ContentTypesRejected.swift` when Xcode fails the
+build on it. Build the probe with each Xcode and record the `constantIndex` in
+`content_types.rs`. Xcode numbers the constants from its own table, which differs
+from the order in `UTCoreTypes.h`. CI runs these checks on pushes to `main` and weekly.
