@@ -76,10 +76,8 @@ def verify_diagnostics(captures, work, binary):
         "RangeProbe": "unsupported App Intents parameter option 'inclusiveRange'",
         "OptionsProviderProbe": "unsupported App Intents parameter option 'optionsProvider'",
     }
-    entity_errors = {
-        "ComputedPropertyProbe": "not supported yet: property 'length' in entity 'ComputedPropertyProbe'",
-        "DeferredPropertyProbe": "not supported yet: property 'summary' in entity 'DeferredPropertyProbe'",
-    }
+    # Entities that stop extraction.
+    entity_errors = {}
     native = captures / "Unsupported"
     version = read(native / "version.json")["toolsVersion"]
     types = read(native / "Unsupported.swiftconstvalues")

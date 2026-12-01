@@ -42,31 +42,3 @@ struct OptionsProviderProbe: AppIntent {
     @Parameter(title: "Choice", optionsProvider: Choices()) var choice: String
     func perform() async throws -> some IntentResult { .result() }
 }
-
-@available(iOS 26.0, *)
-struct ComputedPropertyProbe: AppEntity {
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Computed"
-    static let defaultQuery = ComputedPropertyQuery()
-    var id: String
-    @ComputedProperty(title: "Length") var length: Int { id.count }
-    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "Computed") }
-}
-
-@available(iOS 26.0, *)
-struct ComputedPropertyQuery: EntityQuery {
-    func entities(for identifiers: [String]) async throws -> [ComputedPropertyProbe] { [] }
-}
-
-@available(iOS 26.0, *)
-struct DeferredPropertyProbe: AppEntity {
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Deferred"
-    static let defaultQuery = DeferredPropertyQuery()
-    var id: String
-    @DeferredProperty(title: "Summary") var summary: String { get async throws { id } }
-    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "Deferred") }
-}
-
-@available(iOS 26.0, *)
-struct DeferredPropertyQuery: EntityQuery {
-    func entities(for identifiers: [String]) async throws -> [DeferredPropertyProbe] { [] }
-}

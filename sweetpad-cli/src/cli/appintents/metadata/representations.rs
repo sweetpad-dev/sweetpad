@@ -120,18 +120,6 @@ pub(super) fn enumeration(value: &Value, format: RegistrationFormat) -> Result<V
 
 pub(super) fn entity(value: &Value, format: RegistrationFormat) -> Result<Value, String> {
     known_protocols(value, "Entity", KNOWN_ENTITY_PROTOCOLS, "entity")?;
-    // @ComputedProperty and @DeferredProperty expand to an EntityProperty built from a getter,
-    // which Xcode registers as a property and this extractor does not read yet.
-    if let Some(macro_property) = properties(value).iter().find(|p| {
-        p["valueKind"] == "InitCall"
-            && (argument(p, "getter").is_some() || argument(p, "asyncGetter").is_some())
-    }) {
-        return Err(format!(
-            "@ComputedProperty and @DeferredProperty are not supported yet: property '{}' in entity '{}'",
-            text(&macro_property["label"]).trim_start_matches('_'),
-            identifier(value)
-        ));
-    }
     let title = literal(
         property(value, "typeDisplayRepresentation")
             .ok_or("AppEntity has no typeDisplayRepresentation")?,
@@ -169,13 +157,14 @@ pub(super) fn entity(value: &Value, format: RegistrationFormat) -> Result<Value,
     if !transient && let Some(query) = alias(value, "DefaultQuery") {
         result["defaultQueryIdentifier"] = json!(query);
     }
+    // @Property, @ComputedProperty and @DeferredProperty each store an EntityProperty in `_name`,
+    // in declaration order.
     result["properties"] = Value::Array(
         properties(value)
             .iter()
             .filter(|p| {
-                array(&p["propertyWrappers"])
-                    .iter()
-                    .any(|w| text(&w["type"]).ends_with(".EntityProperty"))
+                text(&p["label"]).starts_with('_')
+                    && text(&p["type"]).starts_with("AppIntents.EntityProperty<")
             })
             .cloned()
             .collect(),
@@ -262,11 +251,73 @@ fn initialized_content_type(
 pub(super) fn entity_properties(value: &Value, types: &[Value]) -> Result<Vec<Value>, String> {
     let mut result = Vec::new();
     for property in array(value) {
-        let title = literal(argument(property, "title").ok_or("entity property has no title")?)?;
-        let (name, optional) = parameters::optional(text(&property["type"]));
-        result.push(json!({"capabilities":0,"identifier":property["label"],"isOptional":optional,"title":localized(&title),"valueType":parameters::value_type(name,types)?}));
+        let storage = text(&property["label"]);
+        let identifier = argument(property, "identifier")
+            .map(literal)
+            .transpose()?
+            .unwrap_or_else(|| storage.trim_start_matches('_').to_owned());
+        // An untitled property takes its title from its name, as a union case does.
+        let title = match argument(property, "title") {
+            Some(title) => literal(title)?,
+            None => union_case_title(&identifier).ok_or_else(|| {
+                format!("entity property '{identifier}' needs a title this extractor cannot derive")
+            })?,
+        };
+        let wrapped = text(&property["type"])
+            .strip_prefix("AppIntents.EntityProperty<")
+            .and_then(|t| t.strip_suffix('>'))
+            .unwrap_or_default();
+        let (name, optional) = parameters::optional(wrapped);
+        let mut entry = json!({
+            "capabilities":0,"identifier":identifier,"isOptional":optional,
+            "title":localized(&title),"valueType":parameters::value_type(name, types)?,
+        });
+        for given in array(&property["value"]["arguments"]) {
+            match text(&given["label"]) {
+                "identifier" | "title" | "getter" => {}
+                // A deferred property is fetched on demand.
+                "asyncGetter" => entry["capabilities"] = json!(2),
+                "indexingKey" => {
+                    entry["spotlightAttributeKey"] = json!(spotlight_key(given, &identifier)?);
+                }
+                "customIndexingKey" => {
+                    let key = argument(given, "keyName")
+                        .filter(|_| given["valueKind"] == "InitCall")
+                        .map(literal)
+                        .transpose()?
+                        .ok_or_else(|| {
+                            format!(
+                                "entity property '{identifier}' needs a constant customIndexingKey"
+                            )
+                        })?;
+                    entry["spotlightCustomAttributeKey"] = json!(key);
+                }
+                label => {
+                    return Err(format!(
+                        "unsupported entity property argument '{label}' in property '{identifier}'"
+                    ));
+                }
+            }
+        }
+        result.push(entry);
     }
     Ok(result)
+}
+
+/// The `CSSearchableItemAttributeSet` member an `indexingKey` key path names.
+fn spotlight_key(key: &Value, identifier: &str) -> Result<String, String> {
+    let path = &key["value"];
+    match array(&path["components"]) {
+        [component]
+            if key["valueKind"] == "KeyPath"
+                && path["rootType"] == "CoreSpotlight.CSSearchableItemAttributeSet" =>
+        {
+            Ok(text(&component["label"]).to_owned())
+        }
+        _ => Err(format!(
+            "entity property '{identifier}' needs an indexingKey naming one CSSearchableItemAttributeSet member"
+        )),
+    }
 }
 
 pub(super) fn query(value: &Value, types: &[Value]) -> Result<Value, String> {

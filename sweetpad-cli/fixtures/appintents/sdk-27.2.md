@@ -1,6 +1,6 @@
 # iOS App Intents SDK coverage
 
-Xcode 27.2 (27B52) exposes 445 checklist entries: 90 match Xcode, 1 has no effect on registration, and 354 stop extraction with a named diagnostic. Xcode 26.6 (17F113) exposes 312 of them, without the declarations iOS 27 introduced. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, the App Intent summary builders, protocols refining `AppIntent`, `AppEntity`, `AppEnum` and `EntityQuery`, Apple Intelligence schemas, the `AppIntents` macros, `UTType` initializers for file entity content types, and two computed forms of matched declarations. Each match applies to the Swift types and constant expressions in the linked probe. `sdk_coverage.py` prints the count for each classification.
+Xcode 27.2 (27B52) exposes 445 checklist entries: 100 match Xcode, 1 has no effect on registration, and 344 stop extraction with a named diagnostic. Xcode 26.6 (17F113) exposes 312 of them, without the declarations iOS 27 introduced. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, the App Intent summary builders, protocols refining `AppIntent`, `AppEntity`, `AppEnum` and `EntityQuery`, Apple Intelligence schemas, the `AppIntents` macros, `UTType` initializers for file entity content types, and two computed forms of matched declarations. Each match applies to the Swift types and constant expressions in the linked probe. `sdk_coverage.py` prints the count for each classification.
 
 | Xcode | iOS SDK | Public declarations including overloads | Native registration |
 | --- | --- | ---: | --- |
@@ -13,33 +13,33 @@ CI compares the installed SDK’s public symbol graph, including overlays, with 
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
-| `parameter.controlStyle` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
-| `parameter.currencyCodes` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
+| `parameter.controlStyle` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.currencyCodes` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
 | `parameter.default` | Match | [TypesIntent](Types.swift#L25) · [Types.actionsdata](Types.actionsdata) |
-| `parameter.defaultUnit` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
-| `parameter.defaultUnitAdjustForLocale` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
-| `parameter.defaultValue` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
+| `parameter.defaultUnit` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.defaultUnitAdjustForLocale` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.defaultValue` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
 | `parameter.description` | Match | [FileInputIntent](Files.swift#L5) · [Files.actionsdata](Files.actionsdata) |
-| `parameter.displayName` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
-| `parameter.displayStyle` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
-| `parameter.inclusiveRange` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) · [RangeProbe](Unsupported.swift#L30) |
+| `parameter.displayName` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.displayStyle` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.inclusiveRange` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) · [RangeProbe](Unsupported.swift#L30) |
 | `parameter.inputConnectionBehavior` | Match | [ConnectionProbe](ResultProtocols.swift#L69) · [Xcode registration](ResultProtocols.actionsdata#L164) |
 | `parameter.inputOptions` | Match | [allOff](InputOptionsProbe.swift#L9) · [Xcode parameter](InputOptionsProbe.actions.json#L29) |
-| `parameter.kind` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
-| `parameter.mode` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
-| `parameter.optionsProvider` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) · [OptionsProviderProbe](Unsupported.swift#L40) |
-| `parameter.query` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
-| `parameter.requestDisambiguationDialog` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
+| `parameter.kind` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.mode` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.optionsProvider` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) · [OptionsProviderProbe](Unsupported.swift#L40) |
+| `parameter.query` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.requestDisambiguationDialog` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
 | `parameter.requestValueDialog` | No effect | [PromptProbe](ResultProtocols.swift#L10) · [Xcode registration](ResultProtocols.actionsdata#L550) · [native control comparison](verify_registration.py#L62) |
-| `parameter.resolvers` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
-| `parameter.size` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
+| `parameter.resolvers` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.size` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
 | `parameter.supportedContentTypes` | Match | [FileInputIntent](Files.swift#L5) · [Files.actionsdata](Files.actionsdata) |
-| `parameter.supportedTypeIdentifiers` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
-| `parameter.supportedValues` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
-| `parameter.supportsNegativeNumbers` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
+| `parameter.supportedTypeIdentifiers` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.supportedValues` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.supportsNegativeNumbers` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
 | `parameter.title` | Match | [TypesIntent](Types.swift#L25) · [Types.actionsdata](Types.actionsdata) |
-| `parameter.unit` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
-| `parameter.unitAdjustForLocale` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L100) |
+| `parameter.unit` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.unitAdjustForLocale` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
 
 ## Connection behavior
 
@@ -106,7 +106,7 @@ For the 20 unsupported parameter labels, the test adds each label to a valid com
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
-| `protocol.AppUnionValueCasesProviding` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata.rs#L1095) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L315) |
+| `protocol.AppUnionValueCasesProviding` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata.rs#L1095) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L366) |
 | `protocol.AssistantEntity` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
 | `protocol.AssistantEnum` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
 | `protocol.AssistantIntent` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
@@ -128,12 +128,12 @@ For the 20 unsupported parameter labels, the test adds each label to a valid com
 | `protocol.FileEntity` | Match | [FileProbeEntity](EntityProtocolsProbe.swift#L20) · [Xcode registration](EntityProtocolsProbe.actionsdata) · [content types](ContentTypesProbe.actionsdata) |
 | `protocol.ForegroundContinuableIntent` | Match | [ForegroundContinuableProbe](IntentProtocolsProbe.swift#L70) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
 | `protocol.IndexedEntity` | Match | [IndexedProbeEntity](EntityProtocolsProbe.swift#L7) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
-| `protocol.IndexedEntityQuery` | Match | [IndexedListProbeQuery](EntityProtocolsProbe.swift#L175) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.IndexedEntityQuery` | Match | [IndexedListProbeQuery](EntityProtocolsProbe.swift#L210) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `protocol.LiveActivityIntent` | Match | [LiveActivityProbe](SystemProtocolsProbe.swift#L52) · [Xcode actions](SystemProtocolsProbe.actions.json) |
 | `protocol.LiveActivityStartingIntent` | Match | [LiveActivityStartingProbe](SystemProtocolsProbe.swift#L58) · [Xcode actions](SystemProtocolsProbe.actions.json) |
 | `protocol.LongRunningIntent` | Match | [LongRunningProbe](IntentProtocolsProbe.swift#L132) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
 | `protocol.OpenIntent` | Match | [OpenEntityProbe](SystemProtocolsProbe.swift#L63) · [Xcode actions](SystemProtocolsProbe.actions.json) |
-| `protocol.OwnershipProvidingEntity` | Match | [OwnedProbeEntity](EntityProtocolsProbe.swift#L159) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.OwnershipProvidingEntity` | Match | [OwnedProbeEntity](EntityProtocolsProbe.swift#L194) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `protocol.PauseWorkoutIntent` | Match | [PauseWorkoutProbe](SystemProtocolsProbe.swift#L75) · [Xcode actions](SystemProtocolsProbe.actions.json) |
 | `protocol.PlayVideoIntent` | Match | [PlayVideoProbe](SystemProtocolsProbe.swift#L80) · [Xcode actions](SystemProtocolsProbe.actions.json) |
 | `protocol.PredictableIntent` | Match | [PredictableProbe](IntentProtocolsProbe.swift#L82) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
@@ -145,7 +145,7 @@ For the 20 unsupported parameter labels, the test adds each label to a valid com
 | `protocol.ShowInAppSearchResultsIntent` | Match | [ShowInAppSearchDefaultProbe](SystemProtocolsProbe.swift#L104) · [Xcode actions](SystemProtocolsProbe.actions.json) |
 | `protocol.SnippetIntent` | Match | [ConfirmationSnippet](ResultProtocols.swift#L18) · [Xcode registration](ResultProtocols.actionsdata) |
 | `protocol.StartWorkoutIntent` | Match | [StartWorkoutProbe](SystemProtocolsProbe.swift#L124) · [Xcode actions](SystemProtocolsProbe.actions.json) |
-| `protocol.SyncableEntity` | Match | [SyncableProbeEntity](EntityProtocolsProbe.swift#L144) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `protocol.SyncableEntity` | Match | [SyncableProbeEntity](EntityProtocolsProbe.swift#L179) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `protocol.SystemIntent` | Match | [LiveActivityProbe](SystemProtocolsProbe.swift#L52) · [Xcode actions](SystemProtocolsProbe.actions.json) |
 | `protocol.TargetContentProvidingIntent` | Match | [TargetContentProbe](IntentProtocolsProbe.swift#L114) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
 | `protocol.TransientAppEntity` | Match | [TransientProbeEntity](EntityProtocolsProbe.swift#L62) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
@@ -481,17 +481,17 @@ Each row is a schema an intent, entity or enum adopts with `@AppIntent(schema:)`
 | `macro.AssistantEntity(schema:)` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
 | `macro.AssistantEnum(schema:)` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
 | `macro.AssistantIntent(schema:)` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `macro.ComputedProperty()` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L129) · [ComputedPropertyProbe](Unsupported.swift#L47) |
-| `macro.ComputedProperty(customIndexingKey:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L129) · [ComputedPropertyProbe](Unsupported.swift#L47) |
-| `macro.ComputedProperty(indexingKey:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L129) · [ComputedPropertyProbe](Unsupported.swift#L47) |
-| `macro.ComputedProperty(title:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L129) · [ComputedPropertyProbe](Unsupported.swift#L47) |
-| `macro.ComputedProperty(title:customIndexingKey:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L129) · [ComputedPropertyProbe](Unsupported.swift#L47) |
-| `macro.ComputedProperty(title:indexingKey:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L129) · [ComputedPropertyProbe](Unsupported.swift#L47) |
-| `macro.DeferredProperty()` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L129) · [DeferredPropertyProbe](Unsupported.swift#L61) |
-| `macro.DeferredProperty(indexingKey:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L129) · [DeferredPropertyProbe](Unsupported.swift#L61) |
-| `macro.DeferredProperty(title:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L129) · [DeferredPropertyProbe](Unsupported.swift#L61) |
-| `macro.DeferredProperty(title:indexingKey:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L129) · [DeferredPropertyProbe](Unsupported.swift#L61) |
-| `macro.UnionValue()` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata.rs#L1095) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L315) |
+| `macro.ComputedProperty()` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `macro.ComputedProperty(customIndexingKey:)` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `macro.ComputedProperty(indexingKey:)` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `macro.ComputedProperty(title:)` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `macro.ComputedProperty(title:customIndexingKey:)` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `macro.ComputedProperty(title:indexingKey:)` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `macro.DeferredProperty()` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `macro.DeferredProperty(indexingKey:)` | Match | [DeferredIndexedEntity](EntityProtocolsProbe.swift#L225) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `macro.DeferredProperty(title:)` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `macro.DeferredProperty(title:indexingKey:)` | Match | [DeferredIndexedEntity](EntityProtocolsProbe.swift#L225) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
+| `macro.UnionValue()` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata.rs#L1095) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L366) |
 
 ## File entity content type forms
 

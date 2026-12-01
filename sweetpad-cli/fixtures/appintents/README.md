@@ -36,8 +36,7 @@ protocol requires the app to open. So do search criteria other than
 from the iOS 27.2 SDK, and `UTType` initializers whose first argument is not a string
 literal. A `UTType` constant also stops extraction when the target
 Xcode fails the build on it: `.jpegxl` with Xcode 27.2, and nine more constants with
-Xcode 26.6. Entity properties declared with `@ComputedProperty` or `@DeferredProperty` stop
-extraction too. Each Apple Intelligence schema is a
+Xcode 26.6. Each Apple Intelligence schema is a
 diagnostic row in the SDK checklist.
 Localized shortcut phrase models and availability beyond the platform annotations
 in the snippet probe need more coverage. Device registration and Siri interaction
