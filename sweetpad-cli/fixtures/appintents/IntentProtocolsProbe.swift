@@ -45,8 +45,8 @@ struct DeprecatedMessageProbe: DeprecatedAppIntent {
 
 struct DeprecatedReplacementProbe: DeprecatedAppIntent {
     static let title: LocalizedStringResource = "Deprecated replacement"
-    static var deprecation: IntentDeprecation<CancellableProbe> {
-        IntentDeprecation(replacedBy: CancellableProbe.self)
+    static var deprecation: IntentDeprecation<PredictableProbe> {
+        IntentDeprecation(replacedBy: PredictableProbe.self)
     }
     func perform() async throws -> some IntentResult { .result() }
 }
