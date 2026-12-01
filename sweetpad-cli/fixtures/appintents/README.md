@@ -12,13 +12,14 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer python3 -I sweetpad-cli
 The checked-in Swift compiler captures use Xcode 27.2 (`27B52`).
 The generator normalizes source paths to file names.
 The tests normalize the generator identity, the order of resolver sets,
-and the order of `typeSpecificMetadata` pairs, which Xcode writes in hash order.
+and the order of `typeSpecificMetadata`, `systemProtocols`, and
+`systemProtocolMetadata` (`V2`) entries, which Xcode writes in hash order.
 The language-model test compares decoded phrases and negative examples.
 It ignores native phrase order and generation timestamps.
 
 Registration covers basic intents, primitive parameters, enums, entities,
-queries, widget configuration, authentication policies, App Shortcuts,
-`String.IntentInputOptions`, output flags, and plain parameter summaries.
+queries, widget configuration, system intent protocols, authentication policies,
+App Shortcuts, `String.IntentInputOptions`, output flags, and plain parameter summaries.
 The input options probe covers scalar strings, arrays, and sets. The summary
 probes cover omitted text, an explicit empty string, interpolation, and a
 trailing list of parameters. The `*.actions.json` files hold the probe actions.
@@ -60,7 +61,7 @@ The replay compares every field in `extract.actionsdata` and `version.json`
 for each supported probe. It checks the two generator identities separately
 and preserves the pairing of keys and values in unordered metadata. It also
 checks native controls and the named diagnostics for unsupported declarations.
-The SDK-specific fingerprints cover both documents for all seven native probes,
+The SDK-specific fingerprints cover both documents for all eight native probes,
 including the negative cases. The replay checks the Xcode build identifier
 literally before computing fingerprints that can be compared across builds.
 
