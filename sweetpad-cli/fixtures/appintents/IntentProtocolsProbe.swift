@@ -16,10 +16,13 @@ struct IntentProbeEntityQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [IntentProbeEntity] { [] }
 }
 
+// The 27 SDK publishes CancellableIntent with 26.4 availability; earlier SDKs lack it.
+#if compiler(>=6.4)
 struct CancellableProbe: CancellableIntent {
     static let title: LocalizedStringResource = "Cancellable"
     func perform() async throws -> some IntentResult { .result() }
 }
+#endif
 
 struct ControlConfigurationProbe: ControlConfigurationIntent {
     static let title: LocalizedStringResource = "Control configuration"
