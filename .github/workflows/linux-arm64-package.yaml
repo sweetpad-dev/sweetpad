@@ -17,22 +17,6 @@ on:
       - "!sweetpad-cli/*.md"
       # Built into the CLI by help_topics.rs.
       - "sweetpad-cli/LINUX_DEVICES.md"
-  pull_request:
-    paths:
-      - "sweetpad-cli/**"
-      - "sweetpad-core/**"
-      - "sweetpad-lib/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - "rust-toolchain.toml"
-      - ".github/workflows/linux-arm64-package.yaml"
-      - ".github/workflows/cli-release.yaml"
-      - ".github/workflows/cli-distribute.yaml"
-      - "!sweetpad-lib/*.md"
-      - "!sweetpad-core/*.md"
-      - "!sweetpad-cli/*.md"
-      # Built into the CLI by help_topics.rs.
-      - "sweetpad-cli/LINUX_DEVICES.md"
   workflow_dispatch:
     inputs:
       private_sdk:

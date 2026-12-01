@@ -529,54 +529,41 @@ expect_code 1 "$BIN" app stop --project "$MAC_PROJ" --scheme MacGen
 ok "app stop (macOS, app not running) exits 1"
 
 # ---------------------------------------------------------------------------
-section "macOS app run (best-effort, GUI headless)"
-# `open` returns even when the window can't draw on a headless runner.
-"$BIN" app run --project "$APP" --scheme SweetpadCIMac --mac --no-logs || echo "  (macOS GUI launch skipped on headless runner)"
-ok "app run --mac attempted"
+section "macOS app run"
+"$BIN" app run --project "$APP" --scheme SweetpadCIMac --mac --no-logs
+ok "app run --mac"
 
 # launch/stop are symmetric on macOS: the app runs in place, so `launch` starts
 # it detached (own session, file-backed stdio) and `stop` terminates it.
 "$BIN" app stop --project "$APP" --scheme SweetpadCIMac --mac >/dev/null 2>&1 || true
-if "$BIN" app launch --project "$APP" --scheme SweetpadCIMac --mac >/dev/null 2>&1; then
-  sleep 1
-  # The CLI has exited; the app must still be running for `stop` to find.
-  "$BIN" app stop --project "$APP" --scheme SweetpadCIMac --mac >/dev/null
-  ok "app launch --mac then stop (detached, outlives the CLI)"
-else
-  echo "  (macOS detached launch skipped on headless runner)"
-fi
+"$BIN" app launch --project "$APP" --scheme SweetpadCIMac --mac >/dev/null
+sleep 1
+# The CLI has exited; the app must still be running for `stop` to find.
+"$BIN" app stop --project "$APP" --scheme SweetpadCIMac --mac >/dev/null
+ok "app launch --mac then stop (detached, outlives the CLI)"
 
 # `--detach` builds, launches, and returns; the app survives the CLI exiting.
-if "$BIN" app run --project "$APP" --scheme SweetpadCIMac --mac --detach >/dev/null 2>&1; then
-  sleep 1
-  "$BIN" app stop --project "$APP" --scheme SweetpadCIMac --mac >/dev/null
-  ok "app run --mac --detach (returns, app keeps running)"
-else
-  echo "  (macOS --detach skipped on headless runner)"
-fi
+"$BIN" app run --project "$APP" --scheme SweetpadCIMac --mac --detach >/dev/null
+sleep 1
+"$BIN" app stop --project "$APP" --scheme SweetpadCIMac --mac >/dev/null
+ok "app run --mac --detach (returns, app keeps running)"
 
 # `app debug --mac` hands the executable to lldb, which owns the launch — so a
 # breakpoint can be set before the process exists. Driven non-interactively.
-if command -v lldb >/dev/null 2>&1; then
-  printf 'breakpoint set --name main\nrun\nprocess kill\nquit\n' > "$GEN_DIR/lldb.in"
-  if "$BIN" app debug --project "$APP" --scheme SweetpadCIMac --mac \
-      < "$GEN_DIR/lldb.in" > "$GEN_DIR/lldb.out" 2>&1; then
-    contains "$(cat "$GEN_DIR/lldb.out")" "launched"
-    ok "app debug --mac (lldb owns the launch)"
-  else
-    echo "  (macOS lldb debug skipped: $(tail -1 "$GEN_DIR/lldb.out"))"
-  fi
-  "$BIN" app stop --project "$APP" --scheme SweetpadCIMac --mac >/dev/null 2>&1 || true
-fi
+printf 'breakpoint set --name main\nrun\nprocess kill\nquit\n' > "$GEN_DIR/lldb.in"
+"$BIN" app debug --project "$APP" --scheme SweetpadCIMac --mac \
+    < "$GEN_DIR/lldb.in" > "$GEN_DIR/lldb.out" 2>&1 \
+  || fail "app debug --mac failed: $(tail -1 "$GEN_DIR/lldb.out")"
+contains "$(cat "$GEN_DIR/lldb.out")" "launched"
+ok "app debug --mac (lldb owns the launch)"
+"$BIN" app stop --project "$APP" --scheme SweetpadCIMac --mac >/dev/null 2>&1 || true
 
 # The adapter's macOS route: the app starts suspended and lldb-dap attaches.
-if python3 "$ROOT/dap-session.py" "$BIN" --cwd "$APP_DIR" --scheme SweetpadCIMac \
+python3 "$ROOT/dap-session.py" "$BIN" --cwd "$APP_DIR" --scheme SweetpadCIMac \
     --destination mac --breakpoint "$APP_DIR/Sources/App/SweetpadCIApp.swift:10" \
-    > "$GEN_DIR/dap-mac.out" 2>&1; then
-  ok "dap launch on macOS stops at a breakpoint"
-else
-  echo "  (macOS dap session skipped: $(tail -1 "$GEN_DIR/dap-mac.out"))"
-fi
+    > "$GEN_DIR/dap-mac.out" 2>&1 \
+  || fail "dap launch on macOS failed: $(tail -1 "$GEN_DIR/dap-mac.out")"
+ok "dap launch on macOS stops at a breakpoint"
 
 # install/uninstall stay simulator/device-only — a macOS app is built in place.
 expect_code 1 "$BIN" app install --project "$APP" --scheme SweetpadCIMac --mac
@@ -589,14 +576,11 @@ ok "--detach with --hot rejected (usage error)"
 
 # A committed `[run] hot = true` must not send a macOS run down the hot path —
 # the config default applies to simulators, and on macOS you type `--hot`. The
-# assertion is the absence of hot-session evidence rather than the exit code,
-# so a headless launch failure can't mask the regression it guards (§9d).
+# assertion also checks for the absence of hot-session evidence (§9d).
 printf '[run]\nhot = true\n' > "$GEN_DIR/MacGen/sweetpad.toml"
-if hot_out=$("$BIN" app run --project "$MAC_PROJ" --scheme MacGen --mac --detach 2>&1); then
-  contains "$hot_out" "detached"
-else
-  echo "  (macOS launch failed on this runner; checking only which path was taken)"
-fi
+hot_out=$("$BIN" app run --project "$MAC_PROJ" --scheme MacGen --mac --detach 2>&1) \
+  || fail "app run --mac --detach with a config-default hot failed: $hot_out"
+contains "$hot_out" "detached"
 case "$hot_out" in
   *"hot reload"* | *8887* | *inject*)
     fail "a config-default hot sent a macOS --detach run down the hot path: $hot_out"

@@ -1,11 +1,5 @@
 name: Linux host toolchains
 on:
-  pull_request:
-    paths:
-      - "sweetpad-cli/src/cli/linux_setup/**"
-      - "sweetpad-cli/src/cli/commands/setup.rs"
-      - "sweetpad-lib/ci/linux-toolchain.json"
-      - ".github/workflows/linux-hosts.yaml"
   push:
     branches: [main]
     paths:

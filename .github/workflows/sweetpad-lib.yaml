@@ -32,6 +32,7 @@ on:
       - "!sweetpad-cli/*.md"
       # Built into the CLI by help_topics.rs.
       - "sweetpad-cli/LINUX_DEVICES.md"
+  workflow_dispatch:
 
 # The fast nets resolve against the committed `sweetpad-lib/xcspec-cache/`, so
 # they need no Xcode and form the always-on regression gate — the BSP
@@ -44,7 +45,8 @@ on:
 #   BSP_LIVE_DIFF=1  cargo test -p sweetpad-core --test showbuildsettings_live_diff
 #   python3 sweetpad-lib/scripts/21_mutation_audit.py [--e2e]
 #
-# Clippy and the full test suite on macOS run in macos.yaml.
+# PRs run fmt and clippy only; the tests run on pushes to main and on
+# workflow_dispatch. Clippy and the full test suite on macOS run in macos.yaml.
 
 concurrency:
   group: sweetpad-lib-${{ github.ref }}
@@ -77,6 +79,8 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       # Xcode subprocess integration tests run in macos.yaml.
       - name: Unit tests without Apple SDKs
+        if: github.event_name != 'pull_request'
         run: cargo test --workspace --lib -- --test-threads=1
       - name: Python regression checks
+        if: github.event_name != 'pull_request'
         run: python3 -B -m unittest discover -s sweetpad-lib/ci -p 'test_*.py'

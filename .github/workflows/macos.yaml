@@ -1,10 +1,11 @@
 name: macOS
 
-# Every check that needs macOS + Xcode 26 runs in one job, so a push takes one
-# runner from the org's five macOS slots, builds the CLI once and restores one
-# Rust cache. Each check runs once the CLI is built, whatever the earlier checks
-# did, so one failure does not hide the others. Older Xcode versions run weekly
-# in xcode-tests.yaml.
+# The checks that need macOS + Xcode 26 run in one job on pushes to main, so a
+# push takes one runner from the org's five macOS slots, builds the CLI once and
+# restores one Rust cache. Each check runs once the CLI is built, whatever the
+# earlier checks did, so one failure does not hide the others. PRs run only fmt
+# and clippy (sweetpad-lib.yaml); run this on a branch with workflow_dispatch.
+# Hot reload runs in nightly.yaml and older Xcode versions in xcode-tests.yaml.
 on:
   push:
     branches: [main]
@@ -23,8 +24,6 @@ on:
       - "!sweetpad-cli/*.md"
       # Built into the CLI by help_topics.rs.
       - "sweetpad-cli/LINUX_DEVICES.md"
-  pull_request:
-    paths: *paths
   schedule:
     # Mondays, to catch runner-image Xcode and SDK updates.
     - cron: "25 6 * * 1"
@@ -57,29 +56,16 @@ jobs:
           xcode-version: latest-stable
 
       - name: Tooling versions
-        id: xcode
         run: |
           xcodebuild -version
-          echo "build=$(xcodebuild -version | awk '/Build version/{print $3}')" >> "$GITHUB_OUTPUT"
           rustup show
 
+      # nightly.yaml reads this cache too, under the same key and env.
       - name: Cache cargo build
         uses: Swatinem/rust-cache@v2
         with:
+          shared-key: macos-26
           save-if: ${{ github.ref == 'refs/heads/main' }}
-
-      # build.rs embeds the hot-reload injection clients, so they are built
-      # before the CLI. They depend only on the wrapper package and the Xcode
-      # build, which is what the key holds.
-      - name: Cache the bundled injection client
-        id: injection-client
-        uses: actions/cache@v4
-        with:
-          path: sweetpad-cli/vendor/injection-client/prebuilt
-          key: injection-client-${{ steps.xcode.outputs.build }}-${{ hashFiles('sweetpad-cli/vendor/injection-client/Package.swift', 'sweetpad-cli/vendor/injection-client/Sources/**', 'sweetpad-cli/vendor/injection-client/build.sh') }}
-      - name: Build the bundled injection client
-        if: steps.injection-client.outputs.cache-hit != 'true'
-        run: bash sweetpad-cli/vendor/injection-client/build.sh
 
       - name: Build the sweetpad CLI
         id: build
@@ -138,15 +124,6 @@ jobs:
         env:
           SWEETPAD_BIN: ${{ github.workspace }}/target/debug/sweetpad
         run: bash ci/smoke.sh
-
-      # No SWEETPAD_HOTRELOAD_DYLIB override: the CLI uses the client embedded
-      # at build time, which is the path the release ships.
-      - name: Hot-reload / injection e2e (embedded client)
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.fixtures.outcome == 'success' }}
-        working-directory: sweetpad-lib
-        env:
-          SWEETPAD_BIN: ${{ github.workspace }}/target/debug/sweetpad
-        run: bash ci/hot-reload-e2e.sh
 
   appintents-linux:
     name: Compare App Intents registrations on Linux

@@ -1593,10 +1593,11 @@ Xcode replaces it on its next resolve.
 
 ### macOS test harness (permanent)
 
-Hot reload needs macOS + Xcode + a simulator, so CI runs its e2e in the same
-job as the standalone-CLI e2e (`ci/smoke.sh`): on every push/PR in
-**`macos.yaml`** (macOS 26, newest Xcode), and weekly across Xcode versions
-(16.x, 26.x) in **`xcode-tests.yaml`** (macOS 15).
+Hot reload needs macOS + Xcode + a simulator, so CI runs its e2e on macOS 26
+with the newest Xcode in **`nightly.yaml`** (nightly when `main` has moved, and
+on pushes to `main` that change the injection code), and weekly across Xcode
+versions (16.x, 26.x) next to the standalone-CLI e2e (`ci/smoke.sh`) in
+**`xcode-tests.yaml`** (macOS 15).
 
 - **Hot-reload e2e** (`ci/hot-reload-e2e.sh`) — the job builds the bundled
   client (`vendor/injection-client/build.sh`, cached per Xcode build),

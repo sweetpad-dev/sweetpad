@@ -9,13 +9,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/vscode.yaml"
-  pull_request:
-    paths:
-      - "sweetpad-vscode/**"
-      - "sweetpad-lib/fixtures/**"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/vscode.yaml"
+  workflow_dispatch:
 
 # Two tiers. The unit suite mocks `vscode` and runs in seconds. The end-to-end
 # suite launches a real VS Code with the extension loaded and drives it against a

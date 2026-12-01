@@ -3,12 +3,9 @@ name: xcode-tests
 # The macOS 15 runner across Xcode versions, one job per Xcode: unit tests, the
 # standalone CLI's e2e (ci/smoke.sh) and the hot-reload / injection e2e
 # (ci/hot-reload-e2e.sh) against the client bundled into the CLI. The newest
-# Xcode on macOS 26 runs the same checks on every push and PR in macos.yaml, so
-# this matrix runs weekly, on manual dispatch and on PRs that change this file.
+# Xcode on macOS 26 runs the same checks on pushes to main (macos.yaml) and
+# nightly (nightly.yaml), so this matrix runs weekly and on manual dispatch.
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/xcode-tests.yaml"
   workflow_dispatch:
   schedule:
     - cron: "0 6 * * 1" # Mondays 06:00 UTC

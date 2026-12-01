@@ -1,8 +1,9 @@
 name: Resource tools
 
 on:
-  pull_request:
-    paths: &resource_paths
+  push:
+    branches: [main]
+    paths:
       - ".github/workflows/resource-tools.yaml"
       - "sweetpad-cli/fixtures/actool/**"
       - "sweetpad-cli/fixtures/ibtool/**"
@@ -22,9 +23,6 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - "rust-toolchain.toml"
-  push:
-    branches: [main]
-    paths: *resource_paths
   workflow_dispatch:
     inputs:
       full_comaps:
