@@ -48,6 +48,9 @@ pub(super) fn value_type(name: &str, types: &[Value]) -> Result<Value, String> {
         return Ok(json!({"searchCriteria":{"wrapper":{"typeIdentifier":0}}}));
     }
     if let Some(value) = types.iter().find(|t| t["typeName"] == name) {
+        if conforms(value, "AppUnionValue") {
+            return super::representations::union_type(value, types);
+        }
         if conforms(value, "AppEnum") {
             return Ok(json!({"linkEnumeration":{"wrapper":{"identifier":identifier(value)}}}));
         }

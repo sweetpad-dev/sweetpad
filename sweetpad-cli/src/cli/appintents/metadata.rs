@@ -187,8 +187,16 @@ pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, Strin
             continue;
         }
         let id = identifier(value);
-        if conforms(value, "AppUnionValue") || conforms(value, "AppUnionValueCasesProviding") {
-            return Err(format!("@UnionValue type '{id}' is not supported yet"));
+        // A union registers through its generated cases enum and the parameters that use it.
+        if conforms(value, "AppUnionValueCasesProviding") {
+            result["enums"]
+                .as_array_mut()
+                .unwrap()
+                .push(representations::union_cases(value, types, format)?);
+            continue;
+        }
+        if conforms(value, "AppUnionValue") {
+            continue;
         }
         if conforms(value, "AppEnum") {
             result["enums"]
@@ -952,6 +960,13 @@ mod tests {
             "../../../fixtures/appintents/Types.swiftconstvalues"
         ))
         .unwrap();
+        // Xcode 26 cannot build the union probes, which only the Xcode 27 compiler sees.
+        let err = extract(&types, "17F113").unwrap_err();
+        assert!(err.contains("needs Xcode 27"), "{err}");
+        let types: Vec<Value> = types
+            .into_iter()
+            .filter(|t| !text(&t["typeName"]).contains("Union"))
+            .collect();
         let registration = extract(&types, "17F113").unwrap();
         let entity = &registration["entities"]["SampleEntity"];
         assert!(entity.get("entitySyncMetadata").is_none());
@@ -1067,13 +1082,6 @@ mod tests {
                 &["AppIntents.AssistantSchemaEnum", "AppIntents.AppEnum"][..],
                 "unsupported App Intents protocol 'AssistantSchemaEnum' in enum 'FutureProbe'",
             ),
-            (
-                &[
-                    "AppIntents.AppUnionValue",
-                    "AppIntents.TypeDisplayRepresentable",
-                ][..],
-                "@UnionValue type 'FutureProbe' is not supported yet",
-            ),
         ] {
             let err = extract(&[declaration(conformances)], "27B52").unwrap_err();
             assert!(err.contains(message), "{err}");
@@ -1084,8 +1092,43 @@ mod tests {
         assert_eq!(action["systemProtocols"], json!([]));
     }
     #[test]
+    fn union_case_titles_match_xcode() {
+        // Each pair is a case name and the title Xcode 27.2 registered for it.
+        for (name, title) in [
+            ("favoriteSong", "Favorite Song"),
+            ("albumV2", "Album V2"),
+            ("urlValue", "Url Value"),
+            ("HTTPThing", "HTTP Thing"),
+            ("album2", "Album 2"),
+            ("mp3Player", "Mp 3 Player"),
+            ("mp3player", "Mp 3 Player"),
+            ("v2beta", "V 2 Beta"),
+            ("a", "A"),
+            ("X", "X"),
+            ("ABC", "ABC"),
+            ("AB2c", "A B2 C"),
+            ("aB", "A B"),
+            ("ab12CD", "Ab 12 CD"),
+            ("iOSApp", "I OS App"),
+            ("snake_case", "Snake Case"),
+            ("double__under", "Double Under"),
+            ("track10Mix", "Track 10 Mix"),
+            ("default", "Default"),
+        ] {
+            assert_eq!(
+                representations::union_case_title(name).as_deref(),
+                Some(title),
+                "{name}"
+            );
+        }
+        // Xcode titles these "leading" and "trailing", lowercase.
+        for name in ["_leading", "trailing_", "café"] {
+            assert_eq!(representations::union_case_title(name), None, "{name}");
+        }
+    }
+    #[test]
     fn computed_deprecation_message_stops_extraction() {
-        // Xcode fails the build on this message too: "Expected a literal".
+        // Xcode fails the build on any message that is not a literal.
         let intent = json!({
             "typeName": "Probe.ComputedProbe",
             "mangledTypeName": "5Probe08ComputedB0V",

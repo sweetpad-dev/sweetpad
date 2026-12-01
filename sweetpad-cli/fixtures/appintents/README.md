@@ -28,7 +28,8 @@ Assistant schemas, explicit supported modes, other custom parameter options,
 conditional summaries, summaries with a localization table, and dependency
 metadata currently stop extraction with an error.
 A type also stops extraction when it adopts an `AppIntents` intent, entity, enum,
-or query protocol missing from the SDK checklist, and so does a `@UnionValue` type.
+or query protocol missing from the SDK checklist, and so does a `@UnionValue` case
+whose name starts or ends with an underscore or is not ASCII.
 A system intent stops extraction when it sets `openAppWhenRun` to false where the
 protocol requires the app to open. So do search criteria other than
 `StringSearchCriteria`, video categories or search scopes that aren't constant cases

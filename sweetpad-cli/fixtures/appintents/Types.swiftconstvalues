@@ -2106,5 +2106,2460 @@
       }
     ],
     "typeName": "MetadataProbe.LocalAuthenticationIntent"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents._IntentValueRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.AppUnionValue"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO28defaultResolverSpecificationQrvpZQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO0cD5CasesO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion.SampleUnionCases",
+        "typeAliasName": "Cases"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "27.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "cases": [
+      {
+        "name": "item",
+        "parameters": [
+          {
+            "type": "MetadataProbe.SampleEntity"
+          }
+        ]
+      },
+      {
+        "name": "choice",
+        "parameters": [
+          {
+            "type": "MetadataProbe.SampleChoice"
+          }
+        ]
+      },
+      {
+        "name": "favoriteText",
+        "parameters": [
+          {
+            "type": "Swift.String"
+          }
+        ]
+      },
+      {
+        "name": "count",
+        "parameters": [
+          {
+            "type": "Swift.Int"
+          }
+        ]
+      },
+      {
+        "name": "albumV2",
+        "parameters": [
+          {
+            "type": "Swift.Bool"
+          }
+        ]
+      },
+      {
+        "name": "iOSApp",
+        "parameters": [
+          {
+            "type": "Swift.Double"
+          }
+        ]
+      },
+      {
+        "name": "snake_case",
+        "parameters": [
+          {
+            "type": "Foundation.URL"
+          }
+        ]
+      },
+      {
+        "name": "track10Mix",
+        "parameters": [
+          {
+            "type": "Foundation.Date"
+          }
+        ]
+      }
+    ],
+    "conformances": [
+      "Swift.Sendable",
+      "AppIntents._IntentValueRepresentable",
+      "AppIntents._IntentValue",
+      "AppIntents.AppUnionValue",
+      "AppIntents.TypeDisplayRepresentable"
+    ],
+    "file": "Types.swift",
+    "kind": "enum",
+    "line": 65,
+    "mangledTypeName": "13MetadataProbe11SampleUnionO",
+    "properties": [
+      {
+        "file": "@__swiftmacro_13MetadataProbe11SampleUnion0D5ValuefMe_.swift",
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allIntentValueTypes",
+        "line": 5,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<any AppIntents._IntentValue.Type>",
+        "value": [
+          {
+            "value": {
+              "mangledName": "13MetadataProbe12SampleEntityV",
+              "type": "MetadataProbe.SampleEntity"
+            },
+            "valueKind": "Type"
+          },
+          {
+            "value": {
+              "mangledName": "13MetadataProbe12SampleChoiceO",
+              "type": "MetadataProbe.SampleChoice"
+            },
+            "valueKind": "Type"
+          },
+          {
+            "value": {
+              "mangledName": "SS",
+              "type": "Swift.String"
+            },
+            "valueKind": "Type"
+          },
+          {
+            "value": {
+              "mangledName": "Si",
+              "type": "Swift.Int"
+            },
+            "valueKind": "Type"
+          },
+          {
+            "value": {
+              "mangledName": "Sb",
+              "type": "Swift.Bool"
+            },
+            "valueKind": "Type"
+          },
+          {
+            "value": {
+              "mangledName": "Sd",
+              "type": "Swift.Double"
+            },
+            "valueKind": "Type"
+          },
+          {
+            "value": {
+              "mangledName": "10Foundation3URLV",
+              "type": "Foundation.URL"
+            },
+            "valueKind": "Type"
+          },
+          {
+            "value": {
+              "mangledName": "10Foundation4DateV",
+              "type": "Foundation.Date"
+            },
+            "valueKind": "Type"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "file": "@__swiftmacro_13MetadataProbe11SampleUnion0D5ValuefMe_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "asIntentValue",
+        "line": 8,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "any AppIntents._IntentValue",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_13MetadataProbe11SampleUnion0D5ValuefMe_.swift",
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "defaultResolverSpecification",
+        "line": 28,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "some AppIntents.ResolverSpecification",
+        "value": {
+          "members": [
+            {
+              "element": {
+                "value": {
+                  "arguments": [],
+                  "type": "MetadataProbe.SampleUnion.SampleEntityResolver"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [],
+                  "type": "MetadataProbe.SampleUnion.SampleChoiceResolver"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [],
+                  "type": "MetadataProbe.SampleUnion.StringResolver"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [],
+                  "type": "MetadataProbe.SampleUnion.IntResolver"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [],
+                  "type": "MetadataProbe.SampleUnion.BoolResolver"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [],
+                  "type": "MetadataProbe.SampleUnion.DoubleResolver"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [],
+                  "type": "MetadataProbe.SampleUnion.URLResolver"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [],
+                  "type": "MetadataProbe.SampleUnion.DateResolver"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {},
+              "kind": "buildExpression"
+            },
+            {
+              "element": {},
+              "kind": "buildExpression"
+            },
+            {
+              "element": {},
+              "kind": "buildExpression"
+            },
+            {
+              "element": {},
+              "kind": "buildExpression"
+            },
+            {
+              "element": {},
+              "kind": "buildExpression"
+            },
+            {
+              "element": {},
+              "kind": "buildExpression"
+            },
+            {
+              "element": {},
+              "kind": "buildExpression"
+            },
+            {
+              "element": {},
+              "kind": "buildExpression"
+            }
+          ],
+          "type": "AppIntents.ResolverSpecificationBuilder<MetadataProbe.SampleUnion>"
+        },
+        "valueKind": "Builder"
+      }
+    ],
+    "typeName": "MetadataProbe.SampleUnion"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents._IntentValueRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.AppUnionValue"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11TitledUnionO",
+        "substitutedTypeName": "MetadataProbe.TitledUnion",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11TitledUnionO",
+        "substitutedTypeName": "MetadataProbe.TitledUnion",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "13MetadataProbe11TitledUnionO28defaultResolverSpecificationQrvpZQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11TitledUnionO0cD5CasesO",
+        "substitutedTypeName": "MetadataProbe.TitledUnion.TitledUnionCases",
+        "typeAliasName": "Cases"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "27.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "cases": [
+      {
+        "name": "item",
+        "parameters": [
+          {
+            "type": "MetadataProbe.SampleEntity"
+          }
+        ]
+      },
+      {
+        "name": "choice",
+        "parameters": [
+          {
+            "type": "MetadataProbe.SampleChoice"
+          }
+        ]
+      }
+    ],
+    "conformances": [
+      "Swift.Sendable",
+      "AppIntents._IntentValueRepresentable",
+      "AppIntents._IntentValue",
+      "AppIntents.AppUnionValue",
+      "AppIntents.TypeDisplayRepresentable"
+    ],
+    "file": "Types.swift",
+    "kind": "enum",
+    "line": 78,
+    "mangledTypeName": "13MetadataProbe11TitledUnionO",
+    "properties": [
+      {
+        "file": "Types.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 81,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Titled",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "@__swiftmacro_13MetadataProbe11TitledUnion0D5ValuefMe_.swift",
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allIntentValueTypes",
+        "line": 3,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<any AppIntents._IntentValue.Type>",
+        "value": [
+          {
+            "value": {
+              "mangledName": "13MetadataProbe12SampleEntityV",
+              "type": "MetadataProbe.SampleEntity"
+            },
+            "valueKind": "Type"
+          },
+          {
+            "value": {
+              "mangledName": "13MetadataProbe12SampleChoiceO",
+              "type": "MetadataProbe.SampleChoice"
+            },
+            "valueKind": "Type"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "file": "@__swiftmacro_13MetadataProbe11TitledUnion0D5ValuefMe_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "asIntentValue",
+        "line": 6,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "any AppIntents._IntentValue",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_13MetadataProbe11TitledUnion0D5ValuefMe_.swift",
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "defaultResolverSpecification",
+        "line": 14,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "some AppIntents.ResolverSpecification",
+        "value": {
+          "members": [
+            {
+              "element": {
+                "value": {
+                  "arguments": [],
+                  "type": "MetadataProbe.TitledUnion.SampleEntityResolver"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [],
+                  "type": "MetadataProbe.TitledUnion.SampleChoiceResolver"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {},
+              "kind": "buildExpression"
+            },
+            {
+              "element": {},
+              "kind": "buildExpression"
+            }
+          ],
+          "type": "AppIntents.ResolverSpecificationBuilder<MetadataProbe.TitledUnion>"
+        },
+        "valueKind": "Builder"
+      }
+    ],
+    "typeName": "MetadataProbe.TitledUnion"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.AppEntity"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.DisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Identifiable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.InstanceDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "13MetadataProbe16UnionHolderQueryV",
+        "substitutedTypeName": "MetadataProbe.UnionHolderQuery",
+        "typeAliasName": "DefaultQuery"
+      },
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "ID"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11UnionHolderV",
+        "substitutedTypeName": "MetadataProbe.UnionHolder",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11UnionHolderV",
+        "substitutedTypeName": "MetadataProbe.UnionHolder",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy13MetadataProbe11UnionHolderVG",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<MetadataProbe.UnionHolder>",
+        "typeAliasName": "Specification"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "27.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "file": "Types.swift",
+    "kind": "struct",
+    "line": 85,
+    "mangledTypeName": "13MetadataProbe11UnionHolderV",
+    "properties": [
+      {
+        "file": "Types.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "id",
+        "line": 86,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_value",
+        "line": 87,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Optional<MetadataProbe.TitledUnion>>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Value",
+              "valueKind": "RawLiteral"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.Optional<MetadataProbe.TitledUnion>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "value",
+        "line": 87,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Value",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "Types.swift",
+            "line": 87,
+            "type": "AppIntents.EntityProperty"
+          }
+        ],
+        "type": "Swift.Optional<MetadataProbe.TitledUnion>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Value",
+              "valueKind": "RawLiteral"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.Optional<MetadataProbe.TitledUnion>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$value",
+        "line": 87,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Optional<MetadataProbe.TitledUnion>>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 88,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Holder",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "defaultQuery",
+        "line": 89,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "MetadataProbe.UnionHolderQuery",
+        "value": {
+          "arguments": [],
+          "type": "MetadataProbe.UnionHolderQuery"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "displayRepresentation",
+        "line": 90,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.DisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Holder",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ],
+          "type": "AppIntents.DisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "MetadataProbe.UnionHolder"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.EntityQuery"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.DynamicOptionsProvider"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11UnionHolderV",
+        "substitutedTypeName": "MetadataProbe.UnionHolder",
+        "typeAliasName": "Entity"
+      },
+      {
+        "substitutedMangledTypeName": "Say13MetadataProbe11UnionHolderVG",
+        "substitutedTypeName": "Swift.Array<MetadataProbe.UnionHolder>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "Say13MetadataProbe11UnionHolderVG",
+        "substitutedTypeName": "Swift.Array<MetadataProbe.UnionHolder>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11UnionHolderV",
+        "substitutedTypeName": "MetadataProbe.UnionHolder",
+        "typeAliasName": "DefaultValue"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "27.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "Types.swift",
+    "kind": "struct",
+    "line": 94,
+    "mangledTypeName": "13MetadataProbe16UnionHolderQueryV",
+    "properties": [],
+    "typeName": "MetadataProbe.UnionHolderQuery"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ReturnsValue"
+        ],
+        "opaqueTypeSameTypeRequirements": [
+          {
+            "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO",
+            "substitutedTypeName": "MetadataProbe.SampleUnion",
+            "typeAliasName": "AppIntents.IntentResult.Value"
+          }
+        ],
+        "substitutedMangledTypeName": "13MetadataProbe11UnionIntentV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.ReturnsValue<MetadataProbe.SampleUnion>",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy13MetadataProbe05UnionC0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "27.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "file": "Types.swift",
+    "kind": "struct",
+    "line": 99,
+    "mangledTypeName": "13MetadataProbe11UnionIntentV",
+    "properties": [
+      {
+        "file": "Types.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_value",
+        "line": 101,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<MetadataProbe.SampleUnion>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Value",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<MetadataProbe.SampleUnion>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_titled",
+        "line": 102,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Optional<MetadataProbe.TitledUnion>>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Titled",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Optional<MetadataProbe.TitledUnion>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_list",
+        "line": 103,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Array<MetadataProbe.TitledUnion>>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "List",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Array<MetadataProbe.TitledUnion>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_holder",
+        "line": 104,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Optional<MetadataProbe.UnionHolder>>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Holder",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<MetadataProbe.UnionHolder>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Optional<MetadataProbe.UnionHolder>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 100,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Union",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "value",
+        "line": 101,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Value",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "Types.swift",
+            "line": 101,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "MetadataProbe.SampleUnion",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Value",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<MetadataProbe.SampleUnion>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$value",
+        "line": 101,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<MetadataProbe.SampleUnion>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "titled",
+        "line": 102,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Titled",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "Types.swift",
+            "line": 102,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Swift.Optional<MetadataProbe.TitledUnion>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Titled",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Optional<MetadataProbe.TitledUnion>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$titled",
+        "line": 102,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Optional<MetadataProbe.TitledUnion>>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "list",
+        "line": 103,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "List",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "Types.swift",
+            "line": 103,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Swift.Array<MetadataProbe.TitledUnion>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "List",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Array<MetadataProbe.TitledUnion>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$list",
+        "line": 103,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Array<MetadataProbe.TitledUnion>>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "holder",
+        "line": 104,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Holder",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "Types.swift",
+            "line": 104,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Swift.Optional<MetadataProbe.UnionHolder>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Holder",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<MetadataProbe.UnionHolder>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Optional<MetadataProbe.UnionHolder>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "Types.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$holder",
+        "line": 104,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Optional<MetadataProbe.UnionHolder>>",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "MetadataProbe.UnionIntent"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "13MetadataProbe12SampleEntityV",
+        "substitutedTypeName": "MetadataProbe.SampleEntity",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "@__swiftmacro_13MetadataProbe11SampleUnion0D5ValuefMe_.swift",
+    "kind": "struct",
+    "line": 38,
+    "mangledTypeName": "13MetadataProbe11SampleUnionO0C14EntityResolverV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "MetadataProbe.SampleUnion.SampleEntityResolver",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "MetadataProbe.SampleUnion.SampleEntityResolver"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "13MetadataProbe12SampleChoiceO",
+        "substitutedTypeName": "MetadataProbe.SampleChoice",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "@__swiftmacro_13MetadataProbe11SampleUnion0D5ValuefMe_.swift",
+    "kind": "struct",
+    "line": 43,
+    "mangledTypeName": "13MetadataProbe11SampleUnionO0C14ChoiceResolverV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "MetadataProbe.SampleUnion.SampleChoiceResolver",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "MetadataProbe.SampleUnion.SampleChoiceResolver"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "@__swiftmacro_13MetadataProbe11SampleUnion0D5ValuefMe_.swift",
+    "kind": "struct",
+    "line": 48,
+    "mangledTypeName": "13MetadataProbe11SampleUnionO14StringResolverV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "MetadataProbe.SampleUnion.StringResolver",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "MetadataProbe.SampleUnion.StringResolver"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "Si",
+        "substitutedTypeName": "Swift.Int",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "@__swiftmacro_13MetadataProbe11SampleUnion0D5ValuefMe_.swift",
+    "kind": "struct",
+    "line": 53,
+    "mangledTypeName": "13MetadataProbe11SampleUnionO11IntResolverV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "MetadataProbe.SampleUnion.IntResolver",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "MetadataProbe.SampleUnion.IntResolver"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "Sb",
+        "substitutedTypeName": "Swift.Bool",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "@__swiftmacro_13MetadataProbe11SampleUnion0D5ValuefMe_.swift",
+    "kind": "struct",
+    "line": 58,
+    "mangledTypeName": "13MetadataProbe11SampleUnionO12BoolResolverV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "MetadataProbe.SampleUnion.BoolResolver",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "MetadataProbe.SampleUnion.BoolResolver"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "Sd",
+        "substitutedTypeName": "Swift.Double",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "@__swiftmacro_13MetadataProbe11SampleUnion0D5ValuefMe_.swift",
+    "kind": "struct",
+    "line": 63,
+    "mangledTypeName": "13MetadataProbe11SampleUnionO14DoubleResolverV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "MetadataProbe.SampleUnion.DoubleResolver",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "MetadataProbe.SampleUnion.DoubleResolver"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "10Foundation3URLV",
+        "substitutedTypeName": "Foundation.URL",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "@__swiftmacro_13MetadataProbe11SampleUnion0D5ValuefMe_.swift",
+    "kind": "struct",
+    "line": 68,
+    "mangledTypeName": "13MetadataProbe11SampleUnionO11URLResolverV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "MetadataProbe.SampleUnion.URLResolver",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "MetadataProbe.SampleUnion.URLResolver"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "10Foundation4DateV",
+        "substitutedTypeName": "Foundation.Date",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "@__swiftmacro_13MetadataProbe11SampleUnion0D5ValuefMe_.swift",
+    "kind": "struct",
+    "line": 73,
+    "mangledTypeName": "13MetadataProbe11SampleUnionO12DateResolverV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "MetadataProbe.SampleUnion.DateResolver",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "MetadataProbe.SampleUnion.DateResolver"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.AppUnionValueCasesProviding"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion",
+        "typeAliasName": "UnionValue"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO0cD5CasesO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion.SampleUnionCases",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11SampleUnionO0cD5CasesO",
+        "substitutedTypeName": "MetadataProbe.SampleUnion.SampleUnionCases",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy13MetadataProbe11SampleUnionO0iJ5CasesO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say13MetadataProbe11SampleUnionO0cD5CasesOG",
+        "substitutedTypeName": "Swift.Array<MetadataProbe.SampleUnion.SampleUnionCases>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "item",
+        "rawValue": "item"
+      },
+      {
+        "name": "choice",
+        "rawValue": "choice"
+      },
+      {
+        "name": "favoriteText",
+        "rawValue": "favoriteText"
+      },
+      {
+        "name": "count",
+        "rawValue": "count"
+      },
+      {
+        "name": "albumV2",
+        "rawValue": "albumV2"
+      },
+      {
+        "name": "iOSApp",
+        "rawValue": "iOSApp"
+      },
+      {
+        "name": "snake_case",
+        "rawValue": "snake_case"
+      },
+      {
+        "name": "track10Mix",
+        "rawValue": "track10Mix"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppUnionValueCasesProviding",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "@__swiftmacro_13MetadataProbe11SampleUnion0D5ValuefMe_.swift",
+    "kind": "enum",
+    "line": 82,
+    "mangledTypeName": "13MetadataProbe11SampleUnionO0cD5CasesO",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<MetadataProbe.SampleUnion.SampleUnionCases>",
+        "value": [
+          {
+            "value": {
+              "name": "item"
+            },
+            "valueKind": "Enum"
+          },
+          {
+            "value": {
+              "name": "choice"
+            },
+            "valueKind": "Enum"
+          },
+          {
+            "value": {
+              "name": "favoriteText"
+            },
+            "valueKind": "Enum"
+          },
+          {
+            "value": {
+              "name": "count"
+            },
+            "valueKind": "Enum"
+          },
+          {
+            "value": {
+              "name": "albumV2"
+            },
+            "valueKind": "Enum"
+          },
+          {
+            "value": {
+              "name": "iOSApp"
+            },
+            "valueKind": "Enum"
+          },
+          {
+            "value": {
+              "name": "snake_case"
+            },
+            "valueKind": "Enum"
+          },
+          {
+            "value": {
+              "name": "track10Mix"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "MetadataProbe.SampleUnion.SampleUnionCases"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "13MetadataProbe12SampleEntityV",
+        "substitutedTypeName": "MetadataProbe.SampleEntity",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11TitledUnionO",
+        "substitutedTypeName": "MetadataProbe.TitledUnion",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "@__swiftmacro_13MetadataProbe11TitledUnion0D5ValuefMe_.swift",
+    "kind": "struct",
+    "line": 18,
+    "mangledTypeName": "13MetadataProbe11TitledUnionO20SampleEntityResolverV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "MetadataProbe.TitledUnion.SampleEntityResolver",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "MetadataProbe.TitledUnion.SampleEntityResolver"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "13MetadataProbe12SampleChoiceO",
+        "substitutedTypeName": "MetadataProbe.SampleChoice",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11TitledUnionO",
+        "substitutedTypeName": "MetadataProbe.TitledUnion",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "@__swiftmacro_13MetadataProbe11TitledUnion0D5ValuefMe_.swift",
+    "kind": "struct",
+    "line": 23,
+    "mangledTypeName": "13MetadataProbe11TitledUnionO20SampleChoiceResolverV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "MetadataProbe.TitledUnion.SampleChoiceResolver",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "MetadataProbe.TitledUnion.SampleChoiceResolver"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.AppUnionValueCasesProviding"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "MetadataProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11TitledUnionO",
+        "substitutedTypeName": "MetadataProbe.TitledUnion",
+        "typeAliasName": "UnionValue"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11TitledUnionO0cD5CasesO",
+        "substitutedTypeName": "MetadataProbe.TitledUnion.TitledUnionCases",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "13MetadataProbe11TitledUnionO0cD5CasesO",
+        "substitutedTypeName": "MetadataProbe.TitledUnion.TitledUnionCases",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy13MetadataProbe11TitledUnionO0iJ5CasesO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say13MetadataProbe11TitledUnionO0cD5CasesOG",
+        "substitutedTypeName": "Swift.Array<MetadataProbe.TitledUnion.TitledUnionCases>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "item",
+        "rawValue": "item"
+      },
+      {
+        "name": "choice",
+        "rawValue": "choice"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppUnionValueCasesProviding",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "@__swiftmacro_13MetadataProbe11TitledUnion0D5ValuefMe_.swift",
+    "kind": "enum",
+    "line": 32,
+    "mangledTypeName": "13MetadataProbe11TitledUnionO0cD5CasesO",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<MetadataProbe.TitledUnion.TitledUnionCases>",
+        "value": [
+          {
+            "value": {
+              "name": "item"
+            },
+            "valueKind": "Enum"
+          },
+          {
+            "value": {
+              "name": "choice"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "MetadataProbe.TitledUnion.TitledUnionCases"
   }
 ]

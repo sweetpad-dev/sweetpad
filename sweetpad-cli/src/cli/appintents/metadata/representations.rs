@@ -296,3 +296,128 @@ pub(super) fn query(value: &Value, types: &[Value]) -> Result<Value, String> {
         "sortingOptions":[],"visibilityMetadata":visibility(),
     }))
 }
+
+/// The hidden `…Cases` enum `@UnionValue` generates, which Xcode registers as an enum titled
+/// from the union's case names.
+pub(super) fn union_cases(
+    value: &Value,
+    types: &[Value],
+    format: RegistrationFormat,
+) -> Result<Value, String> {
+    let name = alias(value, "UnionValue").ok_or("@UnionValue cases name no union type")?;
+    let union = types
+        .iter()
+        .find(|t| t["typeName"] == name)
+        .ok_or_else(|| format!("@UnionValue type '{name}' is not declared in this module"))?;
+    let union_id = identifier(union);
+    // Xcode 26 has no IntentParameter initializer for a union.
+    if format == RegistrationFormat::Xcode26 {
+        return Err(format!("@UnionValue type '{union_id}' needs Xcode 27"));
+    }
+    if property(union, "caseDisplayRepresentations").is_some() {
+        return Err(format!(
+            "@UnionValue type '{union_id}' declares caseDisplayRepresentations, which is not supported yet"
+        ));
+    }
+    let id = last_component(text(&value["typeName"]));
+    let mut cases = Vec::new();
+    for case in array(&value["cases"]) {
+        let case = text(&case["name"]);
+        let title = union_case_title(case).ok_or_else(|| {
+            format!("@UnionValue case '{case}' in '{union_id}' needs a title this extractor cannot derive")
+        })?;
+        cases.push(json!({"displayRepresentation":{"title":localized(&title)},"identifier":case}));
+    }
+    let title = match property(union, "typeDisplayRepresentation") {
+        Some(title) => literal(title)?,
+        None => id.to_owned(),
+    };
+    Ok(json!({
+        "assistantDefinedSchemas":[],"availabilityAnnotations":declared_availability(value),"cases":cases,
+        "displayTypeName":localized(&title),"effectiveBundleIdentifiers":[],
+        "fullyQualifiedTypeName":value["typeName"],"identifier":id,"isSystem":false,
+        "mangledTypeName":value["mangledTypeName"],"mangledTypeNameByBundleIdentifier":{},
+        "systemProtocolMetadata":[],"visibilityMetadata":visibility(),
+    }))
+}
+
+/// A union parameter's value type: the `…Cases` enum and each case's associated value type.
+pub(super) fn union_type(value: &Value, types: &[Value]) -> Result<Value, String> {
+    let id = identifier(value);
+    let cases =
+        alias(value, "Cases").ok_or_else(|| format!("@UnionValue type '{id}' has no Cases"))?;
+    let mut members = Vec::new();
+    for case in array(&value["cases"]) {
+        let [member] = array(&case["parameters"]) else {
+            return Err(format!(
+                "@UnionValue case '{}' in '{id}' must carry one value",
+                text(&case["name"])
+            ));
+        };
+        let member = parameters::value_type(text(&member["type"]), types)?;
+        // Entities, enums and primitives are the member kinds compared against Xcode.
+        if !["entity", "linkEnumeration", "primitive"]
+            .iter()
+            .any(|kind| member.get(kind).is_some())
+        {
+            return Err(format!(
+                "unsupported @UnionValue member in '{id}': {member}"
+            ));
+        }
+        members.push(member);
+    }
+    Ok(
+        json!({"alternative":{"wrapper":{"appEnumIdentifier":last_component(cases),"memberValueTypes":members}}}),
+    )
+}
+
+fn last_component(name: &str) -> &str {
+    name.rsplit('.').next().unwrap_or(name)
+}
+
+/// Xcode titles a union case by splitting its name into words: at underscores, where a lowercase
+/// letter meets an uppercase letter or digit, where a digit meets a letter, and before the last
+/// capital of an acronym, then capitalizing each word: `iOSApp` is "I OS App" and `albumV2` is
+/// "Album V2". A leading or trailing underscore or a non-ASCII name titles differently.
+pub(super) fn union_case_title(name: &str) -> Option<String> {
+    if name.starts_with('_')
+        || name.ends_with('_')
+        || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+    {
+        return None;
+    }
+    let mut words = Vec::new();
+    for part in name.split('_').filter(|part| !part.is_empty()) {
+        let chars: Vec<char> = part.chars().collect();
+        let mut word = String::new();
+        for (i, &c) in chars.iter().enumerate() {
+            if let Some(&previous) = i.checked_sub(1).and_then(|i| chars.get(i)) {
+                let acronym_end = previous.is_ascii_uppercase()
+                    && c.is_ascii_uppercase()
+                    && chars
+                        .get(i + 1)
+                        .is_some_and(|next| !next.is_ascii_uppercase());
+                if (previous.is_ascii_lowercase() && !c.is_ascii_lowercase())
+                    || (previous.is_ascii_digit() && c.is_ascii_alphabetic())
+                    || acronym_end
+                {
+                    words.push(std::mem::take(&mut word));
+                }
+            }
+            word.push(c);
+        }
+        words.push(word);
+    }
+    Some(
+        words
+            .iter()
+            .map(|word| {
+                let mut chars = word.chars();
+                chars.next().map_or_else(String::new, |first| {
+                    first.to_ascii_uppercase().to_string() + chars.as_str()
+                })
+            })
+            .collect::<Vec<_>>()
+            .join(" "),
+    )
+}
