@@ -742,8 +742,8 @@
     ],
     "associatedTypeAliases": [
       {
-        "substitutedMangledTypeName": "20IntentProtocolsProbe011CancellableC0V",
-        "substitutedTypeName": "IntentProtocolsProbe.CancellableProbe",
+        "substitutedMangledTypeName": "20IntentProtocolsProbe011PredictableC0V",
+        "substitutedTypeName": "IntentProtocolsProbe.PredictableProbe",
         "typeAliasName": "ReplacementIntent"
       },
       {
@@ -797,20 +797,20 @@
         "label": "deprecation",
         "line": 48,
         "mangledTypeName": "n/a - deprecated",
-        "type": "AppIntents.IntentDeprecation<IntentProtocolsProbe.CancellableProbe>",
+        "type": "AppIntents.IntentDeprecation<IntentProtocolsProbe.PredictableProbe>",
         "value": {
           "arguments": [
             {
               "label": "replacedBy",
-              "type": "IntentProtocolsProbe.CancellableProbe.Type",
+              "type": "IntentProtocolsProbe.PredictableProbe.Type",
               "value": {
-                "mangledName": "20IntentProtocolsProbe011CancellableC0V",
-                "type": "IntentProtocolsProbe.CancellableProbe"
+                "mangledName": "20IntentProtocolsProbe011PredictableC0V",
+                "type": "IntentProtocolsProbe.PredictableProbe"
               },
               "valueKind": "Type"
             }
           ],
-          "type": "AppIntents.IntentDeprecation<IntentProtocolsProbe.CancellableProbe>"
+          "type": "AppIntents.IntentDeprecation<IntentProtocolsProbe.PredictableProbe>"
         },
         "valueKind": "InitCall"
       }
