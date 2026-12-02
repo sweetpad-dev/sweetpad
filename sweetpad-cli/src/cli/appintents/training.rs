@@ -154,7 +154,7 @@ fn train(args: &Args, resources: &Path) -> Result<(), String> {
             }
             let translations = strings(&table)?;
             let mut translated = metadata.clone();
-            localize(&mut translated, &translations)?;
+            localize(&mut translated, &translations);
             let expansions = if let Some(resources) = &resources {
                 resources.locales.get(locale).cloned().ok_or_else(|| format!("no App Shortcuts expansions exported for locale '{locale}'; export the SDK again on a Mac with 'sweetpad sdk export'"))?
             } else if locale == "en" {
@@ -225,35 +225,36 @@ fn write_outputs(
 /// Each shortcut's phrases in the locale. Once the locale's `AppShortcuts.strings` translates
 /// any phrase of a shortcut, Xcode trains only that shortcut's translated phrases; a shortcut
 /// with none translated keeps its own. Entity and enum titles come from `Localizable.strings`.
-fn localize(metadata: &mut Value, strings: &BTreeMap<String, String>) -> Result<(), String> {
+fn localize(metadata: &mut Value, strings: &BTreeMap<String, String>) {
+    // Each shortcut's phrases, and the negative phrases as one group: when any of a group has a
+    // translation, only the translated ones are trained. Xcode's validator, not training, is
+    // what rejects a translation that drops `${applicationName}`.
+    let translate = |phrases: &mut Vec<Value>, key: fn(&mut Value) -> &mut Value| {
+        let translated: Vec<Value> = phrases
+            .iter()
+            .filter_map(|phrase| {
+                let mut phrase = phrase.clone();
+                let translation = strings.get(key(&mut phrase).as_str()?)?;
+                *key(&mut phrase) = Value::String(translation.clone());
+                Some(phrase)
+            })
+            .collect();
+        if !translated.is_empty() {
+            *phrases = translated;
+        }
+    };
     for shortcut in metadata["autoShortcuts"]
         .as_array_mut()
         .into_iter()
         .flatten()
     {
-        let Some(phrases) = shortcut["phraseTemplates"].as_array_mut() else {
-            continue;
-        };
-        let mut translated = Vec::new();
-        for phrase in phrases.iter() {
-            let key = phrase["key"].as_str().unwrap_or_default();
-            if let Some(translation) = strings.get(key) {
-                if key.contains("${applicationName}") && !translation.contains("${applicationName}")
-                {
-                    return Err(format!(
-                        "localized shortcut phrase '{key}' loses ${{applicationName}}"
-                    ));
-                }
-                let mut phrase = phrase.clone();
-                phrase["key"] = Value::String(translation.clone());
-                translated.push(phrase);
-            }
-        }
-        if !translated.is_empty() {
-            *phrases = translated;
+        if let Some(phrases) = shortcut["phraseTemplates"].as_array_mut() {
+            translate(phrases, |p| &mut p["key"]);
         }
     }
-    Ok(())
+    if let Some(negatives) = metadata["negativePhrases"].as_array_mut() {
+        translate(negatives, |p| &mut p["phrase"]["key"]);
+    }
 }
 
 pub(super) fn strings(path: &Path) -> Result<BTreeMap<String, String>, String> {
@@ -308,22 +309,30 @@ mod tests {
 
     #[test]
     fn a_shortcut_with_any_translated_phrase_trains_only_its_translations() {
-        // As Xcode's training processor did for a French table translating one phrase.
+        // As Xcode's training processor did for a French table translating one phrase of a
+        // shortcut and one negative phrase.
         let mut metadata = json!({"autoShortcuts": [
             {"phraseTemplates": [{"key": "Plain in ${applicationName}"}, {"key": "Another in ${applicationName}"}]},
             {"phraseTemplates": [{"key": "Mix in ${applicationName}"}]},
-        ]});
-        let translations = BTreeMap::from([(
-            "Plain in ${applicationName}".into(),
-            "Simple dans ${applicationName}".into(),
-        )]);
-        localize(&mut metadata, &translations).unwrap();
+        ], "negativePhrases": [{"phrase": {"key": "Do not open ${applicationName}"}}, {"phrase": {"key": "Never mind"}}]});
+        let translations = BTreeMap::from([
+            (
+                "Plain in ${applicationName}".into(),
+                "Simple dans ${applicationName}".into(),
+            ),
+            ("Never mind".into(), "Laisse tomber".into()),
+        ]);
+        localize(&mut metadata, &translations);
         assert_eq!(
             metadata["autoShortcuts"],
             json!([
                 {"phraseTemplates": [{"key": "Simple dans ${applicationName}"}]},
                 {"phraseTemplates": [{"key": "Mix in ${applicationName}"}]},
             ])
+        );
+        assert_eq!(
+            metadata["negativePhrases"],
+            json!([{"phrase": {"key": "Laisse tomber"}}])
         );
     }
 
@@ -338,18 +347,20 @@ mod tests {
         }
         std::fs::write(&table, data).unwrap();
         let mut metadata = json!({"autoShortcuts": [{"phraseTemplates": [{"key": "Greet in ${applicationName}"}]}]});
-        localize(&mut metadata, &strings(&table).unwrap()).unwrap();
+        localize(&mut metadata, &strings(&table).unwrap());
         assert_eq!(
             metadata["autoShortcuts"][0]["phraseTemplates"][0]["key"],
             "Saluer dans ${applicationName}"
         );
-        let mut invalid = json!({"autoShortcuts": [{"phraseTemplates": [{"key": "Greet in ${applicationName}"}]}]});
+        // Training takes a translation without the app name as it is; the phrase validator is
+        // what rejects it in a build.
+        let mut bare = json!({"autoShortcuts": [{"phraseTemplates": [{"key": "Greet in ${applicationName}"}]}]});
         let translations =
             BTreeMap::from([("Greet in ${applicationName}".into(), "Saluer".into())]);
-        assert!(
-            localize(&mut invalid, &translations)
-                .unwrap_err()
-                .contains("loses ${applicationName}")
+        localize(&mut bare, &translations);
+        assert_eq!(
+            bare["autoShortcuts"][0]["phraseTemplates"][0]["key"],
+            "Saluer"
         );
     }
 

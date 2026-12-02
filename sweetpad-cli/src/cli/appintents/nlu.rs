@@ -31,6 +31,9 @@ struct Intent {
     identifier: String,
     title: String,
     utterances: Vec<String>,
+    /// Each parameter type a trained phrase names, with the first title it says for it. Xcode
+    /// keeps these in a dictionary, so their order varies from run to run.
+    values: Vec<(String, String)>,
 }
 
 #[derive(Serialize)]
@@ -63,6 +66,7 @@ impl LanguageModel {
             let (kinds, names) =
                 super::metadata::phrase_parameters(&metadata["actions"][action], metadata);
             let mut utterances = Vec::new();
+            let mut values: Vec<(String, String)> = Vec::new();
             for phrase in shortcut["phraseTemplates"]
                 .as_array()
                 .into_iter()
@@ -78,15 +82,20 @@ impl LanguageModel {
                         let kind = kinds.get(name).and_then(Value::as_str).ok_or_else(|| {
                             format!("shortcut phrase '{phrase}' names no entity or enum parameter of '{action}'")
                         })?;
-                        names[kind]
+                        let said: Vec<&str> = names[kind]
                             .as_array()
                             .into_iter()
                             .flatten()
                             .filter_map(Value::as_str)
-                            .map(|title| {
-                                let title = titles.get(title).map_or(title, String::as_str);
-                                phrase.replace(&format!("${{{name}}}"), title)
-                            })
+                            .map(|title| titles.get(title).map_or(title, String::as_str))
+                            .collect();
+                        if let Some(first) = said.first()
+                            && !values.iter().any(|(k, _)| k == kind)
+                        {
+                            values.push((kind.to_owned(), (*first).to_owned()));
+                        }
+                        said.iter()
+                            .map(|title| phrase.replace(&format!("${{{name}}}"), title))
                             .collect()
                     }
                 };
@@ -104,14 +113,25 @@ impl LanguageModel {
                     .unwrap_or(action)
                     .into(),
                 utterances,
+                values,
             });
         }
         Ok(Self {
             locale: locale.into(),
             intents,
-            negatives: expansions
-                .negatives
-                .iter()
+            // The app's own negative phrases, each with every prefix, go ahead of the built-in ones.
+            negatives: metadata["negativePhrases"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|p| p["phrase"]["key"].as_str())
+                .flat_map(|phrase| {
+                    expansions
+                        .prefixes
+                        .iter()
+                        .map(move |prefix| format!("{prefix}{phrase}"))
+                })
+                .chain(expansions.negatives.iter().cloned())
                 .map(|p| p.replace("${applicationName}", app))
                 .collect(),
         })
@@ -189,11 +209,23 @@ fn model(bundle: &str, language: &LanguageModel) -> Result<(Vec<u8>, String), St
             .map(|p| utterance(&mut builder, p))
             .collect::<Vec<_>>();
         let utterances = builder.create_vector(&utterances);
+        let values = intent
+            .values
+            .iter()
+            .map(|(kind, title)| {
+                let kind = builder.create_string(kind);
+                let title = builder.create_string(title);
+                let start = builder.start_table();
+                builder.push_slot_always(4, kind);
+                builder.push_slot_always(6, title);
+                builder.end_table(start)
+            })
+            .collect::<Vec<_>>();
+        let values = builder.create_vector(&values);
         let id = builder.create_string(&intent.identifier);
-        let empty = builder.create_string("");
         let start = builder.start_table();
         builder.push_slot_always(4, id);
-        builder.push_slot_always(6, empty);
+        builder.push_slot_always(6, values);
         builder.push_slot_always(8, utterances);
         intents.push(builder.end_table(start));
     }
@@ -258,13 +290,14 @@ pub(super) fn ssu(bundle: &str, languages: &[LanguageModel]) -> Result<String, S
     serde_json::to_string_pretty(&json!({"apiVersion": "ssu/v1", "nlu": {"shortcuts": {"bundleIdentifier": bundle, "intents": intents}}})).map_err(|e| e.to_string())
 }
 
-/// What a shortcut model holds: its locale and app, each intent's phrases
-/// and the negative examples, phrases sorted.
+/// What a shortcut model holds: its locale and app, each intent's phrases and parameter
+/// values, and the negative examples, all sorted.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Content {
     pub locale: String,
     pub bundle: String,
     pub intents: std::collections::BTreeMap<String, Vec<String>>,
+    pub values: std::collections::BTreeMap<String, Vec<(String, String)>>,
     pub negatives: Vec<String>,
 }
 
@@ -343,8 +376,17 @@ pub(crate) fn content(data: &[u8]) -> Result<Content, String> {
         return Err("a shortcut model must have one app".into());
     };
     let mut intents = std::collections::BTreeMap::new();
+    let mut values = std::collections::BTreeMap::new();
     for intent in vector(reference(app, 1)?)? {
         let name = string(reference(intent, 0)?)?;
+        let mut pairs = vector(reference(intent, 1)?)?
+            .into_iter()
+            .map(|t| Ok((string(reference(t, 0)?)?, string(reference(t, 1)?)?)))
+            .collect::<Result<Vec<_>, String>>()?;
+        pairs.sort();
+        if !pairs.is_empty() {
+            values.insert(name.clone(), pairs);
+        }
         if intents
             .insert(name, phrases(reference(intent, 2)?)?)
             .is_some()
@@ -356,6 +398,7 @@ pub(crate) fn content(data: &[u8]) -> Result<Content, String> {
         locale: string(reference(root, 2)?)?,
         bundle: string(reference(app, 0)?)?,
         intents,
+        values,
         negatives: phrases(reference(app, 2)?)?,
     })
 }
@@ -396,6 +439,22 @@ mod tests {
         let (actual, _) = model("dev.sweetpad.ShortcutsProbe", &language).unwrap();
         // As the training processor writes it, compressed.
         let expected = include_bytes!("../../../fixtures/appintents/ShortcutsProbe.nlu");
+        assert_eq!(content(&actual).unwrap(), read(expected).unwrap());
+        // The app's negative phrases ahead of the built-in ones.
+        let metadata: Value = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutOptionsProbe.actionsdata"
+        ))
+        .unwrap();
+        let language = LanguageModel::new(
+            "en",
+            "ShortcutOptionsProbe",
+            &metadata,
+            &std::collections::BTreeMap::new(),
+            &Expansions::english().unwrap(),
+        )
+        .unwrap();
+        let (actual, _) = model("dev.sweetpad.ShortcutOptionsProbe", &language).unwrap();
+        let expected = include_bytes!("../../../fixtures/appintents/ShortcutOptionsProbe.nlu");
         assert_eq!(content(&actual).unwrap(), read(expected).unwrap());
     }
 }

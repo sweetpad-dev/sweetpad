@@ -50,7 +50,11 @@ are checked in beside its registration. Xcode trains such a phrase once per
 title (an entity's type name or each enum case's title), translated through the
 locale's `Localizable.strings`. Once a locale's `AppShortcuts.strings`
 translates any phrase of a shortcut, only that shortcut's translated phrases
-are trained. `static/` holds an app that
+are trained. `ShortcutOptionsProbe` covers a provider's tile color and
+negative phrases, and shortcuts without a short title or image or with a
+parameter presentation. Xcode trains the negative phrases ahead of its own,
+treats them as one group for translation, and records each parameter type a
+trained phrase names with its first title. `static/` holds an app that
 statically links a framework with App Intents: the app registers the
 framework's metadata with its own, and its package lists the framework's
 package. `static/regen.py` captures it, since `regen.py` builds one target.

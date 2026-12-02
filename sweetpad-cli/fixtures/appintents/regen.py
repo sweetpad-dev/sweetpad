@@ -42,7 +42,10 @@ PROBES = {
     "PackageProbe": ("PackageProbe", "PackageProbe.actionsdata"),
     "DefaultsProbe": ("DefaultsProbe", "DefaultsProbe.actionsdata"),
     "ShortcutsProbe": ("ShortcutsProbe", "ShortcutsProbe.actionsdata"),
+    "ShortcutOptionsProbe": ("ShortcutOptionsProbe", "ShortcutOptionsProbe.actionsdata"),
 }
+# App Shortcuts probes whose strings data and compressed phrase model are checked in too.
+SHORTCUTS = {"ShortcutsProbe", "ShortcutOptionsProbe"}
 # Probes that build for a device, whose SDK has frameworks the simulator's lacks.
 DEVICE = {"SchemasProbe", "AssistantSchemasProbe"}
 # Probes Xcode must refuse to build, each with the error it must report. The capture records
@@ -179,6 +182,11 @@ def main():
                 outputs[expected] = json.dumps(registration, indent=2, sort_keys=True).encode() + b"\n"
             else:
                 outputs[expected] = (metadata / "extract.actionsdata").read_bytes()
+            if source in SHORTCUTS:
+                strings = json.loads((objects / "ExtractedAppShortcutsMetadata.stringsdata").read_text())
+                normalize_paths(strings)
+                outputs[f"{source}.stringsdata"] = json.dumps(strings, indent=2, sort_keys=True).encode() + b"\n"
+                outputs[f"{source}.nlu"] = (metadata / "nlu/nlu.lzfse").read_bytes()
             if source == "DataApp":
                 strings = json.loads((objects / "ExtractedAppShortcutsMetadata.stringsdata").read_text())
                 normalize_paths(strings)

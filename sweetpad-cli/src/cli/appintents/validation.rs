@@ -91,6 +91,12 @@ fn validate(args: &Args) -> Result<Vec<Value>, String> {
             }
         }
     }
+    let negatives: Vec<&str> = metadata["negativePhrases"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|p| p["phrase"]["key"].as_str())
+        .collect();
     let success = json!({"path": source, "status": "success", "message": ""});
     // Only `_AssistantIntentsProvider`, which the public SDK lacks, registers assistant phrases.
     if source
@@ -105,33 +111,14 @@ fn validate(args: &Args) -> Result<Vec<Value>, String> {
         }
         return Ok(vec![success]);
     }
-    let mut diagnostics = Vec::new();
-    for entry in entries(source)? {
-        let action = used.get(entry.key.as_str());
-        let message = match action {
-            Some(action) => phrase_error(
-                &entry.text,
-                action,
-                &metadata["actions"][*action],
-                args.app_name_override,
-                &messages,
-            )?
-            .map(|message| ("error", message)),
-            None => Some(("warning", messages.unused.to_string())),
-        };
-        let Some((status, message)) = message else {
-            continue;
-        };
-        for line in &entry.lines {
-            let mut diagnostic = json!({
-                "path": source, "key": entry.key, "line": line, "status": status, "message": message,
-            });
-            if let Some(locale) = &entry.locale {
-                diagnostic["languageCode"] = json!(locale);
-            }
-            diagnostics.push(diagnostic);
-        }
-    }
+    let mut diagnostics = diagnose(
+        source,
+        &metadata,
+        &used,
+        &negatives,
+        args.app_name_override,
+        &messages,
+    )?;
     if !diagnostics.iter().any(|d| d["status"] == "error") {
         diagnostics.push(success);
     }
@@ -181,6 +168,14 @@ impl Messages {
         }
     }
 
+    fn negative(&self, name: &str) -> String {
+        if self.xcode26 {
+            format!("Invalid negative phrase. Found parameter named {name}.")
+        } else {
+            format!("Invalid negative phrase, found parameter named '{name}'")
+        }
+    }
+
     fn parameter_type(&self, name: &str) -> String {
         if self.xcode26 {
             format!(
@@ -190,6 +185,62 @@ impl Messages {
             format!("'AppEntity' and 'AppEnum' are the only allowed types for '{name}'")
         }
     }
+}
+
+/// Each entry's diagnostics: a negative phrase's translations by the negative rules, a shortcut
+/// phrase's by the phrase rules, and anything else as unused.
+fn diagnose(
+    source: &Path,
+    metadata: &Value,
+    used: &BTreeMap<&str, &str>,
+    negatives: &[&str],
+    app_name_override: bool,
+    messages: &Messages,
+) -> Result<Vec<Value>, String> {
+    let mut diagnostics = Vec::new();
+    let mut report = |entry: &Entry, locale: Option<&str>, status: &str, message: &str| {
+        for line in &entry.lines {
+            let mut diagnostic = json!({
+                "path": source, "key": entry.key, "line": line, "status": status, "message": message,
+            });
+            if let Some(locale) = locale {
+                diagnostic["languageCode"] = json!(locale);
+            }
+            diagnostics.push(diagnostic);
+        }
+    };
+    let entries = entries(source)?;
+    for (index, entry) in entries.iter().enumerate() {
+        let key = entry.key.as_str();
+        let message = if negatives.contains(&key) {
+            negative_error(&entry.text, messages)?.map(|message| ("error", message))
+        } else if let Some(action) = used.get(key) {
+            phrase_error(
+                &entry.text,
+                action,
+                &metadata["actions"][*action],
+                app_name_override,
+                messages,
+            )?
+            .map(|message| ("error", message))
+        } else {
+            Some(("warning", messages.unused.to_string()))
+        };
+        if let Some((status, message)) = message {
+            report(entry, entry.locale.as_deref(), status, &message);
+        }
+        // A key that is both a shortcut phrase and a negative phrase is itself checked as a
+        // negative phrase, once, after its translations.
+        let last = entries.get(index + 1).is_none_or(|next| next.key != key);
+        if last
+            && used.contains_key(key)
+            && negatives.contains(&key)
+            && let Some(message) = negative_error(key, messages)?
+        {
+            report(entry, None, "error", &message);
+        }
+    }
+    Ok(diagnostics)
 }
 
 /// The names of a phrase's `${name}` parameters, `${applicationName}` included. Like Apple's
@@ -252,6 +303,14 @@ fn phrase_error(
         return Ok(None);
     }
     Ok(Some(messages.parameter_type(name)))
+}
+
+/// A negative phrase may name the app, and no parameter.
+fn negative_error(text: &str, messages: &Messages) -> Result<Option<String>, String> {
+    Ok(tokens(text)?
+        .into_iter()
+        .find(|name| *name != "applicationName")
+        .map(|name| messages.negative(name)))
 }
 
 const MALFORMED: &str = "Malformed AppShortcuts.strings file";
@@ -503,6 +562,36 @@ fn push_char(units: &mut Vec<u8>, c: char) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn negative_phrases_name_the_app_and_no_parameter() {
+        // As Xcode 27's and Xcode 26's validators reported for each translation.
+        for (text, xcode27, xcode26) in [
+            ("Laisse tomber", None, None),
+            ("${applicationName} ${applicationName}", None, None),
+            ("Laisse ${foo", None, None),
+            (
+                "Laisse ${b} ${a} ${applicationName}",
+                Some("Invalid negative phrase, found parameter named 'b'"),
+                Some("Invalid negative phrase. Found parameter named b."),
+            ),
+            (
+                "${applicationName} ${zed}",
+                Some("Invalid negative phrase, found parameter named 'zed'"),
+                Some("Invalid negative phrase. Found parameter named zed."),
+            ),
+        ] {
+            for (xcode26_messages, expected) in [(false, xcode27), (true, xcode26)] {
+                assert_eq!(
+                    negative_error(text, &Messages::new(xcode26_messages))
+                        .unwrap()
+                        .as_deref(),
+                    expected,
+                    "{text}"
+                );
+            }
+        }
+    }
 
     #[test]
     fn phrases_are_checked_as_apples_validator_checks_them() {

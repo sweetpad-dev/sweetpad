@@ -364,6 +364,26 @@ pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, Strin
         if conforms(value, "AppShortcutsProvider") {
             result["autoShortcutProviderMangledName"] = value["mangledTypeName"].clone();
             result["autoShortcuts"] = shortcuts(value, types)?;
+            if let Some(color) = property(value, "shortcutTileColor") {
+                let name = text(&color["value"]["name"]);
+                let index = TILE_COLORS
+                    .iter()
+                    .position(|c| *c == name)
+                    .filter(|_| color["valueKind"] == "Enum")
+                    .ok_or_else(|| format!("unsupported shortcutTileColor '{name}'"))?;
+                result["shortcutTileColor"] = json!(index);
+            }
+            if let Some(negatives) = property(value, "negativePhrases") {
+                let phrases = argument(negatives, "phrases")
+                    .filter(|_| negatives["value"]["type"] == "AppIntents.NegativeAppShortcutPhrases")
+                    .filter(|p| p["valueKind"] == "Array")
+                    .ok_or("negativePhrases must construct NegativeAppShortcutPhrases from constant phrases")?;
+                result["negativePhrases"] = array(&phrases["value"])
+                    .iter()
+                    .map(|p| phrase(p, &[]).map(|p| json!({"phrase":localized(&p)})))
+                    .collect::<Result<Vec<_>, _>>()?
+                    .into();
+            }
         }
     }
     Ok(result)
@@ -385,6 +405,16 @@ pub(super) fn strings_data(types: &[Value], metadata: &Value) -> Option<Value> {
         entries.push(json!({
             "appShortcutMetadata":[{"actionIdentifier":shortcut["actionIdentifier"],"index":index,"parameterDisplayRepresentations":titles,"parameterTypes":kinds,"title":action["title"]["key"]}],
             "key":phrases.first(),"location":{"startingColumn":0,"startingLine":property["line"]},"values":phrases,
+        }));
+    }
+    let negatives: Vec<&Value> = array(&metadata["negativePhrases"])
+        .iter()
+        .map(|p| &p["phrase"]["key"])
+        .collect();
+    if let Some(first) = negatives.first() {
+        entries.push(json!({
+            "appShortcutMetadata":[{"actionIdentifier":"","index":-1,"parameterDisplayRepresentations":{},"parameterTypes":{}}],
+            "key":first,"values":negatives,
         }));
     }
     Some(json!({"source":property["file"],"tables":{"AppShortcuts":entries},"version":2}))
@@ -924,6 +954,25 @@ fn action_result(value: &Value, types: &[Value]) -> Result<(u8, Option<Value>), 
     Ok((flags, output))
 }
 
+/// `ShortcutTileColor`'s cases, numbered as Xcode registers them.
+const TILE_COLORS: [&str; 15] = [
+    "red",
+    "orange",
+    "tangerine",
+    "yellow",
+    "lime",
+    "teal",
+    "lightBlue",
+    "blue",
+    "navy",
+    "grape",
+    "purple",
+    "pink",
+    "grayBlue",
+    "grayGreen",
+    "grayBrown",
+];
+
 fn shortcuts(provider: &Value, types: &[Value]) -> Result<Value, String> {
     let value =
         property(provider, "appShortcuts").ok_or("an AppShortcutsProvider has no appShortcuts")?;
@@ -960,17 +1009,117 @@ fn shortcut_items(value: &Value, types: &[Value], items: &mut Vec<Value>) -> Res
                 .iter()
                 .map(|p| phrase(p, types).map(|s| localized(&s)))
                 .collect::<Result<Vec<_>, _>>()?;
-            let title =
-                literal(argument(value, "shortTitle").ok_or("an AppShortcut has no shortTitle")?)?;
-            let image = literal(
-                argument(value, "systemImageName")
-                    .ok_or("an AppShortcut has no systemImageName")?,
-            )?;
-            items.push(json!({"actionIdentifier":intent,"availabilityAnnotations":availability(),"phraseTemplates":templates,"shortTitle":localized(&title),"systemImageName":image}));
+            for argument in array(&value["value"]["arguments"]) {
+                let label = text(&argument["label"]);
+                if !matches!(
+                    label,
+                    "intent"
+                        | "phrases"
+                        | "shortTitle"
+                        | "systemImageName"
+                        | "parameterPresentation"
+                ) {
+                    return Err(format!("unsupported AppShortcut argument '{label}'"));
+                }
+            }
+            let given =
+                |label: &str| argument(value, label).filter(|a| a["valueKind"] != "NilLiteral");
+            // Without them, Xcode registers no short title and an empty image name.
+            let image = given("systemImageName")
+                .map(literal)
+                .transpose()?
+                .unwrap_or_default();
+            let mut item = json!({"actionIdentifier":intent,"availabilityAnnotations":availability(),"phraseTemplates":templates,"systemImageName":image});
+            if let Some(title) = given("shortTitle") {
+                item["shortTitle"] = localized(&literal(title)?);
+            }
+            if let Some(presentation) = given("parameterPresentation")
+                && let Some(presentation) = parameter_presentation(presentation)?
+            {
+                item["parameterPresentation"] = presentation;
+            }
+            items.push(item);
         }
         kind => return Err(format!("unsupported AppShortcuts builder value '{kind}'")),
     }
     Ok(())
+}
+
+/// A shortcut's `ParameterPresentation`: the parameter, a summary that names it, and the option
+/// collections. Xcode registers none for a summary that doesn't name the parameter.
+fn parameter_presentation(value: &Value) -> Result<Option<Value>, String> {
+    let invalid = |what: &str| format!("unsupported AppShortcut parameterPresentation {what}");
+    let path = argument(value, "for").ok_or_else(|| invalid("parameter"))?;
+    let [component] = array(&path["value"]["components"]) else {
+        return Err(invalid("parameter"));
+    };
+    let name = text(&component["label"])
+        .strip_prefix('$')
+        .ok_or_else(|| invalid("parameter"))?;
+    let summary = argument(value, "summary").ok_or_else(|| invalid("summary"))?;
+    let mut format = String::new();
+    let mut named = Vec::new();
+    let mut table = None;
+    for argument in array(&summary["value"]["arguments"]) {
+        match (text(&argument["label"]), text(&argument["valueKind"])) {
+            ("", "RawLiteral") => format.push_str(text(&argument["value"])),
+            ("", "InterpolatedStringLiteral") => {
+                for segment in array(&argument["value"]["segments"]) {
+                    match text(&segment["valueKind"]) {
+                        "RawLiteral" => format.push_str(text(&segment["value"])),
+                        "KeyPath" => {
+                            let [component] = array(&segment["value"]["components"]) else {
+                                return Err(invalid("summary"));
+                            };
+                            let segment = text(&component["label"])
+                                .strip_prefix('$')
+                                .ok_or_else(|| invalid("summary"))?;
+                            let _ = write!(format, "${{{segment}}}");
+                            named.push(segment.to_owned());
+                        }
+                        _ => return Err(invalid("summary")),
+                    }
+                }
+            }
+            ("table", "NilLiteral") => {}
+            ("table", "RawLiteral") => table = Some(text(&argument["value"]).to_owned()),
+            _ => return Err(invalid("summary")),
+        }
+    }
+    if !named.iter().any(|n| n == name) {
+        return Ok(None);
+    }
+    let collections = argument(value, "optionsCollections")
+        .filter(|c| c["valueKind"] == "Builder")
+        .ok_or_else(|| invalid("options collections"))?;
+    let mut options = Vec::new();
+    for member in array(&collections["value"]["members"]) {
+        let collection = &member["element"];
+        if member["kind"] != "buildExpression"
+            || !text(&collection["value"]["type"])
+                .starts_with("AppIntents.AppShortcutOptionsCollection<")
+        {
+            return Err(invalid("options collection"));
+        }
+        let mut option = json!({});
+        for argument in array(&collection["value"]["arguments"]) {
+            match (text(&argument["label"]), text(&argument["valueKind"])) {
+                ("", "InitCall") | ("systemImageName", "NilLiteral") => {}
+                ("title", _) => option["title"] = localized(&literal(argument)?),
+                ("systemImageName", _) => option["systemImageName"] = json!(literal(argument)?),
+                _ => return Err(invalid("options collection")),
+            }
+        }
+        options.push(option);
+    }
+    let mut presentation = json!({
+        "genericTitle":"","optionsCollection":options,"parameterIdentifier":name,
+        "specificTitle":{"formatString":format,"parameterIdentifiers":named},
+    });
+    if let Some(table) = table {
+        presentation["localizationTable"] = json!(table);
+    }
+    Ok(Some(presentation))
 }
 
 /// A phrase's text, with `${applicationName}` and at most one `${parameter}`, which must be an
@@ -1077,7 +1226,50 @@ mod tests {
         ))
         .unwrap();
         assert_eq!(actual, expected);
+        // The negative phrases, after the shortcuts' entries.
+        let mut types: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutOptionsProbe.swiftconstvalues"
+        ))
+        .unwrap();
+        types.sort_by(|a, b| text(&a["typeName"]).cmp(text(&b["typeName"])));
+        let actual = strings_data(&types, &extract(&types, "27B52").unwrap()).unwrap();
+        let expected: Value = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutOptionsProbe.stringsdata"
+        ))
+        .unwrap();
+        assert_eq!(actual, expected);
     }
+    #[test]
+    fn provider_options_outside_the_registered_forms_stop_extraction() {
+        fn provider(types: &mut [Value]) -> &mut Value {
+            types
+                .iter_mut()
+                .find(|t| t["typeName"] == "ShortcutOptionsProbe.Shortcuts")
+                .unwrap()
+        }
+        let types: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutOptionsProbe.swiftconstvalues"
+        ))
+        .unwrap();
+        let mut computed = types.clone();
+        provider(&mut computed)["properties"][1]["valueKind"] = json!("Runtime");
+        assert_eq!(
+            extract(&computed, "27B52").unwrap_err(),
+            "unsupported shortcutTileColor 'orange'"
+        );
+        let mut unknown = types.clone();
+        provider(&mut unknown)
+            .pointer_mut("/properties/0/value/members/0/element/value/arguments")
+            .unwrap()
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"label": "future", "type": "Swift.Int", "valueKind": "RawLiteral", "value": 1}));
+        assert_eq!(
+            extract(&unknown, "27B52").unwrap_err(),
+            "unsupported AppShortcut argument 'future'"
+        );
+    }
+
     #[test]
     fn shortcut_phrases_name_one_entity_or_enum_parameter() {
         let mut types: Vec<Value> = serde_json::from_str(include_str!(
@@ -1215,6 +1407,10 @@ mod tests {
             (
                 "ShortcutsProbe.swiftconstvalues",
                 "ShortcutsProbe.actionsdata",
+            ),
+            (
+                "ShortcutOptionsProbe.swiftconstvalues",
+                "ShortcutOptionsProbe.actionsdata",
             ),
         ] {
             let mut types: Vec<Value> =
