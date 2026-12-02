@@ -456,7 +456,8 @@ pub(super) fn entity_properties(
         let identifier = argument(property, "identifier")
             .map(literal)
             .transpose()?
-            .unwrap_or_else(|| storage.trim_start_matches('_').to_owned());
+            // The capture names the wrapper's backing storage, one underscore ahead of the property.
+            .unwrap_or_else(|| storage.strip_prefix('_').unwrap_or(storage).to_owned());
         // An untitled property takes its title from its name, as a union case does.
         let title = match argument(property, "title") {
             Some(title) => literal(title)?,

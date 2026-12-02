@@ -3996,6 +3996,70 @@
       {
         "file": "EntityProtocolsProbe.swift",
         "isComputed": "false",
+        "isStatic": "false",
+        "label": "__rawName",
+        "line": 162,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "value": {
+          "arguments": [],
+          "type": "AppIntents.EntityProperty<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_URLString",
+        "line": 163,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "value": {
+          "arguments": [],
+          "type": "AppIntents.EntityProperty<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V0010cafBar_dva08ComputedD0fMp_.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_caf\u00e9Bar",
+        "line": 1,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "value": {
+          "arguments": [
+            {
+              "label": "identifier",
+              "type": "Swift.String",
+              "value": "caf\u00e9Bar",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "getter",
+              "type": "Swift.KeyPath<EntityProtocolsProbe.PropertyMacrosEntity, Swift.Int>",
+              "value": {
+                "components": [
+                  {
+                    "label": "caf\u00e9Bar",
+                    "type": "Swift.Int"
+                  }
+                ],
+                "path": "caf\u00e9Bar",
+                "rootType": "EntityProtocolsProbe.PropertyMacrosEntity"
+              },
+              "valueKind": "KeyPath"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.Int>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
         "isStatic": "true",
         "label": "typeDisplayRepresentation",
         "line": 146,
@@ -4294,8 +4358,84 @@
         "file": "EntityProtocolsProbe.swift",
         "isComputed": "true",
         "isStatic": "false",
-        "label": "displayRepresentation",
+        "label": "_rawName",
         "line": 162,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [],
+            "file": "EntityProtocolsProbe.swift",
+            "line": 162,
+            "type": "AppIntents.EntityProperty"
+          }
+        ],
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$_rawName",
+        "line": 162,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "URLString",
+        "line": 163,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [],
+            "file": "EntityProtocolsProbe.swift",
+            "line": 163,
+            "type": "AppIntents.EntityProperty"
+          }
+        ],
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$URLString",
+        "line": 163,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V0010cafBar_dva08ComputedD0fMp_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$caf\u00e9Bar",
+        "line": 3,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "caf\u00e9Bar",
+        "line": 164,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "displayRepresentation",
+        "line": 165,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -4410,7 +4550,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 166,
+    "line": 169,
     "mangledTypeName": "20EntityProtocolsProbe19PropertyMacrosQueryV",
     "properties": [],
     "typeName": "EntityProtocolsProbe.PropertyMacrosQuery"
@@ -4475,7 +4615,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 171,
+    "line": 174,
     "mangledTypeName": "20EntityProtocolsProbe20PropertyMacrosIntentV",
     "properties": [
       {
@@ -4483,7 +4623,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_note",
-        "line": 173,
+        "line": 176,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<EntityProtocolsProbe.PropertyMacrosEntity>",
         "value": {
@@ -4529,7 +4669,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 172,
+        "line": 175,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Property macros",
@@ -4540,7 +4680,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "note",
-        "line": 173,
+        "line": 176,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -4553,7 +4693,7 @@
               }
             ],
             "file": "EntityProtocolsProbe.swift",
-            "line": 173,
+            "line": 176,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -4601,7 +4741,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$note",
-        "line": 173,
+        "line": 176,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<EntityProtocolsProbe.PropertyMacrosEntity>",
         "valueKind": "Runtime"
@@ -4711,7 +4851,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 179,
+    "line": 182,
     "mangledTypeName": "20EntityProtocolsProbe08SyncablecA0V",
     "properties": [
       {
@@ -4719,7 +4859,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "id",
-        "line": 182,
+        "line": 185,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "valueKind": "Runtime"
@@ -4729,7 +4869,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "typeDisplayRepresentation",
-        "line": 180,
+        "line": 183,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.TypeDisplayRepresentation",
         "value": "Synced",
@@ -4740,7 +4880,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "defaultQuery",
-        "line": 181,
+        "line": 184,
         "mangledTypeName": "n/a - deprecated",
         "type": "EntityProtocolsProbe.SyncableProbeQuery",
         "value": {
@@ -4754,7 +4894,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "displayRepresentation",
-        "line": 183,
+        "line": 186,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -4869,7 +5009,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 189,
+    "line": 192,
     "mangledTypeName": "20EntityProtocolsProbe08SyncableC5QueryV",
     "properties": [],
     "typeName": "EntityProtocolsProbe.SyncableProbeQuery"
@@ -4976,7 +5116,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 194,
+    "line": 197,
     "mangledTypeName": "20EntityProtocolsProbe05OwnedcA0V",
     "properties": [
       {
@@ -4984,7 +5124,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "id",
-        "line": 197,
+        "line": 200,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "valueKind": "Runtime"
@@ -4994,7 +5134,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "typeDisplayRepresentation",
-        "line": 195,
+        "line": 198,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.TypeDisplayRepresentation",
         "value": "Owned",
@@ -5005,7 +5145,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "defaultQuery",
-        "line": 196,
+        "line": 199,
         "mangledTypeName": "n/a - deprecated",
         "type": "EntityProtocolsProbe.OwnedProbeQuery",
         "value": {
@@ -5019,7 +5159,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "ownership",
-        "line": 198,
+        "line": 201,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.EntityOwnership",
         "value": {
@@ -5033,7 +5173,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "displayRepresentation",
-        "line": 199,
+        "line": 202,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -5148,7 +5288,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 205,
+    "line": 208,
     "mangledTypeName": "20EntityProtocolsProbe05OwnedC5QueryV",
     "properties": [],
     "typeName": "EntityProtocolsProbe.OwnedProbeQuery"
@@ -5230,7 +5370,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 210,
+    "line": 213,
     "mangledTypeName": "20EntityProtocolsProbe011IndexedListC5QueryV",
     "properties": [],
     "typeName": "EntityProtocolsProbe.IndexedListProbeQuery"
@@ -5295,7 +5435,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 217,
+    "line": 220,
     "mangledTypeName": "20EntityProtocolsProbe0A17Protocols27IntentV",
     "properties": [
       {
@@ -5303,7 +5443,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_synced",
-        "line": 219,
+        "line": 222,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<EntityProtocolsProbe.SyncableProbeEntity>",
         "value": {
@@ -5349,7 +5489,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_owned",
-        "line": 220,
+        "line": 223,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<EntityProtocolsProbe.OwnedProbeEntity>",
         "value": {
@@ -5395,7 +5535,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 218,
+        "line": 221,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Use iOS 27 entities",
@@ -5406,7 +5546,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "synced",
-        "line": 219,
+        "line": 222,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -5419,7 +5559,7 @@
               }
             ],
             "file": "EntityProtocolsProbe.swift",
-            "line": 219,
+            "line": 222,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -5467,7 +5607,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$synced",
-        "line": 219,
+        "line": 222,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<EntityProtocolsProbe.SyncableProbeEntity>",
         "valueKind": "Runtime"
@@ -5477,7 +5617,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "owned",
-        "line": 220,
+        "line": 223,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -5490,7 +5630,7 @@
               }
             ],
             "file": "EntityProtocolsProbe.swift",
-            "line": 220,
+            "line": 223,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -5538,7 +5678,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$owned",
-        "line": 220,
+        "line": 223,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<EntityProtocolsProbe.OwnedProbeEntity>",
         "valueKind": "Runtime"
@@ -5643,7 +5783,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 225,
+    "line": 228,
     "mangledTypeName": "20EntityProtocolsProbe015DeferredIndexedA0V",
     "properties": [
       {
@@ -5651,7 +5791,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "id",
-        "line": 228,
+        "line": 231,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "valueKind": "Runtime"
@@ -5749,7 +5889,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "typeDisplayRepresentation",
-        "line": 226,
+        "line": 229,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.TypeDisplayRepresentation",
         "value": "Deferred",
@@ -5760,7 +5900,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "defaultQuery",
-        "line": 227,
+        "line": 230,
         "mangledTypeName": "n/a - deprecated",
         "type": "EntityProtocolsProbe.DeferredIndexedQuery",
         "value": {
@@ -5784,7 +5924,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "deferredIndexed",
-        "line": 229,
+        "line": 232,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.Array<Swift.String>",
         "value": [],
@@ -5805,7 +5945,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "deferredIndexedTitle",
-        "line": 230,
+        "line": 233,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "valueKind": "Runtime"
@@ -5815,7 +5955,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "displayRepresentation",
-        "line": 233,
+        "line": 236,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -5930,7 +6070,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 237,
+    "line": 240,
     "mangledTypeName": "20EntityProtocolsProbe20DeferredIndexedQueryV",
     "properties": [],
     "typeName": "EntityProtocolsProbe.DeferredIndexedQuery"
@@ -5995,7 +6135,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 242,
+    "line": 245,
     "mangledTypeName": "20EntityProtocolsProbe21DeferredIndexedIntentV",
     "properties": [
       {
@@ -6003,7 +6143,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_item",
-        "line": 244,
+        "line": 247,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<EntityProtocolsProbe.DeferredIndexedEntity>",
         "value": {
@@ -6049,7 +6189,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 243,
+        "line": 246,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Deferred indexed",
@@ -6060,7 +6200,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "item",
-        "line": 244,
+        "line": 247,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -6073,7 +6213,7 @@
               }
             ],
             "file": "EntityProtocolsProbe.swift",
-            "line": 244,
+            "line": 247,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -6121,7 +6261,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$item",
-        "line": 244,
+        "line": 247,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<EntityProtocolsProbe.DeferredIndexedEntity>",
         "valueKind": "Runtime"

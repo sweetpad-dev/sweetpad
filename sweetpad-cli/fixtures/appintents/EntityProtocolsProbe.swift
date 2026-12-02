@@ -159,6 +159,9 @@ struct PropertyMacrosEntity: IndexedEntity {
     @DeferredProperty(title: "Summary") var summary: String { get async throws { body } }
     @Property(title: "Tag") var tag: String?
     @ComputedProperty(title: "Optional") var optional: Date? { nil }
+    @Property var _rawName: String
+    @Property var URLString: String
+    @ComputedProperty var caféBar: Int { body.count }
     var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(title)") }
 }
 
