@@ -1,0 +1,2933 @@
+[
+  {
+    "typeName": "DefaultsProbe.Hue",
+    "mangledTypeName": "13DefaultsProbe3HueO",
+    "kind": "enum",
+    "file": "DefaultsProbe.swift",
+    "line": 4,
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "Swift.Equatable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Hashable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.RawRepresentable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppEnum",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.StaticDisplayRepresentable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.CaseDisplayRepresentable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.CaseIterable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "RawValue",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "DefaultsProbe.Hue",
+        "substitutedMangledTypeName": "13DefaultsProbe3HueO"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "DefaultsProbe.Hue",
+        "substitutedMangledTypeName": "13DefaultsProbe3HueO"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy13DefaultsProbe3HueO_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "AllCases",
+        "substitutedTypeName": "Swift.Array<DefaultsProbe.Hue>",
+        "substitutedMangledTypeName": "Say13DefaultsProbe3HueOG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 6,
+        "valueKind": "RawLiteral",
+        "value": "Hue"
+      },
+      {
+        "label": "caseDisplayRepresentations",
+        "type": "Swift.Dictionary<DefaultsProbe.Hue, AppIntents.DisplayRepresentation>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 7,
+        "valueKind": "Dictionary",
+        "value": [
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "red"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Red"
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "green"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Green"
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "blue"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Blue"
+            }
+          }
+        ]
+      },
+      {
+        "label": "allCases",
+        "type": "Swift.Array<DefaultsProbe.Hue>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "true",
+        "valueKind": "Array",
+        "value": [
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "red"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "green"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "blue"
+            }
+          }
+        ]
+      },
+      {
+        "label": "rawValue",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "valueKind": "Runtime"
+      }
+    ],
+    "cases": [
+      {
+        "name": "red",
+        "rawValue": "red"
+      },
+      {
+        "name": "green",
+        "rawValue": "green"
+      },
+      {
+        "name": "blue",
+        "rawValue": "blue"
+      }
+    ]
+  },
+  {
+    "typeName": "DefaultsProbe.Thing",
+    "mangledTypeName": "13DefaultsProbe5ThingV",
+    "kind": "struct",
+    "file": "DefaultsProbe.swift",
+    "line": 10,
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppEntity",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.DisplayRepresentable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Identifiable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.InstanceDisplayRepresentable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "DefaultsProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "DefaultQuery",
+        "substitutedTypeName": "DefaultsProbe.ThingQuery",
+        "substitutedMangledTypeName": "13DefaultsProbe10ThingQueryV"
+      },
+      {
+        "typeAliasName": "ID",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "DefaultsProbe.Thing",
+        "substitutedMangledTypeName": "13DefaultsProbe5ThingV"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "DefaultsProbe.Thing",
+        "substitutedMangledTypeName": "13DefaultsProbe5ThingV"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<DefaultsProbe.Thing>",
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy13DefaultsProbe5ThingVG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "id",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 13,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 11,
+        "valueKind": "RawLiteral",
+        "value": "Thing"
+      },
+      {
+        "label": "defaultQuery",
+        "type": "DefaultsProbe.ThingQuery",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 12,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "DefaultsProbe.ThingQuery",
+          "arguments": []
+        }
+      },
+      {
+        "label": "displayRepresentation",
+        "type": "AppIntents.DisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 14,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.DisplayRepresentation",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "InterpolatedStringLiteral",
+              "value": {
+                "segments": [
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  }
+                ]
+              }
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "DefaultsProbe.ThingQuery",
+    "mangledTypeName": "13DefaultsProbe10ThingQueryV",
+    "kind": "struct",
+    "file": "DefaultsProbe.swift",
+    "line": 17,
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.EntityQuery",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.DynamicOptionsProvider",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "Entity",
+        "substitutedTypeName": "DefaultsProbe.Thing",
+        "substitutedMangledTypeName": "13DefaultsProbe5ThingV"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<DefaultsProbe.Thing>",
+        "substitutedMangledTypeName": "Say13DefaultsProbe5ThingVG"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<DefaultsProbe.Thing>",
+        "substitutedMangledTypeName": "Say13DefaultsProbe5ThingVG"
+      },
+      {
+        "typeAliasName": "DefaultValue",
+        "substitutedTypeName": "DefaultsProbe.Thing",
+        "substitutedMangledTypeName": "13DefaultsProbe5ThingV"
+      }
+    ],
+    "properties": []
+  },
+  {
+    "typeName": "DefaultsProbe.Pick",
+    "mangledTypeName": "13DefaultsProbe4PickO",
+    "kind": "enum",
+    "file": "DefaultsProbe.swift",
+    "line": 24,
+    "conformances": [
+      "Swift.Sendable",
+      "AppIntents._IntentValueRepresentable",
+      "AppIntents._IntentValue",
+      "AppIntents.AppUnionValue",
+      "AppIntents.TypeDisplayRepresentable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValueRepresentable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppUnionValue",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "DefaultsProbe.Pick",
+        "substitutedMangledTypeName": "13DefaultsProbe4PickO"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "DefaultsProbe.Pick",
+        "substitutedMangledTypeName": "13DefaultsProbe4PickO"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "substitutedMangledTypeName": "13DefaultsProbe4PickO28defaultResolverSpecificationQrvpZQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "Cases",
+        "substitutedTypeName": "DefaultsProbe.Pick.PickCases",
+        "substitutedMangledTypeName": "13DefaultsProbe4PickO0C5CasesO"
+      }
+    ],
+    "properties": [
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 27,
+        "valueKind": "RawLiteral",
+        "value": "Pick"
+      },
+      {
+        "label": "caseDisplayRepresentations",
+        "type": "Swift.Dictionary<DefaultsProbe.Pick.PickCases, AppIntents.DisplayRepresentation>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 28,
+        "valueKind": "Dictionary",
+        "value": [
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "thing"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "A thing"
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "hue"
+              }
+            },
+            "value": {
+              "valueKind": "InitCall",
+              "value": {
+                "type": "AppIntents.DisplayRepresentation",
+                "arguments": [
+                  {
+                    "label": "title",
+                    "type": "Foundation.LocalizedStringResource",
+                    "valueKind": "RawLiteral",
+                    "value": "A hue"
+                  },
+                  {
+                    "label": "subtitle",
+                    "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+                    "valueKind": "RawLiteral",
+                    "value": "Color"
+                  },
+                  {
+                    "label": "image",
+                    "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+                    "valueKind": "NilLiteral"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": "allIntentValueTypes",
+        "type": "Swift.Array<any AppIntents._IntentValue.Type>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "true",
+        "file": "@__swiftmacro_13DefaultsProbe4Pick10UnionValuefMe_.swift",
+        "line": 3,
+        "valueKind": "Array",
+        "value": [
+          {
+            "valueKind": "Type",
+            "value": {
+              "type": "DefaultsProbe.Thing",
+              "mangledName": "13DefaultsProbe5ThingV"
+            }
+          },
+          {
+            "valueKind": "Type",
+            "value": {
+              "type": "DefaultsProbe.Hue",
+              "mangledName": "13DefaultsProbe3HueO"
+            }
+          }
+        ]
+      },
+      {
+        "label": "asIntentValue",
+        "type": "any AppIntents._IntentValue",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "@__swiftmacro_13DefaultsProbe4Pick10UnionValuefMe_.swift",
+        "line": 6,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "defaultResolverSpecification",
+        "type": "some AppIntents.ResolverSpecification",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "true",
+        "file": "@__swiftmacro_13DefaultsProbe4Pick10UnionValuefMe_.swift",
+        "line": 14,
+        "valueKind": "Builder",
+        "value": {
+          "type": "AppIntents.ResolverSpecificationBuilder<DefaultsProbe.Pick>",
+          "members": [
+            {
+              "kind": "buildExpression",
+              "element": {
+                "valueKind": "InitCall",
+                "value": {
+                  "type": "DefaultsProbe.Pick.ThingResolver",
+                  "arguments": []
+                }
+              }
+            },
+            {
+              "kind": "buildExpression",
+              "element": {
+                "valueKind": "InitCall",
+                "value": {
+                  "type": "DefaultsProbe.Pick.HueResolver",
+                  "arguments": []
+                }
+              }
+            },
+            {
+              "kind": "buildExpression",
+              "element": {}
+            },
+            {
+              "kind": "buildExpression",
+              "element": {}
+            }
+          ]
+        }
+      }
+    ],
+    "cases": [
+      {
+        "name": "thing",
+        "parameters": [
+          {
+            "type": "DefaultsProbe.Thing"
+          }
+        ]
+      },
+      {
+        "name": "hue",
+        "parameters": [
+          {
+            "type": "DefaultsProbe.Hue"
+          }
+        ]
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "platform": "iOS",
+        "introducedVersion": "27.0",
+        "isUnavailable": false,
+        "isDeprecated": false
+      }
+    ]
+  },
+  {
+    "typeName": "DefaultsProbe.UnionTitlesIntent",
+    "mangledTypeName": "13DefaultsProbe17UnionTitlesIntentV",
+    "kind": "struct",
+    "file": "DefaultsProbe.swift",
+    "line": 32,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "DefaultsProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "13DefaultsProbe17UnionTitlesIntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy13DefaultsProbe011UnionTitlesC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "_pick",
+        "type": "AppIntents.IntentParameter<DefaultsProbe.Pick>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 34,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<DefaultsProbe.Pick>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Pick"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 33,
+        "valueKind": "RawLiteral",
+        "value": "Union titles"
+      },
+      {
+        "label": "pick",
+        "type": "DefaultsProbe.Pick",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 34,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<DefaultsProbe.Pick>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Pick"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "DefaultsProbe.swift",
+            "line": 34,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Pick"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$pick",
+        "type": "AppIntents.IntentParameter<DefaultsProbe.Pick>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 34,
+        "valueKind": "Runtime"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "platform": "iOS",
+        "introducedVersion": "27.0",
+        "isUnavailable": false,
+        "isDeprecated": false
+      }
+    ]
+  },
+  {
+    "typeName": "DefaultsProbe.DefaultsIntent",
+    "mangledTypeName": "13DefaultsProbe0A6IntentV",
+    "kind": "struct",
+    "file": "DefaultsProbe.swift",
+    "line": 39,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "DefaultsProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "13DefaultsProbe0A6IntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy13DefaultsProbe0fC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "_hues",
+        "type": "AppIntents.IntentParameter<Swift.Array<DefaultsProbe.Hue>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 41,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Array<DefaultsProbe.Hue>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Hues"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Array<DefaultsProbe.Hue>>",
+              "valueKind": "Array",
+              "value": [
+                {
+                  "valueKind": "Enum",
+                  "value": {
+                    "name": "red"
+                  }
+                },
+                {
+                  "valueKind": "Enum",
+                  "value": {
+                    "name": "blue"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<DefaultsProbe.Hue>",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_optionalHue",
+        "type": "AppIntents.IntentParameter<Swift.Optional<DefaultsProbe.Hue>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 42,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<DefaultsProbe.Hue>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Optional hue"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<DefaultsProbe.Hue>",
+              "valueKind": "Enum",
+              "value": {
+                "name": "green"
+              }
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<DefaultsProbe.Hue>",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_optionalCount",
+        "type": "AppIntents.IntentParameter<Swift.Optional<Swift.Int>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 43,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<Swift.Int>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Optional count"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Int>",
+              "valueKind": "RawLiteral",
+              "value": "3"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Optional<Swift.Int>>.IntControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_optionalText",
+        "type": "AppIntents.IntentParameter<Swift.Optional<Swift.String>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 44,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<Swift.String>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Optional text"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.String>",
+              "valueKind": "RawLiteral",
+              "value": "hi"
+            },
+            {
+              "label": "inputOptions",
+              "type": "Swift.Optional<Swift.String.IntentInputOptions>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_optionalFlag",
+        "type": "AppIntents.IntentParameter<Swift.Optional<Swift.Bool>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 45,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<Swift.Bool>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Optional flag"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Bool>",
+              "valueKind": "RawLiteral",
+              "value": "true"
+            },
+            {
+              "label": "displayName",
+              "type": "Swift.Optional<Swift.Bool.IntentDisplayName>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_level",
+        "type": "AppIntents.IntentParameter<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 46,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Double>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Level"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "RawLiteral",
+              "value": "2"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Double>.DoubleControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Double, upperBound: Swift.Double)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_negative",
+        "type": "AppIntents.IntentParameter<Swift.Int>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 47,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Int>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Negative"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Int>",
+              "valueKind": "RawLiteral",
+              "value": "-4"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Int>.IntControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_flags",
+        "type": "AppIntents.IntentParameter<Swift.Array<Swift.Bool>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 48,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Array<Swift.Bool>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Flags"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Array<Swift.Bool>>",
+              "valueKind": "Array",
+              "value": [
+                {
+                  "valueKind": "RawLiteral",
+                  "value": "true"
+                },
+                {
+                  "valueKind": "RawLiteral",
+                  "value": "false"
+                }
+              ]
+            },
+            {
+              "label": "displayName",
+              "type": "Swift.Optional<Swift.Bool.IntentDisplayName>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_levels",
+        "type": "AppIntents.IntentParameter<Swift.Array<Swift.Double>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 49,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Array<Swift.Double>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Levels"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Array<Swift.Double>>",
+              "valueKind": "Array",
+              "value": [
+                {
+                  "valueKind": "RawLiteral",
+                  "value": "1.5"
+                },
+                {
+                  "valueKind": "RawLiteral",
+                  "value": "2"
+                }
+              ]
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Array<Swift.Double>>.DoubleControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Double, upperBound: Swift.Double)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_components",
+        "type": "AppIntents.IntentParameter<Foundation.DateComponents>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 50,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.DateComponents>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Components"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Foundation.DateComponents>",
+              "valueKind": "InitCall",
+              "value": {
+                "type": "Foundation.DateComponents",
+                "arguments": [
+                  {
+                    "label": "calendar",
+                    "type": "Swift.Optional<Foundation.Calendar>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "timeZone",
+                    "type": "Swift.Optional<Foundation.TimeZone>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "era",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "year",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "RawLiteral",
+                    "value": "2024"
+                  },
+                  {
+                    "label": "month",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "day",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "hour",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "minute",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "second",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "nanosecond",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "weekday",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "weekdayOrdinal",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "quarter",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "weekOfMonth",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "weekOfYear",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "yearForWeekOfYear",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  }
+                ]
+              }
+            },
+            {
+              "label": "kind",
+              "type": "AppIntents.IntentParameter<Foundation.DateComponents>.DateKind",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "DefaultsProbe.swift",
+        "line": 40,
+        "valueKind": "RawLiteral",
+        "value": "Defaults"
+      },
+      {
+        "label": "hues",
+        "type": "Swift.Array<DefaultsProbe.Hue>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 41,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Array<DefaultsProbe.Hue>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Hues"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Array<DefaultsProbe.Hue>>",
+              "valueKind": "Array",
+              "value": [
+                {
+                  "valueKind": "Enum",
+                  "value": {
+                    "name": "red"
+                  }
+                },
+                {
+                  "valueKind": "Enum",
+                  "value": {
+                    "name": "blue"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<DefaultsProbe.Hue>",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "DefaultsProbe.swift",
+            "line": 41,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Hues"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<Swift.Array<DefaultsProbe.Hue>>",
+                "valueKind": "Array",
+                "value": [
+                  {
+                    "valueKind": "Enum",
+                    "value": {
+                      "name": "red"
+                    }
+                  },
+                  {
+                    "valueKind": "Enum",
+                    "value": {
+                      "name": "blue"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$hues",
+        "type": "AppIntents.IntentParameter<Swift.Array<DefaultsProbe.Hue>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 41,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "optionalHue",
+        "type": "Swift.Optional<DefaultsProbe.Hue>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 42,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<DefaultsProbe.Hue>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Optional hue"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<DefaultsProbe.Hue>",
+              "valueKind": "Enum",
+              "value": {
+                "name": "green"
+              }
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<DefaultsProbe.Hue>",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "DefaultsProbe.swift",
+            "line": 42,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Optional hue"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<DefaultsProbe.Hue>",
+                "valueKind": "Enum",
+                "value": {
+                  "name": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$optionalHue",
+        "type": "AppIntents.IntentParameter<Swift.Optional<DefaultsProbe.Hue>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 42,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "optionalCount",
+        "type": "Swift.Optional<Swift.Int>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 43,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<Swift.Int>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Optional count"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Int>",
+              "valueKind": "RawLiteral",
+              "value": "3"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Optional<Swift.Int>>.IntControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "DefaultsProbe.swift",
+            "line": 43,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Optional count"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<Swift.Int>",
+                "valueKind": "RawLiteral",
+                "value": "3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$optionalCount",
+        "type": "AppIntents.IntentParameter<Swift.Optional<Swift.Int>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 43,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "optionalText",
+        "type": "Swift.Optional<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 44,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<Swift.String>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Optional text"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.String>",
+              "valueKind": "RawLiteral",
+              "value": "hi"
+            },
+            {
+              "label": "inputOptions",
+              "type": "Swift.Optional<Swift.String.IntentInputOptions>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "DefaultsProbe.swift",
+            "line": 44,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Optional text"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<Swift.String>",
+                "valueKind": "RawLiteral",
+                "value": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$optionalText",
+        "type": "AppIntents.IntentParameter<Swift.Optional<Swift.String>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 44,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "optionalFlag",
+        "type": "Swift.Optional<Swift.Bool>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 45,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<Swift.Bool>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Optional flag"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Bool>",
+              "valueKind": "RawLiteral",
+              "value": "true"
+            },
+            {
+              "label": "displayName",
+              "type": "Swift.Optional<Swift.Bool.IntentDisplayName>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "DefaultsProbe.swift",
+            "line": 45,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Optional flag"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<Swift.Bool>",
+                "valueKind": "RawLiteral",
+                "value": "true"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$optionalFlag",
+        "type": "AppIntents.IntentParameter<Swift.Optional<Swift.Bool>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 45,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "level",
+        "type": "Swift.Double",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 46,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Double>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Level"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "RawLiteral",
+              "value": "2"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Double>.DoubleControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Double, upperBound: Swift.Double)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "DefaultsProbe.swift",
+            "line": 46,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Level"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<Swift.Double>",
+                "valueKind": "RawLiteral",
+                "value": "2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$level",
+        "type": "AppIntents.IntentParameter<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 46,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "negative",
+        "type": "Swift.Int",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 47,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Int>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Negative"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Int>",
+              "valueKind": "RawLiteral",
+              "value": "-4"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Int>.IntControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "DefaultsProbe.swift",
+            "line": 47,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Negative"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<Swift.Int>",
+                "valueKind": "RawLiteral",
+                "value": "-4"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$negative",
+        "type": "AppIntents.IntentParameter<Swift.Int>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 47,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "flags",
+        "type": "Swift.Array<Swift.Bool>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 48,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Array<Swift.Bool>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Flags"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Array<Swift.Bool>>",
+              "valueKind": "Array",
+              "value": [
+                {
+                  "valueKind": "RawLiteral",
+                  "value": "true"
+                },
+                {
+                  "valueKind": "RawLiteral",
+                  "value": "false"
+                }
+              ]
+            },
+            {
+              "label": "displayName",
+              "type": "Swift.Optional<Swift.Bool.IntentDisplayName>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "DefaultsProbe.swift",
+            "line": 48,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Flags"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<Swift.Array<Swift.Bool>>",
+                "valueKind": "Array",
+                "value": [
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": "true"
+                  },
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": "false"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$flags",
+        "type": "AppIntents.IntentParameter<Swift.Array<Swift.Bool>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 48,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "levels",
+        "type": "Swift.Array<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 49,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Array<Swift.Double>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Levels"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Array<Swift.Double>>",
+              "valueKind": "Array",
+              "value": [
+                {
+                  "valueKind": "RawLiteral",
+                  "value": "1.5"
+                },
+                {
+                  "valueKind": "RawLiteral",
+                  "value": "2"
+                }
+              ]
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Array<Swift.Double>>.DoubleControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Double, upperBound: Swift.Double)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "DefaultsProbe.swift",
+            "line": 49,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Levels"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<Swift.Array<Swift.Double>>",
+                "valueKind": "Array",
+                "value": [
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": "1.5"
+                  },
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": "2"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$levels",
+        "type": "AppIntents.IntentParameter<Swift.Array<Swift.Double>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 49,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "components",
+        "type": "Foundation.DateComponents",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 50,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.DateComponents>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Components"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Foundation.DateComponents>",
+              "valueKind": "InitCall",
+              "value": {
+                "type": "Foundation.DateComponents",
+                "arguments": [
+                  {
+                    "label": "calendar",
+                    "type": "Swift.Optional<Foundation.Calendar>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "timeZone",
+                    "type": "Swift.Optional<Foundation.TimeZone>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "era",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "year",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "RawLiteral",
+                    "value": "2024"
+                  },
+                  {
+                    "label": "month",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "day",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "hour",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "minute",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "second",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "nanosecond",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "weekday",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "weekdayOrdinal",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "quarter",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "weekOfMonth",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "weekOfYear",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "yearForWeekOfYear",
+                    "type": "Swift.Optional<Swift.Int>",
+                    "valueKind": "NilLiteral"
+                  }
+                ]
+              }
+            },
+            {
+              "label": "kind",
+              "type": "AppIntents.IntentParameter<Foundation.DateComponents>.DateKind",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "DefaultsProbe.swift",
+            "line": 50,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Components"
+              },
+              {
+                "label": "default",
+                "type": "Swift.Optional<Foundation.DateComponents>",
+                "valueKind": "InitCall",
+                "value": {
+                  "type": "Foundation.DateComponents",
+                  "arguments": [
+                    {
+                      "label": "calendar",
+                      "type": "Swift.Optional<Foundation.Calendar>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "timeZone",
+                      "type": "Swift.Optional<Foundation.TimeZone>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "era",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "year",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "RawLiteral",
+                      "value": "2024"
+                    },
+                    {
+                      "label": "month",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "day",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "hour",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "minute",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "second",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "nanosecond",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "weekday",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "weekdayOrdinal",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "quarter",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "weekOfMonth",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "weekOfYear",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "yearForWeekOfYear",
+                      "type": "Swift.Optional<Swift.Int>",
+                      "valueKind": "NilLiteral"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$components",
+        "type": "AppIntents.IntentParameter<Foundation.DateComponents>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "DefaultsProbe.swift",
+        "line": 50,
+        "valueKind": "Runtime"
+      }
+    ]
+  },
+  {
+    "typeName": "DefaultsProbe.Pick.ThingResolver",
+    "mangledTypeName": "13DefaultsProbe4PickO13ThingResolverV",
+    "kind": "struct",
+    "file": "@__swiftmacro_13DefaultsProbe4Pick10UnionValuefMe_.swift",
+    "line": 18,
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.Resolver",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Hashable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Equatable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "Input",
+        "substitutedTypeName": "DefaultsProbe.Thing",
+        "substitutedMangledTypeName": "13DefaultsProbe5ThingV"
+      },
+      {
+        "typeAliasName": "Output",
+        "substitutedTypeName": "DefaultsProbe.Pick",
+        "substitutedMangledTypeName": "13DefaultsProbe4PickO"
+      }
+    ],
+    "properties": [
+      {
+        "label": "hashValue",
+        "type": "Swift.Int",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "valueKind": "FunctionCall",
+        "value": {
+          "name": "_hashValue",
+          "arguments": [
+            {
+              "label": "for",
+              "type": "DefaultsProbe.Pick.ThingResolver",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "DefaultsProbe.Pick.HueResolver",
+    "mangledTypeName": "13DefaultsProbe4PickO11HueResolverV",
+    "kind": "struct",
+    "file": "@__swiftmacro_13DefaultsProbe4Pick10UnionValuefMe_.swift",
+    "line": 23,
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.Resolver",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Hashable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Equatable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "Input",
+        "substitutedTypeName": "DefaultsProbe.Hue",
+        "substitutedMangledTypeName": "13DefaultsProbe3HueO"
+      },
+      {
+        "typeAliasName": "Output",
+        "substitutedTypeName": "DefaultsProbe.Pick",
+        "substitutedMangledTypeName": "13DefaultsProbe4PickO"
+      }
+    ],
+    "properties": [
+      {
+        "label": "hashValue",
+        "type": "Swift.Int",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "valueKind": "FunctionCall",
+        "value": {
+          "name": "_hashValue",
+          "arguments": [
+            {
+              "label": "for",
+              "type": "DefaultsProbe.Pick.HueResolver",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "DefaultsProbe.Pick.PickCases",
+    "mangledTypeName": "13DefaultsProbe4PickO0C5CasesO",
+    "kind": "enum",
+    "file": "@__swiftmacro_13DefaultsProbe4Pick10UnionValuefMe_.swift",
+    "line": 32,
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppUnionValueCasesProviding",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "Swift.Equatable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Hashable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.RawRepresentable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppUnionValueCasesProviding",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppEnum",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.StaticDisplayRepresentable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "AppIntents.CaseDisplayRepresentable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.CaseIterable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "DefaultsProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "RawValue",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "UnionValue",
+        "substitutedTypeName": "DefaultsProbe.Pick",
+        "substitutedMangledTypeName": "13DefaultsProbe4PickO"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "DefaultsProbe.Pick.PickCases",
+        "substitutedMangledTypeName": "13DefaultsProbe4PickO0C5CasesO"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "DefaultsProbe.Pick.PickCases",
+        "substitutedMangledTypeName": "13DefaultsProbe4PickO0C5CasesO"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy13DefaultsProbe4PickO0I5CasesO_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "AllCases",
+        "substitutedTypeName": "Swift.Array<DefaultsProbe.Pick.PickCases>",
+        "substitutedMangledTypeName": "Say13DefaultsProbe4PickO0C5CasesOG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "allCases",
+        "type": "Swift.Array<DefaultsProbe.Pick.PickCases>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "true",
+        "valueKind": "Array",
+        "value": [
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "thing"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "hue"
+            }
+          }
+        ]
+      },
+      {
+        "label": "rawValue",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "valueKind": "Runtime"
+      }
+    ],
+    "cases": [
+      {
+        "name": "thing",
+        "rawValue": "thing"
+      },
+      {
+        "name": "hue",
+        "rawValue": "hue"
+      }
+    ]
+  }
+]

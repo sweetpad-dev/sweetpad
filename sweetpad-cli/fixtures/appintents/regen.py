@@ -40,6 +40,7 @@ PROBES = {
     "AssistantSchemasProbe": ("AssistantSchemasProbe", "AssistantSchemasProbe.actionsdata"),
     "ResolversProbe": ("ResolversProbe", "ResolversProbe.actionsdata"),
     "PackageProbe": ("PackageProbe", "PackageProbe.actionsdata"),
+    "DefaultsProbe": ("DefaultsProbe", "DefaultsProbe.actionsdata"),
 }
 # Probes that build for a device, whose SDK has frameworks the simulator's lacks.
 DEVICE = {"SchemasProbe", "AssistantSchemasProbe"}

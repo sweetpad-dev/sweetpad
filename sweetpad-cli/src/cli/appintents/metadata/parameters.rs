@@ -664,9 +664,9 @@ fn default_value(value: &Value, kind: &Value) -> Result<DefaultValue, String> {
     }
     let primitive = kind["primitive"]["wrapper"]["typeIdentifier"].as_u64();
     if value["valueKind"] == "InitCall" {
-        // Xcode reads no date initializer, and keeps `URL(string:)`'s string.
+        // Xcode reads no date or date components initializer, and keeps `URL(string:)`'s string.
         return match (primitive, argument(value, "string")) {
-            (Some(8), _) => Ok(DefaultValue::Runtime(Vec::new())),
+            (Some(8 | 9), _) => Ok(DefaultValue::Runtime(Vec::new())),
             (Some(11), Some(url)) if array(&value["value"]["arguments"]).len() == 1 => {
                 Ok(DefaultValue::Runtime(vec![
                     key,
@@ -680,7 +680,12 @@ fn default_value(value: &Value, kind: &Value) -> Result<DefaultValue, String> {
         let member = element_type(kind);
         let elements = array(&value["value"])
             .iter()
-            .map(|item| scalar(&literal(item)?, member))
+            .map(|item| {
+                if member.get("linkEnumeration").is_some() && item["valueKind"] == "Enum" {
+                    return Ok(json!({"string":{"wrapper":item["value"]["name"]}}));
+                }
+                scalar(&literal(item)?, member)
+            })
             .collect::<Result<Vec<_>, _>>()?;
         return Ok(DefaultValue::Constant(vec![
             key,

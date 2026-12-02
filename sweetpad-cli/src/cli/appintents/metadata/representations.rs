@@ -416,19 +416,34 @@ pub(super) fn union_cases(
     if format == RegistrationFormat::Xcode26 {
         return Err(format!("@UnionValue type '{union_id}' needs Xcode 27"));
     }
-    if property(union, "caseDisplayRepresentations").is_some() {
-        return Err(format!(
-            "@UnionValue type '{union_id}' declares caseDisplayRepresentations, which is not supported yet"
-        ));
-    }
+    let declared = match property(union, "caseDisplayRepresentations") {
+        Some(cases) if cases["valueKind"] == "Dictionary" => Some(array(&cases["value"])),
+        Some(_) => {
+            return Err(format!(
+                "@UnionValue type '{union_id}' caseDisplayRepresentations must be a constant dictionary"
+            ));
+        }
+        None => None,
+    };
     let id = last_component(text(&value["typeName"]));
     let mut cases = Vec::new();
     for case in array(&value["cases"]) {
         let case = text(&case["name"]);
-        let title = union_case_title(case).ok_or_else(|| {
-            format!("@UnionValue case '{case}' in '{union_id}' needs a title this extractor cannot derive")
-        })?;
-        cases.push(json!({"displayRepresentation":{"title":localized(&title)},"identifier":case}));
+        let representation = if let Some(entries) = declared {
+            let entry = entries
+                    .iter()
+                    .find(|e| e["key"]["valueKind"] == "Enum" && e["key"]["value"]["name"] == case)
+                    .ok_or_else(|| {
+                        format!("@UnionValue case '{case}' in '{union_id}' has no caseDisplayRepresentations entry")
+                    })?;
+            display(&entry["value"])?
+        } else {
+            let title = union_case_title(case).ok_or_else(|| {
+                    format!("@UnionValue case '{case}' in '{union_id}' needs a title this extractor cannot derive")
+                })?;
+            json!({"title":localized(&title)})
+        };
+        cases.push(json!({"displayRepresentation":representation,"identifier":case}));
     }
     let title = match property(union, "typeDisplayRepresentation") {
         Some(title) => literal(title)?,

@@ -5,7 +5,7 @@ Xcode 27.2 (27B52) exposes 445 checklist entries: 443 match Xcode, 1 has no effe
 | Xcode | iOS SDK | Public declarations including overloads | Native registration |
 | --- | --- | ---: | --- |
 | 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Eighteen probe fingerprints](sdk-26.5-registration.json) |
-| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Eighteen probe fingerprints](sdk-27.2-registration.json) |
+| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Nineteen probe fingerprints](sdk-27.2-registration.json) |
 
 CI compares the installed SDK’s public symbol graph, including overlays, with the most recent reviewed snapshot at or below that SDK version. It checks additions, removals and changes to overloads, including declarations that reuse existing labels. The registration check also compares fresh Xcode output to Linux and to the native fingerprints in the table. [SDK check](sdk_coverage.py) · [Registration check](verify_registration.py)
 
@@ -15,7 +15,7 @@ CI compares the installed SDK’s public symbol graph, including overlays, with 
 | --- | --- | --- |
 | `parameter.controlStyle` | Match | [NumberOptionsProbe](ParameterOptionsProbe.swift#L472) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
 | `parameter.currencyCodes` | Match | [CurrencyOptionsProbe](ParameterOptionsProbe.swift#L488) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
-| `parameter.default` | Match | [TypesIntent](Types.swift#L25) · [Types.actionsdata](Types.actionsdata) |
+| `parameter.default` | Match | [TypesIntent](Types.swift#L25) · [DefaultsIntent](DefaultsProbe.swift#L39) · [Xcode registration](DefaultsProbe.actionsdata) |
 | `parameter.defaultUnit` | Match | [UnitsAccelerationProbe](ParameterOptionsProbe.swift#L13) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
 | `parameter.defaultUnitAdjustForLocale` | Match | [UnitsAccelerationProbe](ParameterOptionsProbe.swift#L14) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
 | `parameter.defaultValue` | Match | [UnitsAccelerationProbe](ParameterOptionsProbe.swift#L11) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
@@ -106,7 +106,7 @@ For the 20 unsupported parameter labels, the test adds each label to a valid com
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
-| `protocol.AppUnionValueCasesProviding` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata.rs#L1150) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L417) |
+| `protocol.AppUnionValueCasesProviding` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata/representations.rs#L509) · [declared case titles](DefaultsProbe.swift#L28) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L417) |
 | `protocol.AssistantEntity` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
 | `protocol.AssistantEnum` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
 | `protocol.AssistantIntent` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
@@ -162,7 +162,7 @@ Each row is a protocol refining `AppIntent`, `AppEntity`, `AppEnum` or `EntityQu
 
 ## Apple Intelligence schemas
 
-Each row is a schema an intent, entity or enum adopts with `@AppIntent(schema:)`, `@AppEntity(schema:)` or `@AppEnum(schema:)`, keyed by kind, domain and member of `AppSchema`. The older `AssistantSchemas` family spells each schema the same way, but its macros, the only ones Xcode 26.6 has, leave the schema's name out of the compiler capture, so the extractor stops on them with a named error. Xcode takes each schema's name, version, Spotlight keys, parameter defaults and update target from the build Mac's private AppIntentSchemas catalog. [SchemasProbe](SchemasProbe.swift) adopts every schema with members [generated](schema_probe.py) from that catalog, and the [extractor's table](../../src/cli/appintents/metadata/schemas.rs) is [generated](schema_catalog.py) from it as well.
+Each row is a schema an intent, entity or enum adopts with `@AppIntent(schema:)`, `@AppEntity(schema:)` or `@AppEnum(schema:)`, keyed by kind, domain and member of `AppSchema`. The older `AssistantSchemas` family spells each schema the same way. Its macros, the only ones Xcode 26.6 has, leave the schema's name out of the compiler capture, so the extractor reads it from the Swift source at the declaration's line, as Xcode does ([AssistantSchemasProbe](AssistantSchemasProbe.swift)). Xcode takes each schema's name, version, Spotlight keys, parameter defaults and update target from the build Mac's private AppIntentSchemas catalog. [SchemasProbe](SchemasProbe.swift) adopts every schema with members [generated](schema_probe.py) from that catalog, and the [extractor's table](../../src/cli/appintents/metadata/schemas.rs) is [generated](schema_catalog.py) from it as well.
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
@@ -491,7 +491,7 @@ Each row is a schema an intent, entity or enum adopts with `@AppIntent(schema:)`
 | `macro.DeferredProperty(indexingKey:)` | Match | [DeferredIndexedEntity](EntityProtocolsProbe.swift#L225) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `macro.DeferredProperty(title:)` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `macro.DeferredProperty(title:indexingKey:)` | Match | [DeferredIndexedEntity](EntityProtocolsProbe.swift#L225) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
-| `macro.UnionValue()` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata.rs#L1150) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L417) |
+| `macro.UnionValue()` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata/representations.rs#L509) · [declared case titles](DefaultsProbe.swift#L28) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L417) |
 
 ## File entity content type forms
 

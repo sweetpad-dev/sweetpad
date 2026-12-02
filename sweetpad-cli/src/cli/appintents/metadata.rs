@@ -1072,6 +1072,20 @@ mod tests {
                 "ParameterLookupProbe.swiftconstvalues",
                 "ParameterLookupProbe.actionsdata",
             ),
+            ("QueriesProbe.swiftconstvalues", "QueriesProbe.actionsdata"),
+            (
+                "AssistantSchemasProbe.swiftconstvalues",
+                "AssistantSchemasProbe.actionsdata",
+            ),
+            (
+                "ResolversProbe.swiftconstvalues",
+                "ResolversProbe.actionsdata",
+            ),
+            ("PackageProbe.swiftconstvalues", "PackageProbe.actionsdata"),
+            (
+                "DefaultsProbe.swiftconstvalues",
+                "DefaultsProbe.actionsdata",
+            ),
         ] {
             let mut types: Vec<Value> =
                 serde_json::from_slice(&std::fs::read(dir.join(input)).unwrap()).unwrap();
@@ -1319,6 +1333,33 @@ mod tests {
         let err = resolve_assistant_schemas(std::slice::from_mut(&mut intent), &[]).unwrap_err();
         assert!(
             err.contains("'CreateEntryIntent' adopts an Apple Intelligence schema through AssistantSchemas, which Xcode reads from its source, and 'Missing.swift' can't be read"),
+            "{err}"
+        );
+    }
+    #[test]
+    fn a_union_case_missing_from_its_declared_titles_stops_extraction() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/appintents");
+        let mut types: Vec<Value> = serde_json::from_slice(
+            &std::fs::read(dir.join("DefaultsProbe.swiftconstvalues")).unwrap(),
+        )
+        .unwrap();
+        let union = types
+            .iter_mut()
+            .find(|t| t["typeName"] == "DefaultsProbe.Pick")
+            .unwrap();
+        let titles = union["properties"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|p| p["label"] == "caseDisplayRepresentations")
+            .unwrap();
+        titles["value"].as_array_mut().unwrap().pop();
+        types.sort_by(|a, b| text(&a["typeName"]).cmp(text(&b["typeName"])));
+        let err = extract(&types, "27B52").unwrap_err();
+        assert!(
+            err.contains(
+                "@UnionValue case 'hue' in 'Pick' has no caseDisplayRepresentations entry"
+            ),
             "{err}"
         );
     }
