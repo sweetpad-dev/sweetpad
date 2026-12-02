@@ -125,10 +125,10 @@ fn comparator(comparator: &Value, types: &[Value]) -> Option<Result<Value, Strin
         _ => return None,
     };
     let (input, _) = parameters::optional(input);
-    // A comparator with resolvers takes other input types, which aren't modeled.
+    // Xcode registers no input types for a comparator's resolvers, even custom ones.
     if array(&comparator["value"]["arguments"])
         .iter()
-        .any(|a| a["label"] != "mappingTransform")
+        .any(|a| a["label"] != "mappingTransform" && a["label"] != "withResolvers")
     {
         return None;
     }
