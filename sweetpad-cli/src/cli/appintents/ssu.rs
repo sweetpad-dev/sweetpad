@@ -175,7 +175,7 @@ impl Template {
                 '$' => {
                     if chars.get(*at) != Some(&'{') {
                         return Err(
-                            "Incomplete variable reference: `$` should be followed by `{...}`."
+                            "Incomplete variable reference: \u{60}$\u{60} should be followed by \u{60}{...}\u{60}."
                                 .into(),
                         );
                     }
@@ -314,7 +314,7 @@ fn analyze(chars: &[char]) -> Analysis {
         let followed_by_whitespace = is_blank_or_end(chars.get(index + 1).copied());
         let (first, last) = (index == 0, index + 1 == chars.len());
         if first {
-            if "#,[]{}&*!|>'\"%@`".contains(c)
+            if "#,[]{}&*!|>'\"%@\u{60}".contains(c)
                 || (matches!(c, '?' | ':' | '-') && followed_by_whitespace)
             {
                 block_indicators = true;
