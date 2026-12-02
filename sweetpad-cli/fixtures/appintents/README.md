@@ -51,8 +51,10 @@ title (an entity's type name or each enum case's title), translated through the
 locale's `Localizable.strings`. Once a locale's `AppShortcuts.strings`
 translates any phrase of a shortcut, only that shortcut's translated phrases
 are trained. `ShortcutOptionsProbe` covers a provider's tile color and
-negative phrases, and shortcuts without a short title or image or with a
-parameter presentation. Xcode trains the negative phrases ahead of its own,
+negative phrases, and shortcuts without a short title or image, with a
+parameter presentation, or inside `if #available`. Xcode gives a shortcut the
+platforms of the last such block before it, even one after the block, and
+registers none from a nested block, which the compiler records empty. Xcode trains the negative phrases ahead of its own,
 treats them as one group for translation, and records each parameter type a
 trained phrase names with its first title. Both shortcut probes check in the
 `root.ssu.yaml` Xcode archives beside the model. Xcode trains each phrase as a

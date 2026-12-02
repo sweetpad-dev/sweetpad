@@ -977,20 +977,61 @@ fn shortcuts(provider: &Value, types: &[Value]) -> Result<Value, String> {
     let value =
         property(provider, "appShortcuts").ok_or("an AppShortcutsProvider has no appShortcuts")?;
     let mut items = Vec::new();
-    shortcut_items(value, types, &mut items)?;
+    shortcut_items(value, types, &mut items, &mut availability())?;
     Ok(Value::Array(items))
 }
 
-fn shortcut_items(value: &Value, types: &[Value], items: &mut Vec<Value>) -> Result<(), String> {
+/// An `if #available` block's platforms as registration annotations, for the platforms Xcode
+/// registers.
+fn block_availability(member: &Value) -> Value {
+    let mut annotations = availability();
+    for attribute in array(&member["availabilityAttributes"]) {
+        let platform = match text(&attribute["platform"]) {
+            "iOS" => "LNPlatformNameIOS",
+            "macOS" => "LNPlatformNameMACOS",
+            "tvOS" => "LNPlatformNameTVOS",
+            "watchOS" => "LNPlatformNameWATCHOS",
+            "visionOS" => "LNPlatformNameVISIONOS",
+            _ => continue,
+        };
+        annotations[platform] = json!({"introducedVersion": attribute["minVersion"]});
+    }
+    annotations
+}
+
+/// The shortcuts a builder lists. Xcode gives each shortcut the platforms of the last
+/// `if #available` block before or around it, including a shortcut after the block, and
+/// skips one in a nested block, which the compiler records as an empty element.
+fn shortcut_items(
+    value: &Value,
+    types: &[Value],
+    items: &mut Vec<Value>,
+    current: &mut Value,
+) -> Result<(), String> {
     match text(&value["valueKind"]) {
         "Builder" => {
             for member in array(&value["value"]["members"]) {
-                shortcut_items(&member["element"], types, items)?;
+                match text(&member["kind"]) {
+                    "buildExpression" => shortcut_items(&member["element"], types, items, current)?,
+                    "buildLimitedAvailability" if array(&member["elseElements"]).is_empty() => {
+                        *current = block_availability(member);
+                        for element in array(&member["ifElements"]) {
+                            let element = &element["element"];
+                            if element.as_object().is_some_and(serde_json::Map::is_empty) {
+                                continue;
+                            }
+                            shortcut_items(element, types, items, current)?;
+                        }
+                    }
+                    kind => {
+                        return Err(format!("unsupported AppShortcuts builder member '{kind}'"));
+                    }
+                }
             }
         }
         "Array" => {
             for item in array(&value["value"]) {
-                shortcut_items(item, types, items)?;
+                shortcut_items(item, types, items, current)?;
             }
         }
         "InitCall" if value["value"]["type"] == "AppIntents.AppShortcut" => {
@@ -1029,7 +1070,7 @@ fn shortcut_items(value: &Value, types: &[Value], items: &mut Vec<Value>) -> Res
                 .map(literal)
                 .transpose()?
                 .unwrap_or_default();
-            let mut item = json!({"actionIdentifier":intent,"availabilityAnnotations":availability(),"phraseTemplates":templates,"systemImageName":image});
+            let mut item = json!({"actionIdentifier":intent,"availabilityAnnotations":current.clone(),"phraseTemplates":templates,"systemImageName":image});
             if let Some(title) = given("shortTitle") {
                 item["shortTitle"] = localized(&literal(title)?);
             }

@@ -40,6 +40,13 @@ struct Shortcuts: AppShortcutsProvider {
             OptionsCollection(NoteQuery(), title: "Pinned", systemImageName: "pin")
         }))
         AppShortcut(intent: PlainIntent(), phrases: ["Plain short in \(.applicationName)"], shortTitle: "Short")
+        if #available(iOS 26.1, macOS 26.0, macCatalyst 26.0, *) {
+            AppShortcut(intent: PlainIntent(), phrases: ["Plain later in \(.applicationName)"], shortTitle: "Later", systemImageName: "clock")
+            if #available(iOS 26.2, *) {
+                AppShortcut(intent: PlainIntent(), phrases: ["Plain nested in \(.applicationName)"], shortTitle: "Nested", systemImageName: "n")
+            }
+        }
+        AppShortcut(intent: PlainIntent(), phrases: ["Plain after in \(.applicationName)"], shortTitle: "After", systemImageName: "a")
     }
     static let shortcutTileColor: ShortcutTileColor = .orange
     static var negativePhrases: NegativeAppShortcutPhrases {

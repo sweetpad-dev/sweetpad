@@ -143,6 +143,44 @@
       {
         "appShortcutMetadata": [
           {
+            "actionIdentifier": "PlainIntent",
+            "index": 6,
+            "parameterDisplayRepresentations": {},
+            "parameterTypes": {},
+            "title": "Plain"
+          }
+        ],
+        "key": "Plain later in ${applicationName}",
+        "location": {
+          "startingColumn": 0,
+          "startingLine": 27
+        },
+        "values": [
+          "Plain later in ${applicationName}"
+        ]
+      },
+      {
+        "appShortcutMetadata": [
+          {
+            "actionIdentifier": "PlainIntent",
+            "index": 7,
+            "parameterDisplayRepresentations": {},
+            "parameterTypes": {},
+            "title": "Plain"
+          }
+        ],
+        "key": "Plain after in ${applicationName}",
+        "location": {
+          "startingColumn": 0,
+          "startingLine": 27
+        },
+        "values": [
+          "Plain after in ${applicationName}"
+        ]
+      },
+      {
+        "appShortcutMetadata": [
+          {
             "actionIdentifier": "",
             "index": -1,
             "parameterDisplayRepresentations": {},

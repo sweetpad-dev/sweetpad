@@ -52,6 +52,22 @@ nlu:
           utterances:
           - '{${+prefix} }Plain short in ${+applicationName}'
     - metadata:
+        name: PlainIntent_6
+        title: Plain
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }Plain later in ${+applicationName}'
+    - metadata:
+        name: PlainIntent_7
+        title: Plain
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }Plain after in ${+applicationName}'
+    - metadata:
         name: +negative
       corpuses:
         training:
