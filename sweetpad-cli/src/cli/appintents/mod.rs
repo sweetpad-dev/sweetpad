@@ -162,9 +162,11 @@ fn run(args: &Args) -> Result<(), String> {
     if output.exists() {
         std::fs::remove_dir_all(&output).map_err(|e| e.to_string())?;
     }
-    if metadata["actions"]
-        .as_object()
-        .is_none_or(serde_json::Map::is_empty)
+    // A target's package alone makes Xcode write the registration, empty as it is.
+    if package.is_none()
+        && metadata["actions"]
+            .as_object()
+            .is_none_or(serde_json::Map::is_empty)
         && metadata["entities"]
             .as_object()
             .is_none_or(serde_json::Map::is_empty)
@@ -173,11 +175,6 @@ fn run(args: &Args) -> Result<(), String> {
             .as_object()
             .is_none_or(serde_json::Map::is_empty)
     {
-        if package.is_some() {
-            return Err(
-                "an AppIntentsPackage in a target without App Intents is not supported yet".into(),
-            );
-        }
         return Ok(());
     }
     write_json(&output.join("extract.actionsdata"), &metadata)?;
@@ -279,6 +276,38 @@ mod tests {
             std::fs::read(package).unwrap(),
             br#"{"version":1,"includes":[]}"#
         );
+    }
+    #[test]
+    fn a_package_alone_writes_an_empty_registration() {
+        // Xcode 26 and 27 write all three files for a target whose only type is its package.
+        let dir = crate::cli::testdir::TempDir::new("sweetpad-appintents-package-only");
+        let constants = dir.join("Probe.swiftconstvalues");
+        let package = json!({
+            "typeName": "Probe.OnlyPackage", "conformances": ["AppIntents.AppIntentsPackage"],
+            "properties": [], "associatedTypeAliases": []
+        });
+        std::fs::write(&constants, serde_json::to_vec(&json!([package])).unwrap()).unwrap();
+        let list = dir.join("constants.list");
+        std::fs::write(&list, constants.display().to_string()).unwrap();
+        let args = Args {
+            output: dir.join("App.app"),
+            module: "Probe".into(),
+            version: "27B52".into(),
+            constants: vec![list],
+            ..Args::default()
+        };
+        run(&args).unwrap();
+        let output = dir.join("App.app/Metadata.appintents");
+        let registration: Value =
+            serde_json::from_slice(&std::fs::read(output.join("extract.actionsdata")).unwrap())
+                .unwrap();
+        assert_eq!(registration["actions"], json!({}));
+        assert_eq!(registration["enums"], json!([]));
+        assert_eq!(
+            std::fs::read(output.join("extract.packagedata")).unwrap(),
+            br#"{"version":1,"includes":[]}"#
+        );
+        assert!(output.join("version.json").is_file());
     }
     #[test]
     fn dependency_lists_only_read_metadata_that_actually_exists() {
