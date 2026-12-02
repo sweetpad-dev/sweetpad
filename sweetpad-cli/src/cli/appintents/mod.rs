@@ -146,6 +146,7 @@ fn run(args: &Args) -> Result<(), String> {
     }
     let sources = sources(args)?;
     metadata::resolve_assistant_schemas(&mut types, &sources)?;
+    metadata::resolve_type_names(&mut types, &sources)?;
     let mut metadata = metadata::extract(&types, &args.version)?;
     for (path, dependency) in &statics {
         metadata::merge_static(&mut metadata, dependency, path)?;

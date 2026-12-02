@@ -42,7 +42,15 @@ whose resolvers register no input types, sorting, and find-intent descriptions.
 `PackageProbe` an app's own `AppIntentsPackage` (a target
 whose only type is its package still gets an empty registration), and `DefaultsProbe` enum,
 optional and array defaults, enums with raw values, which Xcode identifies by
-raw value except in summary conditions, and a union's declared case titles. `static/` holds an app that
+raw value except in summary conditions, and a union's declared case titles.
+`ShortcutsProbe` covers App Shortcuts whose phrases name an entity or enum
+parameter, several phrases per shortcut, and the `TypeDisplayRepresentation`
+initializer's numeric formats and synonyms. Its strings data and language model
+are checked in beside its registration. Xcode trains such a phrase once per
+title (an entity's type name or each enum case's title), translated through the
+locale's `Localizable.strings`. Once a locale's `AppShortcuts.strings`
+translates any phrase of a shortcut, only that shortcut's translated phrases
+are trained. `static/` holds an app that
 statically links a framework with App Intents: the app registers the
 framework's metadata with its own, and its package lists the framework's
 package. `static/regen.py` captures it, since `regen.py` builds one target.

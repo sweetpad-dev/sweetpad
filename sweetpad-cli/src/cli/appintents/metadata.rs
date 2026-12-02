@@ -1,6 +1,7 @@
 //! The registration schema, checked against Xcode's constant-value captures.
 
 use serde_json::{Value, json};
+use std::fmt::Write as _;
 
 mod content_types;
 mod options;
@@ -8,6 +9,7 @@ mod parameters;
 mod queries;
 mod representations;
 mod schema;
+pub(super) use representations::resolve_type_names;
 pub(super) use schema::resolve_assistant_schemas;
 mod schemas;
 mod summary;
@@ -367,19 +369,61 @@ pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, Strin
     Ok(result)
 }
 
+/// One entry per shortcut, keyed by its first phrase, with the intent's title and each of its
+/// entity and enum parameters: the type it names, and that type's titles.
 pub(super) fn strings_data(types: &[Value], metadata: &Value) -> Option<Value> {
     let provider = types.iter().find(|t| conforms(t, "AppShortcutsProvider"))?;
     let property = property(provider, "appShortcuts")?;
     let mut entries = Vec::new();
     for (index, shortcut) in array(&metadata["autoShortcuts"]).iter().enumerate() {
-        for phrase in array(&shortcut["phraseTemplates"]) {
-            entries.push(json!({
-                "appShortcutMetadata":[{"actionIdentifier":shortcut["actionIdentifier"],"index":index,"parameterDisplayRepresentations":{},"parameterTypes":{},"title":shortcut["shortTitle"]["key"]}],
-                "key":phrase["key"],"location":{"startingColumn":0,"startingLine":property["line"]},"values":[phrase["key"]],
-            }));
-        }
+        let phrases: Vec<&Value> = array(&shortcut["phraseTemplates"])
+            .iter()
+            .map(|p| &p["key"])
+            .collect();
+        let action = &metadata["actions"][text(&shortcut["actionIdentifier"])];
+        let (kinds, titles) = phrase_parameters(action, metadata);
+        entries.push(json!({
+            "appShortcutMetadata":[{"actionIdentifier":shortcut["actionIdentifier"],"index":index,"parameterDisplayRepresentations":titles,"parameterTypes":kinds,"title":action["title"]["key"]}],
+            "key":phrases.first(),"location":{"startingColumn":0,"startingLine":property["line"]},"values":phrases,
+        }));
     }
     Some(json!({"source":property["file"],"tables":{"AppShortcuts":entries},"version":2}))
+}
+
+/// The type each entity or enum parameter of a registered action names, and the titles a
+/// phrase can say for that type: an entity's type name, or an enum's case titles.
+pub(super) fn phrase_parameters(
+    action: &Value,
+    metadata: &Value,
+) -> (
+    serde_json::Map<String, Value>,
+    serde_json::Map<String, Value>,
+) {
+    let mut kinds = serde_json::Map::new();
+    let mut titles = serde_json::Map::new();
+    for parameter in array(&action["parameters"]) {
+        let kind = &parameter["valueType"];
+        let (id, names) = if let Some(id) = kind.pointer("/linkEnumeration/wrapper/identifier") {
+            let cases = array(&metadata["enums"])
+                .iter()
+                .find(|e| e["identifier"] == *id)
+                .map(|e| array(&e["cases"]))
+                .unwrap_or_default();
+            let names: Vec<Value> = cases
+                .iter()
+                .map(|c| c["displayRepresentation"]["title"]["key"].clone())
+                .collect();
+            (id, names)
+        } else if let Some(id) = kind.pointer("/entity/wrapper/typeName") {
+            let name = &metadata["entities"][text(id)]["displayTypeName"]["key"];
+            (id, vec![name.clone()])
+        } else {
+            continue;
+        };
+        kinds.insert(text(&parameter["name"]).to_owned(), id.clone());
+        titles.insert(text(id).to_owned(), Value::Array(names));
+    }
+    (kinds, titles)
 }
 
 /// A migrated SiriKit intent's constant class name. Xcode registers a migrated intent with a
@@ -914,7 +958,7 @@ fn shortcut_items(value: &Value, types: &[Value], items: &mut Vec<Value>) -> Res
             let phrases = argument(value, "phrases").ok_or("an AppShortcut has no phrases")?;
             let templates = array(&phrases["value"])
                 .iter()
-                .map(|p| phrase(p).map(|s| localized(&s)))
+                .map(|p| phrase(p, types).map(|s| localized(&s)))
                 .collect::<Result<Vec<_>, _>>()?;
             let title =
                 literal(argument(value, "shortTitle").ok_or("an AppShortcut has no shortTitle")?)?;
@@ -929,7 +973,9 @@ fn shortcut_items(value: &Value, types: &[Value], items: &mut Vec<Value>) -> Res
     Ok(())
 }
 
-fn phrase(value: &Value) -> Result<String, String> {
+/// A phrase's text, with `${applicationName}` and at most one `${parameter}`, which must be an
+/// entity or enum parameter. Xcode reports both rules in its App Shortcuts validator's words.
+fn phrase(value: &Value, types: &[Value]) -> Result<String, String> {
     if value["valueKind"] == "RawLiteral" {
         return literal(value);
     }
@@ -937,16 +983,40 @@ fn phrase(value: &Value) -> Result<String, String> {
         return Err("AppShortcut phrases must be constant strings".into());
     }
     let mut phrase = String::new();
+    let mut parameters = 0;
     for segment in array(&value["value"]["segments"]) {
         match text(&segment["valueKind"]) {
             "RawLiteral" => phrase.push_str(text(&segment["value"])),
             "Enum" if segment["value"]["name"] == "applicationName" => {
                 phrase.push_str("${applicationName}");
             }
+            "KeyPath" => {
+                let [component] = array(&segment["value"]["components"]) else {
+                    return Err("unsupported AppShortcut phrase key path".into());
+                };
+                let name = text(&component["label"])
+                    .strip_prefix('$')
+                    .ok_or("unsupported AppShortcut phrase key path")?;
+                parameters += 1;
+                if parameters > 1 {
+                    return Err("A single phrase can only use a single parameter".into());
+                }
+                let kind = text(&component["type"])
+                    .strip_prefix("AppIntents.IntentParameter<")
+                    .and_then(|t| t.strip_suffix('>'))
+                    .ok_or("unsupported AppShortcut phrase key path")?;
+                let (kind, _) = parameters::optional(kind);
+                if !types.iter().any(|t| {
+                    t["typeName"] == kind && (conforms(t, "AppEntity") || conforms(t, "AppEnum"))
+                }) {
+                    return Err(format!(
+                        "'AppEntity' and 'AppEnum' are the only allowed types for '{name}'"
+                    ));
+                }
+                let _ = write!(phrase, "${{{name}}}");
+            }
             _ => {
-                return Err(
-                    "AppShortcut phrase interpolation is only supported for applicationName".into(),
-                );
+                return Err("unsupported AppShortcut phrase interpolation".into());
             }
         }
     }
@@ -992,6 +1062,62 @@ mod tests {
         ))
         .unwrap();
         assert_eq!(actual, expected);
+        // Several phrases per shortcut, and entity and enum parameters with their titles.
+        let mut types: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutsProbe.swiftconstvalues"
+        ))
+        .unwrap();
+        let source =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/appintents/ShortcutsProbe.swift");
+        resolve_type_names(&mut types, &[source]).unwrap();
+        types.sort_by(|a, b| text(&a["typeName"]).cmp(text(&b["typeName"])));
+        let actual = strings_data(&types, &extract(&types, "27B52").unwrap()).unwrap();
+        let expected: Value = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutsProbe.stringsdata"
+        ))
+        .unwrap();
+        assert_eq!(actual, expected);
+    }
+    #[test]
+    fn shortcut_phrases_name_one_entity_or_enum_parameter() {
+        let mut types: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutsProbe.swiftconstvalues"
+        ))
+        .unwrap();
+        let provider = types
+            .iter_mut()
+            .find(|t| t["typeName"] == "ShortcutsProbe.Shortcuts")
+            .unwrap();
+        let phrase = provider
+            .pointer_mut(
+                "/properties/0/value/members/1/element/value/arguments/1/value/0/value/segments",
+            )
+            .unwrap();
+        let original = phrase.clone();
+        // Xcode's errors for `\(\.$text)`, a String parameter, and for two parameters.
+        let text_parameter = json!({"valueKind": "KeyPath", "value": {"path": "$text", "components": [
+            {"label": "$text", "type": "AppIntents.IntentParameter<Swift.String>"}]}});
+        phrase.as_array_mut().unwrap()[1] = text_parameter;
+        assert_eq!(
+            extract(&types, "27B52").unwrap_err(),
+            "'AppEntity' and 'AppEnum' are the only allowed types for 'text'"
+        );
+        let provider = types
+            .iter_mut()
+            .find(|t| t["typeName"] == "ShortcutsProbe.Shortcuts")
+            .unwrap();
+        let phrase = provider
+            .pointer_mut(
+                "/properties/0/value/members/1/element/value/arguments/1/value/0/value/segments",
+            )
+            .unwrap();
+        *phrase = original.clone();
+        let size = phrase[1].clone();
+        phrase.as_array_mut().unwrap().insert(2, size);
+        assert_eq!(
+            extract(&types, "27B52").unwrap_err(),
+            "A single phrase can only use a single parameter"
+        );
     }
     fn normalize(value: &mut Value) {
         if let Some(generator) = value.get_mut("generator").and_then(Value::as_object_mut) {
@@ -1086,6 +1212,10 @@ mod tests {
                 "DefaultsProbe.swiftconstvalues",
                 "DefaultsProbe.actionsdata",
             ),
+            (
+                "ShortcutsProbe.swiftconstvalues",
+                "ShortcutsProbe.actionsdata",
+            ),
         ] {
             let mut types: Vec<Value> =
                 serde_json::from_slice(&std::fs::read(dir.join(input)).unwrap()).unwrap();
@@ -1095,6 +1225,7 @@ mod tests {
                 .filter(|path| path.extension().is_some_and(|e| e == "swift"))
                 .collect();
             resolve_assistant_schemas(&mut types, &sources).unwrap();
+            resolve_type_names(&mut types, &sources).unwrap();
             // The processor entry point orders declarations by type name, as Xcode does.
             types.sort_by(|a, b| text(&a["typeName"]).cmp(text(&b["typeName"])));
             let mut actual = extract(&types, "27B52").unwrap();

@@ -41,10 +41,13 @@ pub(super) struct LanguageModel {
 }
 
 impl LanguageModel {
+    /// `titles` translates the entity and enum titles a parameterized phrase expands into, as
+    /// the locale's `Localizable.strings` does for Xcode.
     pub fn new(
         locale: &str,
         app: &str,
         metadata: &Value,
+        titles: &std::collections::BTreeMap<String, String>,
         expansions: &Expansions,
     ) -> Result<Self, String> {
         let mut intents = Vec::new();
@@ -57,6 +60,8 @@ impl LanguageModel {
             let action = shortcut["actionIdentifier"]
                 .as_str()
                 .ok_or("shortcut has no action identifier")?;
+            let (kinds, names) =
+                super::metadata::phrase_parameters(&metadata["actions"][action], metadata);
             let mut utterances = Vec::new();
             for phrase in shortcut["phraseTemplates"]
                 .as_array()
@@ -64,11 +69,31 @@ impl LanguageModel {
                 .flatten()
                 .filter_map(|p| p["key"].as_str())
             {
-                for prefix in &expansions.prefixes {
-                    utterances.push(format!(
-                        "{prefix}{}",
-                        phrase.replace("${applicationName}", app)
-                    ));
+                let phrase = phrase.replace("${applicationName}", app);
+                // A phrase names at most one entity or enum parameter, and says each of its
+                // type's titles in turn.
+                let spoken = match parameter(&phrase) {
+                    None => vec![phrase.clone()],
+                    Some(name) => {
+                        let kind = kinds.get(name).and_then(Value::as_str).ok_or_else(|| {
+                            format!("shortcut phrase '{phrase}' names no entity or enum parameter of '{action}'")
+                        })?;
+                        names[kind]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .filter_map(Value::as_str)
+                            .map(|title| {
+                                let title = titles.get(title).map_or(title, String::as_str);
+                                phrase.replace(&format!("${{{name}}}"), title)
+                            })
+                            .collect()
+                    }
+                };
+                for phrase in &spoken {
+                    for prefix in &expansions.prefixes {
+                        utterances.push(format!("{prefix}{phrase}"));
+                    }
                 }
             }
             intents.push(Intent {
@@ -91,6 +116,12 @@ impl LanguageModel {
                 .collect(),
         })
     }
+}
+
+/// The parameter a phrase names as `${name}`, once the app name is in place.
+fn parameter(phrase: &str) -> Option<&str> {
+    let (_, rest) = phrase.split_once("${")?;
+    rest.split_once('}').map(|(name, _)| name)
 }
 
 pub(super) fn write(
@@ -338,11 +369,33 @@ mod tests {
             "../../../fixtures/appintents/extract.actionsdata"
         ))
         .unwrap();
-        let language =
-            LanguageModel::new("en", "DataApp", &metadata, &Expansions::english().unwrap())
-                .unwrap();
+        let language = LanguageModel::new(
+            "en",
+            "DataApp",
+            &metadata,
+            &std::collections::BTreeMap::new(),
+            &Expansions::english().unwrap(),
+        )
+        .unwrap();
         let (actual, _) = model("dev.sweetpad.DataApp", &language).unwrap();
         let expected = include_bytes!("../../../fixtures/appintents/DataApp.nlu");
         assert_eq!(content(&actual).unwrap(), content(expected).unwrap());
+        // Each entity and enum title in turn for a phrase that names that parameter.
+        let metadata: Value = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutsProbe.actionsdata"
+        ))
+        .unwrap();
+        let language = LanguageModel::new(
+            "en",
+            "ShortcutsProbe",
+            &metadata,
+            &std::collections::BTreeMap::new(),
+            &Expansions::english().unwrap(),
+        )
+        .unwrap();
+        let (actual, _) = model("dev.sweetpad.ShortcutsProbe", &language).unwrap();
+        // As the training processor writes it, compressed.
+        let expected = include_bytes!("../../../fixtures/appintents/ShortcutsProbe.nlu");
+        assert_eq!(content(&actual).unwrap(), read(expected).unwrap());
     }
 }

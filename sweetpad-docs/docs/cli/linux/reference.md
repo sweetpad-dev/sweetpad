@@ -77,7 +77,7 @@ Test actions don't run, since Linux stops at building the tests. Send Email acti
 ## App Intents
 
 The App Intents processors write the registration metadata, extracted strings, and shortcut language models, per language for a localized app.
-They support primitive, optional, array, and union parameters with their options, file images, dialog and snippet results, enums, entities with string and property queries, conditional parameter summaries, widget intents, and basic shortcuts.
+They support primitive, optional, array, and union parameters with their options, file images, dialog and snippet results, enums, entities with string and property queries, conditional parameter summaries, widget intents, and App Shortcuts whose phrases name an entity or enum parameter.
 They also register Apple Intelligence schemas adopted with `@AppIntent(schema:)`, `@AppEntity(schema:)`, or `@AppEnum(schema:)` on Xcode 27, and with the older `@AssistantIntent(schema:)`, `@AssistantEntity(schema:)`, or `@AssistantEnum(schema:)` macros on either Xcode.
 App Intents from statically linked frameworks and packages join the app's registration, and an `AppIntentsPackage` can include theirs. Language-model options fail with an error that names them.
 App Shortcuts phrases get the same checks and messages as on the Xcode in use. Like Xcode, the check skips String Catalog entries with variations and passes an AssistantIntents catalog, since only an API outside the public SDK registers assistant phrases.

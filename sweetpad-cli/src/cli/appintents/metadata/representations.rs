@@ -116,7 +116,7 @@ pub(super) fn enumeration(value: &Value, format: RegistrationFormat) -> Result<V
     entries.sort_by_key(|(position, _)| *position);
     let entries: Vec<Value> = entries.into_iter().map(|(_, entry)| entry).collect();
     let schema = schema::adopted(value, SchemaKind::Enum)?;
-    let title = schema_title(value, schema.is_some(), "AppEnum")?;
+    let (title, names) = schema_title(value, schema.is_some(), "AppEnum")?;
     let mut result = json!({
         "assistantDefinedSchemas":schema.map_or(json!([]), |s| s.definition(format)),"availabilityAnnotations":declared_availability(value),"cases":entries,
         "displayTypeName":localized(&title),"effectiveBundleIdentifiers":[],
@@ -127,13 +127,14 @@ pub(super) fn enumeration(value: &Value, format: RegistrationFormat) -> Result<V
     if format == RegistrationFormat::Current {
         result["systemProtocolMetadata"] = json!([]);
     }
+    extend(&mut result, names);
     Ok(result)
 }
 
 pub(super) fn entity(value: &Value, format: RegistrationFormat) -> Result<Value, String> {
     known_protocols(value, "Entity", KNOWN_ENTITY_PROTOCOLS, "entity")?;
     let schema = schema::adopted(value, SchemaKind::Entity)?;
-    let title = schema_title(value, schema.is_some(), "AppEntity")?;
+    let (title, names) = schema_title(value, schema.is_some(), "AppEntity")?;
     // A transient entity has no query: its DefaultQuery is the SDK's private placeholder.
     let transient = conforms(value, "TransientAppEntity");
     let mut protocols = Vec::new();
@@ -168,6 +169,7 @@ pub(super) fn entity(value: &Value, format: RegistrationFormat) -> Result<Value,
         "systemProtocolMetadata":protocols,"systemProtocolMetadataV2":protocols_v2,"transient":transient,
         "typeName":identifier(value),"visibilityMetadata":visibility(),
     });
+    extend(&mut result, names);
     if format == RegistrationFormat::Current {
         result["entitySyncMetadata"] =
             json!({"entitySyncType":u8::from(conforms(value, "SyncableEntity"))});
@@ -191,13 +193,179 @@ pub(super) fn entity(value: &Value, format: RegistrationFormat) -> Result<Value,
     Ok(result)
 }
 
-/// A type's display name. A schema type without one registers an empty name.
-fn schema_title(value: &Value, schema: bool, kind: &str) -> Result<String, String> {
+/// A type's display name, and the other names a `TypeDisplayRepresentation` initializer
+/// registers. A schema type without one registers an empty name.
+fn schema_title(
+    value: &Value,
+    schema: bool,
+    kind: &str,
+) -> Result<(String, serde_json::Map<String, Value>), String> {
     match property(value, "typeDisplayRepresentation") {
-        Some(title) => literal(title),
-        None if schema => Ok(String::new()),
+        Some(title) => type_names(title),
+        None if schema => Ok((String::new(), serde_json::Map::new())),
         None => Err(format!("{kind} has no typeDisplayRepresentation")),
     }
+}
+
+fn extend(result: &mut Value, names: serde_json::Map<String, Value>) {
+    if let Some(object) = result.as_object_mut() {
+        object.extend(names);
+    }
+}
+
+/// A defaulted `numericFormat` and an explicit `numericFormat: nil` capture the same, but Xcode
+/// rejects the explicit one and registers the name for the default, so it reads the source.
+/// This drops the defaulted argument before extraction.
+pub(in crate::cli::appintents) fn resolve_type_names(
+    types: &mut [Value],
+    sources: &[std::path::PathBuf],
+) -> Result<(), String> {
+    for value in types {
+        let id = identifier(value).to_owned();
+        let Some(property) = value["properties"].as_array_mut().and_then(|properties| {
+            properties
+                .iter_mut()
+                .find(|p| p["label"] == "typeDisplayRepresentation" && p["isStatic"] == "true")
+        }) else {
+            continue;
+        };
+        let Some(arguments) = property["value"]["arguments"].as_array() else {
+            continue;
+        };
+        let defaulted = arguments
+            .iter()
+            .any(|a| a["label"] == "numericFormat" && a["valueKind"] == "NilLiteral");
+        if property["value"]["type"] != "AppIntents.TypeDisplayRepresentation" || !defaulted {
+            continue;
+        }
+        let line = property["line"]
+            .as_u64()
+            .and_then(|l| usize::try_from(l).ok());
+        let source = schema::source_text(property, sources);
+        let written = source
+            .as_deref()
+            .zip(line)
+            .and_then(|(source, line)| initializer_text(source, line))
+            .ok_or_else(|| {
+                format!(
+                    "'{id}' leaves its TypeDisplayRepresentation's numericFormat nil, which Xcode reads from its source, and '{}' can't be read",
+                    text(&property["file"])
+                )
+            })?;
+        if !written.contains("numericFormat")
+            && let Some(arguments) = property["value"]["arguments"].as_array_mut()
+        {
+            arguments.retain(|a| a["label"] != "numericFormat");
+        }
+    }
+    Ok(())
+}
+
+/// The parenthesized arguments of the first call that starts on the 1-based `line`, with string
+/// literals skipped when matching parentheses.
+fn initializer_text(source: &str, line: usize) -> Option<String> {
+    let start: usize = source
+        .split_inclusive('\n')
+        .take(line.checked_sub(1)?)
+        .map(str::len)
+        .sum();
+    let rest = source.get(start..)?;
+    let open = rest.find('(')?;
+    let mut depth = 0;
+    let mut quoted = false;
+    let mut escaped = false;
+    for (index, c) in rest[open..].char_indices() {
+        match c {
+            _ if escaped => escaped = false,
+            '\\' if quoted => escaped = true,
+            '"' => quoted = !quoted,
+            '(' if !quoted => depth += 1,
+            ')' if !quoted => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(rest[open..=open + index].to_owned());
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// A string literal registers only the name. The initializer registers its numeric format, with
+/// `${int}`-style placeholders, and its synonyms; with neither given, the name doubles as the
+/// numeric format.
+pub(super) fn type_names(
+    value: &Value,
+) -> Result<(String, serde_json::Map<String, Value>), String> {
+    let mut names = serde_json::Map::new();
+    if value["valueKind"] != "InitCall"
+        || value["value"]["type"] != "AppIntents.TypeDisplayRepresentation"
+    {
+        return Ok((literal(value)?, names));
+    }
+    let mut name = None;
+    let mut numeric = None;
+    let mut synonyms = None;
+    for argument in array(&value["value"]["arguments"]) {
+        match text(&argument["label"]) {
+            "name" => name = Some(literal(argument)?),
+            "numericFormat" => numeric = Some(numeric_format(argument)?),
+            "synonyms" if argument["valueKind"] == "Array" => {
+                let list = array(&argument["value"])
+                    .iter()
+                    .map(|s| literal(s).map(|s| localized(&s)))
+                    .collect::<Result<Vec<_>, _>>()?;
+                synonyms = Some(list);
+            }
+            label => {
+                return Err(format!(
+                    "unsupported TypeDisplayRepresentation argument '{label}'"
+                ));
+            }
+        }
+    }
+    let name = name.ok_or("a TypeDisplayRepresentation has no name")?;
+    match (numeric, synonyms.is_some()) {
+        (Some(format), _) => {
+            names.insert("numericFormatTypeName".into(), localized(&format));
+        }
+        (None, false) => {
+            names.insert("numericFormatTypeName".into(), localized(&name));
+        }
+        (None, true) => {}
+    }
+    if let Some(synonyms) = synonyms {
+        names.insert("synonyms".into(), Value::Array(synonyms));
+    }
+    Ok((name, names))
+}
+
+/// Constant text whose `\(placeholder:)` interpolations Xcode writes as `${int}`, `${uint}`,
+/// `${float}`, `${double}` or `${object}`.
+fn numeric_format(value: &Value) -> Result<String, String> {
+    if value["valueKind"] == "RawLiteral" {
+        return literal(value);
+    }
+    let invalid = || {
+        "Unable to get a static value for parameter 'numericFormat', it must be initialized directly with a String literal".to_string()
+    };
+    if value["valueKind"] != "InterpolatedStringLiteral" {
+        return Err(invalid());
+    }
+    let mut format = String::new();
+    for segment in array(&value["value"]["segments"]) {
+        match (text(&segment["valueKind"]), text(&segment["value"]["name"])) {
+            ("RawLiteral", _) => format.push_str(text(&segment["value"])),
+            ("Enum", placeholder @ ("int" | "uint" | "float" | "double" | "object")) => {
+                format.push_str("${");
+                format.push_str(placeholder);
+                format.push('}');
+            }
+            _ => return Err(invalid()),
+        }
+    }
+    Ok(format)
 }
 
 fn file_content_types(value: &Value, format: RegistrationFormat) -> Result<Vec<Value>, String> {
@@ -450,7 +618,14 @@ pub(super) fn union_cases(
         cases.push(json!({"displayRepresentation":representation,"identifier":case}));
     }
     let title = match property(union, "typeDisplayRepresentation") {
-        Some(title) => literal(title)?,
+        Some(title) => match type_names(title)? {
+            (title, names) if names.is_empty() => title,
+            _ => {
+                return Err(format!(
+                    "@UnionValue type '{union_id}' needs a plain string typeDisplayRepresentation; its initializer is not supported yet"
+                ));
+            }
+        },
         None => id.to_owned(),
     };
     Ok(json!({

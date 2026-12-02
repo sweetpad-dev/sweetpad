@@ -148,18 +148,7 @@ pub(in crate::cli::appintents) fn resolve_assistant_schemas(
         };
         let id = super::identifier(value).to_owned();
         let file = std::path::Path::new(super::text(&value["file"]));
-        let path = if file.is_file() {
-            Some(file.to_path_buf())
-        } else {
-            sources
-                .iter()
-                .find(|s| s.file_name().is_some() && s.file_name() == file.file_name())
-                .cloned()
-        };
-        let source = path
-            .as_deref()
-            .and_then(|p| std::fs::read_to_string(p).ok())
-            .ok_or_else(|| {
+        let source = source_text(value, sources).ok_or_else(|| {
                 format!(
                     "'{id}' adopts an Apple Intelligence schema through AssistantSchemas, which Xcode reads from its source, and '{}' can't be read",
                     file.display()
@@ -183,6 +172,20 @@ pub(in crate::cli::appintents) fn resolve_assistant_schemas(
             );
     }
     Ok(())
+}
+
+/// The Swift file a capture names: by its path, or by its file name among the target's sources.
+pub(super) fn source_text(value: &Value, sources: &[std::path::PathBuf]) -> Option<String> {
+    let file = std::path::Path::new(super::text(&value["file"]));
+    let path = if file.is_file() {
+        Some(file.to_path_buf())
+    } else {
+        sources
+            .iter()
+            .find(|s| s.file_name().is_some() && s.file_name() == file.file_name())
+            .cloned()
+    };
+    path.and_then(|p| std::fs::read_to_string(p).ok())
 }
 
 /// The `domain.member` an `@Attribute(schema: .domain.member)` names, from the attributes on the
