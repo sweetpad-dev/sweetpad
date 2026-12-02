@@ -157,6 +157,31 @@ fn queryable(kind: &Value, types: &[Value]) -> bool {
         .any(|t| identifier(t) == entity && conforms(t, "TransientAppEntity"))
 }
 
+/// How the system offers values: 0 for none, 2 when the parameter's query also searches by
+/// string, and 1 otherwise.
+fn dynamic_options(kind: &Value, arguments: &[Value], types: &[Value]) -> u8 {
+    if !queryable(kind, types) {
+        return 0;
+    }
+    let declared = |name: &str| types.iter().find(|t| t["typeName"] == name);
+    let query = match arguments
+        .iter()
+        .find(|a| a["label"] == "query" && a["valueKind"] == "InitCall")
+    {
+        Some(query) => declared(text(&query["value"]["type"])),
+        None => types
+            .iter()
+            .find(|t| Some(identifier(t)) == kind["entity"]["wrapper"]["typeName"].as_str())
+            .and_then(|entity| super::alias(entity, "DefaultQuery"))
+            .and_then(declared),
+    };
+    if query.is_some_and(|q| conforms(q, "EntityStringQuery")) {
+        2
+    } else {
+        1
+    }
+}
+
 fn element_type(kind: &Value) -> &Value {
     kind.pointer("/array/wrapper/memberValueType")
         .unwrap_or(kind)
@@ -216,7 +241,7 @@ pub(super) fn parameter(
     }
     let default = default.map(|d| default_value(d, &kind)).transpose()?;
     let mut parameter = json!({
-        "capabilities":default.as_ref().map_or(0, DefaultValue::capabilities),"dynamicOptionsSupport":u8::from(queryable(element_type(&kind), types)),
+        "capabilities":default.as_ref().map_or(0, DefaultValue::capabilities),"dynamicOptionsSupport":dynamic_options(element_type(&kind), arguments, types),
         "inputConnectionBehavior":connection,"isInput":connection == 2,"isOptional":is_optional,
         "name":value["label"],"resolvableInputTypes":resolvers(&kind),
         "typeSpecificMetadata":[],"valueType":kind,

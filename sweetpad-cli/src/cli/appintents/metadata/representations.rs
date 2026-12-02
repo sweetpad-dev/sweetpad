@@ -56,6 +56,8 @@ const KNOWN_QUERY_PROTOCOLS: &[&str] = &[
     "EnumerableEntityQuery",
     "IndexedEntityQuery",
     "UniqueAppEntityQuery",
+    "EntityStringQuery",
+    "EntityPropertyQuery",
 ];
 
 pub(super) fn alias<'a>(value: &'a Value, name: &str) -> Option<&'a str> {
@@ -352,31 +354,49 @@ fn spotlight_key(key: &Value, identifier: &str) -> Result<String, String> {
 }
 
 pub(super) fn query(value: &Value, types: &[Value]) -> Result<Value, String> {
-    if conforms(value, "EntityStringQuery") || conforms(value, "EntityPropertyQuery") {
-        return Err("App Intents string/property queries need additional metadata support".into());
-    }
     known_protocols(value, "Query", KNOWN_QUERY_PROTOCOLS, "query")?;
-    // Enumerable queries (including unique-entity queries) and Spotlight-indexed queries
+    // Enumerable (including unique-entity), string, property and Spotlight-indexed queries
     // each add a capability bit.
-    let capabilities = 0x42
-        | u16::from(conforms(value, "EnumerableEntityQuery"))
-        | if conforms(value, "IndexedEntityQuery") {
-            0x100
-        } else {
-            0
-        };
+    let capabilities = [
+        ("EnumerableEntityQuery", 0x1),
+        ("EntityStringQuery", 0x4),
+        ("EntityPropertyQuery", 0x8),
+        ("IndexedEntityQuery", 0x100),
+    ]
+    .iter()
+    .filter(|(protocol, _)| conforms(value, protocol))
+    .fold(0x42_u16, |bits, (_, bit)| bits | bit);
     let entity = alias(value, "Entity").ok_or("EntityQuery has no Entity associated type")?;
     let entity_name = entity.split_once('.').map_or(entity, |(_, n)| n);
     let default = types.iter().any(|t| {
         conforms(t, "AppEntity") && alias(t, "DefaultQuery") == Some(text(&value["typeName"]))
     });
-    Ok(json!({
+    let mut query = json!({
         "availabilityAnnotations":declared_availability(value),"capabilities":capabilities,"defaultQueryForEntity":default,
         "effectiveBundleIdentifiers":[],"entityType":entity_name,"fullyQualifiedIdentifier":value["typeName"],
         "identifier":identifier(value),"mangledTypeName":value["mangledTypeName"],"mangledTypeNameByBundleIdentifier":{},
         "parameters":[],"queryType":identifier(value),"resultValueType":{"entity":{"wrapper":{"typeName":entity_name}}},
         "sortingOptions":[],"visibilityMetadata":visibility(),
-    }))
+    });
+    if conforms(value, "EntityPropertyQuery") {
+        let declaration = types
+            .iter()
+            .find(|t| t["typeName"] == entity)
+            .ok_or_else(|| {
+                format!("property query entity '{entity}' is not declared in this module")
+            })?;
+        let (filters, sorts) = super::queries::property_query(value, declaration, types)?;
+        query["parameters"] = json!(filters);
+        query["sortingOptions"] = json!(sorts);
+    }
+    if let Some(description) = properties(value)
+        .iter()
+        .find(|p| p["label"] == "findIntentDescription" && p["isStatic"] == "true")
+        .filter(|p| p["valueKind"] != "NilLiteral")
+    {
+        query["descriptionMetadata"] = super::queries::description_metadata(description)?;
+    }
+    Ok(query)
 }
 
 /// The hidden `…Cases` enum `@UnionValue` generates, which Xcode registers as an enum titled

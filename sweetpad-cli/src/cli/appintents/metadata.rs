@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 mod content_types;
 mod options;
 mod parameters;
+mod queries;
 mod representations;
 mod schema;
 mod schemas;
@@ -350,8 +351,7 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
             .extend(entity_metadata);
     }
     if let Some(description) = static_property(value, "description") {
-        action["descriptionMetadata"] =
-            json!({"descriptionText":localized(&literal(description)?),"searchKeywords":[]});
+        action["descriptionMetadata"] = queries::description_metadata(description)?;
     }
     for parameter in properties(value).iter().filter(|p| {
         array(&p["propertyWrappers"])
