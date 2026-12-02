@@ -62,12 +62,16 @@ def main():
         ("unterminated", "Greet in ${applicationName}", "Saluer ${applicationName} ${name", []),
         ("variations", "Greet in ${applicationName}", {"variations": {"device": {"other": {"stringUnit": {"state": "translated", "value": "Saluer"}}}}}, []),
         ("malformed", "Greet in ${applicationName}", {}, []),
+        ("table-lines", "Greet in ${applicationName}", "Saluer", []),
     ]:
         folder = args.out / "validation" / name
         folder.mkdir(parents=True)
-        source = folder / ("AppShortcuts.strings" if name == "string-table" else "AppShortcuts.xcstrings")
+        source = folder / ("AppShortcuts.strings" if name.startswith(("string-table", "table-")) else "AppShortcuts.xcstrings")
         if name == "string-table":
             source.write_text(json.dumps(key) + " = " + json.dumps(text) + ";\n")
+        elif name == "table-lines":
+            # Xcode reports a key on every line containing it, comments included.
+            source.write_text(f"/* {key} */\r\n" + json.dumps(key) + " = " + json.dumps(text) + ";\nOther;\n")
         else:
             unit = text if isinstance(text, dict) else {"stringUnit": {"state": "translated", "value": text}}
             source.write_text(json.dumps({"sourceLanguage": "en", "strings": {key: {"localizations": {

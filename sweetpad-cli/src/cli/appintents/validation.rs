@@ -56,15 +56,30 @@ fn validate(args: &Args) -> Result<Vec<Value>, String> {
     if args.disabled {
         return Ok(Vec::new());
     }
-    if args.sources.is_empty() {
-        return Err("expected --source-file".into());
+    let messages = Messages::for_metadata(&args.metadata)?;
+    // Apple's validator reads the last source it recognizes by name, and ignores the others.
+    // Xcode 26's reads an AssistantIntents catalog only when no App Shortcuts one comes with it.
+    let named = |names: &[&str]| {
+        args.sources.iter().rev().find(|source| {
+            source
+                .file_name()
+                .and_then(|s| s.to_str())
+                .is_some_and(|name| names.contains(&name))
+        })
+    };
+    let shortcuts = ["AppShortcuts.strings", "AppShortcuts.xcstrings"];
+    let assistant = ["AssistantIntents.strings", "AssistantIntents.xcstrings"];
+    let source = if messages.xcode26 {
+        named(&shortcuts).or_else(|| named(&assistant))
+    } else {
+        named(&[shortcuts, assistant].concat())
     }
+    .ok_or("Missing or incorrect '--source-file' file path. It should be a path to 'AppShortcuts.strings' or 'AssistantIntents.strings'")?;
     let path = args.metadata.join("extract.actionsdata");
     let metadata: Value = serde_json::from_slice(
         &std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?,
     )
     .map_err(|e| e.to_string())?;
-    let messages = Messages::for_metadata(&args.metadata)?;
     let mut used = BTreeMap::new();
     for shortcut in metadata["autoShortcuts"].as_array().into_iter().flatten() {
         for phrase in shortcut["phraseTemplates"].as_array().into_iter().flatten() {
@@ -76,41 +91,49 @@ fn validate(args: &Args) -> Result<Vec<Value>, String> {
             }
         }
     }
-    let mut diagnostics = Vec::new();
-    for source in &args.sources {
-        if !matches!(
-            source.file_name().and_then(|s| s.to_str()),
-            Some("AppShortcuts.strings" | "AppShortcuts.xcstrings")
-        ) {
-            return Err("expected a path to AppShortcuts.strings or AppShortcuts.xcstrings; AssistantIntents catalogs are not supported yet".into());
-        }
-        for (key, locale, text) in entries(source)? {
-            let mut diagnostic =
-                json!({"path": source, "key": key, "languageCode": locale, "line": 1});
-            if let Some(action) = used.get(key.as_str()) {
-                if let Some(message) = phrase_error(
-                    &text,
-                    action,
-                    &metadata["actions"][*action],
-                    args.app_name_override,
-                    &messages,
-                )? {
-                    diagnostic["status"] = "error".into();
-                    diagnostic["message"] = message.into();
-                    diagnostics.push(diagnostic);
-                }
-            } else {
-                diagnostic["status"] = "warning".into();
-                diagnostic["message"] = messages.unused.into();
-                diagnostics.push(diagnostic);
-            }
-        }
-        if !diagnostics
-            .iter()
-            .any(|d| d["path"] == json!(source) && d["status"] == "error")
+    let success = json!({"path": source, "status": "success", "message": ""});
+    // Only `_AssistantIntentsProvider`, which the public SDK lacks, registers assistant phrases.
+    if source
+        .file_name()
+        .is_some_and(|name| name.to_string_lossy().starts_with("AssistantIntents"))
+    {
+        if metadata["assistantIntents"]
+            .as_array()
+            .is_some_and(|a| !a.is_empty())
         {
-            diagnostics.push(json!({"path": source, "status": "success", "message": ""}));
+            return Err("AssistantIntents phrases are not supported yet".into());
         }
+        return Ok(vec![success]);
+    }
+    let mut diagnostics = Vec::new();
+    for entry in entries(source)? {
+        let action = used.get(entry.key.as_str());
+        let message = match action {
+            Some(action) => phrase_error(
+                &entry.text,
+                action,
+                &metadata["actions"][*action],
+                args.app_name_override,
+                &messages,
+            )?
+            .map(|message| ("error", message)),
+            None => Some(("warning", messages.unused.to_string())),
+        };
+        let Some((status, message)) = message else {
+            continue;
+        };
+        for line in &entry.lines {
+            let mut diagnostic = json!({
+                "path": source, "key": entry.key, "line": line, "status": status, "message": message,
+            });
+            if let Some(locale) = &entry.locale {
+                diagnostic["languageCode"] = json!(locale);
+            }
+            diagnostics.push(diagnostic);
+        }
+    }
+    if !diagnostics.iter().any(|d| d["status"] == "error") {
+        diagnostics.push(success);
     }
     Ok(diagnostics)
 }
@@ -231,37 +254,250 @@ fn phrase_error(
     Ok(Some(messages.parameter_type(name)))
 }
 
-fn entries(source: &Path) -> Result<Vec<(String, String, String)>, String> {
+const MALFORMED: &str = "Malformed AppShortcuts.strings file";
+
+/// One phrase as Apple's validator reports it: a catalog entry carries its locale on line 1,
+/// and a strings table entry the number of each line that contains its key.
+struct Entry {
+    key: String,
+    locale: Option<String>,
+    lines: Vec<usize>,
+    text: String,
+}
+
+fn entries(source: &Path) -> Result<Vec<Entry>, String> {
+    let data = std::fs::read(source).map_err(|e| format!("{}: {e}", source.display()))?;
     if source.extension().is_some_and(|s| s == "strings") {
-        let locale = source
-            .parent()
-            .and_then(Path::file_stem)
-            .and_then(|s| s.to_str())
-            .unwrap_or("en");
-        return Ok(super::training::strings(source)?
-            .into_iter()
-            .map(|(k, v)| (k, locale.to_string(), v))
-            .collect());
+        return table(&data);
     }
-    let value: Value = serde_json::from_slice(&std::fs::read(source).map_err(|e| e.to_string())?)
-        .map_err(|e| e.to_string())?;
-    let strings = value["strings"]
-        .as_object()
-        .ok_or("String Catalog requires a strings dictionary")?;
+    let value: Value = serde_json::from_slice(&data).map_err(|_| MALFORMED)?;
+    let strings = value["strings"].as_object().ok_or(MALFORMED)?;
     let mut result = Vec::new();
     for (key, entry) in strings {
-        for (locale, value) in entry["localizations"].as_object().into_iter().flatten() {
+        let localizations = match entry.get("localizations") {
+            _ if !entry.is_object() => return Err(MALFORMED.into()),
+            None => continue,
+            Some(localizations) => localizations.as_object().ok_or(MALFORMED)?,
+        };
+        for (locale, value) in localizations {
             // Apple's validator checks no localization with variations, even its string unit.
             if value["variations"].is_object() {
                 continue;
             }
-            let text = value["stringUnit"]["value"]
-                .as_str()
-                .ok_or("Malformed AppShortcuts.strings file")?;
-            result.push((key.clone(), locale.clone(), text.to_string()));
+            let text = value["stringUnit"]["value"].as_str().ok_or(MALFORMED)?;
+            result.push(Entry {
+                key: key.clone(),
+                locale: Some(locale.clone()),
+                lines: vec![1],
+                text: text.to_string(),
+            });
         }
     }
     Ok(result)
+}
+
+/// A UTF-8 strings table, in the text or XML property list format, whose values are all
+/// strings. Apple's validator finds each key's lines by searching the raw text for it.
+fn table(data: &[u8]) -> Result<Vec<Entry>, String> {
+    let data = data.strip_prefix(b"\xef\xbb\xbf").unwrap_or(data);
+    let text = std::str::from_utf8(data).map_err(|_| MALFORMED)?;
+    if text.is_empty() {
+        return Err(MALFORMED.into());
+    }
+    let mut pairs = Vec::new();
+    if text.trim_start().starts_with("<?xml") {
+        let root = sweetpad_lib::xcscheme::parse(text).map_err(|_| MALFORMED)?;
+        let dict = root
+            .child("dict")
+            .filter(|_| root.name == "plist")
+            .ok_or(MALFORMED)?;
+        for pair in dict.children.chunks(2) {
+            match pair {
+                [key, value] if key.name == "key" && value.name == "string" => {
+                    pairs.push((key.text.clone(), value.text.clone()));
+                }
+                _ => return Err(MALFORMED.into()),
+            }
+        }
+    } else {
+        pairs = Strings::new(text).table().ok_or(MALFORMED)?;
+    }
+    let lines: Vec<&str> = text.split(['\r', '\n']).collect();
+    Ok(pairs
+        .into_iter()
+        .map(|(key, value)| Entry {
+            lines: (1..=lines.len())
+                .filter(|line| lines[line - 1].contains(key.as_str()))
+                .collect(),
+            key,
+            locale: None,
+            text: value,
+        })
+        .collect())
+}
+
+/// The strings file format of Apple's property list parser: `key = value;` and `key;` entries
+/// of quoted or unquoted strings, read up to a character that can't start one. With nothing
+/// read that way, the file must hold one braced dictionary of them instead.
+struct Strings<'a> {
+    text: &'a [u8],
+    at: usize,
+}
+
+impl<'a> Strings<'a> {
+    fn new(text: &'a str) -> Self {
+        Self {
+            text: text.as_bytes(),
+            at: 0,
+        }
+    }
+
+    fn table(&mut self) -> Option<Vec<(String, String)>> {
+        let pairs = self.entries()?;
+        if !pairs.is_empty() {
+            return Some(pairs);
+        }
+        self.at = 0;
+        self.skip();
+        if self.peek().is_none() {
+            return Some(pairs);
+        }
+        self.expect(b'{')?;
+        let pairs = self.entries()?;
+        self.expect(b'}')?;
+        self.skip();
+        self.peek().is_none().then_some(pairs)
+    }
+
+    fn entries(&mut self) -> Option<Vec<(String, String)>> {
+        let mut pairs = Vec::new();
+        loop {
+            self.skip();
+            match self.peek() {
+                Some(c) if c == b'"' || c == b'\'' || unquoted(c) => {}
+                _ => return Some(pairs),
+            }
+            let key = self.string()?;
+            self.skip();
+            let value = if self.peek() == Some(b'=') {
+                self.at += 1;
+                self.skip();
+                let value = self.string()?;
+                self.skip();
+                value
+            } else {
+                key.clone()
+            };
+            self.expect(b';')?;
+            pairs.push((key, value));
+        }
+    }
+
+    fn peek(&self) -> Option<u8> {
+        self.text.get(self.at).copied()
+    }
+
+    fn expect(&mut self, byte: u8) -> Option<()> {
+        self.skip();
+        (self.peek() == Some(byte)).then(|| self.at += 1)
+    }
+
+    /// Whitespace and comments. An unterminated block comment runs to the end.
+    fn skip(&mut self) {
+        while let Some(c) = self.peek() {
+            let rest = &self.text[self.at..];
+            if c.is_ascii_whitespace() {
+                self.at += 1;
+            } else if rest.starts_with(b"//") {
+                self.at += rest
+                    .iter()
+                    .position(|&c| c == b'\n' || c == b'\r')
+                    .unwrap_or(rest.len());
+            } else if rest.starts_with(b"/*") {
+                self.at += rest[2..]
+                    .windows(2)
+                    .position(|w| w == b"*/")
+                    .map_or(rest.len(), |end| end + 4);
+            } else {
+                break;
+            }
+        }
+    }
+
+    fn string(&mut self) -> Option<String> {
+        let quote = self.peek()?;
+        if quote != b'"' && quote != b'\'' {
+            let start = self.at;
+            while self.peek().is_some_and(unquoted) {
+                self.at += 1;
+            }
+            let word = &self.text[start..self.at];
+            return (!word.is_empty()).then(|| String::from_utf8_lossy(word).into_owned());
+        }
+        self.at += 1;
+        let mut units = Vec::new();
+        loop {
+            let c = self.peek()?;
+            self.at += 1;
+            if c == quote {
+                break;
+            }
+            if c != b'\\' {
+                units.push(c);
+                continue;
+            }
+            let escaped = self.peek()?;
+            self.at += 1;
+            let decoded = match escaped {
+                b'a' => 7,
+                b'b' => 8,
+                b'f' => 12,
+                b'n' => b'\n',
+                b'r' => b'\r',
+                b't' => b'\t',
+                b'v' => 11,
+                b'0'..=b'7' => {
+                    let mut value = u32::from(escaped - b'0');
+                    for _ in 0..2 {
+                        match self.peek() {
+                            Some(d @ b'0'..=b'7') => {
+                                value = value * 8 + u32::from(d - b'0');
+                                self.at += 1;
+                            }
+                            _ => break,
+                        }
+                    }
+                    push_char(&mut units, char::from_u32(value)?);
+                    continue;
+                }
+                b'U' => {
+                    let mut value = 0;
+                    for _ in 0..4 {
+                        match self.peek().and_then(|d| char::from(d).to_digit(16)) {
+                            Some(d) => {
+                                value = value * 16 + d;
+                                self.at += 1;
+                            }
+                            None => break,
+                        }
+                    }
+                    push_char(&mut units, char::from_u32(value)?);
+                    continue;
+                }
+                other => other,
+            };
+            units.push(decoded);
+        }
+        String::from_utf8(units).ok()
+    }
+}
+
+fn unquoted(c: u8) -> bool {
+    c.is_ascii_alphanumeric() || matches!(c, b'_' | b'$' | b'/' | b':' | b'.' | b'-')
+}
+
+fn push_char(units: &mut Vec<u8>, c: char) {
+    units.extend_from_slice(c.encode_utf8(&mut [0; 4]).as_bytes());
 }
 
 #[cfg(test)]
@@ -343,5 +579,80 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn strings_tables_parse_as_apples_validator_parses_them() {
+        // Each table and the entries Xcode's validator read from it, or None where it reported
+        // the file malformed.
+        let pair = |k: &str, v: &str| (k.to_string(), v.to_string());
+        for (text, expected) in [
+            ("\"a\" = \"b\";\n", Some(vec![pair("a", "b")])),
+            ("a = b;", Some(vec![pair("a", "b")])),
+            ("'a' = 'b';", Some(vec![pair("a", "b")])),
+            ("\"a\";", Some(vec![pair("a", "a")])),
+            ("/* c */\n// d\n\"a\" = \"b\";", Some(vec![pair("a", "b")])),
+            ("\"a\" = \"b\"; /* open", Some(vec![pair("a", "b")])),
+            (
+                "\"a\" = \"b\";\n}\n\"c\" = \"d\";",
+                Some(vec![pair("a", "b")]),
+            ),
+            ("\"a\" = \"b\";;", Some(vec![pair("a", "b")])),
+            (
+                "{ \"a\" = \"b\"; \"c\"; }",
+                Some(vec![pair("a", "b"), pair("c", "c")]),
+            ),
+            ("/* c */ { a = b; } // d", Some(vec![pair("a", "b")])),
+            (
+                "\"O\\U0065\\145\\t\" = \"x\";",
+                Some(vec![pair("Oee\t", "x")]),
+            ),
+            ("Ot$/:.-_9 = x;", Some(vec![pair("Ot$/:.-_9", "x")])),
+            ("/* nothing */", Some(vec![])),
+            ("{ }", Some(vec![])),
+            ("\"a\" = \"b\"", None),
+            ("\"a\" = ;", None),
+            ("\"a\" = (\"b\");", None),
+            ("\"a\" = <00>;", None),
+            ("\"a\" = { b = c; };", None),
+            ("\"a\" = \"b\";\n\"c\" = ;", None),
+            ("Ot+her = x;", None),
+            ("}\n\"a\" = \"b\";", None),
+            ("{\n\"a\" = \"b\";", None),
+            ("{ a = b; }\nc = d;", None),
+            ("{ a = b }", None),
+            (";", None),
+            ("\"abc\"", None),
+        ] {
+            assert_eq!(Strings::new(text).table(), expected, "{text}");
+        }
+        let lines = |text: &str| -> Vec<(String, Vec<usize>)> {
+            table(text.as_bytes())
+                .unwrap()
+                .into_iter()
+                .map(|entry| (entry.key, entry.lines))
+                .collect()
+        };
+        // Lines are every line whose raw text contains the key, CR and LF each ending one.
+        assert_eq!(
+            lines("/* Other */\n\"Other\" = \"y\";\r\n\"Oth\" = \"x\";"),
+            [("Other".into(), vec![1, 2]), ("Oth".into(), vec![1, 2, 4])]
+        );
+        assert_eq!(
+            lines("\"Oth\\U0065r\" = \"y\";"),
+            [("Other".into(), vec![])]
+        );
+        assert!(table(b"").is_err());
+        assert!(
+            table(
+                "\"a\" = \"b\";"
+                    .encode_utf16()
+                    .flat_map(u16::to_le_bytes)
+                    .collect::<Vec<_>>()
+                    .as_slice()
+            )
+            .is_err()
+        );
+        assert!(table(b"\xef\xbb\xbf\"a\" = \"b\";").is_ok());
     }
 }
