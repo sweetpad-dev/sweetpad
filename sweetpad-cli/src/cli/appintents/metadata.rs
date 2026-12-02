@@ -4,6 +4,7 @@ use serde_json::{Value, json};
 use std::fmt::Write as _;
 
 mod content_types;
+mod options;
 mod parameters;
 mod representations;
 mod schema;
@@ -992,6 +993,14 @@ mod tests {
                 "ContentTypesProbe.actionsdata",
             ),
             ("SchemasProbe.swiftconstvalues", "SchemasProbe.actionsdata"),
+            (
+                "ParameterOptionsProbe.swiftconstvalues",
+                "ParameterOptionsProbe.actionsdata",
+            ),
+            (
+                "ParameterLookupProbe.swiftconstvalues",
+                "ParameterLookupProbe.actionsdata",
+            ),
         ] {
             let mut types: Vec<Value> =
                 serde_json::from_slice(&std::fs::read(dir.join(input)).unwrap()).unwrap();
@@ -1390,12 +1399,8 @@ mod tests {
                 "unsupported parameterSummary argument 'table'",
             ),
             (
-                "RangeProbe",
-                "unsupported App Intents parameter option 'inclusiveRange'",
-            ),
-            (
-                "OptionsProviderProbe",
-                "unsupported App Intents parameter option 'optionsProvider'",
+                "ResolverProbe",
+                "custom App Intents parameter resolvers are not supported",
             ),
         ] {
             let intent = types.iter().find(|t| identifier(t) == name).unwrap();

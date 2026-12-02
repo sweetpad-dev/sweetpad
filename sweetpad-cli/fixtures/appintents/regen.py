@@ -33,6 +33,8 @@ PROBES = {
     "ContentTypesProbe": ("ContentTypesProbe", "ContentTypesProbe.actionsdata"),
     "ResultProtocols": ("ResultProtocols", "ResultProtocols.actionsdata"),
     "SchemasProbe": ("SchemasProbe", "SchemasProbe.actionsdata"),
+    "ParameterOptionsProbe": ("ParameterOptionsProbe", "ParameterOptionsProbe.actionsdata"),
+    "ParameterLookupProbe": ("ParameterLookupProbe", "ParameterLookupProbe.actionsdata"),
     "Unsupported": ("Unsupported", None),
 }
 # Probes that build for a device, whose SDK has frameworks the simulator's lacks.

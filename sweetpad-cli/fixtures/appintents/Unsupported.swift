@@ -1,4 +1,5 @@
 import AppIntents
+import Foundation
 
 struct WhenProbe: AppIntent {
     static let title: LocalizedStringResource = "Conditional"
@@ -27,18 +28,12 @@ struct TableProbe: AppIntent {
     func perform() async throws -> some IntentResult { .result() }
 }
 
-struct RangeProbe: AppIntent {
-    static let title: LocalizedStringResource = "Range"
-    @Parameter(title: "Count", inclusiveRange: (1, 5)) var count: Int
-    func perform() async throws -> some IntentResult { .result() }
+struct NumberFromURL: Resolver {
+    func resolve(from input: URL, context: IntentParameterContext<Int>) async throws -> Int? { nil }
 }
 
-struct Choices: DynamicOptionsProvider {
-    func results() async throws -> [String] { ["First", "Second"] }
-}
-
-struct OptionsProviderProbe: AppIntent {
-    static let title: LocalizedStringResource = "Choices"
-    @Parameter(title: "Choice", optionsProvider: Choices()) var choice: String
+struct ResolverProbe: AppIntent {
+    static let title: LocalizedStringResource = "Resolver"
+    @Parameter(title: "Number", resolvers: { NumberFromURL() }) var number: Int
     func perform() async throws -> some IntentResult { .result() }
 }

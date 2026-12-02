@@ -51,7 +51,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 3,
+    "line": 4,
     "mangledTypeName": "11Unsupported9WhenProbeV",
     "properties": [
       {
@@ -59,7 +59,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_flag",
-        "line": 5,
+        "line": 6,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Bool>",
         "value": {
@@ -105,7 +105,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 4,
+        "line": 5,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Conditional",
@@ -116,7 +116,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "flag",
-        "line": 5,
+        "line": 6,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -129,7 +129,7 @@
               }
             ],
             "file": "Unsupported.swift",
-            "line": 5,
+            "line": 6,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -177,7 +177,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$flag",
-        "line": 5,
+        "line": 6,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Bool>",
         "valueKind": "Runtime"
@@ -187,7 +187,7 @@
         "isComputed": "true",
         "isStatic": "true",
         "label": "parameterSummary",
-        "line": 6,
+        "line": 7,
         "mangledTypeName": "n/a - deprecated",
         "type": "some AppIntents.ParameterSummary",
         "value": {
@@ -345,7 +345,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 12,
+    "line": 13,
     "mangledTypeName": "11Unsupported11SwitchProbeV",
     "properties": [
       {
@@ -353,7 +353,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_number",
-        "line": 14,
+        "line": 15,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Int>",
         "value": {
@@ -404,7 +404,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 13,
+        "line": 14,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Alternatives",
@@ -415,7 +415,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "number",
-        "line": 14,
+        "line": 15,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -428,7 +428,7 @@
               }
             ],
             "file": "Unsupported.swift",
-            "line": 14,
+            "line": 15,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -481,7 +481,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$number",
-        "line": 14,
+        "line": 15,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Int>",
         "valueKind": "Runtime"
@@ -491,7 +491,7 @@
         "isComputed": "true",
         "isStatic": "true",
         "label": "parameterSummary",
-        "line": 15,
+        "line": 16,
         "mangledTypeName": "n/a - deprecated",
         "type": "some AppIntents.ParameterSummary",
         "value": {
@@ -678,7 +678,7 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 24,
+    "line": 25,
     "mangledTypeName": "11Unsupported10TableProbeV",
     "properties": [
       {
@@ -686,7 +686,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 25,
+        "line": 26,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Localization table",
@@ -697,7 +697,7 @@
         "isComputed": "true",
         "isStatic": "true",
         "label": "parameterSummary",
-        "line": 26,
+        "line": 27,
         "mangledTypeName": "n/a - deprecated",
         "type": "some AppIntents.ParameterSummary",
         "value": {
@@ -726,6 +726,79 @@
     "allConformances": [
       {
         "conformanceDefiningModule": "Unsupported",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "Unsupported",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "Unsupported",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "Unsupported",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "Unsupported",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "Unsupported",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "10Foundation3URLV",
+        "substitutedTypeName": "Foundation.URL",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "Si",
+        "substitutedTypeName": "Swift.Int",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "Unsupported.swift",
+    "kind": "struct",
+    "line": 31,
+    "mangledTypeName": "11Unsupported13NumberFromURLV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "Unsupported.NumberFromURL",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "Unsupported.NumberFromURL"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "Unsupported",
         "protocolName": "AppIntents.AppIntent"
       },
       {
@@ -751,7 +824,7 @@
           "AppIntents.IntentResult"
         ],
         "opaqueTypeSameTypeRequirements": [],
-        "substitutedMangledTypeName": "11Unsupported10RangeProbeV7performQryYaKFQOy_Qo_",
+        "substitutedMangledTypeName": "11Unsupported13ResolverProbeV7performQryYaKFQOy_Qo_",
         "substitutedTypeName": "some AppIntents.IntentResult",
         "typeAliasName": "PerformResult"
       },
@@ -760,7 +833,7 @@
           "AppIntents.ParameterSummary"
         ],
         "opaqueTypeSameTypeRequirements": [],
-        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy11Unsupported10RangeProbeV_Qo_",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy11Unsupported13ResolverProbeV_Qo_",
         "substitutedTypeName": "some AppIntents.ParameterSummary",
         "typeAliasName": "SummaryContent"
       }
@@ -774,15 +847,15 @@
     ],
     "file": "Unsupported.swift",
     "kind": "struct",
-    "line": 30,
-    "mangledTypeName": "11Unsupported10RangeProbeV",
+    "line": 35,
+    "mangledTypeName": "11Unsupported13ResolverProbeV",
     "properties": [
       {
         "file": "Unsupported.swift",
         "isComputed": "false",
         "isStatic": "false",
-        "label": "_count",
-        "line": 32,
+        "label": "_number",
+        "line": 37,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Int>",
         "value": {
@@ -790,7 +863,7 @@
             {
               "label": "title",
               "type": "Foundation.LocalizedStringResource",
-              "value": "Count",
+              "value": "Number",
               "valueKind": "RawLiteral"
             },
             {
@@ -811,19 +884,7 @@
             {
               "label": "inclusiveRange",
               "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
-              "value": [
-                {
-                  "type": "Swift.Int",
-                  "value": "1",
-                  "valueKind": "RawLiteral"
-                },
-                {
-                  "type": "Swift.Int",
-                  "value": "5",
-                  "valueKind": "RawLiteral"
-                }
-              ],
-              "valueKind": "Tuple"
+              "valueKind": "NilLiteral"
             },
             {
               "label": "requestValueDialog",
@@ -834,6 +895,30 @@
               "label": "inputConnectionBehavior",
               "type": "AppIntents.InputConnectionBehavior",
               "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, Unsupported.NumberFromURL>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "Unsupported.NumberFromURL"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
             }
           ],
           "type": "AppIntents.IntentParameter<Swift.Int>"
@@ -845,18 +930,18 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 31,
+        "line": 36,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
-        "value": "Range",
+        "value": "Resolver",
         "valueKind": "RawLiteral"
       },
       {
         "file": "Unsupported.swift",
         "isComputed": "true",
         "isStatic": "false",
-        "label": "count",
-        "line": 32,
+        "label": "number",
+        "line": 37,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -864,29 +949,36 @@
               {
                 "label": "title",
                 "type": "Foundation.LocalizedStringResource",
-                "value": "Count",
+                "value": "Number",
                 "valueKind": "RawLiteral"
               },
               {
-                "label": "inclusiveRange",
-                "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
-                "value": [
-                  {
-                    "type": "Swift.Int",
-                    "value": "1",
-                    "valueKind": "RawLiteral"
-                  },
-                  {
-                    "type": "Swift.Int",
-                    "value": "5",
-                    "valueKind": "RawLiteral"
-                  }
-                ],
-                "valueKind": "Tuple"
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, Unsupported.NumberFromURL>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "Unsupported.NumberFromURL"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
               }
             ],
             "file": "Unsupported.swift",
-            "line": 32,
+            "line": 37,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -896,7 +988,7 @@
             {
               "label": "title",
               "type": "Foundation.LocalizedStringResource",
-              "value": "Count",
+              "value": "Number",
               "valueKind": "RawLiteral"
             },
             {
@@ -917,19 +1009,7 @@
             {
               "label": "inclusiveRange",
               "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
-              "value": [
-                {
-                  "type": "Swift.Int",
-                  "value": "1",
-                  "valueKind": "RawLiteral"
-                },
-                {
-                  "type": "Swift.Int",
-                  "value": "5",
-                  "valueKind": "RawLiteral"
-                }
-              ],
-              "valueKind": "Tuple"
+              "valueKind": "NilLiteral"
             },
             {
               "label": "requestValueDialog",
@@ -940,6 +1020,30 @@
               "label": "inputConnectionBehavior",
               "type": "AppIntents.InputConnectionBehavior",
               "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, Unsupported.NumberFromURL>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "Unsupported.NumberFromURL"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
             }
           ],
           "type": "AppIntents.IntentParameter<Swift.Int>"
@@ -950,260 +1054,13 @@
         "file": "Unsupported.swift",
         "isComputed": "true",
         "isStatic": "false",
-        "label": "$count",
-        "line": 32,
+        "label": "$number",
+        "line": 37,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Int>",
         "valueKind": "Runtime"
       }
     ],
-    "typeName": "Unsupported.RangeProbe"
-  },
-  {
-    "allConformances": [
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.DynamicOptionsProvider"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents._SupportsAppDependencies"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.Sendable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.BitwiseCopyable"
-      }
-    ],
-    "associatedTypeAliases": [
-      {
-        "substitutedMangledTypeName": "SaySSG",
-        "substitutedTypeName": "Swift.Array<Swift.String>",
-        "typeAliasName": "Result"
-      },
-      {
-        "substitutedMangledTypeName": "SS",
-        "substitutedTypeName": "Swift.String",
-        "typeAliasName": "DefaultValue"
-      }
-    ],
-    "conformances": [
-      "AppIntents.DynamicOptionsProvider",
-      "AppIntents._SupportsAppDependencies",
-      "Swift.Sendable",
-      "Swift.BitwiseCopyable"
-    ],
-    "file": "Unsupported.swift",
-    "kind": "struct",
-    "line": 36,
-    "mangledTypeName": "11Unsupported7ChoicesV",
-    "properties": [],
-    "typeName": "Unsupported.Choices"
-  },
-  {
-    "allConformances": [
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.AppIntent"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents.PersistentlyIdentifiable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "AppIntents._SupportsAppDependencies"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.Sendable"
-      },
-      {
-        "conformanceDefiningModule": "Unsupported",
-        "protocolName": "Swift.SendableMetatype"
-      }
-    ],
-    "associatedTypeAliases": [
-      {
-        "opaqueTypeProtocolRequirements": [
-          "AppIntents.IntentResult"
-        ],
-        "opaqueTypeSameTypeRequirements": [],
-        "substitutedMangledTypeName": "11Unsupported20OptionsProviderProbeV7performQryYaKFQOy_Qo_",
-        "substitutedTypeName": "some AppIntents.IntentResult",
-        "typeAliasName": "PerformResult"
-      },
-      {
-        "opaqueTypeProtocolRequirements": [
-          "AppIntents.ParameterSummary"
-        ],
-        "opaqueTypeSameTypeRequirements": [],
-        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy11Unsupported20OptionsProviderProbeV_Qo_",
-        "substitutedTypeName": "some AppIntents.ParameterSummary",
-        "typeAliasName": "SummaryContent"
-      }
-    ],
-    "conformances": [
-      "AppIntents.AppIntent",
-      "AppIntents.PersistentlyIdentifiable",
-      "AppIntents._SupportsAppDependencies",
-      "Swift.Sendable",
-      "Swift.SendableMetatype"
-    ],
-    "file": "Unsupported.swift",
-    "kind": "struct",
-    "line": 40,
-    "mangledTypeName": "11Unsupported20OptionsProviderProbeV",
-    "properties": [
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "false",
-        "isStatic": "false",
-        "label": "_choice",
-        "line": 42,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "AppIntents.IntentParameter<Swift.String>",
-        "value": {
-          "arguments": [
-            {
-              "label": "title",
-              "type": "Foundation.LocalizedStringResource",
-              "value": "Choice",
-              "valueKind": "RawLiteral"
-            },
-            {
-              "label": "description",
-              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
-              "valueKind": "NilLiteral"
-            },
-            {
-              "label": "inputOptions",
-              "type": "Swift.Optional<Swift.String.IntentInputOptions>",
-              "valueKind": "NilLiteral"
-            },
-            {
-              "label": "requestValueDialog",
-              "type": "Swift.Optional<AppIntents.IntentDialog>",
-              "valueKind": "NilLiteral"
-            },
-            {
-              "label": "inputConnectionBehavior",
-              "type": "AppIntents.InputConnectionBehavior",
-              "valueKind": "Runtime"
-            },
-            {
-              "label": "optionsProvider",
-              "type": "Unsupported.Choices",
-              "value": {
-                "arguments": [],
-                "type": "Unsupported.Choices"
-              },
-              "valueKind": "InitCall"
-            }
-          ],
-          "type": "AppIntents.IntentParameter<Swift.String>"
-        },
-        "valueKind": "InitCall"
-      },
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "false",
-        "isStatic": "true",
-        "label": "title",
-        "line": 41,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "Foundation.LocalizedStringResource",
-        "value": "Choices",
-        "valueKind": "RawLiteral"
-      },
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "true",
-        "isStatic": "false",
-        "label": "choice",
-        "line": 42,
-        "mangledTypeName": "n/a - deprecated",
-        "propertyWrappers": [
-          {
-            "arguments": [
-              {
-                "label": "title",
-                "type": "Foundation.LocalizedStringResource",
-                "value": "Choice",
-                "valueKind": "RawLiteral"
-              },
-              {
-                "label": "optionsProvider",
-                "type": "Unsupported.Choices",
-                "value": {
-                  "arguments": [],
-                  "type": "Unsupported.Choices"
-                },
-                "valueKind": "InitCall"
-              }
-            ],
-            "file": "Unsupported.swift",
-            "line": 42,
-            "type": "AppIntents.IntentParameter"
-          }
-        ],
-        "type": "Swift.String",
-        "value": {
-          "arguments": [
-            {
-              "label": "title",
-              "type": "Foundation.LocalizedStringResource",
-              "value": "Choice",
-              "valueKind": "RawLiteral"
-            },
-            {
-              "label": "description",
-              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
-              "valueKind": "NilLiteral"
-            },
-            {
-              "label": "inputOptions",
-              "type": "Swift.Optional<Swift.String.IntentInputOptions>",
-              "valueKind": "NilLiteral"
-            },
-            {
-              "label": "requestValueDialog",
-              "type": "Swift.Optional<AppIntents.IntentDialog>",
-              "valueKind": "NilLiteral"
-            },
-            {
-              "label": "inputConnectionBehavior",
-              "type": "AppIntents.InputConnectionBehavior",
-              "valueKind": "Runtime"
-            },
-            {
-              "label": "optionsProvider",
-              "type": "Unsupported.Choices",
-              "value": {
-                "arguments": [],
-                "type": "Unsupported.Choices"
-              },
-              "valueKind": "InitCall"
-            }
-          ],
-          "type": "AppIntents.IntentParameter<Swift.String>"
-        },
-        "valueKind": "InitCall"
-      },
-      {
-        "file": "Unsupported.swift",
-        "isComputed": "true",
-        "isStatic": "false",
-        "label": "$choice",
-        "line": 42,
-        "mangledTypeName": "n/a - deprecated",
-        "type": "AppIntents.IntentParameter<Swift.String>",
-        "valueKind": "Runtime"
-      }
-    ],
-    "typeName": "Unsupported.OptionsProviderProbe"
+    "typeName": "Unsupported.ResolverProbe"
   }
 ]

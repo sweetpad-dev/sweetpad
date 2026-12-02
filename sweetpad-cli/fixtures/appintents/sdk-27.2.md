@@ -1,11 +1,11 @@
 # iOS App Intents SDK coverage
 
-Xcode 27.2 (27B52) exposes 445 checklist entries: 413 match Xcode, 1 has no effect on registration, and 31 stop extraction with a named diagnostic. Xcode 26.6 (17F113) exposes 312 of them, without the declarations iOS 27 introduced. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, the App Intent summary builders, protocols refining `AppIntent`, `AppEntity`, `AppEnum` and `EntityQuery`, Apple Intelligence schemas, the `AppIntents` macros, `UTType` initializers for file entity content types, and two computed forms of matched declarations. Each match applies to the Swift types and constant expressions in the linked probe. `sdk_coverage.py` prints the count for each classification.
+Xcode 27.2 (27B52) exposes 445 checklist entries: 433 match Xcode, 1 has no effect on registration, and 11 stop extraction with a named diagnostic. Xcode 26.6 (17F113) exposes 312 of them, without the declarations iOS 27 introduced. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, the App Intent summary builders, protocols refining `AppIntent`, `AppEntity`, `AppEnum` and `EntityQuery`, Apple Intelligence schemas, the `AppIntents` macros, `UTType` initializers for file entity content types, and two computed forms of matched declarations. Each match applies to the Swift types and constant expressions in the linked probe. `sdk_coverage.py` prints the count for each classification.
 
 | Xcode | iOS SDK | Public declarations including overloads | Native registration |
 | --- | --- | ---: | --- |
-| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Twelve probe fingerprints](sdk-26.5-registration.json) |
-| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Twelve probe fingerprints](sdk-27.2-registration.json) |
+| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Fourteen probe fingerprints](sdk-26.5-registration.json) |
+| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Fourteen probe fingerprints](sdk-27.2-registration.json) |
 
 CI compares the installed SDK’s public symbol graph, including overlays, with the most recent reviewed snapshot at or below that SDK version. It checks additions, removals and changes to overloads, including declarations that reuse existing labels. The registration check also compares fresh Xcode output to Linux and to the native fingerprints in the table. [SDK check](sdk_coverage.py) · [Registration check](verify_registration.py)
 
@@ -13,33 +13,33 @@ CI compares the installed SDK’s public symbol graph, including overlays, with 
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
-| `parameter.controlStyle` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
-| `parameter.currencyCodes` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.controlStyle` | Match | [NumberOptionsProbe](ParameterOptionsProbe.swift#L472) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
+| `parameter.currencyCodes` | Match | [CurrencyOptionsProbe](ParameterOptionsProbe.swift#L488) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
 | `parameter.default` | Match | [TypesIntent](Types.swift#L25) · [Types.actionsdata](Types.actionsdata) |
-| `parameter.defaultUnit` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
-| `parameter.defaultUnitAdjustForLocale` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
-| `parameter.defaultValue` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.defaultUnit` | Match | [UnitsAccelerationProbe](ParameterOptionsProbe.swift#L13) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
+| `parameter.defaultUnitAdjustForLocale` | Match | [UnitsAccelerationProbe](ParameterOptionsProbe.swift#L14) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
+| `parameter.defaultValue` | Match | [UnitsAccelerationProbe](ParameterOptionsProbe.swift#L11) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
 | `parameter.description` | Match | [FileInputIntent](Files.swift#L5) · [Files.actionsdata](Files.actionsdata) |
-| `parameter.displayName` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
-| `parameter.displayStyle` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
-| `parameter.inclusiveRange` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) · [RangeProbe](Unsupported.swift#L30) |
+| `parameter.displayName` | Match | [MiscOptionsProbe](ParameterOptionsProbe.swift#L531) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
+| `parameter.displayStyle` | Match | [MiscOptionsProbe](ParameterOptionsProbe.swift#L533) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
+| `parameter.inclusiveRange` | Match | [NumberOptionsProbe](ParameterOptionsProbe.swift#L474) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
 | `parameter.inputConnectionBehavior` | Match | [ConnectionProbe](ResultProtocols.swift#L69) · [Xcode registration](ResultProtocols.actionsdata#L164) |
 | `parameter.inputOptions` | Match | [allOff](InputOptionsProbe.swift#L9) · [Xcode parameter](InputOptionsProbe.actions.json#L29) |
-| `parameter.kind` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
-| `parameter.mode` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
-| `parameter.optionsProvider` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) · [OptionsProviderProbe](Unsupported.swift#L40) |
-| `parameter.query` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
-| `parameter.requestDisambiguationDialog` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.kind` | Match | [DateOptionsProbe](ParameterOptionsProbe.swift#L498) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
+| `parameter.mode` | Match | [PersonOptionsProbe](ParameterOptionsProbe.swift#L511) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
+| `parameter.optionsProvider` | Match | [EntityOptionsIntent](ParameterLookupProbe.swift#L51) · [Xcode registration](ParameterLookupProbe.actionsdata) |
+| `parameter.query` | Match | [EntityOptionsIntent](ParameterLookupProbe.swift#L50) · [Xcode registration](ParameterLookupProbe.actionsdata) |
+| `parameter.requestDisambiguationDialog` | Match | [EntityOptionsIntent](ParameterLookupProbe.swift#L49) · [Xcode registration](ParameterLookupProbe.actionsdata) |
 | `parameter.requestValueDialog` | No effect | [PromptProbe](ResultProtocols.swift#L10) · [Xcode registration](ResultProtocols.actionsdata#L550) · [native control comparison](verify_registration.py#L62) |
-| `parameter.resolvers` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
-| `parameter.size` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.resolvers` | Match | [ValueOptionsIntent](ParameterLookupProbe.swift#L76) · [Xcode registration](ParameterLookupProbe.actionsdata) · [custom resolver diagnostic](Unsupported.swift#L35) |
+| `parameter.size` | Match | [EntityOptionsIntent](ParameterLookupProbe.swift#L52) · [Xcode registration](ParameterLookupProbe.actionsdata) |
 | `parameter.supportedContentTypes` | Match | [FileInputIntent](Files.swift#L5) · [Files.actionsdata](Files.actionsdata) |
-| `parameter.supportedTypeIdentifiers` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
-| `parameter.supportedValues` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
-| `parameter.supportsNegativeNumbers` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.supportedTypeIdentifiers` | Match | [MiscOptionsProbe](ParameterOptionsProbe.swift#L537) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
+| `parameter.supportedValues` | Match | [EnumOptionsIntent](ParameterLookupProbe.swift#L62) · [Xcode registration](ParameterLookupProbe.actionsdata) |
+| `parameter.supportsNegativeNumbers` | Match | [UnitsAccelerationProbe](ParameterOptionsProbe.swift#L11) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
 | `parameter.title` | Match | [TypesIntent](Types.swift#L25) · [Types.actionsdata](Types.actionsdata) |
-| `parameter.unit` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
-| `parameter.unitAdjustForLocale` | Diagnostic | [per-option extractor diagnostic](verify_registration.py#L98) |
+| `parameter.unit` | Match | [UnitsAccelerationProbe](ParameterOptionsProbe.swift#L11) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
+| `parameter.unitAdjustForLocale` | Match | [UnitsAccelerationProbe](ParameterOptionsProbe.swift#L11) · [Xcode registration](ParameterOptionsProbe.actionsdata) |
 
 ## Connection behavior
 
@@ -86,16 +86,16 @@ CI compares the installed SDK’s public symbol graph, including overlays, with 
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
-| `summary.Case` | Diagnostic | [SwitchProbe](Unsupported.swift#L12) · [extractor diagnostic](verify_registration.py#L72) |
-| `summary.DefaultCase` | Diagnostic | [SwitchProbe](Unsupported.swift#L12) · [extractor diagnostic](verify_registration.py#L72) |
+| `summary.Case` | Diagnostic | [SwitchProbe](Unsupported.swift#L13) · [extractor diagnostic](verify_registration.py#L72) |
+| `summary.DefaultCase` | Diagnostic | [SwitchProbe](Unsupported.swift#L13) · [extractor diagnostic](verify_registration.py#L72) |
 | `summary.Summary` | Match | [SummaryTwoProbeIntent](OutputProbe.swift#L35) · [Xcode action](OutputProbe.actions.json#L617) |
 | `summary.Summary()` | Match | [NoSummaryTextProbeIntent](OutputProbe.swift#L60) · [Xcode action](OutputProbe.actions.json#L131) |
 | `summary.Summary(_:)` | Match | [SummaryParametersOnlyProbeIntent](OutputProbe.swift#L74) · [Xcode action](OutputProbe.actions.json#L458) |
 | `summary.Summary(_:table:)` | Match | [EmptySummaryTextProbeIntent](OutputProbe.swift#L68) · [Xcode action](OutputProbe.actions.json#L83) |
 | `summary.Summary(_:table:_:)` | Match | [SummaryTwoProbeIntent](OutputProbe.swift#L35) · [Xcode action](OutputProbe.actions.json#L617) |
-| `summary.Switch` | Diagnostic | [SwitchProbe](Unsupported.swift#L12) · [extractor diagnostic](verify_registration.py#L72) |
-| `summary.When` | Diagnostic | [WhenProbe](Unsupported.swift#L3) · [extractor diagnostic](verify_registration.py#L72) |
-| `summary.table` | Diagnostic | [TableProbe](Unsupported.swift#L24) · [extractor diagnostic](verify_registration.py#L72) |
+| `summary.Switch` | Diagnostic | [SwitchProbe](Unsupported.swift#L13) · [extractor diagnostic](verify_registration.py#L72) |
+| `summary.When` | Diagnostic | [WhenProbe](Unsupported.swift#L4) · [extractor diagnostic](verify_registration.py#L72) |
+| `summary.table` | Diagnostic | [TableProbe](Unsupported.swift#L25) · [extractor diagnostic](verify_registration.py#L72) |
 
 
 An explicit non-nil localization table is covered by `summary.table`. The two plain summary initializers accepting a table match with its default nil value. The conditional probe exercises both branches of `When` and includes `Case` and `DefaultCase` in a single `Switch`; the extractor rejects the enclosing condition.

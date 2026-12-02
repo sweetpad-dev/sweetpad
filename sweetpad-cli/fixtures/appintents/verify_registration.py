@@ -73,8 +73,7 @@ def verify_diagnostics(captures, work, binary):
         "WhenProbe": "unsupported parameterSummary 'AppIntents.ParameterSummaryWhenCondition",
         "SwitchProbe": "unsupported parameterSummary 'AppIntents.ParameterSummarySwitchCondition",
         "TableProbe": "unsupported parameterSummary argument 'table'",
-        "RangeProbe": "unsupported App Intents parameter option 'inclusiveRange'",
-        "OptionsProviderProbe": "unsupported App Intents parameter option 'optionsProvider'",
+        "ResolverProbe": "custom App Intents parameter resolvers are not supported",
     }
     # Entities that stop extraction.
     entity_errors = {}
