@@ -4,6 +4,7 @@
 
 mod metadata;
 pub(crate) mod nlu;
+mod ssu;
 mod training;
 mod validation;
 
@@ -239,6 +240,17 @@ fn write_json(path: &Path, value: &Value) -> Result<(), String> {
     }
     std::fs::write(path, serde_json::to_vec(value).map_err(|e| e.to_string())?)
         .map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// Whether a metadata `version.json` comes from Xcode 26, whose App Intents tools number their
+/// builds `17…`.
+fn built_by_xcode26(path: &Path, data: &[u8]) -> Result<bool, String> {
+    let version: serde_json::Value =
+        serde_json::from_slice(data).map_err(|e| format!("{}: {e}", path.display()))?;
+    let tools = version["toolsVersion"]
+        .as_str()
+        .ok_or_else(|| format!("{}: expected a toolsVersion", path.display()))?;
+    Ok(matches!(tools.as_bytes(), [b'1', b'7', b'A'..=b'Z', ..]))
 }
 
 #[cfg(test)]

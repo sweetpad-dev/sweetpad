@@ -86,6 +86,24 @@ class Model:
                 "intents": intents, "values": values, "negatives": phrases(self.reference(application, 2))}, self.string(self.reference(version, 0))
 
 
+def ssu_canonical(text):
+    """A root.ssu.yaml with its locales and variables sorted: Xcode keeps them in dictionaries,
+    so their order varies from run to run."""
+    import re
+    head, _, tail = text.partition("variables:\n")
+    intents = re.split(r"(?m)^(?=    - metadata:)", head)
+    out = intents[0]
+    for intent in intents[1:]:
+        top, _, corpuses = intent.partition("        training:\n")
+        out += top + "        training:\n" + "".join(sorted(p for p in re.split(r"(?m)^(?=        - locale: )", corpuses) if p))
+    blocks = []
+    for block in re.split(r"(?m)^(?=- name: )", tail):
+        if block:
+            top, _, definitions = block.partition("  definitions:\n")
+            blocks.append(top + "  definitions:\n" + "".join(sorted(p for p in re.split(r"(?m)^(?=  - locale: )", definitions) if p)))
+    return out + "variables:\n" + "".join(sorted(blocks))
+
+
 def read(path, allow_stale=False):
     content, fingerprint = Model(decompress(path)).content()
     versions = list(Path(path).parent.glob("*.version"))

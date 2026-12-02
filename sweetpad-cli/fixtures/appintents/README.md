@@ -54,7 +54,12 @@ are trained. `ShortcutOptionsProbe` covers a provider's tile color and
 negative phrases, and shortcuts without a short title or image or with a
 parameter presentation. Xcode trains the negative phrases ahead of its own,
 treats them as one group for translation, and records each parameter type a
-trained phrase names with its first title. `static/` holds an app that
+trained phrase names with its first title. Both shortcut probes check in the
+`root.ssu.yaml` Xcode archives beside the model. Xcode trains each phrase as a
+template: `{…}` is optional, `(…)` groups, `|` separates alternatives and a
+backslash escapes one of `$|(){}`. Titles and the app name are templates too,
+read without surrounding spaces; Xcode skips one it can't read unless it comes
+first, and Xcode 27 also skips empty titles. `static/` holds an app that
 statically links a framework with App Intents: the app registers the
 framework's metadata with its own, and its package lists the framework's
 package. `static/regen.py` captures it, since `regen.py` builds one target.

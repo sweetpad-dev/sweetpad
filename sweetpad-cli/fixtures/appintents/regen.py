@@ -187,6 +187,7 @@ def main():
                 normalize_paths(strings)
                 outputs[f"{source}.stringsdata"] = json.dumps(strings, indent=2, sort_keys=True).encode() + b"\n"
                 outputs[f"{source}.nlu"] = (metadata / "nlu/nlu.lzfse").read_bytes()
+                outputs[f"{source}.ssu.yaml"] = (metadata / "root.ssu.yaml").read_bytes()
             if source == "DataApp":
                 strings = json.loads((objects / "ExtractedAppShortcutsMetadata.stringsdata").read_text())
                 normalize_paths(strings)

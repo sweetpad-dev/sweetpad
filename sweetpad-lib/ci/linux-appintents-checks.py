@@ -8,7 +8,7 @@ import plistlib
 import shutil
 import subprocess
 
-from appintents_model import read
+from appintents_model import read, ssu_canonical
 
 CI = Path(__file__).resolve().parent
 
@@ -130,6 +130,9 @@ def main():
                   "modelsMatch": models["native"] == models["linux"],
                   "declaredOutputExists": (roots["linux"].parent / "ssu/root.ssu.yaml").is_file()}
         record["staleVersionMarkers"] = stale
+        sources = {host: root.parent / "ssu/root.ssu.yaml" for host, root in roots.items()}
+        if phase != "remove-shortcuts" and all(p.is_file() for p in sources.values()):
+            record["trainingSourcesMatch"] = len({ssu_canonical(p.read_text()) for p in sources.values()}) == 1
         if native_retained is not None:
             record["nativeIncrementalModelsRetained"] = len(native_retained)
             record["comparedWithFreshNativeControl"] = True
@@ -137,7 +140,7 @@ def main():
             record["modelHashesUnchanged"] = before == digest(roots["linux"])
         if phase == "remove-shortcuts":
             record["staleModelsRemoved"] = not models["linux"]
-        record["passed"] = record["modelsMatch"] and record["declaredOutputExists"] and record.get("modelHashesUnchanged", True) and record.get("staleModelsRemoved", True)
+        record["passed"] = record["modelsMatch"] and record["declaredOutputExists"] and record.get("trainingSourcesMatch", True) and record.get("modelHashesUnchanged", True) and record.get("staleModelsRemoved", True)
         records[phase] = record
         (args.out / "summary.json").write_text(json.dumps(records, indent=2, ensure_ascii=False) + "\n")
         print(phase, "pass" if record["passed"] else "FAIL", flush=True)

@@ -137,17 +137,8 @@ impl Messages {
     /// Xcode's App Intents tools number 26.x builds `17…`, as the metadata's `version.json` records.
     fn for_metadata(metadata: &Path) -> Result<Self, String> {
         let path = metadata.join("version.json");
-        let version: Value = serde_json::from_slice(
-            &std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?,
-        )
-        .map_err(|e| format!("{}: {e}", path.display()))?;
-        let tools = version["toolsVersion"]
-            .as_str()
-            .ok_or_else(|| format!("{}: expected a toolsVersion", path.display()))?;
-        Ok(Self::new(matches!(
-            tools.as_bytes(),
-            [b'1', b'7', b'A'..=b'Z', ..]
-        )))
+        let data = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        Ok(Self::new(super::built_by_xcode26(&path, &data)?))
     }
 
     fn new(xcode26: bool) -> Self {

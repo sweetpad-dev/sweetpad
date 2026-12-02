@@ -94,6 +94,12 @@ fn train(args: &Args, resources: &Path) -> Result<(), String> {
     } else {
         Value::Null
     };
+    // Xcode 27's training processor leaves out empty titles; Xcode 26's reads them.
+    let version = output.join("version.json");
+    let xcode26 = match std::fs::read(&version) {
+        Ok(data) => super::built_by_xcode26(&version, &data)?,
+        Err(_) => false,
+    };
     let values = strings(&args.plist)?;
     let value = |name: &str| values.get(name).map(String::as_str);
     let bundle = if args.bundle.is_empty() {
@@ -169,6 +175,7 @@ fn train(args: &Args, resources: &Path) -> Result<(), String> {
                 &translated,
                 &titles,
                 &expansions,
+                xcode26,
             )?);
         }
     }
@@ -211,7 +218,7 @@ fn write_outputs(
         };
         nlu::write(&directory, bundle, language)?;
     }
-    let yaml = nlu::ssu(bundle, languages)?;
+    let yaml = super::ssu::document(bundle, languages);
     nlu::write_if_changed(&temporary.join("root.ssu.yaml"), yaml.as_bytes())?;
     let archived = output.join("root.ssu.yaml");
     if args.archive && !languages.is_empty() {
