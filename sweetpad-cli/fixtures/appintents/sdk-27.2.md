@@ -106,7 +106,7 @@ For the 20 unsupported parameter labels, the test adds each label to a valid com
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
-| `protocol.AppUnionValueCasesProviding` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata/representations.rs#L509) · [declared case titles](DefaultsProbe.swift#L28) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L417) |
+| `protocol.AppUnionValueCasesProviding` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata/representations.rs#L506) · [declared case titles](DefaultsProbe.swift#L28) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L417) |
 | `protocol.AssistantEntity` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
 | `protocol.AssistantEnum` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
 | `protocol.AssistantIntent` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
@@ -158,7 +158,7 @@ For the 20 unsupported parameter labels, the test adds each label to a valid com
 | `protocol.UniqueAppEntityQuery` | Match | [UniqueProbeQuery](EntityProtocolsProbe.swift#L82) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `protocol.WidgetConfigurationIntent` | Match | [ConfigurationIntent](Types.swift#L43) · [Types.actionsdata](Types.actionsdata) |
 
-Each row is a protocol refining `AppIntent`, `AppEntity`, `AppEnum` or `EntityQuery`. A matched protocol either adds its registration fields or, like `PredictableIntent`, registers nothing beyond the adopting type. The extractor rejects an intent, entity, enum or query protocol from the `AppIntents` module that this table doesn't list. `StartDiveIntent` is watchOS only, so the iOS inventory leaves it out; a unit test covers it ([test](../../src/cli/appintents/metadata.rs#L1054)). File entity content types can list `UTType` constants or initializers. Xcode registers each constant by its position among the constants the build Mac knows, in an order that differs from `UTCoreTypes.h`, and rejects some constants. Xcode 26.6 on macOS 26 has no `.markdown` and numbers every later constant one lower than on macOS 27, so the extractor follows macOS 26 for Xcode 26 and macOS 27 for Xcode 27. The [extractor's table](../../src/cli/appintents/metadata/content_types.rs) comes from building [ContentTypesProbe](ContentTypesProbe.swift) and [ContentTypesRejected](ContentTypesRejected.swift) with each Xcode. The SDK check compares the table with the SDK's `UTType` constants.
+Each row is a protocol refining `AppIntent`, `AppEntity`, `AppEnum` or `EntityQuery`. A matched protocol either adds its registration fields or, like `PredictableIntent`, registers nothing beyond the adopting type. The extractor rejects an intent, entity, enum or query protocol from the `AppIntents` module that this table doesn't list. `StartDiveIntent` is watchOS only, so the iOS inventory leaves it out; a unit test covers it ([test](../../src/cli/appintents/metadata.rs#L1245)). File entity content types can list `UTType` constants or initializers. Xcode registers each constant by its position among the constants the build Mac knows, in an order that differs from `UTCoreTypes.h`, and rejects some constants. Xcode 26.6 on macOS 26 has no `.markdown` and numbers every later constant one lower than on macOS 27, so the extractor follows macOS 26 for Xcode 26 and macOS 27 for Xcode 27. The [extractor's table](../../src/cli/appintents/metadata/content_types.rs) comes from building [ContentTypesProbe](ContentTypesProbe.swift) and [ContentTypesRejected](ContentTypesRejected.swift) with each Xcode. The SDK check compares the table with the SDK's `UTType` constants.
 
 ## Apple Intelligence schemas
 
@@ -491,7 +491,7 @@ Each row is a schema an intent, entity or enum adopts with `@AppIntent(schema:)`
 | `macro.DeferredProperty(indexingKey:)` | Match | [DeferredIndexedEntity](EntityProtocolsProbe.swift#L225) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `macro.DeferredProperty(title:)` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `macro.DeferredProperty(title:indexingKey:)` | Match | [DeferredIndexedEntity](EntityProtocolsProbe.swift#L225) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
-| `macro.UnionValue()` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata/representations.rs#L509) · [declared case titles](DefaultsProbe.swift#L28) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L417) |
+| `macro.UnionValue()` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata/representations.rs#L506) · [declared case titles](DefaultsProbe.swift#L28) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L417) |
 
 ## File entity content type forms
 
@@ -502,7 +502,7 @@ Each row is a `UTType` initializer a file entity's `supportedContentTypes` can c
 | `contentType.init(_:)` | Match | [ContentTypeForms](ContentTypesProbe.swift#L41) · [Xcode registration](ContentTypesProbe.actionsdata) |
 | `contentType.init(exportedAs:conformingTo:)` | Match | [ContentTypeForms](ContentTypesProbe.swift#L41) · [Xcode registration](ContentTypesProbe.actionsdata) |
 | `contentType.init(filenameExtension:conformingTo:)` | Match | [ContentTypeForms](ContentTypesProbe.swift#L41) · [Xcode registration](ContentTypesProbe.actionsdata) |
-| `contentType.init(from:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L266) · [test](../../src/cli/appintents/metadata.rs#L1204) |
+| `contentType.init(from:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/representations.rs#L266) · [test](../../src/cli/appintents/metadata.rs#L1421) |
 | `contentType.init(identifier:allowUndeclared:)` | Match | [LatestContentTypes](ContentTypesProbe.swift#L84) · [Xcode registration](ContentTypesProbe.actionsdata) |
 | `contentType.init(importedAs:conformingTo:)` | Match | [ContentTypeForms](ContentTypesProbe.swift#L41) · [Xcode registration](ContentTypesProbe.actionsdata) |
 | `contentType.init(mimeType:conformingTo:)` | Match | [ContentTypeForms](ContentTypesProbe.swift#L41) · [Xcode registration](ContentTypesProbe.actionsdata) |
@@ -514,5 +514,5 @@ A declaration the checklist matches can still compute a value the compiler captu
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
-| `form.computedDeprecationMessage` | Match | [Xcode rejection](ComputedDeprecationRejected.swift#L9) · [extractor diagnostic](../../src/cli/appintents/metadata.rs#L569) |
+| `form.computedDeprecationMessage` | Match | [Xcode rejection](ComputedDeprecationRejected.swift#L9) · [extractor diagnostic](../../src/cli/appintents/metadata.rs#L701) |
 | `form.computedIntentClassName` | Match | [ComputedClassNameProbe](IntentProtocolsProbe.swift#L39) · [Xcode registration](IntentProtocolsProbe.actionsdata) |
