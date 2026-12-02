@@ -42,7 +42,9 @@ fn parse_and_run(args: &[String]) -> Result<(), String> {
             "--extracted-metadata-path" => {
                 out.extracted = Some(super::value(flag, &mut args)?.into());
             }
-            "--metadata-file-list" => {
+            // Xcode passes the product's Info.plist as the source file, and the processor
+            // reads neither: its output is the same for a missing one.
+            "--metadata-file-list" | "--source-file" => {
                 super::value(flag, &mut args)?;
             }
             _ => {
