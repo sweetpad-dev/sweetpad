@@ -169,8 +169,138 @@ fn associated_type<'a>(value: &'a Value, name: &str) -> Option<&'a str> {
         .map(|a| text(&a["substitutedTypeName"]))
 }
 
-pub(super) fn is_package(value: &Value) -> bool {
-    conforms(value, "AppIntentsPackage")
+/// The mangled names of the packages the target's `AppIntentsPackage` includes, or `None` when
+/// the target declares no package.
+pub(super) fn package_includes(types: &[Value]) -> Result<Option<Vec<String>>, String> {
+    let Some(package) = types.iter().find(|t| conforms(t, "AppIntentsPackage")) else {
+        return Ok(None);
+    };
+    let Some(included) = property(package, "includedPackages") else {
+        return Ok(Some(Vec::new()));
+    };
+    let invalid = || {
+        format!(
+            "includedPackages of '{}' must be a constant list of package types",
+            identifier(package)
+        )
+    };
+    if included["valueKind"] != "Array" {
+        return Err(invalid());
+    }
+    array(&included["value"])
+        .iter()
+        .map(|item| {
+            item["value"]["mangledName"]
+                .as_str()
+                .filter(|_| item["valueKind"] == "Type")
+                .map(str::to_owned)
+                .ok_or_else(invalid)
+        })
+        .collect::<Result<_, _>>()
+        .map(Some)
+}
+
+/// Declarations that stand in for a dependency's enums, entities and queries, so this target's
+/// parameters can use them. Extraction doesn't register them again.
+pub(super) fn dependency_types(registration: &Value) -> Vec<Value> {
+    let mut types = Vec::new();
+    for value in array(&registration["enums"]) {
+        types.push(json!({
+            "typeName":value["fullyQualifiedTypeName"],"dependency":true,
+            "conformances":["AppIntents.AppEnum"],"associatedTypeAliases":[],"properties":[],
+        }));
+    }
+    for value in registration["entities"]
+        .as_object()
+        .into_iter()
+        .flat_map(|e| e.values())
+    {
+        let mut conformances = vec!["AppIntents.AppEntity"];
+        if value["transient"] == true {
+            conformances.push("AppIntents.TransientAppEntity");
+        }
+        let query = registration["queries"]
+            .as_object()
+            .into_iter()
+            .flat_map(|q| q.values())
+            .find(|q| q["defaultQueryForEntity"] == true && q["entityType"] == value["typeName"]);
+        let aliases: Vec<Value> = query
+            .map(|q| json!({"typeAliasName":"DefaultQuery","substitutedTypeName":q["fullyQualifiedIdentifier"]}))
+            .into_iter()
+            .collect();
+        types.push(json!({
+            "typeName":value["fullyQualifiedTypeName"],"dependency":true,
+            "conformances":conformances,"associatedTypeAliases":aliases,"properties":[],
+        }));
+    }
+    for value in registration["queries"]
+        .as_object()
+        .into_iter()
+        .flat_map(|q| q.values())
+    {
+        let mut conformances = vec!["AppIntents.EntityQuery"];
+        if value["capabilities"].as_u64().is_some_and(|c| c & 0x4 != 0) {
+            conformances.push("AppIntents.EntityStringQuery");
+        }
+        types.push(json!({
+            "typeName":value["fullyQualifiedIdentifier"],"dependency":true,
+            "conformances":conformances,"associatedTypeAliases":[],"properties":[],
+        }));
+    }
+    types
+}
+
+/// Adds a statically linked dependency's registration, which Xcode registers in the product
+/// that links it. Enums are listed by identifier once a dependency adds any.
+pub(super) fn merge_static(
+    metadata: &mut Value,
+    dependency: &Value,
+    path: &str,
+) -> Result<(), String> {
+    for (key, value) in dependency.as_object().into_iter().flatten() {
+        let empty = value.as_array().is_some_and(Vec::is_empty)
+            || value.as_object().is_some_and(serde_json::Map::is_empty);
+        if matches!(key.as_str(), "actions" | "entities" | "queries" | "enums")
+            || matches!(key.as_str(), "generator" | "version" | "shortcutTileColor")
+            || empty
+        {
+            continue;
+        }
+        return Err(format!(
+            "{path}: '{key}' in a statically linked dependency's App Intents metadata is not supported yet"
+        ));
+    }
+    for key in ["actions", "entities", "queries"] {
+        for (name, value) in dependency[key].as_object().into_iter().flatten() {
+            match metadata[key].get(name) {
+                Some(existing) if existing != value => {
+                    return Err(format!(
+                        "{path}: '{name}' is registered by this target and by a statically linked dependency"
+                    ));
+                }
+                Some(_) => {}
+                None => metadata[key][name] = value.clone(),
+            }
+        }
+    }
+    let enums = metadata["enums"].as_array_mut().ok_or("no enums")?;
+    for value in array(&dependency["enums"]) {
+        match enums
+            .iter()
+            .find(|e| e["identifier"] == value["identifier"])
+        {
+            Some(existing) if existing != value => {
+                return Err(format!(
+                    "{path}: '{}' is registered by this target and by a statically linked dependency",
+                    text(&value["identifier"])
+                ));
+            }
+            Some(_) => {}
+            None => enums.push(value.clone()),
+        }
+    }
+    enums.sort_by(|a, b| text(&a["identifier"]).cmp(text(&b["identifier"])));
+    Ok(())
 }
 
 pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, String> {
@@ -193,19 +323,11 @@ pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, Strin
     {
         return Err("assistant schema metadata is not supported yet".into());
     }
-    // A package that includes others names types from other modules, which this extractor
-    // doesn't read.
-    if types
-        .iter()
-        .any(|t| conforms(t, "AppIntentsPackage") && property(t, "includedPackages").is_some())
-    {
-        return Err("AppIntentsPackage includedPackages are not supported yet".into());
-    }
     let mut result = json!({"actions":{},"assistantEntities":[],"assistantIntentNegativePhrases":[],"assistantIntents":[],"autoShortcuts":[],"entities":{},"enums":[],"generator":{"name":"sweetpad","version":env!("CARGO_PKG_VERSION")},"negativePhrases":[],"queries":{},"shortcutTileColor":14,"version":1});
     for value in types {
         // Swift emits Never's imported conformances when a source extends it.
         // This uninhabited type is a protocol placeholder, not an app action.
-        if value["typeName"] == "Swift.Never" {
+        if value["typeName"] == "Swift.Never" || value["dependency"] == true {
             continue;
         }
         let id = identifier(value);
@@ -970,6 +1092,45 @@ mod tests {
         }
     }
     #[test]
+    fn an_app_registers_its_static_dependencies_and_their_package() {
+        let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/appintents/static");
+        let dir = crate::cli::testdir::TempDir::new("sweetpad-appintents-static");
+        let constants = dir.join("constants.list");
+        std::fs::write(
+            &constants,
+            fixtures.join("App.swiftconstvalues").display().to_string(),
+        )
+        .unwrap();
+        let statics = dir.join("statics.list");
+        std::fs::write(
+            &statics,
+            fixtures.join("Kit.actionsdata").display().to_string(),
+        )
+        .unwrap();
+        let args = super::super::Args {
+            output: dir.join("MultiApp.app"),
+            module: "MultiApp".into(),
+            version: "27B52".into(),
+            constants: vec![constants],
+            static_dependencies: vec![statics],
+            ..super::super::Args::default()
+        };
+        super::super::run(&args).unwrap();
+        let output = dir.join("MultiApp.app/Metadata.appintents");
+        let read = |path: &Path| -> Value {
+            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
+        };
+        let mut actual = read(&output.join("extract.actionsdata"));
+        let mut expected = read(&fixtures.join("MultiApp.actionsdata"));
+        normalize(&mut actual);
+        normalize(&mut expected);
+        assert_eq!(actual, expected);
+        assert_eq!(
+            read(&output.join("extract.packagedata")),
+            read(&fixtures.join("MultiApp.packagedata"))
+        );
+    }
+    #[test]
     fn content_types_xcode_rejects_stop_extraction() {
         let types: Vec<Value> = serde_json::from_str(include_str!(
             "../../../fixtures/appintents/ContentTypesRejected.swiftconstvalues"
@@ -1334,18 +1495,22 @@ mod tests {
         );
     }
     #[test]
-    fn packages_that_include_others_stop_extraction() {
+    fn package_includes_name_each_included_package() {
         let package = json!({
             "typeName": "Probe.ProbePackage",
             "conformances": ["AppIntents.AppIntentsPackage"],
-            "properties": [{"label": "includedPackages", "isStatic": "true", "valueKind": "Runtime"}],
+            "properties": [{"label": "includedPackages", "isStatic": "true", "valueKind": "Array",
+                "value": [{"valueKind": "Type", "value": {"type": "Kit.KitPackage", "mangledName": "3Kit0A7PackageV"}}]}],
             "associatedTypeAliases": []
         });
-        let error = extract(&[package], "27B52").unwrap_err();
-        assert!(
-            error.contains("includedPackages are not supported yet"),
-            "{error}"
+        assert_eq!(
+            package_includes(std::slice::from_ref(&package)).unwrap(),
+            Some(vec!["3Kit0A7PackageV".to_owned()])
         );
+        let mut computed = package;
+        computed["properties"][0] =
+            json!({"label": "includedPackages", "isStatic": "true", "valueKind": "Runtime"});
+        assert!(package_includes(&[computed]).is_err());
     }
     #[test]
     fn unknown_sdk_result_protocols_report_the_protocol_and_intent() {

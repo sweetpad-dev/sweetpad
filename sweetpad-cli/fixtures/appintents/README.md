@@ -31,8 +31,10 @@ parameters, entity identifiers, unions and the widget family, and localization
 tables. `QueriesProbe` covers string and property queries, their comparators and
 sorting, and find-intent descriptions.
 `ResolversProbe` covers custom resolvers, which add their input type's inputs,
-and `PackageProbe` an app's own `AppIntentsPackage`. Packages that include
-others and dependency metadata stop extraction with an error.
+and `PackageProbe` an app's own `AppIntentsPackage`. `static/` holds an app that
+statically links a framework with App Intents: the app registers the
+framework's metadata with its own, and its package lists the framework's
+package. `static/regen.py` captures it, since `regen.py` builds one target.
 A type also stops extraction when it adopts an `AppIntents` intent, entity, enum,
 or query protocol missing from the SDK checklist, and so does a `@UnionValue` case
 whose name starts or ends with an underscore or is not ASCII.
