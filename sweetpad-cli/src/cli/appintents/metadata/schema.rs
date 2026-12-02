@@ -107,10 +107,114 @@ pub(super) fn adopted(value: &Value, kind: SchemaKind) -> Result<Option<&'static
             .ok_or_else(|| format!("unknown Apple Intelligence schema '{public}' in '{id}'"));
     }
     if property(value, legacy).is_some() {
-        // The `AssistantSchemas` macros, the only ones Xcode 26 has, capture no schema name.
+        // `resolve_assistant_schemas` reads these from the source before extraction.
         return Err(format!(
-            "'{id}' adopts an Apple Intelligence schema through AssistantSchemas, whose name the compiler does not record; adopt it with @AppIntent, @AppEntity or @AppEnum(schema:) and Xcode 27"
+            "'{id}' adopts an Apple Intelligence schema through AssistantSchemas, which Xcode reads from its source"
         ));
     }
     Ok(None)
+}
+
+/// Each `AssistantSchemas` macro, the property it stores, and the property `@AppIntent(schema:)`
+/// and its siblings store.
+const ASSISTANT_MACROS: [(&str, &str, &str); 3] = [
+    (
+        "AssistantIntent",
+        "__assistantSchemaIntent",
+        "__appSchemaIntent",
+    ),
+    (
+        "AssistantEntity",
+        "__assistantSchemaEntity",
+        "__appSchemaEntity",
+    ),
+    ("AssistantEnum", "__assistantSchemaEnum", "__appSchemaEnum"),
+];
+
+/// The `AssistantSchemas` macros store their schema as a runtime value, so Xcode reads the
+/// schema from the macro's attribute in the Swift source the const values name. A path that
+/// isn't there, such as the bare file name in a checked-in capture, resolves to the build's
+/// source file with that name.
+pub(in crate::cli::appintents) fn resolve_assistant_schemas(
+    types: &mut [Value],
+    sources: &[std::path::PathBuf],
+) -> Result<(), String> {
+    for value in types {
+        let Some((attribute, _, stored)) = ASSISTANT_MACROS
+            .iter()
+            .find(|(_, legacy, _)| property(value, legacy).is_some())
+        else {
+            continue;
+        };
+        let id = super::identifier(value).to_owned();
+        let file = std::path::Path::new(super::text(&value["file"]));
+        let path = if file.is_file() {
+            Some(file.to_path_buf())
+        } else {
+            sources
+                .iter()
+                .find(|s| s.file_name().is_some() && s.file_name() == file.file_name())
+                .cloned()
+        };
+        let source = path
+            .as_deref()
+            .and_then(|p| std::fs::read_to_string(p).ok())
+            .ok_or_else(|| {
+                format!(
+                    "'{id}' adopts an Apple Intelligence schema through AssistantSchemas, which Xcode reads from its source, and '{}' can't be read",
+                    file.display()
+                )
+            })?;
+        let line = value["line"]
+            .as_u64()
+            .and_then(|l| usize::try_from(l).ok())
+            .unwrap_or(0);
+        let schema = attribute_schema(&source, line, attribute).ok_or_else(|| {
+            format!(
+                "'{id}' adopts an Apple Intelligence schema through AssistantSchemas, and no constant @{attribute}(schema:) attribute precedes its declaration in '{}'",
+                file.display()
+            )
+        })?;
+        value["properties"]
+            .as_array_mut()
+            .ok_or_else(|| format!("'{id}' has no properties"))?
+            .push(
+                json!({"label":stored,"isStatic":"true","valueKind":"RawLiteral","value":schema}),
+            );
+    }
+    Ok(())
+}
+
+/// The `domain.member` an `@Attribute(schema: .domain.member)` names, from the attributes on the
+/// declaration that starts at the 1-based `line`.
+fn attribute_schema(source: &str, line: usize, attribute: &str) -> Option<String> {
+    let lines: Vec<&str> = source.lines().collect();
+    let declaration = *lines.get(line.checked_sub(1)?)?;
+    let mut text = declaration.to_owned();
+    for previous in lines[..line - 1].iter().rev() {
+        let trimmed = previous.trim();
+        if !(trimmed.is_empty() || trimmed.starts_with('@') || trimmed.starts_with("//")) {
+            break;
+        }
+        if !trimmed.starts_with("//") {
+            text = format!("{trimmed} {text}");
+        }
+    }
+    let mut found = None;
+    for (index, _) in text.match_indices(&format!("@{attribute}(")) {
+        let rest = text[index + attribute.len() + 2..].trim_start();
+        let rest = rest
+            .strip_prefix("schema")?
+            .trim_start()
+            .strip_prefix(':')?
+            .trim_start();
+        let rest = rest.strip_prefix('.')?;
+        let end = rest.find(|c: char| !(c.is_alphanumeric() || c == '_' || c == '.'))?;
+        let (name, close) = rest.split_at(end);
+        if !close.trim_start().starts_with(')') || name.split('.').count() != 2 || found.is_some() {
+            return None;
+        }
+        found = Some(name.to_owned());
+    }
+    found
 }

@@ -33,9 +33,13 @@ def extract(binary, work, constants, module, version, expected_error=None):
     work.mkdir()
     listing = work / "inputs"
     listing.write_text("".join(str(path.resolve()) + "\n" for path in constants))
+    # The probes' Swift sources, which the AssistantSchemas macros are read from.
+    sources = work / "sources"
+    sources.write_text("".join(f"{path}\n" for path in sorted(HERE.glob("*.swift"))))
     result = subprocess.run(["appintentsmetadataprocessor", "--compile-time-extraction", "--module-name", module,
                              "--bundle-identifier", "dev.sweetpad." + module, "--xcode-version", version,
-                             "--output", str(work), "--swift-const-vals-list", str(listing)],
+                             "--output", str(work), "--swift-const-vals-list", str(listing),
+                             "--source-file-list", str(sources)],
                             executable=binary, capture_output=True, text=True)
     metadata = work / "Metadata.appintents"
     if expected_error is None:

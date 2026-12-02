@@ -37,10 +37,11 @@ PROBES = {
     "ParameterLookupProbe": ("ParameterLookupProbe", "ParameterLookupProbe.actionsdata"),
     "SummariesProbe": ("SummariesProbe", "SummariesProbe.actionsdata"),
     "QueriesProbe": ("QueriesProbe", "QueriesProbe.actionsdata"),
+    "AssistantSchemasProbe": ("AssistantSchemasProbe", "AssistantSchemasProbe.actionsdata"),
     "Unsupported": ("Unsupported", None),
 }
 # Probes that build for a device, whose SDK has frameworks the simulator's lacks.
-DEVICE = {"SchemasProbe"}
+DEVICE = {"SchemasProbe", "AssistantSchemasProbe"}
 # Probes Xcode must refuse to build, each with the error it must report. The capture records
 # what this Xcode named in its errors, for the replay to check against the extractor's own.
 REJECTED = {

@@ -1,11 +1,11 @@
 # iOS App Intents SDK coverage
 
-Xcode 27.2 (27B52) exposes 445 checklist entries: 440 match Xcode, 1 has no effect on registration, and 4 stop extraction with a named diagnostic. Xcode 26.6 (17F113) exposes 312 of them, without the declarations iOS 27 introduced. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, the App Intent summary builders, protocols refining `AppIntent`, `AppEntity`, `AppEnum` and `EntityQuery`, Apple Intelligence schemas, the `AppIntents` macros, `UTType` initializers for file entity content types, and two computed forms of matched declarations. Each match applies to the Swift types and constant expressions in the linked probe. `sdk_coverage.py` prints the count for each classification.
+Xcode 27.2 (27B52) exposes 445 checklist entries: 443 match Xcode, 1 has no effect on registration, and 1 stops extraction with a named diagnostic. Xcode 26.6 (17F113) exposes 312 of them, without the declarations iOS 27 introduced. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, the App Intent summary builders, protocols refining `AppIntent`, `AppEntity`, `AppEnum` and `EntityQuery`, Apple Intelligence schemas, the `AppIntents` macros, `UTType` initializers for file entity content types, and two computed forms of matched declarations. Each match applies to the Swift types and constant expressions in the linked probe. `sdk_coverage.py` prints the count for each classification.
 
 | Xcode | iOS SDK | Public declarations including overloads | Native registration |
 | --- | --- | ---: | --- |
-| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Sixteen probe fingerprints](sdk-26.5-registration.json) |
-| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Sixteen probe fingerprints](sdk-27.2-registration.json) |
+| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Seventeen probe fingerprints](sdk-26.5-registration.json) |
+| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Seventeen probe fingerprints](sdk-27.2-registration.json) |
 
 CI compares the installed SDK’s public symbol graph, including overlays, with the most recent reviewed snapshot at or below that SDK version. It checks additions, removals and changes to overloads, including declarations that reuse existing labels. The registration check also compares fresh Xcode output to Linux and to the native fingerprints in the table. [SDK check](sdk_coverage.py) · [Registration check](verify_registration.py)
 
@@ -478,9 +478,9 @@ Each row is a schema an intent, entity or enum adopts with `@AppIntent(schema:)`
 | `macro.AppEntity(schema:)` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
 | `macro.AppEnum(schema:)` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
 | `macro.AppIntent(schema:)` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
-| `macro.AssistantEntity(schema:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/schema.rs#L112) · [test](../../src/cli/appintents/metadata.rs#L1127) |
-| `macro.AssistantEnum(schema:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/schema.rs#L112) · [test](../../src/cli/appintents/metadata.rs#L1127) |
-| `macro.AssistantIntent(schema:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/schema.rs#L112) · [test](../../src/cli/appintents/metadata.rs#L1127) |
+| `macro.AssistantEntity(schema:)` | Match | [SAudiobookEntity](AssistantSchemasProbe.swift#L32) · [Xcode registration](AssistantSchemasProbe.actionsdata) |
+| `macro.AssistantEnum(schema:)` | Match | [SBookContentType](AssistantSchemasProbe.swift#L70) · [Xcode registration](AssistantSchemasProbe.actionsdata) |
+| `macro.AssistantIntent(schema:)` | Match | [SActivateAssistantIntent](AssistantSchemasProbe.swift#L17) · [Xcode registration](AssistantSchemasProbe.actionsdata) |
 | `macro.ComputedProperty()` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `macro.ComputedProperty(customIndexingKey:)` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `macro.ComputedProperty(indexingKey:)` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |

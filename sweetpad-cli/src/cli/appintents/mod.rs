@@ -25,6 +25,7 @@ struct Args {
     strings: Vec<PathBuf>,
     dynamic_dependencies: Vec<PathBuf>,
     static_dependencies: Vec<PathBuf>,
+    sources: Vec<PathBuf>,
     disabled: bool,
 }
 
@@ -72,10 +73,11 @@ fn parse(args: &[String]) -> Result<Args, String> {
             | "--target-triple"
             | "-t"
             | "--dependency-file"
-            | "-p"
-            | "--source-file-list"
-            | "-sl" => {
+            | "-p" => {
                 value(flag, &mut args)?;
+            }
+            "--source-file-list" | "-sl" => {
+                out.sources.push(PathBuf::from(value(flag, &mut args)?));
             }
             _ => return Err(format!("unsupported metadata processor option '{flag}'")),
         }
@@ -162,7 +164,19 @@ fn run(args: &Args) -> Result<(), String> {
             }
         }
     }
-    let types: Vec<Value> = types.into_values().collect();
+    let mut types: Vec<Value> = types.into_values().collect();
+    let mut sources = Vec::new();
+    for list in &args.sources {
+        let listed =
+            std::fs::read_to_string(list).map_err(|e| format!("{}: {e}", list.display()))?;
+        sources.extend(
+            listed
+                .lines()
+                .filter(|l| !l.trim().is_empty())
+                .map(|l| PathBuf::from(l.trim().replace('\\', ""))),
+        );
+    }
+    metadata::resolve_assistant_schemas(&mut types, &sources)?;
     let metadata = metadata::extract(&types, &args.version)?;
     for path in &args.strings {
         if let Some(value) = metadata::strings_data(&types, &metadata) {

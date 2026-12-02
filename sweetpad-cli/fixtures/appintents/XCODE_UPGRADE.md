@@ -113,7 +113,9 @@ versions and hosts have differed before.
 - Xcode 26.6 on macOS 26 has no `.markdown`, so it numbers every later `UTType`
   constant one lower than macOS 27 does.
 - Xcode 26 has only the `AssistantSchemas` macros, whose capture leaves out the
-  schema's name. The extractor stops on them with either Xcode.
+  schema's name. Xcode reads the schema from the macro's attribute in the Swift
+  file the capture names, so a replay needs the probe sources
+  (`--source-file-list`).
 - Xcode 26 uses an older enum and entity schema, infers an instance parameter
   named `parameterSummary`, and needs Xcode 27 for `@UnionValue`.
 - Xcode registers a schema's first catalog version even when it requires a

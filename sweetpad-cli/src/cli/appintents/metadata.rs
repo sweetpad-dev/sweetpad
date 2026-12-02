@@ -8,6 +8,7 @@ mod parameters;
 mod queries;
 mod representations;
 mod schema;
+pub(super) use schema::resolve_assistant_schemas;
 mod schemas;
 mod summary;
 use representations::{alias, entity, enumeration, query};
@@ -943,6 +944,12 @@ mod tests {
         ] {
             let mut types: Vec<Value> =
                 serde_json::from_slice(&std::fs::read(dir.join(input)).unwrap()).unwrap();
+            let sources: Vec<_> = std::fs::read_dir(&dir)
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .filter(|path| path.extension().is_some_and(|e| e == "swift"))
+                .collect();
+            resolve_assistant_schemas(&mut types, &sources).unwrap();
             // The processor entry point orders declarations by type name, as Xcode does.
             types.sort_by(|a, b| text(&a["typeName"]).cmp(text(&b["typeName"])));
             let mut actual = extract(&types, "27B52").unwrap();
@@ -1124,9 +1131,10 @@ mod tests {
         assert_eq!(action["systemProtocols"], json!([]));
     }
     #[test]
-    fn assistant_schemas_macros_stop_extraction() {
+    fn assistant_schemas_macros_without_their_source_stop_extraction() {
         // `@AssistantIntent(schema: .journal.createEntry)`, as Xcode 26 and 27 capture it.
-        let intent = json!({
+        let mut intent = json!({
+            "file": "Missing.swift", "line": 2,
             "typeName": "Probe.CreateEntryIntent",
             "mangledTypeName": "5Probe17CreateEntryIntentV",
             "conformances": ["AppIntents.AssistantSchemaIntent", "AppIntents.AppIntent"],
@@ -1138,13 +1146,11 @@ mod tests {
             }],
             "associatedTypeAliases": []
         });
-        for version in ["17F113", "27B52"] {
-            let err = extract(std::slice::from_ref(&intent), version).unwrap_err();
-            assert!(
-                err.contains("'CreateEntryIntent' adopts an Apple Intelligence schema through AssistantSchemas"),
-                "{err}"
-            );
-        }
+        let err = resolve_assistant_schemas(std::slice::from_mut(&mut intent), &[]).unwrap_err();
+        assert!(
+            err.contains("'CreateEntryIntent' adopts an Apple Intelligence schema through AssistantSchemas, which Xcode reads from its source, and 'Missing.swift' can't be read"),
+            "{err}"
+        );
     }
     #[test]
     fn union_case_titles_match_xcode() {
