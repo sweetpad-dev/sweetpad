@@ -42,7 +42,8 @@ whose resolvers register no input types, sorting, and find-intent descriptions.
 `PackageProbe` an app's own `AppIntentsPackage` (a target
 whose only type is its package still gets an empty registration), and `DefaultsProbe` enum,
 optional and array defaults, enums with raw values, which Xcode identifies by
-raw value except in summary conditions, and a union's declared case titles.
+raw value except in summary conditions, and a union's declared case titles
+and type names, which register as an enum's do.
 `ShortcutsProbe` covers App Shortcuts whose phrases name an entity or enum
 parameter, several phrases per shortcut, and the `TypeDisplayRepresentation`
 initializer's numeric formats and synonyms. Its strings data and language model

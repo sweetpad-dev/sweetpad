@@ -617,24 +617,20 @@ pub(super) fn union_cases(
         };
         cases.push(json!({"displayRepresentation":representation,"identifier":case}));
     }
-    let title = match property(union, "typeDisplayRepresentation") {
-        Some(title) => match type_names(title)? {
-            (title, names) if names.is_empty() => title,
-            _ => {
-                return Err(format!(
-                    "@UnionValue type '{union_id}' needs a plain string typeDisplayRepresentation; its initializer is not supported yet"
-                ));
-            }
-        },
-        None => id.to_owned(),
+    // The cases enum takes the union's type names as an enum takes its own.
+    let (title, names) = match property(union, "typeDisplayRepresentation") {
+        Some(title) => type_names(title)?,
+        None => (id.to_owned(), serde_json::Map::new()),
     };
-    Ok(json!({
+    let mut result = json!({
         "assistantDefinedSchemas":[],"availabilityAnnotations":declared_availability(value),"cases":cases,
         "displayTypeName":localized(&title),"effectiveBundleIdentifiers":[],
         "fullyQualifiedTypeName":value["typeName"],"identifier":id,"isSystem":false,
         "mangledTypeName":value["mangledTypeName"],"mangledTypeNameByBundleIdentifier":{},
         "systemProtocolMetadata":[],"visibilityMetadata":visibility(),
-    }))
+    });
+    extend(&mut result, names);
+    Ok(result)
 }
 
 /// A union parameter's value type: the `…Cases` enum and each case's associated value type.

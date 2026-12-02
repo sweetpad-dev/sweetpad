@@ -34,6 +34,39 @@ struct UnionTitlesIntent: AppIntent {
     @Parameter(title: "Pick") var pick: Pick
     func perform() async throws -> some IntentResult { .result() }
 }
+
+@available(iOS 27.0, *)
+@UnionValue
+enum PickNamed {
+    case thing(Thing)
+    case hue(Hue)
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Named pick")
+}
+
+@available(iOS 27.0, *)
+@UnionValue
+enum PickCounted {
+    case thing(Thing)
+    case hue(Hue)
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Counted pick", numericFormat: "\(placeholder: .int) picks")
+}
+
+@available(iOS 27.0, *)
+@UnionValue
+enum PickAliased {
+    case thing(Thing)
+    case hue(Hue)
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Aliased pick", synonyms: ["Choice"])
+}
+
+@available(iOS 27.0, *)
+struct UnionNamesIntent: AppIntent {
+    static let title: LocalizedStringResource = "Union names"
+    @Parameter(title: "Named") var named: PickNamed
+    @Parameter(title: "Counted") var counted: PickCounted
+    @Parameter(title: "Aliased") var aliased: PickAliased
+    func perform() async throws -> some IntentResult { .result() }
+}
 #endif
 
 struct DefaultsIntent: AppIntent {
