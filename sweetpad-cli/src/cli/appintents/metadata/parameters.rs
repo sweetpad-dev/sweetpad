@@ -243,7 +243,7 @@ pub(super) fn parameter(
     let mut parameter = json!({
         "capabilities":default.as_ref().map_or(0, DefaultValue::capabilities),"dynamicOptionsSupport":dynamic_options(element_type(&kind), arguments, types),
         "inputConnectionBehavior":connection,"isInput":connection == 2,"isOptional":is_optional,
-        "name":value["label"],"resolvableInputTypes":resolvers(&kind),
+        "name":value["label"],"resolvableInputTypes":resolvable_inputs(&kind, arguments, types)?,
         "typeSpecificMetadata":[],"valueType":kind,
     });
     if let Some(title) = title {
@@ -577,34 +577,52 @@ fn check_options(arguments: &[Value]) -> Result<(), String> {
             text(&argument["label"])
         ));
     }
-    if let Some(resolvers) = arguments.iter().find(|a| a["label"] == "resolvers") {
-        check_resolvers(resolvers)?;
-    }
     Ok(())
 }
 
-/// Xcode adds each custom resolver's input type to `resolvableInputTypes`, and the const values
-/// don't record that type. Apple's resolvers resolve from types the parameter already accepts.
-fn check_resolvers(resolvers: &Value) -> Result<(), String> {
-    let builtin = |member: &Value| {
-        let element = &member["element"];
-        element.as_object().is_some_and(serde_json::Map::is_empty)
-            || (element["valueKind"] == "InitCall"
-                && matches!(
-                    text(&element["value"]["type"]),
-                    "AppIntents.IntFromStringResolver" | "AppIntents.IntFromDoubleResolver"
-                ))
+/// What the parameter resolves from: its own input types, and those of each custom resolver's
+/// `Input`. Apple's resolvers resolve from types the parameter already accepts.
+fn resolvable_inputs(
+    kind: &Value,
+    arguments: &[Value],
+    types: &[Value],
+) -> Result<Vec<Value>, String> {
+    let mut inputs = resolvers(kind);
+    let Some(specification) = arguments.iter().find(|a| a["label"] == "resolvers") else {
+        return Ok(inputs);
     };
-    if resolvers["valueKind"] == "Builder"
-        && array(&resolvers["value"]["members"]).iter().all(builtin)
-    {
-        return Ok(());
+    let invalid = || "resolvers must construct resolvers declared in this module".to_string();
+    if specification["valueKind"] != "Builder" {
+        return Err(invalid());
     }
-    Err(
-        "custom App Intents parameter resolvers are not supported: Xcode registers the \
-         resolver's input type, which the const values don't record"
-            .into(),
-    )
+    for member in array(&specification["value"]["members"]) {
+        let element = &member["element"];
+        // The builder closes with an empty expression.
+        if element.as_object().is_some_and(serde_json::Map::is_empty) {
+            continue;
+        }
+        let name = text(&element["value"]["type"]);
+        if element["valueKind"] != "InitCall" {
+            return Err(invalid());
+        }
+        if matches!(
+            name,
+            "AppIntents.IntFromStringResolver" | "AppIntents.IntFromDoubleResolver"
+        ) {
+            continue;
+        }
+        let input = types
+            .iter()
+            .find(|t| t["typeName"] == name && conforms(t, "Resolver"))
+            .and_then(|t| super::alias(t, "Input"))
+            .ok_or_else(invalid)?;
+        for input in resolvers(&value_type(optional(input).0, types)?) {
+            if !inputs.contains(&input) {
+                inputs.push(input);
+            }
+        }
+    }
+    Ok(inputs)
 }
 
 /// A parameter default. Xcode registers a constant it can read, and marks one it can't, such as

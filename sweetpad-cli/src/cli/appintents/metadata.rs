@@ -169,6 +169,10 @@ fn associated_type<'a>(value: &'a Value, name: &str) -> Option<&'a str> {
         .map(|a| text(&a["substitutedTypeName"]))
 }
 
+pub(super) fn is_package(value: &Value) -> bool {
+    conforms(value, "AppIntentsPackage")
+}
+
 pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, String> {
     // Swift Build supplies XCODE_PRODUCT_BUILD_VERSION. Xcode 26 uses the 17-series builds.
     let format = match xcode_build.as_bytes() {
@@ -189,8 +193,13 @@ pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, Strin
     {
         return Err("assistant schema metadata is not supported yet".into());
     }
-    if types.iter().any(|t| conforms(t, "AppIntentsPackage")) {
-        return Err("AppIntentsPackage registration is not supported yet".into());
+    // A package that includes others names types from other modules, which this extractor
+    // doesn't read.
+    if types
+        .iter()
+        .any(|t| conforms(t, "AppIntentsPackage") && property(t, "includedPackages").is_some())
+    {
+        return Err("AppIntentsPackage includedPackages are not supported yet".into());
     }
     let mut result = json!({"actions":{},"assistantEntities":[],"assistantIntentNegativePhrases":[],"assistantIntents":[],"autoShortcuts":[],"entities":{},"enums":[],"generator":{"name":"sweetpad","version":env!("CARGO_PKG_VERSION")},"negativePhrases":[],"queries":{},"shortcutTileColor":14,"version":1});
     for value in types {
@@ -1325,18 +1334,16 @@ mod tests {
         );
     }
     #[test]
-    fn custom_parameter_resolvers_stop_extraction() {
-        let types: Vec<Value> = serde_json::from_str(include_str!(
-            "../../../fixtures/appintents/Unsupported.swiftconstvalues"
-        ))
-        .unwrap();
-        let intent = types
-            .iter()
-            .find(|t| identifier(t) == "ResolverProbe")
-            .unwrap();
-        let error = extract(std::slice::from_ref(intent), "27B52").unwrap_err();
+    fn packages_that_include_others_stop_extraction() {
+        let package = json!({
+            "typeName": "Probe.ProbePackage",
+            "conformances": ["AppIntents.AppIntentsPackage"],
+            "properties": [{"label": "includedPackages", "isStatic": "true", "valueKind": "Runtime"}],
+            "associatedTypeAliases": []
+        });
+        let error = extract(&[package], "27B52").unwrap_err();
         assert!(
-            error.contains("custom App Intents parameter resolvers are not supported"),
+            error.contains("includedPackages are not supported yet"),
             "{error}"
         );
     }

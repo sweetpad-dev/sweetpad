@@ -60,6 +60,9 @@ def compare_capture(capture, work, binary, module):
         raise ValueError(f"{module}: unexpected registration generators")
     equal(module + "/extract.actionsdata", normalize_registration(native), normalize_registration(actual))
     equal(module + "/version.json", version, read(output / "version.json"))
+    package = capture / "extract.packagedata"
+    if package.exists() or (output / "extract.packagedata").exists():
+        equal(module + "/extract.packagedata", read(package), read(output / "extract.packagedata"))
     return len(native["actions"])
 
 
@@ -73,26 +76,12 @@ def verify_no_effect(registration):
 
 
 def verify_diagnostics(captures, work, binary):
-    case_errors = {
-        "ResolverProbe": "custom App Intents parameter resolvers are not supported",
-    }
-    # Entities that stop extraction.
-    entity_errors = {}
-    native = captures / "Unsupported"
-    version = read(native / "version.json")["toolsVersion"]
-    types = read(native / "Unsupported.swiftconstvalues")
-    registration = read(native / "extract.actionsdata")
-    equal("native diagnostic probes", sorted(case_errors), sorted(registration["actions"]))
-    equal("native diagnostic entities", sorted(entity_errors), sorted(registration["entities"]))
-    # A failing declaration stops the processor. Isolate them so a prior error cannot mask the next one.
+    version = read(captures / "ResultProtocols/version.json")["toolsVersion"]
+
     def run_case(tag, declarations, error):
         path = work / (tag + ".swiftconstvalues")
         path.write_text(json.dumps(declarations))
-        extract(binary, work / tag, [path], "Unsupported", version, error)
-
-    for name, message in {**case_errors, **entity_errors}.items():
-        declaration = next(t for t in types if t["typeName"] == "Unsupported." + name)
-        run_case(name, [declaration], message)
+        extract(binary, work / tag, [path], "ResultProtocols", version, error)
 
     # Exercise the argument-label guard separately from Swift overload resolution.
     # Each row classified Diagnostic must still reject that exact option.
@@ -105,7 +94,7 @@ def verify_diagnostics(captures, work, binary):
         param = next(p for p in intent["properties"] if p["label"] == "text")
         param["propertyWrappers"][0]["arguments"].append({"label": label, "valueKind": "RawLiteral", "value": "1"})
         run_case(label, [intent], f"unsupported App Intents parameter option '{label}'")
-    return len(case_errors) + len(entity_errors), len(options)
+    return len(options)
 
 
 def verify_rejected_content_types(captures, work, binary):
@@ -204,7 +193,7 @@ def verify(captures, binary, update=False):
         except ValueError as error:
             failures.append(str(error))
         try:
-            native, labels = verify_diagnostics(captures, work, binary)
+            labels = verify_diagnostics(captures, work, binary)
         except ValueError as error:
             failures.append(str(error))
         try:
@@ -226,7 +215,7 @@ def verify(captures, binary, update=False):
             raise ValueError("\n\n".join(failures))
         if update:
             (HERE / f"sdk-{sdk}-registration.json").write_text(json.dumps(fingerprints, indent=2, sort_keys=True) + "\n")
-        print(f"{total} actions matched; {native} native diagnostic probes, {labels} option diagnostics "
+        print(f"{total} actions matched; {labels} option diagnostics "
               f"and {rejected} rejected UTType constants and the rejected deprecation passed")
 
 

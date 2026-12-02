@@ -26,13 +26,13 @@ probes cover omitted text, an explicit empty string, interpolation, and a
 trailing list of parameters. The `*.actions.json` files hold the probe actions.
 `ParameterOptionsProbe` covers the value-type options of `@Parameter`, such as
 measurement units, number ranges and date formats, and `ParameterLookupProbe`
-covers queries, options providers, collection sizes, supported enum cases and
-Apple's resolvers. `SummariesProbe` covers `When` and `Switch` summaries on
+covers queries, options providers, collection sizes and supported enum cases. `SummariesProbe` covers `When` and `Switch` summaries on
 parameters, entity identifiers, unions and the widget family, and localization
 tables. `QueriesProbe` covers string and property queries, their comparators and
 sorting, and find-intent descriptions.
-A custom parameter resolver stops extraction, since Xcode registers its input
-type and the compiler capture doesn't record it. So does dependency metadata.
+`ResolversProbe` covers custom resolvers, which add their input type's inputs,
+and `PackageProbe` an app's own `AppIntentsPackage`. Packages that include
+others and dependency metadata stop extraction with an error.
 A type also stops extraction when it adopts an `AppIntents` intent, entity, enum,
 or query protocol missing from the SDK checklist, and so does a `@UnionValue` case
 whose name starts or ends with an underscore or is not ASCII.
@@ -90,7 +90,7 @@ The replay compares every field in `extract.actionsdata` and `version.json`
 for each supported probe. It checks the two generator identities separately
 and preserves the pairing of keys and values in unordered metadata. It also
 checks native controls and the named diagnostics for unsupported declarations.
-The SDK-specific fingerprints cover both documents for all seventeen native probes,
+The SDK-specific fingerprints cover both documents for all eighteen native probes,
 including the negative cases. Xcode must fail to build `ContentTypesRejected`, and
 the replay checks that Xcode names the same `UTType` constants the extractor rejects.
 Xcode must also fail to build `ComputedDeprecationRejected`, and the extractor must

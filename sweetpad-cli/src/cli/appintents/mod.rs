@@ -165,17 +165,7 @@ fn run(args: &Args) -> Result<(), String> {
         }
     }
     let mut types: Vec<Value> = types.into_values().collect();
-    let mut sources = Vec::new();
-    for list in &args.sources {
-        let listed =
-            std::fs::read_to_string(list).map_err(|e| format!("{}: {e}", list.display()))?;
-        sources.extend(
-            listed
-                .lines()
-                .filter(|l| !l.trim().is_empty())
-                .map(|l| PathBuf::from(l.trim().replace('\\', ""))),
-        );
-    }
+    let sources = sources(args)?;
     metadata::resolve_assistant_schemas(&mut types, &sources)?;
     let metadata = metadata::extract(&types, &args.version)?;
     for path in &args.strings {
@@ -200,14 +190,43 @@ fn run(args: &Args) -> Result<(), String> {
             .as_object()
             .is_none_or(serde_json::Map::is_empty)
     {
+        if types.iter().any(metadata::is_package) {
+            return Err(
+                "an AppIntentsPackage in a target without App Intents is not supported yet".into(),
+            );
+        }
         return Ok(());
     }
     write_json(&output.join("extract.actionsdata"), &metadata)?;
+    // Xcode records the target's package, and the packages it includes, beside the registration.
+    if types.iter().any(metadata::is_package) {
+        std::fs::write(
+            output.join("extract.packagedata"),
+            br#"{"version":1,"includes":[]}"#,
+        )
+        .map_err(|e| e.to_string())?;
+    }
     write_json(
         &output.join("version.json"),
         &json!({"toolsVersion":args.version,"version":"3.0"}),
     )?;
     Ok(())
+}
+
+/// The Swift files the build's source lists name.
+fn sources(args: &Args) -> Result<Vec<PathBuf>, String> {
+    let mut sources = Vec::new();
+    for list in &args.sources {
+        let listed =
+            std::fs::read_to_string(list).map_err(|e| format!("{}: {e}", list.display()))?;
+        sources.extend(
+            listed
+                .lines()
+                .filter(|l| !l.trim().is_empty())
+                .map(|l| PathBuf::from(l.trim().replace('\\', ""))),
+        );
+    }
+    Ok(sources)
 }
 
 fn write_json(path: &Path, value: &Value) -> Result<(), String> {
@@ -221,6 +240,40 @@ fn write_json(path: &Path, value: &Value) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn an_app_intents_package_writes_its_package_data() {
+        let dir = crate::cli::testdir::TempDir::new("sweetpad-appintents-package");
+        let constants = dir.join("Probe.swiftconstvalues");
+        let intent = json!({
+            "typeName": "Probe.PackageProbeIntent", "mangledTypeName": "5Probe0A6IntentV",
+            "conformances": ["AppIntents.AppIntent"], "associatedTypeAliases": [],
+            "properties": [{"label": "title", "isStatic": "true", "valueKind": "RawLiteral", "value": "Package"}]
+        });
+        let package = json!({
+            "typeName": "Probe.ProbePackage", "conformances": ["AppIntents.AppIntentsPackage"],
+            "properties": [], "associatedTypeAliases": []
+        });
+        std::fs::write(
+            &constants,
+            serde_json::to_vec(&json!([intent, package])).unwrap(),
+        )
+        .unwrap();
+        let list = dir.join("constants.list");
+        std::fs::write(&list, constants.display().to_string()).unwrap();
+        let args = Args {
+            output: dir.join("App.app"),
+            module: "Probe".into(),
+            version: "27B52".into(),
+            constants: vec![list],
+            ..Args::default()
+        };
+        run(&args).unwrap();
+        let package = dir.join("App.app/Metadata.appintents/extract.packagedata");
+        assert_eq!(
+            std::fs::read(package).unwrap(),
+            br#"{"version":1,"includes":[]}"#
+        );
+    }
     #[test]
     fn dependency_lists_only_reject_metadata_that_actually_exists() {
         let dir = crate::cli::testdir::TempDir::new("sweetpad-appintents-dependencies");

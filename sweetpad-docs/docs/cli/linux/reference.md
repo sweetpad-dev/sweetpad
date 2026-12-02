@@ -79,7 +79,7 @@ Test actions don't run, since Linux stops at building the tests. Send Email acti
 The App Intents processors write the registration metadata, extracted strings, and shortcut language models, per language for a localized app.
 They support primitive, optional, array, and union parameters with their options, file images, dialog and snippet results, enums, entities with string and property queries, conditional parameter summaries, widget intents, and basic shortcuts.
 They also register Apple Intelligence schemas adopted with `@AppIntent(schema:)`, `@AppEntity(schema:)`, or `@AppEnum(schema:)` on Xcode 27, and with the older `@AssistantIntent(schema:)`, `@AssistantEntity(schema:)`, or `@AssistantEnum(schema:)` macros on either Xcode.
-Custom parameter resolvers and language-model options fail with an error that names them.
+An `AppIntentsPackage` that includes other packages and language-model options fail with an error that names them.
 AssistantIntents catalogs and catalog variations aren't supported, and Siri voice invocation on a device is untested.
 
 Localized shortcut training needs the phrase resources that a [Mac SDK export](sdk-transfer.md#export-it-on-your-mac) includes.

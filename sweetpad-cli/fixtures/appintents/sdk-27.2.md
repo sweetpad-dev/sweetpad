@@ -4,8 +4,8 @@ Xcode 27.2 (27B52) exposes 445 checklist entries: 443 match Xcode, 1 has no effe
 
 | Xcode | iOS SDK | Public declarations including overloads | Native registration |
 | --- | --- | ---: | --- |
-| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Seventeen probe fingerprints](sdk-26.5-registration.json) |
-| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Seventeen probe fingerprints](sdk-27.2-registration.json) |
+| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Eighteen probe fingerprints](sdk-26.5-registration.json) |
+| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Eighteen probe fingerprints](sdk-27.2-registration.json) |
 
 CI compares the installed SDK’s public symbol graph, including overlays, with the most recent reviewed snapshot at or below that SDK version. It checks additions, removals and changes to overloads, including declarations that reuse existing labels. The registration check also compares fresh Xcode output to Linux and to the native fingerprints in the table. [SDK check](sdk_coverage.py) · [Registration check](verify_registration.py)
 
@@ -31,7 +31,7 @@ CI compares the installed SDK’s public symbol graph, including overlays, with 
 | `parameter.query` | Match | [EntityOptionsIntent](ParameterLookupProbe.swift#L50) · [Xcode registration](ParameterLookupProbe.actionsdata) |
 | `parameter.requestDisambiguationDialog` | Match | [EntityOptionsIntent](ParameterLookupProbe.swift#L49) · [Xcode registration](ParameterLookupProbe.actionsdata) |
 | `parameter.requestValueDialog` | No effect | [PromptProbe](ResultProtocols.swift#L10) · [Xcode registration](ResultProtocols.actionsdata#L550) · [native control comparison](verify_registration.py#L62) |
-| `parameter.resolvers` | Match | [ValueOptionsIntent](ParameterLookupProbe.swift#L76) · [Xcode registration](ParameterLookupProbe.actionsdata) · [custom resolver diagnostic](Unsupported.swift#L35) |
+| `parameter.resolvers` | Match | [ResolversIntent](ResolversProbe.swift#L37) · [Xcode registration](ResolversProbe.actionsdata) |
 | `parameter.size` | Match | [EntityOptionsIntent](ParameterLookupProbe.swift#L52) · [Xcode registration](ParameterLookupProbe.actionsdata) |
 | `parameter.supportedContentTypes` | Match | [FileInputIntent](Files.swift#L5) · [Files.actionsdata](Files.actionsdata) |
 | `parameter.supportedTypeIdentifiers` | Match | [MiscOptionsProbe](ParameterOptionsProbe.swift#L537) · [Xcode registration](ParameterOptionsProbe.actionsdata) |

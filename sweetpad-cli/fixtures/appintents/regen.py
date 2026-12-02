@@ -38,7 +38,8 @@ PROBES = {
     "SummariesProbe": ("SummariesProbe", "SummariesProbe.actionsdata"),
     "QueriesProbe": ("QueriesProbe", "QueriesProbe.actionsdata"),
     "AssistantSchemasProbe": ("AssistantSchemasProbe", "AssistantSchemasProbe.actionsdata"),
-    "Unsupported": ("Unsupported", None),
+    "ResolversProbe": ("ResolversProbe", "ResolversProbe.actionsdata"),
+    "PackageProbe": ("PackageProbe", "PackageProbe.actionsdata"),
 }
 # Probes that build for a device, whose SDK has frameworks the simulator's lacks.
 DEVICE = {"SchemasProbe", "AssistantSchemasProbe"}
@@ -158,8 +159,9 @@ def main():
                     values = json.loads(path.read_text())
                     normalize_paths(values)
                     save_json(dest / path.name, values)
-                for name in ("extract.actionsdata", "version.json"):
-                    save_json(dest / name, json.loads((metadata / name).read_text()))
+                for name in ("extract.actionsdata", "version.json", "extract.packagedata"):
+                    if (metadata / name).exists():
+                        save_json(dest / name, json.loads((metadata / name).read_text()))
                 continue
             values = json.loads(constants.read_text())
             normalize_paths(values)
