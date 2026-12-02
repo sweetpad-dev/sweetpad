@@ -70,9 +70,6 @@ def verify_no_effect(registration):
 
 def verify_diagnostics(captures, work, binary):
     case_errors = {
-        "WhenProbe": "unsupported parameterSummary 'AppIntents.ParameterSummaryWhenCondition",
-        "SwitchProbe": "unsupported parameterSummary 'AppIntents.ParameterSummarySwitchCondition",
-        "TableProbe": "unsupported parameterSummary argument 'table'",
         "ResolverProbe": "custom App Intents parameter resolvers are not supported",
     }
     # Entities that stop extraction.

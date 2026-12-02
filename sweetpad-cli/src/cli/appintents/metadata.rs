@@ -1,7 +1,6 @@
 //! The registration schema, checked against Xcode's constant-value captures.
 
 use serde_json::{Value, json};
-use std::fmt::Write as _;
 
 mod content_types;
 mod options;
@@ -9,7 +8,8 @@ mod parameters;
 mod representations;
 mod schema;
 mod schemas;
-use representations::{entity, enumeration, query};
+mod summary;
+use representations::{alias, entity, enumeration, query};
 use schema::SchemaKind;
 
 fn array(value: &Value) -> &[Value] {
@@ -286,8 +286,10 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
         .collect();
     known_protocols(value, "Intent", &known, "intent")?;
     let widget = conforms(value, "WidgetConfigurationIntent");
-    // Widget and control configuration intents stay out of the top-level action list.
-    let configuration = widget || conforms(value, "ControlConfigurationIntent");
+    // Widget and control configuration intents stay out of the top-level action list unless
+    // they implement `perform()`.
+    let configuration = (widget || conforms(value, "ControlConfigurationIntent"))
+        && alias(value, "PerformResult").is_none_or(|result| result == "Swift.Never");
     let snippet = conforms(value, "SnippetIntent");
     let modes = explicit_modes(value, id)?;
     let open = match modes {
@@ -364,7 +366,7 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
     if let Some(schema) = schema {
         schema.register_traits(&mut action, id)?;
     }
-    if let Some(summary) = action_summary(value, id)? {
+    if let Some(summary) = summary::action_summary(value, id, array(&action["parameters"]))? {
         action["actionConfiguration"] = summary;
     }
     if let Some(output) = output {
@@ -746,73 +748,6 @@ fn action_result(value: &Value, types: &[Value]) -> Result<(u8, Option<Value>), 
     Ok((flags, output))
 }
 
-/// `parameterSummary` as a plain `Summary`: constant text with parameter key paths,
-/// plus the parameters its trailing builder lists. Conditional summaries
-/// (`When`, `Switch`) and localization tables are not supported yet.
-fn action_summary(value: &Value, id: &str) -> Result<Option<Value>, String> {
-    let Some(summary) = properties(value)
-        .iter()
-        .find(|p| p["label"] == "parameterSummary" && p["isStatic"] == "true")
-    else {
-        return Ok(None);
-    };
-    let unsupported = |what: &str| format!("unsupported parameterSummary {what} in intent '{id}'");
-    if summary["valueKind"] != "InitCall"
-        || !text(&summary["value"]["type"]).starts_with("AppIntents.IntentParameterSummary<")
-    {
-        return Err(unsupported(&format!(
-            "'{}'",
-            text(&summary["value"]["type"])
-        )));
-    }
-    let mut format = None;
-    let mut inline = Vec::new();
-    let mut other = Vec::new();
-    for argument in array(&summary["value"]["arguments"]) {
-        match (text(&argument["label"]), text(&argument["valueKind"])) {
-            ("", "RawLiteral") => format = Some(text(&argument["value"]).to_owned()),
-            ("", "InterpolatedStringLiteral") => {
-                let mut string = String::new();
-                for segment in array(&argument["value"]["segments"]) {
-                    if segment["valueKind"] == "RawLiteral" {
-                        string.push_str(text(&segment["value"]));
-                    } else {
-                        let name = summary_parameter(segment).ok_or_else(|| unsupported("text"))?;
-                        let _ = write!(string, "${{{name}}}");
-                        inline.push(name);
-                    }
-                }
-                format = Some(string);
-            }
-            ("", "Builder") => {
-                for member in array(&argument["value"]["members"]) {
-                    other.push(
-                        summary_parameter(&member["element"])
-                            .filter(|_| member["kind"] == "buildExpression")
-                            .ok_or_else(|| unsupported("parameter list"))?,
-                    );
-                }
-            }
-            ("table", "NilLiteral") => {}
-            (label, _) => return Err(unsupported(&format!("argument '{label}'"))),
-        }
-    }
-    let mut wrapper = json!({"otherParameterIdentifiers":other});
-    if let Some(format) = format {
-        wrapper["summaryString"] = json!({"formatString":format,"parameterIdentifiers":inline});
-    }
-    Ok(Some(json!({"actionSummary":{"wrapper":wrapper}})))
-}
-
-/// A `\.$name` key path to one of the intent's parameters.
-fn summary_parameter(value: &Value) -> Option<&str> {
-    let components = array(&value["value"]["components"]);
-    if value["valueKind"] != "KeyPath" || components.len() != 1 {
-        return None;
-    }
-    text(&components[0]["label"]).strip_prefix('$')
-}
-
 fn shortcuts(provider: &Value, types: &[Value]) -> Result<Value, String> {
     let value =
         property(provider, "appShortcuts").ok_or("an AppShortcutsProvider has no appShortcuts")?;
@@ -993,6 +928,10 @@ mod tests {
                 "ContentTypesProbe.actionsdata",
             ),
             ("SchemasProbe.swiftconstvalues", "SchemasProbe.actionsdata"),
+            (
+                "SummariesProbe.swiftconstvalues",
+                "SummariesProbe.actionsdata",
+            ),
             (
                 "ParameterOptionsProbe.swiftconstvalues",
                 "ParameterOptionsProbe.actionsdata",
@@ -1380,33 +1319,20 @@ mod tests {
         );
     }
     #[test]
-    fn unsupported_swift_declarations_report_the_rejected_option_or_summary() {
+    fn custom_parameter_resolvers_stop_extraction() {
         let types: Vec<Value> = serde_json::from_str(include_str!(
             "../../../fixtures/appintents/Unsupported.swiftconstvalues"
         ))
         .unwrap();
-        for (name, diagnostic) in [
-            (
-                "WhenProbe",
-                "unsupported parameterSummary 'AppIntents.ParameterSummaryWhenCondition",
-            ),
-            (
-                "SwitchProbe",
-                "unsupported parameterSummary 'AppIntents.ParameterSummarySwitchCondition",
-            ),
-            (
-                "TableProbe",
-                "unsupported parameterSummary argument 'table'",
-            ),
-            (
-                "ResolverProbe",
-                "custom App Intents parameter resolvers are not supported",
-            ),
-        ] {
-            let intent = types.iter().find(|t| identifier(t) == name).unwrap();
-            let error = extract(std::slice::from_ref(intent), "27B52").unwrap_err();
-            assert!(error.contains(diagnostic), "{name}: {error}");
-        }
+        let intent = types
+            .iter()
+            .find(|t| identifier(t) == "ResolverProbe")
+            .unwrap();
+        let error = extract(std::slice::from_ref(intent), "27B52").unwrap_err();
+        assert!(
+            error.contains("custom App Intents parameter resolvers are not supported"),
+            "{error}"
+        );
     }
     #[test]
     fn unknown_sdk_result_protocols_report_the_protocol_and_intent() {

@@ -58,7 +58,7 @@ const KNOWN_QUERY_PROTOCOLS: &[&str] = &[
     "UniqueAppEntityQuery",
 ];
 
-fn alias<'a>(value: &'a Value, name: &str) -> Option<&'a str> {
+pub(super) fn alias<'a>(value: &'a Value, name: &str) -> Option<&'a str> {
     array(&value["associatedTypeAliases"])
         .iter()
         .find(|a| a["typeAliasName"] == name)

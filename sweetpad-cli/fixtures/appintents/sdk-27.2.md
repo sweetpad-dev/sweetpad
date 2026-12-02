@@ -1,11 +1,11 @@
 # iOS App Intents SDK coverage
 
-Xcode 27.2 (27B52) exposes 445 checklist entries: 433 match Xcode, 1 has no effect on registration, and 11 stop extraction with a named diagnostic. Xcode 26.6 (17F113) exposes 312 of them, without the declarations iOS 27 introduced. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, the App Intent summary builders, protocols refining `AppIntent`, `AppEntity`, `AppEnum` and `EntityQuery`, Apple Intelligence schemas, the `AppIntents` macros, `UTType` initializers for file entity content types, and two computed forms of matched declarations. Each match applies to the Swift types and constant expressions in the linked probe. `sdk_coverage.py` prints the count for each classification.
+Xcode 27.2 (27B52) exposes 445 checklist entries: 438 match Xcode, 1 has no effect on registration, and 6 stop extraction with a named diagnostic. Xcode 26.6 (17F113) exposes 312 of them, without the declarations iOS 27 introduced. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, the App Intent summary builders, protocols refining `AppIntent`, `AppEntity`, `AppEnum` and `EntityQuery`, Apple Intelligence schemas, the `AppIntents` macros, `UTType` initializers for file entity content types, and two computed forms of matched declarations. Each match applies to the Swift types and constant expressions in the linked probe. `sdk_coverage.py` prints the count for each classification.
 
 | Xcode | iOS SDK | Public declarations including overloads | Native registration |
 | --- | --- | ---: | --- |
-| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Fourteen probe fingerprints](sdk-26.5-registration.json) |
-| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Fourteen probe fingerprints](sdk-27.2-registration.json) |
+| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Fifteen probe fingerprints](sdk-26.5-registration.json) |
+| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Fifteen probe fingerprints](sdk-27.2-registration.json) |
 
 CI compares the installed SDK’s public symbol graph, including overlays, with the most recent reviewed snapshot at or below that SDK version. It checks additions, removals and changes to overloads, including declarations that reuse existing labels. The registration check also compares fresh Xcode output to Linux and to the native fingerprints in the table. [SDK check](sdk_coverage.py) · [Registration check](verify_registration.py)
 
@@ -86,16 +86,16 @@ CI compares the installed SDK’s public symbol graph, including overlays, with 
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
-| `summary.Case` | Diagnostic | [SwitchProbe](Unsupported.swift#L13) · [extractor diagnostic](verify_registration.py#L72) |
-| `summary.DefaultCase` | Diagnostic | [SwitchProbe](Unsupported.swift#L13) · [extractor diagnostic](verify_registration.py#L72) |
+| `summary.Case` | Match | [SwitchSummary](SummariesProbe.swift#L129) · [Xcode registration](SummariesProbe.actionsdata) |
+| `summary.DefaultCase` | Match | [SwitchSummary](SummariesProbe.swift#L134) · [Xcode registration](SummariesProbe.actionsdata) |
 | `summary.Summary` | Match | [SummaryTwoProbeIntent](OutputProbe.swift#L35) · [Xcode action](OutputProbe.actions.json#L617) |
 | `summary.Summary()` | Match | [NoSummaryTextProbeIntent](OutputProbe.swift#L60) · [Xcode action](OutputProbe.actions.json#L131) |
 | `summary.Summary(_:)` | Match | [SummaryParametersOnlyProbeIntent](OutputProbe.swift#L74) · [Xcode action](OutputProbe.actions.json#L458) |
 | `summary.Summary(_:table:)` | Match | [EmptySummaryTextProbeIntent](OutputProbe.swift#L68) · [Xcode action](OutputProbe.actions.json#L83) |
 | `summary.Summary(_:table:_:)` | Match | [SummaryTwoProbeIntent](OutputProbe.swift#L35) · [Xcode action](OutputProbe.actions.json#L617) |
-| `summary.Switch` | Diagnostic | [SwitchProbe](Unsupported.swift#L13) · [extractor diagnostic](verify_registration.py#L72) |
-| `summary.When` | Diagnostic | [WhenProbe](Unsupported.swift#L4) · [extractor diagnostic](verify_registration.py#L72) |
-| `summary.table` | Diagnostic | [TableProbe](Unsupported.swift#L25) · [extractor diagnostic](verify_registration.py#L72) |
+| `summary.Switch` | Match | [SwitchSummary](SummariesProbe.swift#L128) · [Xcode registration](SummariesProbe.actionsdata) |
+| `summary.When` | Match | [EqualSummary](SummariesProbe.swift#L60) · [Xcode registration](SummariesProbe.actionsdata) |
+| `summary.table` | Match | [TableSummary](SummariesProbe.swift#L159) · [Xcode registration](SummariesProbe.actionsdata) |
 
 
 An explicit non-nil localization table is covered by `summary.table`. The two plain summary initializers accepting a table match with its default nil value. The conditional probe exercises both branches of `When` and includes `Case` and `DefaultCase` in a single `Switch`; the extractor rejects the enclosing condition.

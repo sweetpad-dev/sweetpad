@@ -2,6 +2,7 @@
 import AppIntents
 import Foundation
 import UIKit
+import WidgetKit
 
 struct IntentProbeEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Item"
@@ -27,6 +28,23 @@ struct CancellableProbe: CancellableIntent {
 struct ControlConfigurationProbe: ControlConfigurationIntent {
     static let title: LocalizedStringResource = "Control configuration"
     @Parameter(title: "Item") var item: IntentProbeEntity?
+}
+
+// A configuration intent joins the top-level action list when it implements perform().
+struct ControlPerformProbe: ControlConfigurationIntent {
+    static let title: LocalizedStringResource = "Control perform"
+    func perform() async throws -> some IntentResult { .result() }
+}
+
+struct WidgetPerformProbe: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "Widget perform"
+    func perform() async throws -> some IntentResult { .result() }
+}
+
+struct HiddenWidgetPerformProbe: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "Hidden widget perform"
+    static let isDiscoverable = false
+    func perform() async throws -> some IntentResult { .result() }
 }
 
 struct CustomIntentMigratedProbe: CustomIntentMigratedAppIntent {
