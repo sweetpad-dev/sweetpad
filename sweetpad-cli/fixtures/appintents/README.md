@@ -41,7 +41,8 @@ whose resolvers register no input types, sorting, and find-intent descriptions.
 `ResolversProbe` covers custom resolvers, which add their input type's inputs,
 `PackageProbe` an app's own `AppIntentsPackage` (a target
 whose only type is its package still gets an empty registration), and `DefaultsProbe` enum,
-optional and array defaults and a union's declared case titles. `static/` holds an app that
+optional and array defaults, enums with raw values, which Xcode identifies by
+raw value except in summary conditions, and a union's declared case titles. `static/` holds an app that
 statically links a framework with App Intents: the app registers the
 framework's metadata with its own, and its package lists the framework's
 package. `static/regen.py` captures it, since `regen.py` builds one target.

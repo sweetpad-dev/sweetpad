@@ -239,7 +239,9 @@ pub(super) fn parameter(
         // Native registration contains no dialog field for this option.
         literal(dialog)?;
     }
-    let default = default.map(|d| default_value(d, &kind)).transpose()?;
+    let default = default
+        .map(|d| default_value(d, &kind, types))
+        .transpose()?;
     let mut parameter = json!({
         "capabilities":default.as_ref().map_or(0, DefaultValue::capabilities),"dynamicOptionsSupport":dynamic_options(element_type(&kind), arguments, types),
         "inputConnectionBehavior":connection,"isInput":connection == 2,"isOptional":is_optional,
@@ -351,11 +353,12 @@ fn lookup_options(
         let elements = array(&values["value"])
             .iter()
             .map(|v| {
-                (v["valueKind"] == "Enum")
-                    .then(|| json!({"string":{"wrapper":v["value"]["name"]}}))
-                    .ok_or("supportedValues must be a constant array of enum cases")
+                if v["valueKind"] != "Enum" {
+                    return Err("supportedValues must be a constant array of enum cases".into());
+                }
+                Ok(json!({"string":{"wrapper":case_identifier(kind, v, types)?}}))
             })
-            .collect::<Result<Vec<_>, _>>()?;
+            .collect::<Result<Vec<_>, String>>()?;
         metadata.extend([
             json!("LNValueTypeMetadataKeyLinkEnumerationSupportedValues"),
             json!({"array":{"elements":elements}}),
@@ -648,12 +651,12 @@ impl DefaultValue {
     }
 }
 
-fn default_value(value: &Value, kind: &Value) -> Result<DefaultValue, String> {
+fn default_value(value: &Value, kind: &Value, types: &[Value]) -> Result<DefaultValue, String> {
     let key = json!("LNValueTypeSpecificMetadataKeyDefaultValue");
     if kind.get("linkEnumeration").is_some() && value["valueKind"] == "Enum" {
         return Ok(DefaultValue::Constant(vec![
             key,
-            json!({"string":{"wrapper":value["value"]["name"]}}),
+            json!({"string":{"wrapper":case_identifier(kind, value, types)?}}),
         ]));
     }
     if kind["intents"]["wrapper"]["typeIdentifier"] == 14 && value["valueKind"] == "InitCall" {
@@ -678,11 +681,33 @@ fn default_value(value: &Value, kind: &Value) -> Result<DefaultValue, String> {
     }
     if value["valueKind"] == "Array" {
         let member = element_type(kind);
+        // `URL(string:)` elements are runtime values, and Xcode keeps their strings, as one URL
+        // for a single element.
+        if member["primitive"]["wrapper"]["typeIdentifier"] == 11 {
+            let urls = array(&value["value"])
+                .iter()
+                .map(|item| {
+                    match (
+                        item["valueKind"].as_str(),
+                        array(&item["value"]["arguments"]),
+                    ) {
+                        (Some("InitCall"), [url]) if url["label"] == "string" => {
+                            Ok(json!({"url":{"wrapper":literal(url)?}}))
+                        }
+                        _ => Err("unsupported App Intents parameter default".to_string()),
+                    }
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            return Ok(DefaultValue::Runtime(match urls.as_slice() {
+                [url] => vec![key, url.clone()],
+                _ => vec![key, json!({"array":{"elements":urls}})],
+            }));
+        }
         let elements = array(&value["value"])
             .iter()
             .map(|item| {
                 if member.get("linkEnumeration").is_some() && item["valueKind"] == "Enum" {
-                    return Ok(json!({"string":{"wrapper":item["value"]["name"]}}));
+                    return Ok(json!({"string":{"wrapper":case_identifier(member, item, types)?}}));
                 }
                 scalar(&literal(item)?, member)
             })
@@ -696,6 +721,21 @@ fn default_value(value: &Value, kind: &Value) -> Result<DefaultValue, String> {
         key,
         scalar(&literal(value)?, kind)?,
     ]))
+}
+
+/// The identifier Xcode registers for a case of an enum this module declares: its raw value,
+/// which the compiler records for every case.
+fn case_identifier(kind: &Value, case: &Value, types: &[Value]) -> Result<String, String> {
+    let id = &kind["linkEnumeration"]["wrapper"]["identifier"];
+    let name = text(&case["value"]["name"]);
+    types
+        .iter()
+        .filter(|t| t["dependency"] != true && conforms(t, "AppEnum"))
+        .find(|t| super::identifier(t) == *id)
+        .and_then(|t| array(&t["cases"]).iter().find(|c| c["name"] == name))
+        .and_then(|c| c["rawValue"].as_str())
+        .map(str::to_owned)
+        .ok_or_else(|| format!("enum case '{name}' has no raw value declared in this module"))
 }
 
 fn scalar(value: &str, kind: &Value) -> Result<Value, String> {

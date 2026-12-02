@@ -96,21 +96,25 @@ pub(super) fn enumeration(value: &Value, format: RegistrationFormat) -> Result<V
     if cases["valueKind"] != "Dictionary" {
         return Err("AppEnum caseDisplayRepresentations must be a constant dictionary".into());
     }
+    // Xcode identifies each case by its raw value, and lists the cases in declaration order.
+    let declared = array(&value["cases"]);
     let mut entries = Vec::new();
     for entry in array(&cases["value"]) {
         let case = text(&entry["key"]["value"]["name"]);
-        if case.is_empty() {
-            return Err("AppEnum case has no identifier".into());
-        }
-        entries.push(json!({"displayRepresentation":display(&entry["value"])? ,"identifier":case}));
-    }
-    let declared = array(&value["cases"]);
-    entries.sort_by_key(|entry| {
-        declared
+        let position = declared
             .iter()
-            .position(|case| case["name"] == entry["identifier"])
-            .unwrap_or(usize::MAX)
-    });
+            .position(|c| c["name"] == case)
+            .ok_or_else(|| format!("AppEnum case '{case}' is not declared"))?;
+        let raw = declared[position]["rawValue"]
+            .as_str()
+            .ok_or_else(|| format!("AppEnum case '{case}' has no raw value"))?;
+        entries.push((
+            position,
+            json!({"displayRepresentation":display(&entry["value"])?,"identifier":raw}),
+        ));
+    }
+    entries.sort_by_key(|(position, _)| *position);
+    let entries: Vec<Value> = entries.into_iter().map(|(_, entry)| entry).collect();
     let schema = schema::adopted(value, SchemaKind::Enum)?;
     let title = schema_title(value, schema.is_some(), "AppEnum")?;
     let mut result = json!({

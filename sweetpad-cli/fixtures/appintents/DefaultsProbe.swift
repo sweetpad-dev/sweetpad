@@ -50,3 +50,64 @@ struct DefaultsIntent: AppIntent {
     @Parameter(title: "Components", default: DateComponents(year: 2024)) var components: DateComponents
     func perform() async throws -> some IntentResult { .result() }
 }
+
+enum Size: Int, AppEnum {
+    case small = 1, large = 2
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Size"
+    static let caseDisplayRepresentations: [Size: DisplayRepresentation] = [.small: "Small", .large: "Large"]
+}
+
+enum Level: Int, AppEnum {
+    case low, mid = 5, high, top = -3, bottom
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Level"
+    static let caseDisplayRepresentations: [Level: DisplayRepresentation] = [.low: "Low", .mid: "Mid", .high: "High", .top: "Top", .bottom: "Bottom"]
+}
+
+enum Code: String, AppEnum {
+    case alpha = "A", beta, gamma = "g-1"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Code"
+    static let caseDisplayRepresentations: [Code: DisplayRepresentation] = [.gamma: "Gamma", .alpha: "Alpha", .beta: "Beta"]
+}
+
+struct RawValuesIntent: AppIntent {
+    static let title: LocalizedStringResource = "Raw values"
+    @Parameter(title: "Size", default: .large) var size: Size
+    @Parameter(title: "Level", default: .high) var level: Level
+    @Parameter(title: "Bottom", default: .bottom) var bottom: Level
+    @Parameter(title: "Code", default: .gamma) var code: Code
+    @Parameter(title: "Codes", default: [.alpha, .beta]) var codes: [Code]
+    @Parameter(title: "Limited", supportedValues: [Code.beta, Code.gamma]) var limited: Code
+    @Parameter(title: "Links", default: [URL(string: "https://a.example")!, URL(string: "https://b.example")!]) var links: [URL]
+    // Xcode 26 infers no key path root for an enum condition.
+    #if compiler(>=6.4)
+    static var parameterSummary: some ParameterSummary {
+        When(\.$code, .equalTo, .gamma) {
+            Summary("Gamma \(\.$code)")
+        } otherwise: {
+            Switch(\.$size) {
+                Case(.large) { Summary("Large \(\.$size)") }
+                DefaultCase { Summary("Other \(\.$level)") }
+            }
+        }
+    }
+    #endif
+    func perform() async throws -> some IntentResult { .result() }
+}
+
+
+struct MoreDefaultsIntent: AppIntent {
+    static let title: LocalizedStringResource = "More defaults"
+    @Parameter(title: "Words", default: ["a", "b"]) var words: [String]
+    @Parameter(title: "Counts", default: [1, -2]) var counts: [Int]
+    @Parameter(title: "Empty", default: []) var empty: [String]
+    @Parameter(title: "Size", default: .large) var size: Size
+    @Parameter(title: "Links", default: [URL(string: "https://a.example")!]) var links: [URL]
+    @Parameter(title: "Big", default: 9_000_000_000) var big: Int
+    @Parameter(title: "Exp", default: 1e3) var exp: Double
+    @Parameter(title: "Neg", default: -0.5) var neg: Double
+    @Parameter(title: "Escaped", default: "a \"q\" \\ é\n") var escaped: String
+    @Parameter(title: "No links", default: []) var noLinks: [URL]
+    @Parameter(title: "Three links", default: [URL(string: "https://a.example")!, URL(string: "https://b.example")!, URL(string: "https://c.example")!]) var threeLinks: [URL]
+    @Parameter(title: "Optional words", default: ["z"]) var optionalWords: [String]?
+    func perform() async throws -> some IntentResult { .result() }
+}
