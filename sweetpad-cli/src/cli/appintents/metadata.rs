@@ -3,6 +3,7 @@
 use serde_json::{Value, json};
 use std::fmt::Write as _;
 
+mod case_title;
 mod content_types;
 mod options;
 mod parameters;
@@ -1754,16 +1755,46 @@ mod tests {
             ("double__under", "Double Under"),
             ("track10Mix", "Track 10 Mix"),
             ("default", "Default"),
+            ("_leading", "leading"),
+            ("trailing_", "trailing"),
+            ("_a_", "a"),
+            ("___", "___"),
+            ("my_HTTPServer", "My Httpserver"),
+            ("iOS_app", "Ios App"),
+            ("foo_1st", "Foo 1St"),
+            ("ABc", "Abc"),
+            ("ABcD", "A Bc D"),
+            ("AB1", "Ab1"),
+            ("AB12", "A B12"),
+            ("aBC1", "A Bc1"),
+            ("UIViewController", "UI View Controller"),
+            ("lowerUPPERlower", "Lower UPPE Rlower"),
+            ("caf\u{e9}Bar", "Caf\u{e9} Bar"),
+            ("\u{df}", "Ss"),
+            ("\u{fb01}le", "File"),
+            ("a\u{1c5}b", "A\u{1c6}b"),
+            ("\u{1f1}a", "\u{1f1}a"),
+            ("foo_\u{3a3}\u{3a3}", "Foo \u{3a3}\u{3c3}"),
+            ("q_a\u{130}", "Q Ai\u{307}"),
+            ("a\u{4e2d}b", "A\u{4e2d}B"),
+            ("a\u{4e00}b", "A \u{4e00} B"),
+            ("a\u{aa}b", "A \u{aa}B"),
+            ("q_a\u{b7}B", "Q A\u{b7}B"),
+            ("q_a\u{2b0}B", "Q A\u{2b0}b"),
+            ("a\u{24b6}b", "A \u{24b6}B"),
+            ("\u{216b}roman", "\u{216b} Roman"),
+            ("e\u{301}x", "E\u{301}x"),
+            ("q_\u{301}x", "Q_\u{301}X"),
         ] {
             assert_eq!(
-                representations::union_case_title(name).as_deref(),
+                case_title::union_case_title(name).as_deref(),
                 Some(title),
                 "{name}"
             );
         }
-        // Xcode titles these "leading" and "trailing", lowercase.
-        for name in ["_leading", "trailing_", "café"] {
-            assert_eq!(representations::union_case_title(name), None, "{name}");
+        // Letters from scripts the casing tables do not cover have no derivable title.
+        for name in ["a\u{915}b", "q_a\u{37a}B"] {
+            assert_eq!(case_title::union_case_title(name), None, "{name}");
         }
     }
     #[test]

@@ -59,12 +59,37 @@ enum PickAliased {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Aliased pick", synonyms: ["Choice"])
 }
 
+// Untitled cases take their titles from their names.
+@available(iOS 27.0, *)
+@UnionValue
+enum PickSpelled {
+    case _leadingName(Thing)
+    case UIViewModel(Hue)
+}
+
+@available(iOS 27.0, *)
+@UnionValue
+enum PickSnaked {
+    case my_HTTPServer(String)
+    case caféBar(Int)
+}
+
+@available(iOS 27.0, *)
+@UnionValue
+enum PickAcronym {
+    case ABcD(String)
+    case aBC1(Int)
+}
+
 @available(iOS 27.0, *)
 struct UnionNamesIntent: AppIntent {
     static let title: LocalizedStringResource = "Union names"
     @Parameter(title: "Named") var named: PickNamed
     @Parameter(title: "Counted") var counted: PickCounted
     @Parameter(title: "Aliased") var aliased: PickAliased
+    @Parameter(title: "Spelled") var spelled: PickSpelled
+    @Parameter(title: "Snaked") var snaked: PickSnaked
+    @Parameter(title: "Acronym") var acronym: PickAcronym
     func perform() async throws -> some IntentResult { .result() }
 }
 #endif

@@ -106,7 +106,7 @@ For the 20 unsupported parameter labels, the test adds each label to a valid com
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
-| `protocol.AppUnionValueCasesProviding` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata/representations.rs#L506) · [declared case titles](DefaultsProbe.swift#L28) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L417) |
+| `protocol.AppUnionValueCasesProviding` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata/case_title.rs#L390) · [declared case titles](DefaultsProbe.swift#L28) · [derived case titles](DefaultsProbe.swift#L65) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L417) |
 | `protocol.AssistantEntity` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
 | `protocol.AssistantEnum` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
 | `protocol.AssistantIntent` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
@@ -491,7 +491,7 @@ Each row is a schema an intent, entity or enum adopts with `@AppIntent(schema:)`
 | `macro.DeferredProperty(indexingKey:)` | Match | [DeferredIndexedEntity](EntityProtocolsProbe.swift#L225) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `macro.DeferredProperty(title:)` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `macro.DeferredProperty(title:indexingKey:)` | Match | [DeferredIndexedEntity](EntityProtocolsProbe.swift#L225) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
-| `macro.UnionValue()` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata/representations.rs#L506) · [declared case titles](DefaultsProbe.swift#L28) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L417) |
+| `macro.UnionValue()` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata/case_title.rs#L390) · [declared case titles](DefaultsProbe.swift#L28) · [derived case titles](DefaultsProbe.swift#L65) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L417) |
 
 ## File entity content type forms
 

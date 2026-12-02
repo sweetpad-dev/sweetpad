@@ -1,3 +1,4 @@
+use super::case_title::union_case_title;
 use super::schema::{self, Schema, SchemaKind};
 use super::{
     RegistrationFormat, Value, argument, array, conforms,
@@ -672,51 +673,4 @@ pub(super) fn union_type(value: &Value, types: &[Value]) -> Result<Value, String
 
 fn last_component(name: &str) -> &str {
     name.rsplit('.').next().unwrap_or(name)
-}
-
-/// Xcode titles a union case by splitting its name into words: at underscores, where a lowercase
-/// letter meets an uppercase letter or digit, where a digit meets a letter, and before the last
-/// capital of an acronym, then capitalizing each word: `iOSApp` is "I OS App" and `albumV2` is
-/// "Album V2". A leading or trailing underscore or a non-ASCII name titles differently.
-pub(super) fn union_case_title(name: &str) -> Option<String> {
-    if name.starts_with('_')
-        || name.ends_with('_')
-        || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
-    {
-        return None;
-    }
-    let mut words = Vec::new();
-    for part in name.split('_').filter(|part| !part.is_empty()) {
-        let chars: Vec<char> = part.chars().collect();
-        let mut word = String::new();
-        for (i, &c) in chars.iter().enumerate() {
-            if let Some(&previous) = i.checked_sub(1).and_then(|i| chars.get(i)) {
-                let acronym_end = previous.is_ascii_uppercase()
-                    && c.is_ascii_uppercase()
-                    && chars
-                        .get(i + 1)
-                        .is_some_and(|next| !next.is_ascii_uppercase());
-                if (previous.is_ascii_lowercase() && !c.is_ascii_lowercase())
-                    || (previous.is_ascii_digit() && c.is_ascii_alphabetic())
-                    || acronym_end
-                {
-                    words.push(std::mem::take(&mut word));
-                }
-            }
-            word.push(c);
-        }
-        words.push(word);
-    }
-    Some(
-        words
-            .iter()
-            .map(|word| {
-                let mut chars = word.chars();
-                chars.next().map_or_else(String::new, |first| {
-                    first.to_ascii_uppercase().to_string() + chars.as_str()
-                })
-            })
-            .collect::<Vec<_>>()
-            .join(" "),
-    )
 }

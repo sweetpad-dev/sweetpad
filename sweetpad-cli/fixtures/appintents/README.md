@@ -68,7 +68,8 @@ framework's metadata with its own, and its package lists the framework's
 package. `static/regen.py` captures it, since `regen.py` builds one target.
 A type also stops extraction when it adopts an `AppIntents` intent, entity, enum,
 or query protocol missing from the SDK checklist, and so does a `@UnionValue` case
-without a declared title whose name starts or ends with an underscore or is not ASCII.
+without a declared title whose name holds a character outside the casing tables in
+`case_title.rs`.
 A system intent stops extraction when it sets `openAppWhenRun` to false where the
 protocol requires the app to open. So do search criteria other than
 `StringSearchCriteria`, video categories or search scopes that aren't constant cases
