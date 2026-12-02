@@ -60,7 +60,7 @@ form, and adopted protocol to its evidence. It also lists the two result composi
 within each family. Xcode 26.6 uses an earlier enum and entity schema and infers
 an instance parameter named `parameterSummary` from its name and type. Xcode
 27.2 emits the explicit wrapper options for that property.
-[SDK coverage and remaining gaps](sdk-27.2.md)
+[SDK coverage and remaining gaps](sdk-27.2.md) · [Upgrading to a new Xcode](XCODE_UPGRADE.md)
 
 On a Mac with XcodeGen, run the following from the repository root. Use an empty
 capture directory for each Xcode version. Set `DEVELOPER_DIR` to select Xcode.
