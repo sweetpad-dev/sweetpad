@@ -24,7 +24,7 @@ App Shortcuts, `String.IntentInputOptions`, output flags, and plain parameter su
 The input options probe covers scalar strings, arrays, and sets. The summary
 probes cover omitted text, an explicit empty string, interpolation, and a
 trailing list of parameters. The `*.actions.json` files hold the probe actions.
-Assistant schemas, explicit supported modes, other custom parameter options,
+Custom parameter options outside the probes,
 conditional summaries, summaries with a localization table, and dependency
 metadata currently stop extraction with an error.
 A type also stops extraction when it adopts an `AppIntents` intent, entity, enum,
@@ -36,8 +36,18 @@ protocol requires the app to open. So do search criteria other than
 from the iOS 27.2 SDK, and `UTType` initializers whose first argument is not a string
 literal. A `UTType` constant also stops extraction when the target
 Xcode fails the build on it: `.jpegxl` with Xcode 27.2, and nine more constants with
-Xcode 26.6. Each Apple Intelligence schema is a
-diagnostic row in the SDK checklist.
+Xcode 26.6.
+
+`SchemasProbe` adopts each of the 304 Apple Intelligence schemas the iOS 27.2 SDK
+declares. Xcode takes a schema's name, version, Spotlight keys, parameter
+defaults and update target from the build Mac's private AppIntentSchemas
+catalog, not from Xcode or the SDK. `schema_probe.py` writes the probe from that
+catalog, and `schema_catalog.py` writes the extractor's schema table from it, so
+rerun both when a macOS update changes the catalog. The probe builds for a
+device, since only the device SDK has VisualIntelligence. The older
+`AssistantSchemas` macros, the only ones Xcode 26.6 has, leave the schema's name
+out of the compiler capture, so a type that adopts a schema through them stops
+extraction with an error.
 Localized shortcut phrase models and availability beyond the platform annotations
 in the snippet probe need more coverage. Device registration and Siri interaction
 require separate runtime tests.
@@ -73,7 +83,7 @@ The replay compares every field in `extract.actionsdata` and `version.json`
 for each supported probe. It checks the two generator identities separately
 and preserves the pairing of keys and values in unordered metadata. It also
 checks native controls and the named diagnostics for unsupported declarations.
-The SDK-specific fingerprints cover both documents for all eleven native probes,
+The SDK-specific fingerprints cover both documents for all twelve native probes,
 including the negative cases. Xcode must fail to build `ContentTypesRejected`, and
 the replay checks that Xcode names the same `UTType` constants the extractor rejects.
 Xcode must also fail to build `ComputedDeprecationRejected`, and the extractor must

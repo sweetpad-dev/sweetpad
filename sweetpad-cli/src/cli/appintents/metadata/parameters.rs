@@ -1,6 +1,6 @@
 use super::{
     RegistrationFormat, Value, argument, array, conforms, identifier, json, literal, localized,
-    text,
+    schema::Schema, text,
 };
 
 pub(super) fn optional(name: &str) -> (&str, bool) {
@@ -17,6 +17,29 @@ fn array_type(member: Value, capabilities: u8) -> Value {
     value["array"]["wrapper"]["memberValueType"] = member;
     value
 }
+
+/// Framework types that register as an entity another bundle provides: the Swift type, that
+/// bundle, the type's content type and the entity's type name.
+const SYSTEM_ENTITIES: [(&str, &str, &str, &str); 3] = [
+    (
+        "GeoToolbox.PlaceDescriptor",
+        "com.apple.-GeoToolbox-AppIntents",
+        "com.apple.GeoToolbox.PlaceDescriptor",
+        "GeoToolbox.PlaceDescriptorEntity",
+    ),
+    (
+        "LinkPresentation.LinkMetadata",
+        "com.apple.LinkPresentation.-LinkPresentation-AppIntents",
+        "com.apple.LinkPresentation.LinkMetadata",
+        "LinkPresentation.LinkMetadataEntity",
+    ),
+    (
+        "VisualIntelligence.SemanticContentDescriptor",
+        "com.apple.VisualIntelligence",
+        "com.apple.VisualIntelligence.SemanticContentDescriptor",
+        "VisualIntelligence.SemanticContentDescriptorEntity",
+    ),
+];
 
 pub(super) fn value_type(name: &str, types: &[Value]) -> Result<Value, String> {
     let (name, _) = optional(name);
@@ -36,13 +59,33 @@ pub(super) fn value_type(name: &str, types: &[Value]) -> Result<Value, String> {
         "Swift.Double" | "Swift.Float" => Some(7),
         "Foundation.Date" | "FoundationEssentials.Date" => Some(8),
         "Foundation.URL" | "FoundationEssentials.URL" => Some(11),
+        "Foundation.DateComponents" | "FoundationEssentials.DateComponents" => Some(9),
+        "Foundation.AttributedString" | "FoundationEssentials.AttributedString" => Some(12),
         _ => None,
     };
     if let Some(id) = id {
         return Ok(primitive(id));
     }
-    if name == "AppIntents.IntentFile" {
-        return Ok(json!({"intents":{"wrapper":{"typeIdentifier":12}}}));
+    match name {
+        "AppIntents.IntentFile" => return Ok(json!({"intents":{"wrapper":{"typeIdentifier":12}}})),
+        "AppIntents.IntentPerson" => {
+            return Ok(json!({"intents":{"wrapper":{"typeIdentifier":3}}}));
+        }
+        "Foundation.Measurement<Foundation.UnitDuration>" => {
+            return Ok(json!({"measurement":{"wrapper":{"unitType":7}}}));
+        }
+        "Foundation.Calendar.RecurrenceRule" | "FoundationEssentials.Calendar.RecurrenceRule" => {
+            return Ok(json!({"foundation":{"wrapper":{"typeIdentifier":0}}}));
+        }
+        _ => {}
+    }
+    if let Some((_, bundle, content_type, type_name)) =
+        SYSTEM_ENTITIES.iter().find(|(swift, ..)| *swift == name)
+    {
+        return Ok(json!({"entity":{"wrapper":{
+            "system":{"bundleIdentifier":bundle,"contentTypeIdentifier":content_type},
+            "typeName":type_name,
+        }}}));
     }
     if name == "AppIntents.StringSearchCriteria" {
         return Ok(json!({"searchCriteria":{"wrapper":{"typeIdentifier":0}}}));
@@ -61,11 +104,18 @@ pub(super) fn value_type(name: &str, types: &[Value]) -> Result<Value, String> {
     Err(format!("unsupported App Intents value type '{name}'"))
 }
 
-/// An entity value the system can look up: transient entities have no query.
+fn name_is_set(name: &str) -> bool {
+    optional(name).0.starts_with("Swift.Set<")
+}
+
+/// An app entity value the system can look up: transient and system entities have no query.
 fn queryable(kind: &Value, types: &[Value]) -> bool {
     let Some(entity) = kind.pointer("/entity/wrapper/typeName") else {
         return false;
     };
+    if kind.pointer("/entity/wrapper/system").is_some() {
+        return false;
+    }
     !types
         .iter()
         .any(|t| identifier(t) == entity && conforms(t, "TransientAppEntity"))
@@ -76,10 +126,28 @@ fn element_type(kind: &Value) -> &Value {
         .unwrap_or(kind)
 }
 
+/// A parameter's title. A schema intent's parameters take theirs from the schema.
+fn parameter_title(
+    value: &Value,
+    arguments: &[Value],
+    schema: bool,
+) -> Result<Option<String>, String> {
+    match arguments
+        .iter()
+        .find(|a| a["label"] == "title")
+        .or_else(|| argument(value, "title"))
+    {
+        Some(title) => literal(title).map(Some),
+        None if schema => Ok(None),
+        None => Err("parameter has no constant title".into()),
+    }
+}
+
 pub(super) fn parameter(
     value: &Value,
     types: &[Value],
     format: RegistrationFormat,
+    schema: Option<&Schema>,
 ) -> Result<Value, String> {
     let wrapper = array(&value["propertyWrappers"])
         .iter()
@@ -107,15 +175,11 @@ pub(super) fn parameter(
         if format == RegistrationFormat::Xcode26 && value["label"] == "parameterSummary" {
             // Xcode 26 infers this instance parameter from its name and type. Its
             // wrapper options are lost when the name matches the AppIntent requirement.
-            (&[][..], "Parameter Summary".to_owned(), None)
+            (&[][..], Some("Parameter Summary".to_owned()), None)
         } else {
-            let title = arguments
-                .iter()
-                .find(|a| a["label"] == "title")
-                .or_else(|| argument(value, "title"))
-                .ok_or("parameter has no constant title")?;
+            let title = parameter_title(value, arguments, schema.is_some())?;
             let default = argument(value, "default").filter(|v| v["valueKind"] != "NilLiteral");
-            (arguments, literal(title)?, default)
+            (arguments, title, default)
         };
     let (name, is_optional) = optional(text(&value["type"]));
     let kind = value_type(name, types)?;
@@ -132,14 +196,18 @@ pub(super) fn parameter(
         "capabilities":u8::from(default.is_some()),"dynamicOptionsSupport":u8::from(queryable(element_type(&kind), types)),
         "inputConnectionBehavior":connection,"isInput":connection == 2,"isOptional":is_optional,
         "name":value["label"],"resolvableInputTypes":resolvers(&kind),
-        "title":localized(&title),"typeSpecificMetadata":[],"valueType":kind,
+        "typeSpecificMetadata":[],"valueType":kind,
     });
+    if let Some(title) = title {
+        parameter["title"] = localized(&title);
+    }
     if let Some(default) = default {
         parameter["typeSpecificMetadata"] = json!([
             "LNValueTypeSpecificMetadataKeyDefaultValue",
             default_value(default, &kind)?
         ]);
     }
+    schema_default(&mut parameter, value, schema)?;
     if let Some(description) = arguments
         .iter()
         .find(|a| a["label"] == "description" && a["valueKind"] != "NilLiteral")
@@ -147,6 +215,9 @@ pub(super) fn parameter(
         parameter["parameterDescription"] = localized(&literal(description)?);
     }
     input_options(arguments, &mut parameter)?;
+    if kind.get("measurement").is_some() {
+        measurement_metadata(&mut parameter);
+    }
     if let Some(content_types) = arguments
         .iter()
         .find(|a| a["label"] == "supportedContentTypes")
@@ -164,14 +235,9 @@ pub(super) fn parameter(
             {
                 return Err("unsupported content type expression".into());
             }
-            let id = match text(&value["value"]["memberLabel"]) {
-                "image" => "public.image",
-                "jpeg" => "public.jpeg",
-                "png" => "public.png",
-                "gif" => "com.compuserve.gif",
-                "heic" => "public.heic",
-                name => return Err(format!("unsupported content type '{name}'")),
-            };
+            let member = text(&value["value"]["memberLabel"]);
+            let id = super::content_types::identifier(member, format)
+                .ok_or_else(|| format!("unsupported content type '{member}'"))?;
             identifiers.push(json!({"string":{"wrapper":id}}));
         }
         parameter["typeSpecificMetadata"]
@@ -183,6 +249,49 @@ pub(super) fn parameter(
             ]);
     }
     Ok(parameter)
+}
+
+/// Xcode reads a schema parameter's default from the catalog. It registers an empty list's
+/// value, and only marks a Boolean as having one.
+fn schema_default(
+    parameter: &mut Value,
+    value: &Value,
+    schema: Option<&Schema>,
+) -> Result<(), String> {
+    let name = text(&value["label"]);
+    let Some(default) = schema.and_then(|s| s.default(name)) else {
+        return Ok(());
+    };
+    parameter["capabilities"] = json!(1);
+    match default {
+        "[]" => {
+            let list = if name_is_set(text(&value["type"])) {
+                "set"
+            } else {
+                "array"
+            };
+            let mut empty = json!({});
+            empty[list] = json!({"elements":[]});
+            parameter["typeSpecificMetadata"] =
+                json!(["LNValueTypeSpecificMetadataKeyDefaultValue", empty]);
+        }
+        "false" | "true" => {}
+        other => return Err(format!("unsupported schema default '{other}' for '{name}'")),
+    }
+    Ok(())
+}
+
+/// A duration parameter's unit, which Xcode does not adjust for the locale.
+fn measurement_metadata(parameter: &mut Value) {
+    parameter["typeSpecificMetadata"]
+        .as_array_mut()
+        .unwrap()
+        .extend([
+            json!("LNValueTypeMetadataKeyMeasurementUnitType"),
+            json!({"int":{"wrapper":7}}),
+            json!("LNValueTypeMetadataKeyMeasurementUnitAdjustsForLocale"),
+            json!({"int":{"wrapper":0}}),
+        ]);
 }
 
 fn input_connection_behavior(arguments: &[Value]) -> Result<u8, String> {
@@ -262,12 +371,18 @@ fn input_options(arguments: &[Value], parameter: &mut Value) -> Result<(), Strin
 }
 
 fn resolvers(kind: &Value) -> Vec<Value> {
+    // A file or a duration resolves only from its own type.
+    if kind.get("measurement").is_some() || kind["intents"]["wrapper"]["typeIdentifier"] == 12 {
+        return vec![json!({"kindValue":0,"valueType":kind})];
+    }
     let ids: &[u64] = match kind["primitive"]["wrapper"]["typeIdentifier"].as_u64() {
         Some(0) => &[2, 0],
         Some(1) => &[1],
         Some(2 | 7) => &[2, 7, 0],
         Some(8) => &[8],
+        Some(9) => &[9],
         Some(11) => &[0, 11],
+        Some(12) => &[0, 12],
         _ => &[],
     };
     let mut types: Vec<Value> = ids

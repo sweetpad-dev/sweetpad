@@ -1,3 +1,4 @@
+use super::schema::{self, Schema, SchemaKind};
 use super::{
     RegistrationFormat, Value, argument, array, conforms,
     content_types::{CONTENT_TYPES, constant_index},
@@ -37,10 +38,17 @@ const KNOWN_ENTITY_PROTOCOLS: &[&str] = &[
     "TransientAppEntity",
     "URLRepresentableEntity",
     "UniqueAppEntity",
+    "AssistantSchemaEntity",
+    "AssistantEntity",
 ];
 
 /// Every `*Enum` protocol in the iOS 27.2 SDK that registration encodes.
-const KNOWN_ENUM_PROTOCOLS: &[&str] = &["AppEnum", "URLRepresentableEnum"];
+const KNOWN_ENUM_PROTOCOLS: &[&str] = &[
+    "AppEnum",
+    "URLRepresentableEnum",
+    "AssistantSchemaEnum",
+    "AssistantEnum",
+];
 
 /// Every `*Query` protocol in the iOS 27.2 SDK that registration encodes.
 const KNOWN_QUERY_PROTOCOLS: &[&str] = &[
@@ -101,12 +109,10 @@ pub(super) fn enumeration(value: &Value, format: RegistrationFormat) -> Result<V
             .position(|case| case["name"] == entry["identifier"])
             .unwrap_or(usize::MAX)
     });
-    let title = literal(
-        property(value, "typeDisplayRepresentation")
-            .ok_or("AppEnum has no typeDisplayRepresentation")?,
-    )?;
+    let schema = schema::adopted(value, SchemaKind::Enum)?;
+    let title = schema_title(value, schema.is_some(), "AppEnum")?;
     let mut result = json!({
-        "assistantDefinedSchemas":[],"availabilityAnnotations":declared_availability(value),"cases":entries,
+        "assistantDefinedSchemas":schema.map_or(json!([]), |s| s.definition(format)),"availabilityAnnotations":declared_availability(value),"cases":entries,
         "displayTypeName":localized(&title),"effectiveBundleIdentifiers":[],
         "fullyQualifiedTypeName":value["typeName"],"identifier":identifier(value),"isSystem":false,
         "mangledTypeName":value["mangledTypeName"],"mangledTypeNameByBundleIdentifier":{},
@@ -120,10 +126,8 @@ pub(super) fn enumeration(value: &Value, format: RegistrationFormat) -> Result<V
 
 pub(super) fn entity(value: &Value, format: RegistrationFormat) -> Result<Value, String> {
     known_protocols(value, "Entity", KNOWN_ENTITY_PROTOCOLS, "entity")?;
-    let title = literal(
-        property(value, "typeDisplayRepresentation")
-            .ok_or("AppEntity has no typeDisplayRepresentation")?,
-    )?;
+    let schema = schema::adopted(value, SchemaKind::Entity)?;
+    let title = schema_title(value, schema.is_some(), "AppEntity")?;
     // A transient entity has no query: its DefaultQuery is the SDK's private placeholder.
     let transient = conforms(value, "TransientAppEntity");
     let mut protocols = Vec::new();
@@ -141,8 +145,17 @@ pub(super) fn entity(value: &Value, format: RegistrationFormat) -> Result<Value,
         };
         protocols_v2.extend([json!(protocol), v2]);
     }
+    if schema.is_some() {
+        // Current Xcode lists the assistant protocol first.
+        let assistant = [
+            json!("com.apple.appintents.entity.AssistantEntity"),
+            json!({"empty":{}}),
+        ];
+        protocols.splice(0..0, assistant.clone());
+        protocols_v2.splice(0..0, assistant);
+    }
     let mut result = json!({
-        "assistantDefinedSchemas":[],"availabilityAnnotations":declared_availability(value),"displayTypeName":localized(&title),
+        "assistantDefinedSchemas":schema.map_or(json!([]), |s| s.definition(format)),"availabilityAnnotations":declared_availability(value),"displayTypeName":localized(&title),
         "effectiveBundleIdentifiers":[],
         "fullyQualifiedTypeName":value["typeName"],"mangledTypeName":value["mangledTypeName"],
         "mangledTypeNameByBundleIdentifier":{},"properties":[],"requiredCapabilities":[],
@@ -170,6 +183,15 @@ pub(super) fn entity(value: &Value, format: RegistrationFormat) -> Result<Value,
             .collect(),
     );
     Ok(result)
+}
+
+/// A type's display name. A schema type without one registers an empty name.
+fn schema_title(value: &Value, schema: bool, kind: &str) -> Result<String, String> {
+    match property(value, "typeDisplayRepresentation") {
+        Some(title) => literal(title),
+        None if schema => Ok(String::new()),
+        None => Err(format!("{kind} has no typeDisplayRepresentation")),
+    }
 }
 
 fn file_content_types(value: &Value, format: RegistrationFormat) -> Result<Vec<Value>, String> {
@@ -248,7 +270,11 @@ fn initialized_content_type(
     })
 }
 
-pub(super) fn entity_properties(value: &Value, types: &[Value]) -> Result<Vec<Value>, String> {
+pub(super) fn entity_properties(
+    value: &Value,
+    types: &[Value],
+    schema: Option<&Schema>,
+) -> Result<Vec<Value>, String> {
     let mut result = Vec::new();
     for property in array(value) {
         let storage = text(&property["label"]);
@@ -259,6 +285,8 @@ pub(super) fn entity_properties(value: &Value, types: &[Value]) -> Result<Vec<Va
         // An untitled property takes its title from its name, as a union case does.
         let title = match argument(property, "title") {
             Some(title) => literal(title)?,
+            // A schema entity's properties take their titles from the schema.
+            None if schema.is_some() => String::new(),
             None => union_case_title(&identifier).ok_or_else(|| {
                 format!("entity property '{identifier}' needs a title this extractor cannot derive")
             })?,
@@ -272,6 +300,9 @@ pub(super) fn entity_properties(value: &Value, types: &[Value]) -> Result<Vec<Va
             "capabilities":0,"identifier":identifier,"isOptional":optional,
             "title":localized(&title),"valueType":parameters::value_type(name, types)?,
         });
+        if let Some(key) = schema.and_then(|s| s.spotlight_key(&identifier)) {
+            entry["spotlightAttributeKey"] = json!(key);
+        }
         for given in array(&property["value"]["arguments"]) {
             match text(&given["label"]) {
                 "identifier" | "title" | "getter" => {}
@@ -406,10 +437,17 @@ pub(super) fn union_type(value: &Value, types: &[Value]) -> Result<Value, String
             ));
         };
         let member = parameters::value_type(text(&member["type"]), types)?;
-        // Entities, enums and primitives are the member kinds compared against Xcode.
-        if !["entity", "linkEnumeration", "primitive"]
-            .iter()
-            .any(|kind| member.get(kind).is_some())
+        // The member kinds compared against Xcode.
+        if ![
+            "entity",
+            "linkEnumeration",
+            "primitive",
+            "intents",
+            "measurement",
+            "array",
+        ]
+        .iter()
+        .any(|kind| member.get(kind).is_some())
         {
             return Err(format!(
                 "unsupported @UnionValue member in '{id}': {member}"

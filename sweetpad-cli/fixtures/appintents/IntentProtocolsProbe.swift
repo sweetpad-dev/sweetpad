@@ -127,6 +127,63 @@ struct URLRepresentableProbe: URLRepresentableIntent {
     }
 }
 
+// Each explicit supportedModes form Xcode registers as its own mode mask.
+@available(iOS 26.0, *)
+struct ModesBackgroundProbe: AppIntent {
+    static let title: LocalizedStringResource = "Modes Background"
+    static let supportedModes: IntentModes = .background
+    func perform() async throws -> some IntentResult { .result() }
+}
+
+@available(iOS 26.0, *)
+struct ModesForegroundProbe: AppIntent {
+    static let title: LocalizedStringResource = "Modes Foreground"
+    static let supportedModes: IntentModes = .foreground
+    func perform() async throws -> some IntentResult { .result() }
+}
+
+@available(iOS 26.0, *)
+struct ModesImmediateProbe: AppIntent {
+    static let title: LocalizedStringResource = "Modes Immediate"
+    static let supportedModes: IntentModes = .foreground(.immediate)
+    func perform() async throws -> some IntentResult { .result() }
+}
+
+@available(iOS 26.0, *)
+struct ModesDeferredProbe: AppIntent {
+    static let title: LocalizedStringResource = "Modes Deferred"
+    static let supportedModes: IntentModes = .foreground(.deferred)
+    func perform() async throws -> some IntentResult { .result() }
+}
+
+@available(iOS 26.0, *)
+struct ModesDynamicProbe: AppIntent {
+    static let title: LocalizedStringResource = "Modes Dynamic"
+    static let supportedModes: IntentModes = .foreground(.dynamic)
+    func perform() async throws -> some IntentResult { .result() }
+}
+
+@available(iOS 26.0, *)
+struct ModesBackgroundDynamicProbe: AppIntent {
+    static let title: LocalizedStringResource = "Modes BackgroundDynamic"
+    static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
+    func perform() async throws -> some IntentResult { .result() }
+}
+
+@available(iOS 26.0, *)
+struct ModesBackgroundDeferredProbe: AppIntent {
+    static let title: LocalizedStringResource = "Modes BackgroundDeferred"
+    static let supportedModes: IntentModes = [.background, .foreground(.deferred)]
+    func perform() async throws -> some IntentResult { .result() }
+}
+
+@available(iOS 26.0, *)
+struct ModesBackgroundForegroundProbe: AppIntent {
+    static let title: LocalizedStringResource = "Modes BackgroundForeground"
+    static let supportedModes: IntentModes = [.background, .foreground]
+    func perform() async throws -> some IntentResult { .result() }
+}
+
 #if compiler(>=6.4)
 @available(iOS 27.0, *)
 struct LongRunningProbe: LongRunningIntent {

@@ -6,7 +6,10 @@ use std::fmt::Write as _;
 mod content_types;
 mod parameters;
 mod representations;
+mod schema;
+mod schemas;
 use representations::{entity, enumeration, query};
+use schema::SchemaKind;
 
 fn array(value: &Value) -> &[Value] {
     value.as_array().map_or(&[], Vec::as_slice)
@@ -19,6 +22,12 @@ fn properties(value: &Value) -> &[Value] {
 }
 fn property<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
     properties(value).iter().find(|p| p["label"] == name)
+}
+/// A type-level requirement, which an instance member of the same name (a parameter) never shadows.
+fn static_property<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
+    properties(value)
+        .iter()
+        .find(|p| p["label"] == name && p["isStatic"] == "true")
 }
 fn conforms(value: &Value, name: &str) -> bool {
     array(&value["conformances"])
@@ -144,7 +153,8 @@ fn resolved_entity(
     let mut entity = entity(value, format)?;
     entity["properties"] = json!(representations::entity_properties(
         &entity["properties"],
-        types
+        types,
+        schema::adopted(value, SchemaKind::Entity)?,
     )?);
     Ok(entity)
 }
@@ -242,7 +252,7 @@ pub(super) fn strings_data(types: &[Value], metadata: &Value) -> Option<Value> {
 /// computed class name like any other intent, under its type name.
 fn custom_intent_class_name(value: &Value) -> Option<String> {
     conforms(value, "CustomIntentMigratedAppIntent")
-        .then(|| property(value, "intentClassName"))
+        .then(|| static_property(value, "intentClassName"))
         .flatten()
         .and_then(|class_name| literal(class_name).ok())
 }
@@ -250,6 +260,20 @@ fn custom_intent_class_name(value: &Value) -> Option<String> {
 /// The registered identifier. A migrated SiriKit intent keeps its custom intent class name.
 fn action_identifier(value: &Value) -> String {
     custom_intent_class_name(value).unwrap_or_else(|| identifier(value).to_owned())
+}
+
+fn authentication_policy(value: &Value, id: &str) -> Result<u8, String> {
+    let Some(policy) = static_property(value, "authenticationPolicy") else {
+        return Ok(0);
+    };
+    match text(&policy["value"]["name"]) {
+        "alwaysAllowed" => Ok(0),
+        "requiresAuthentication" => Ok(1),
+        "requiresLocalDeviceAuthentication" => Ok(2),
+        name => Err(format!(
+            "unsupported authenticationPolicy '{name}' in intent '{id}'"
+        )),
+    }
 }
 
 fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<Value, String> {
@@ -264,44 +288,37 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
     // Widget and control configuration intents stay out of the top-level action list.
     let configuration = widget || conforms(value, "ControlConfigurationIntent");
     let snippet = conforms(value, "SnippetIntent");
-    let open = open_app_when_run(value, id)?;
+    let modes = explicit_modes(value, id)?;
+    let open = match modes {
+        Some(mask) => mask & 0b0110 != 0,
+        None => open_app_when_run(value, id)?,
+    };
     let (flags, output) = action_result(value, types)?;
     // Native registration hides a snippet without an output value unless the author opts in.
     let discoverable = boolean(value, "isDiscoverable", !snippet || output.is_some())?;
-    let authentication = if let Some(policy) = property(value, "authenticationPolicy") {
-        match text(&policy["value"]["name"]) {
-            "alwaysAllowed" => 0,
-            "requiresAuthentication" => 1,
-            "requiresLocalDeviceAuthentication" => 2,
-            name => {
-                return Err(format!(
-                    "unsupported authenticationPolicy '{name}' in intent '{id}'"
-                ));
-            }
-        }
-    } else {
-        0
+    let authentication = authentication_policy(value, id)?;
+    let schema = schema::adopted(value, SchemaKind::Intent)?;
+    // A schema intent takes its title from the schema, and registers none of its own.
+    let title = match static_property(value, "title") {
+        Some(title) => Some(literal(title)?),
+        None if schema.is_some() => None,
+        None => return Err(format!("intent '{id}' has no constant title")),
     };
-    if property(value, "supportedModes").is_some() {
-        return Err(format!(
-            "explicit supportedModes metadata is not supported yet in intent '{id}'"
-        ));
-    }
-    let title = literal(
-        property(value, "title").ok_or_else(|| format!("intent '{id}' has no constant title"))?,
-    )?;
     let mut action = json!({
         "assistantDefinedSchemaTraits":[],"assistantDefinedSchemas":[],"authenticationPolicy":authentication,
         "availabilityAnnotations":declared_availability(value),"effectiveBundleIdentifiers":[],
-        "fullyQualifiedTypeName":value["typeName"],"identifier":action_identifier(value),"isAuthPolExplicit":property(value,"authenticationPolicy").is_some(),
+        "fullyQualifiedTypeName":value["typeName"],"identifier":action_identifier(value),"isAuthPolExplicit":static_property(value,"authenticationPolicy").is_some(),
         "mangledTypeName":value["mangledTypeName"],
         "mangledTypeNameByBundleIdentifier":{},"mangledTypeNameByBundleIdentifierV2":{},
         "mangledTypeNameV2":value["mangledTypeName"],"openAppWhenRun":open,
         "isDiscoverable":discoverable && !configuration,"outputFlags":flags,"parameters":[],"presentationStyle":0,
-        "requiredCapabilities":[],"supportedModes":supported_modes(value, open),
+        "requiredCapabilities":[],"supportedModes":modes.unwrap_or_else(|| supported_modes(value, open)),
         "systemProtocolMetadata":[],"systemProtocolMetadataV2":[],"systemProtocols":[],
-        "title":localized(&title),"typeSpecificMetadata":[],"visibilityMetadata":visibility(),
+        "typeSpecificMetadata":[],"visibilityMetadata":visibility(),
     });
+    if let Some(title) = title {
+        action["title"] = localized(&title);
+    }
     action["visibilityMetadata"]["isDiscoverable"] = json!(discoverable);
     if let Some(class_name) = custom_intent_class_name(value) {
         action["customIntentClassName"] = json!(class_name);
@@ -309,7 +326,7 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
     if conforms(value, "DeprecatedAppIntent") {
         action["deprecationMetadata"] = deprecation(value, types, id)?;
     }
-    for (protocol, metadata) in system_protocols(value, id)? {
+    for (protocol, metadata) in system_protocols(value, modes, id)? {
         action["systemProtocolMetadata"]
             .as_array_mut()
             .unwrap()
@@ -319,6 +336,9 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
             .unwrap()
             .push(json!(protocol));
     }
+    if let Some(schema) = schema {
+        schema.register_intent(&mut action, format);
+    }
     action["systemProtocolMetadataV2"] = action["systemProtocolMetadata"].clone();
     if let Some(entity_metadata) = entity_action_metadata(value, types, format, id)? {
         action["typeSpecificMetadata"]
@@ -326,7 +346,7 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
             .unwrap()
             .extend(entity_metadata);
     }
-    if let Some(description) = property(value, "description") {
+    if let Some(description) = static_property(value, "description") {
         action["descriptionMetadata"] =
             json!({"descriptionText":localized(&literal(description)?),"searchKeywords":[]});
     }
@@ -338,7 +358,10 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
         action["parameters"]
             .as_array_mut()
             .unwrap()
-            .push(parameters::parameter(parameter, types, format)?);
+            .push(parameters::parameter(parameter, types, format, schema)?);
+    }
+    if let Some(schema) = schema {
+        schema.register_traits(&mut action, id)?;
     }
     if let Some(summary) = action_summary(value, id)? {
         action["actionConfiguration"] = summary;
@@ -443,17 +466,21 @@ const KNOWN_INTENT_PROTOCOLS: &[&str] = &[
     "DeprecatedAppIntent",
     "PredictableIntent",
     "TargetContentProvidingIntent",
+    "AssistantSchemaIntent",
+    "AssistantIntent",
+];
+
+const OPEN_APP_PROTOCOLS: [&str; 4] = [
+    "CameraCaptureIntent",
+    "PlayVideoIntent",
+    "ShowInAppSearchResultsIntent",
+    "StartWorkoutIntent",
 ];
 
 fn open_app_when_run(value: &Value, id: &str) -> Result<bool, String> {
-    let requires_open_app = [
-        "CameraCaptureIntent",
-        "PlayVideoIntent",
-        "ShowInAppSearchResultsIntent",
-        "StartWorkoutIntent",
-    ]
-    .into_iter()
-    .find(|protocol| conforms(value, protocol));
+    let requires_open_app = OPEN_APP_PROTOCOLS
+        .into_iter()
+        .find(|protocol| conforms(value, protocol));
     let default_open = requires_open_app.is_some() || conforms(value, "OpenIntent");
     let open = boolean(value, "openAppWhenRun", default_open)?;
     if let Some(protocol) = requires_open_app
@@ -464,6 +491,59 @@ fn open_app_when_run(value: &Value, id: &str) -> Result<bool, String> {
         ));
     }
     Ok(open)
+}
+
+/// An explicit `supportedModes` as Xcode registers it: background is 1, foreground and
+/// `.foreground(.immediate)` are 2, `.foreground(.deferred)` is 4 and `.foreground(.dynamic)` is 8.
+/// An intent with an immediate or deferred foreground mode opens the app when run.
+fn explicit_modes(value: &Value, id: &str) -> Result<Option<u8>, String> {
+    let Some(modes) = static_property(value, "supportedModes") else {
+        return Ok(None);
+    };
+    let combined = static_property(value, "openAppWhenRun").is_some()
+        || conforms(value, "ForegroundContinuableIntent")
+        || conforms(value, "OpenIntent")
+        || OPEN_APP_PROTOCOLS.iter().any(|p| conforms(value, p));
+    if combined {
+        return Err(format!(
+            "intent '{id}' combines supportedModes with a protocol or openAppWhenRun that also sets its modes"
+        ));
+    }
+    let items: Vec<&Value> = if modes["valueKind"] == "Array" {
+        array(&modes["value"]).iter().collect()
+    } else {
+        vec![modes]
+    };
+    items
+        .into_iter()
+        .try_fold(0, |mask, item| {
+            intent_mode(item).map(|mode| mask | mode).ok_or_else(|| {
+                format!("supportedModes must be constant IntentModes in intent '{id}'")
+            })
+        })
+        .map(Some)
+}
+
+fn intent_mode(item: &Value) -> Option<u8> {
+    match (
+        text(&item["valueKind"]),
+        text(&item["value"]["memberLabel"]),
+    ) {
+        ("MemberReference", "background") => Some(1),
+        ("MemberReference", "foreground") => Some(2),
+        ("StaticFunctionCall", "foreground") => match array(&item["value"]["arguments"]) {
+            [mode] if mode["valueKind"] == "MemberReference" => {
+                match text(&mode["value"]["memberLabel"]) {
+                    "immediate" => Some(2),
+                    "deferred" => Some(4),
+                    "dynamic" => Some(8),
+                    _ => None,
+                }
+            }
+            _ => None,
+        },
+        _ => None,
+    }
 }
 
 fn supported_modes(value: &Value, open: bool) -> u8 {
@@ -477,7 +557,7 @@ fn supported_modes(value: &Value, open: bool) -> u8 {
 }
 
 fn deprecation(value: &Value, types: &[Value], id: &str) -> Result<Value, String> {
-    let call = property(value, "deprecation")
+    let call = static_property(value, "deprecation")
         .filter(|p| p["valueKind"] == "InitCall")
         .ok_or_else(|| format!("intent '{id}' has no constant deprecation"))?;
     let message = argument(call, "message")
@@ -504,7 +584,11 @@ fn deprecation(value: &Value, types: &[Value], id: &str) -> Result<Value, String
     Ok(metadata)
 }
 
-fn system_protocols(value: &Value, id: &str) -> Result<Vec<(&'static str, Value)>, String> {
+fn system_protocols(
+    value: &Value,
+    modes: Option<u8>,
+    id: &str,
+) -> Result<Vec<(&'static str, Value)>, String> {
     let mut result: Vec<(&'static str, Value)> = Vec::new();
     let mut push = |protocol: &'static str, metadata: Value| {
         if !result.iter().any(|(existing, _)| *existing == protocol) {
@@ -515,6 +599,13 @@ fn system_protocols(value: &Value, id: &str) -> Result<Vec<(&'static str, Value)
         if conforms(value, swift_protocol) {
             push(link_protocol, json!({"empty":{}}));
         }
+    }
+    // A deferred or dynamic foreground mode makes the intent foreground-continuable.
+    if modes.is_some_and(|mask| mask & 0b1100 != 0) {
+        push(
+            "com.apple.link.systemProtocol.ForegroundContinuable",
+            json!({"empty":{}}),
+        );
     }
     if conforms(value, "PlayVideoIntent") {
         let categories = enum_array_property(
@@ -900,6 +991,7 @@ mod tests {
                 "ContentTypesProbe.swiftconstvalues",
                 "ContentTypesProbe.actionsdata",
             ),
+            ("SchemasProbe.swiftconstvalues", "SchemasProbe.actionsdata"),
         ] {
             let mut types: Vec<Value> =
                 serde_json::from_slice(&std::fs::read(dir.join(input)).unwrap()).unwrap();
@@ -1067,20 +1159,12 @@ mod tests {
                 "unsupported App Intents protocol 'FutureIntent' in intent 'FutureProbe'",
             ),
             (
-                &[
-                    "AppIntents.AssistantSchemaIntent",
-                    "AppIntents.AssistantIntent",
-                    "AppIntents.AppIntent",
-                ][..],
-                "unsupported App Intents protocol 'AssistantSchemaIntent' in intent 'FutureProbe'",
+                &["AppIntents.FutureEntity", "AppIntents.AppEntity"][..],
+                "unsupported App Intents protocol 'FutureEntity' in entity 'FutureProbe'",
             ),
             (
-                &["AppIntents.AssistantSchemaEntity", "AppIntents.AppEntity"][..],
-                "unsupported App Intents protocol 'AssistantSchemaEntity' in entity 'FutureProbe'",
-            ),
-            (
-                &["AppIntents.AssistantSchemaEnum", "AppIntents.AppEnum"][..],
-                "unsupported App Intents protocol 'AssistantSchemaEnum' in enum 'FutureProbe'",
+                &["AppIntents.FutureEnum", "AppIntents.AppEnum"][..],
+                "unsupported App Intents protocol 'FutureEnum' in enum 'FutureProbe'",
             ),
         ] {
             let err = extract(&[declaration(conformances)], "27B52").unwrap_err();
@@ -1090,6 +1174,29 @@ mod tests {
         let direct = declaration(&["AppIntents.SystemIntent", "AppIntents.AppIntent"]);
         let action = &extract(&[direct], "27B52").unwrap()["actions"]["FutureProbe"];
         assert_eq!(action["systemProtocols"], json!([]));
+    }
+    #[test]
+    fn assistant_schemas_macros_stop_extraction() {
+        // `@AssistantIntent(schema: .journal.createEntry)`, as Xcode 26 and 27 capture it.
+        let intent = json!({
+            "typeName": "Probe.CreateEntryIntent",
+            "mangledTypeName": "5Probe17CreateEntryIntentV",
+            "conformances": ["AppIntents.AssistantSchemaIntent", "AppIntents.AppIntent"],
+            "properties": [{
+                "label": "__assistantSchemaIntent", "isStatic": "true", "valueKind": "InitCall",
+                "value": {"type": "AppIntents.AssistantSchema", "arguments": [
+                    {"label": "", "type": "some AppIntents.AssistantSchemas.Intent", "valueKind": "Runtime"}
+                ]}
+            }],
+            "associatedTypeAliases": []
+        });
+        for version in ["17F113", "27B52"] {
+            let err = extract(std::slice::from_ref(&intent), version).unwrap_err();
+            assert!(
+                err.contains("'CreateEntryIntent' adopts an Apple Intelligence schema through AssistantSchemas"),
+                "{err}"
+            );
+        }
     }
     #[test]
     fn union_case_titles_match_xcode() {

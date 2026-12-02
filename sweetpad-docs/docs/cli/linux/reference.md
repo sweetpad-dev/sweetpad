@@ -78,6 +78,7 @@ Test actions don't run, since Linux stops at building the tests. Send Email acti
 
 The App Intents processors write the registration metadata, extracted strings, and shortcut language models, per language for a localized app.
 They support primitive, optional, and array parameters, file images, dialog and snippet results, enums, basic entities, widget intents, and basic shortcuts.
+With Xcode 27 they also register Apple Intelligence schemas adopted with `@AppIntent(schema:)`, `@AppEntity(schema:)`, or `@AppEnum(schema:)`. The older `@AssistantIntent(schema:)` macros, the only ones Xcode 26 has, fail with an error.
 Other schemas and language-model options fail with an error that names them.
 AssistantIntents catalogs and catalog variations aren't supported, and Siri voice invocation on a device is untested.
 

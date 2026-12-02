@@ -337,3 +337,13 @@ pub(super) fn constant_index(position: usize, format: super::RegistrationFormat)
             .count()
     })
 }
+
+/// The identifier of the `UTType` constant `member`, when the build Mac knows it.
+pub(super) fn identifier(member: &str, format: super::RegistrationFormat) -> Option<&'static str> {
+    CONTENT_TYPES
+        .iter()
+        .enumerate()
+        .find(|(_, row)| row.0 == member)
+        .filter(|(position, _)| constant_index(*position, format).is_some())
+        .map(|(_, row)| row.1)
+}

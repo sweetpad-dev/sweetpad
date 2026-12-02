@@ -1,11 +1,11 @@
 # iOS App Intents SDK coverage
 
-Xcode 27.2 (27B52) exposes 445 checklist entries: 100 match Xcode, 1 has no effect on registration, and 344 stop extraction with a named diagnostic. Xcode 26.6 (17F113) exposes 312 of them, without the declarations iOS 27 introduced. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, the App Intent summary builders, protocols refining `AppIntent`, `AppEntity`, `AppEnum` and `EntityQuery`, Apple Intelligence schemas, the `AppIntents` macros, `UTType` initializers for file entity content types, and two computed forms of matched declarations. Each match applies to the Swift types and constant expressions in the linked probe. `sdk_coverage.py` prints the count for each classification.
+Xcode 27.2 (27B52) exposes 445 checklist entries: 413 match Xcode, 1 has no effect on registration, and 31 stop extraction with a named diagnostic. Xcode 26.6 (17F113) exposes 312 of them, without the declarations iOS 27 introduced. The inventory covers public `IntentParameter` initializer labels across value types, string input settings and connection cases, protocols refining `IntentResult`, the App Intent summary builders, protocols refining `AppIntent`, `AppEntity`, `AppEnum` and `EntityQuery`, Apple Intelligence schemas, the `AppIntents` macros, `UTType` initializers for file entity content types, and two computed forms of matched declarations. Each match applies to the Swift types and constant expressions in the linked probe. `sdk_coverage.py` prints the count for each classification.
 
 | Xcode | iOS SDK | Public declarations including overloads | Native registration |
 | --- | --- | ---: | --- |
-| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Eleven probe fingerprints](sdk-26.5-registration.json) |
-| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Eleven probe fingerprints](sdk-27.2-registration.json) |
+| 26.6 (17F113) | 26.5 | [542 declarations](sdk-26.5-signatures.txt) | [Twelve probe fingerprints](sdk-26.5-registration.json) |
+| 27.2 (27B52) | 27.2 | [587 declarations](sdk-27.2-signatures.txt) | [Twelve probe fingerprints](sdk-27.2-registration.json) |
 
 CI compares the installed SDK’s public symbol graph, including overlays, with the most recent reviewed snapshot at or below that SDK version. It checks additions, removals and changes to overloads, including declarations that reuse existing labels. The registration check also compares fresh Xcode output to Linux and to the native fingerprints in the table. [SDK check](sdk_coverage.py) · [Registration check](verify_registration.py)
 
@@ -107,12 +107,12 @@ For the 20 unsupported parameter labels, the test adds each label to a valid com
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
 | `protocol.AppUnionValueCasesProviding` | Match | [SampleUnion](Types.swift#L65) · [Xcode registration](Types.actionsdata) · [case titles](../../src/cli/appintents/metadata.rs#L1095) · [Xcode 26 diagnostic](../../src/cli/appintents/metadata/representations.rs#L366) |
-| `protocol.AssistantEntity` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `protocol.AssistantEnum` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `protocol.AssistantIntent` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `protocol.AssistantSchemaEntity` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `protocol.AssistantSchemaEnum` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `protocol.AssistantSchemaIntent` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
+| `protocol.AssistantEntity` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
+| `protocol.AssistantEnum` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
+| `protocol.AssistantIntent` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
+| `protocol.AssistantSchemaEntity` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
+| `protocol.AssistantSchemaEnum` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
+| `protocol.AssistantSchemaIntent` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
 | `protocol.AudioPlaybackIntent` | Match | [AudioPlaybackProbe](SystemProtocolsProbe.swift#L25) · [Xcode actions](SystemProtocolsProbe.actions.json) |
 | `protocol.AudioRecordingIntent` | Match | [AudioRecordingProbe](SystemProtocolsProbe.swift#L30) · [Xcode actions](SystemProtocolsProbe.actions.json) |
 | `protocol.AudioStartingIntent` | Match | [AudioStartingProbe](SystemProtocolsProbe.swift#L36) · [Xcode actions](SystemProtocolsProbe.actions.json) |
@@ -162,325 +162,325 @@ Each row is a protocol refining `AppIntent`, `AppEntity`, `AppEnum` or `EntityQu
 
 ## Apple Intelligence schemas
 
-Each row is a schema an intent, entity or enum adopts with `@AppIntent(schema:)`, `@AppEntity(schema:)` or `@AppEnum(schema:)`, keyed by kind, domain and member of `AppSchema`. The older `AssistantSchemas` family spells each schema the same way. The macros add the `AssistantSchemaIntent`, `AssistantSchemaEntity` or `AssistantSchemaEnum` conformance, and the extractor stops on those protocols until a schema's registration is matched.
+Each row is a schema an intent, entity or enum adopts with `@AppIntent(schema:)`, `@AppEntity(schema:)` or `@AppEnum(schema:)`, keyed by kind, domain and member of `AppSchema`. The older `AssistantSchemas` family spells each schema the same way, but its macros, the only ones Xcode 26.6 has, leave the schema's name out of the compiler capture, so the extractor stops on them with a named error. Xcode takes each schema's name, version, Spotlight keys, parameter defaults and update target from the build Mac's private AppIntentSchemas catalog. [SchemasProbe](SchemasProbe.swift) adopts every schema with members [generated](schema_probe.py) from that catalog, and the [extractor's table](../../src/cli/appintents/metadata/schemas.rs) is [generated](schema_catalog.py) from it as well.
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
-| `schema.entity.audio.album` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.algorithmicRadioStation` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.ambientSound` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.artist` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.audiobook` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.classicalMusicRecording` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.liveRadioStation` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.newsBrief` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.newsProvider` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.playlist` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.podcastCollection` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.podcastEpisode` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.podcastShow` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.radioShow` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.radioShowEpisode` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.song` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.songCollection` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.audio.warmupAudioQueueResult` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.books.audiobook` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.books.book` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.books.settings` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.browser.bookmark` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.browser.readingListItem` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.browser.tab` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.browser.tabGroup` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.browser.window` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.calendar.attendee` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.calendar.calendar` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.calendar.event` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.clock.alarm` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.clock.stopwatch` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.clock.timer` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.files.file` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.journal.entry` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.mail.account` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.mail.draft` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.mail.mailbox` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.mail.message` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.mail.thread` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.maps.currentLocation` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.maps.navigationSession` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.maps.operatingHours` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.maps.operatingTimeRange` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.maps.place` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.maps.rating` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.messages.conversation` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.messages.customAttachment` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.messages.message` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.messages.messagePerson` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.notes.account` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.notes.folder` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.notes.note` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.phone.phonePerson` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.photos.album` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.photos.asset` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.photos.recognizedPerson` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.presentation.document` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.presentation.slide` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.presentation.template` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.reader.document` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.reader.page` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.reminders.group` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.reminders.list` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.reminders.locationTrigger` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.reminders.reminder` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.reminders.section` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.spreadsheet.document` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.spreadsheet.sheet` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.spreadsheet.template` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.whiteboard.board` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.whiteboard.item` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.wordProcessor.document` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.wordProcessor.page` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.entity.wordProcessor.template` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.audio.activity` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.audio.affinityState` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.audio.appViewIdentifier` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.audio.invocationSource` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.audio.playbackAttributes` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.audio.queueInsertionLocation` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.books.contentType` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.books.font` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.books.fontSize` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.books.navigationDirection` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.books.pageNavigationSetting` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.books.relativeCharacterSpacingChange` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.books.relativeFontChange` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.books.relativeLineSpacingChange` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.books.relativeWordSpacingChange` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.books.theme` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.browser.clearHistoryTimeFrame` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.calendar.attendeeStatus` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.calendar.attendeeType` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.calendar.eventSpan` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.calendar.eventStatus` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.camera.captureDevice` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.camera.captureDuration` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.camera.captureMode` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.clock.alarmTriggerState` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.clock.stopwatchState` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.clock.timerState` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.mail.category` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.maps.amenity` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.maps.incident` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.maps.navigationPreferences` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.maps.operatingStatus` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.maps.priceRange` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.maps.ratingDescriptor` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.maps.transportType` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.messages.conversationAttribute` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.messages.customReaction` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.messages.messageAttribute` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.messages.messageEffect` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.messages.messageType` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.phone.audioVisualMode` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.photos.albumType` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.photos.assetType` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.photos.filterType` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.photos.rotationDirection` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.reader.documentKind` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.reminders.listType` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.reminders.locationTriggerEvent` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.whiteboard.color` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.enum.whiteboard.itemType` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.assistant.activate` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.audio.addToLibrary` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.audio.addToPlaylist` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.audio.createStation` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.audio.playAudio` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.audio.recognizeAudio` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.audio.updateAudioAffinity` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.audio.warmupAudioQueue` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.books.navigatePage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.books.openBook` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.books.playAudiobook` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.books.search` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.books.updateCharacterSpacing` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.books.updateFontSize` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.books.updateLineSpacing` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.books.updateSettings` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.books.updateWordSpacing` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.browser.bookmarkTab` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.browser.bookmarkURL` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.browser.clearHistory` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.browser.closeTabs` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.browser.closeWindows` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.browser.createTab` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.browser.createWindow` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.browser.deleteBookmarks` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.browser.findOnPage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.browser.openBookmark` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.browser.openURLInTab` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.browser.search` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.browser.switchTab` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.calendar.createEvent` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.calendar.deleteEvent` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.calendar.updateEvent` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.camera.openInCaptureMode` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.camera.setDevice` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.camera.startCapture` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.camera.stopCapture` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.camera.switchDevice` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.cancelTimer` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.createAlarm` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.createTimer` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.deleteAlarm` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.dismissAlarm` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.lapStopwatch` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.pauseTimer` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.resetStopwatch` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.resumeTimer` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.snoozeAlarm` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.startStopwatch` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.stopStopwatch` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.updateAlarm` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.clock.updateTimer` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.files.createFolder` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.files.deleteFiles` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.files.moveFiles` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.files.openFile` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.files.renameFile` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.journal.createAudioEntry` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.journal.createEntry` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.journal.deleteEntry` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.journal.search` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.journal.updateEntry` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.mail.archiveMail` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.mail.createDraft` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.mail.deleteDraft` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.mail.deleteMail` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.mail.forwardMail` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.mail.openDraft` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.mail.openMessage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.mail.replyMail` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.mail.saveDraft` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.mail.sendDraft` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.mail.updateDraft` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.mail.updateMail` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.maps.reportIncident` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.maps.shareETA` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.maps.startNavigation` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.maps.stopNavigation` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.maps.stopShareETA` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.maps.updateNavigationWaypoints` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.messages.draftMessage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.messages.editSentMessage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.messages.sendMessage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.messages.setMessageReadStatus` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.messages.unsendMessage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.notes.appendText` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.notes.createNote` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.notes.updateNote` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.phone.startCall` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.addAssetsToAlbum` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.cleanupPhoto` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.copyEdits` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.createAlbum` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.createAssets` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.crop` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.deleteAlbum` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.deleteAssets` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.duplicateAssets` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.editAsset` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.openAlbum` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.openAsset` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.pasteEdits` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.postToSharedAlbum` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.removeAssetsFromAlbum` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.search` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.setDepth` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.setExposure` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.setFilter` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.setRotation` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.setSaturation` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.setWarmth` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.straighten` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.toggleDepth` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.toggleSuggestedEdits` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.updateAlbum` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.updateAsset` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.photos.updateRecognizedPerson` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.addAudioToSlide` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.addCommentToSlide` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.addImageToSlide` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.addTextBoxToSlide` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.addVideoToSlide` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.addWebVideoToSlide` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.create` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.createSlide` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.deleteSlide` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.open` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.openSlide` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.setSlideTitle` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.startPlayback` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.stopPlayback` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.presentation.update` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reader.deletePages` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reader.enhanceDocuments` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reader.insertPages` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reader.openDocument` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reader.openPage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reader.resizeDocuments` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reader.rotateDocuments` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reader.rotatePages` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reader.searchDocuments` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reminders.createList` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reminders.createReminder` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reminders.createSection` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reminders.deleteReminders` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.reminders.updateReminder` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.addAudioToSheet` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.addCommentToSheet` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.addImageToSheet` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.addTextBoxToSheet` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.addVideoToSheet` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.addWebVideoToSheet` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.create` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.createSheet` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.delete` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.deleteSheet` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.open` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.openSheet` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.update` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.spreadsheet.updateSheet` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.system.open` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.system.search` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.system.searchInApp` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.visualIntelligence.semanticContentSearch` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.whiteboard.createBoard` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.whiteboard.createItem` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.whiteboard.deleteBoard` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.whiteboard.deleteItem` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.whiteboard.openBoard` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.whiteboard.updateBoard` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.whiteboard.updateItem` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.wordProcessor.addAudioToPage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.wordProcessor.addImageToPage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.wordProcessor.addTextBoxToPage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.wordProcessor.addVideoToPage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.wordProcessor.addWebVideoToPage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.wordProcessor.create` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.wordProcessor.createPage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.wordProcessor.open` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `schema.intent.wordProcessor.openPage` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
+| `schema.entity.audio.album` | Match | [SAlbumEntity](SchemasProbe.swift#L50) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.algorithmicRadioStation` | Match | [SAlgorithmicRadioStationEntity](SchemasProbe.swift#L161) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.ambientSound` | Match | [SAmbientSoundEntity](SchemasProbe.swift#L275) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.artist` | Match | [SArtistEntity](SchemasProbe.swift#L36) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.audiobook` | Match | [SMediaBookEntity](SchemasProbe.swift#L254) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.classicalMusicRecording` | Match | [SClassicalMusicRecordingEntity](SchemasProbe.swift#L127) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.liveRadioStation` | Match | [SLiveRadioStationEntity](SchemasProbe.swift#L146) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.newsBrief` | Match | [SNewsBriefEntity](SchemasProbe.swift#L303) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.newsProvider` | Match | [SNewsProviderEntity](SchemasProbe.swift#L289) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.playlist` | Match | [SPlaylistEntity](SchemasProbe.swift#L96) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.podcastCollection` | Match | [SPodcastCollectionEntity](SchemasProbe.swift#L240) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.podcastEpisode` | Match | [SPodcastEpisodeEntity](SchemasProbe.swift#L222) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.podcastShow` | Match | [SPodcastShowEntity](SchemasProbe.swift#L207) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.radioShow` | Match | [SRadioShowEntity](SchemasProbe.swift#L176) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.radioShowEpisode` | Match | [SRadioShowEpisodeEntity](SchemasProbe.swift#L190) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.song` | Match | [SSongEntity](SchemasProbe.swift#L67) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.songCollection` | Match | [SSongCollectionEntity](SchemasProbe.swift#L113) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.audio.warmupAudioQueueResult` | Match | [SWarmupAudioQueueResult](SchemasProbe.swift#L392) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.books.audiobook` | Match | [SAudiobookEntity](SchemasProbe.swift#L444) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.books.book` | Match | [SBookEntity](SchemasProbe.swift#L463) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.books.settings` | Match | [SBookSettingsEntity](SchemasProbe.swift#L581) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.browser.bookmark` | Match | [SBookmarkEntity](SchemasProbe.swift#L644) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.browser.readingListItem` | Match | [SReadingListItemEntity](SchemasProbe.swift#L780) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.browser.tab` | Match | [STabEntity](SchemasProbe.swift#L659) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.browser.tabGroup` | Match | [STabGroupEntity](SchemasProbe.swift#L809) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.browser.window` | Match | [SWindowEntity](SchemasProbe.swift#L712) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.calendar.attendee` | Match | [SAttendeeEntity](SchemasProbe.swift#L837) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.calendar.calendar` | Match | [SCalendarEntity](SchemasProbe.swift#L854) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.calendar.event` | Match | [SEventEntity](SchemasProbe.swift#L891) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.clock.alarm` | Match | [SAlarmEntity](SchemasProbe.swift#L1028) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.clock.stopwatch` | Match | [SStopwatchEntity](SchemasProbe.swift#L1119) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.clock.timer` | Match | [STimerEntity](SchemasProbe.swift#L1054) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.files.file` | Match | [SFileEntity](SchemasProbe.swift#L1207) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.journal.entry` | Match | [SJournalEntity](SchemasProbe.swift#L1267) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.mail.account` | Match | [SMailAccountEntity](SchemasProbe.swift#L1322) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.mail.draft` | Match | [SMailDraftEntity](SchemasProbe.swift#L1394) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.mail.mailbox` | Match | [SMailboxEntity](SchemasProbe.swift#L1344) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.mail.message` | Match | [SMailMessageEntity](SchemasProbe.swift#L1359) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.mail.thread` | Match | [SMailThreadEntity](SchemasProbe.swift#L1499) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.maps.currentLocation` | Match | [SMapsCurrentLocationEntity](SchemasProbe.swift#L1547) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.maps.navigationSession` | Match | [SMapsNavigationSessionEntity](SchemasProbe.swift#L1684) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.maps.operatingHours` | Match | [SMapsOperatingHoursEntity](SchemasProbe.swift#L1596) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.maps.operatingTimeRange` | Match | [SMapsOperatingTimeRangeEntity](SchemasProbe.swift#L1581) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.maps.place` | Match | [SMapsPlaceEntity](SchemasProbe.swift#L1647) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.maps.rating` | Match | [SMapsRating](SchemasProbe.swift#L1630) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.messages.conversation` | Match | [SConversationEntity](SchemasProbe.swift#L1768) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.messages.customAttachment` | Match | [SCustomAttachment](SchemasProbe.swift#L1788) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.messages.message` | Match | [SMessageEntity](SchemasProbe.swift#L1862) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.messages.messagePerson` | Match | [SMessagePerson](SchemasProbe.swift#L1747) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.notes.account` | Match | [SAccountEntity](SchemasProbe.swift#L1929) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.notes.folder` | Match | [SFolderEntity](SchemasProbe.swift#L1943) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.notes.note` | Match | [SNoteEntity](SchemasProbe.swift#L1959) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.phone.phonePerson` | Match | [SPhonePerson](SchemasProbe.swift#L2016) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.photos.album` | Match | [SPhotoAlbumEntity](SchemasProbe.swift#L2092) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.photos.asset` | Match | [SPhotoEntity](SchemasProbe.swift#L2060) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.photos.recognizedPerson` | Match | [SPhotoPersonEntity](SchemasProbe.swift#L2210) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.presentation.document` | Match | [SPresentationEntity](SchemasProbe.swift#L2345) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.presentation.slide` | Match | [SPresentationSlideEntity](SchemasProbe.swift#L2359) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.presentation.template` | Match | [SPresentationTemplateEntity](SchemasProbe.swift#L2423) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.reader.document` | Match | [SReaderDocumentEntity](SchemasProbe.swift#L2532) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.reader.page` | Match | [SReaderPageEntity](SchemasProbe.swift#L2504) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.reminders.group` | Match | [SGroupEntity](SchemasProbe.swift#L2736) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.reminders.list` | Match | [SListEntity](SchemasProbe.swift#L2619) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.reminders.locationTrigger` | Match | [SLocationTriggerEntity](SchemasProbe.swift#L2649) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.reminders.reminder` | Match | [SReminderEntity](SchemasProbe.swift#L2679) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.reminders.section` | Match | [SSectionEntity](SchemasProbe.swift#L2664) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.spreadsheet.document` | Match | [SSpreadsheetEntity](SchemasProbe.swift#L2768) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.spreadsheet.sheet` | Match | [SSheetEntity](SchemasProbe.swift#L2782) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.spreadsheet.template` | Match | [SSpreadsheetTemplateEntity](SchemasProbe.swift#L2846) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.whiteboard.board` | Match | [SCanvasEntity](SchemasProbe.swift#L2960) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.whiteboard.item` | Match | [SCanvasItemEntity](SchemasProbe.swift#L3015) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.wordProcessor.document` | Match | [SWordProcessorDocumentEntity](SchemasProbe.swift#L3065) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.wordProcessor.page` | Match | [SWordProcessorPageEntity](SchemasProbe.swift#L3081) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.entity.wordProcessor.template` | Match | [SWordProcessorDocumentTemplateEntity](SchemasProbe.swift#L3136) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.audio.activity` | Match | [SAudioActivity](SchemasProbe.swift#L29) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.audio.affinityState` | Match | [SAffinityState](SchemasProbe.swift#L358) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.audio.appViewIdentifier` | Match | [SAudioAppViewIdentifier](SchemasProbe.swift#L365) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.audio.invocationSource` | Match | [SInvocationSource](SchemasProbe.swift#L378) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.audio.playbackAttributes` | Match | [SPlaybackAttributes](SchemasProbe.swift#L385) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.audio.queueInsertionLocation` | Match | [SQueueInsertionLocation](SchemasProbe.swift#L405) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.books.contentType` | Match | [SBookContentType](SchemasProbe.swift#L482) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.books.font` | Match | [SBookFont](SchemasProbe.swift#L489) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.books.fontSize` | Match | [SBookFontSize](SchemasProbe.swift#L496) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.books.navigationDirection` | Match | [SBookNavigationDirection](SchemasProbe.swift#L503) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.books.pageNavigationSetting` | Match | [SBookPageNavigationSetting](SchemasProbe.swift#L525) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.books.relativeCharacterSpacingChange` | Match | [SBookRelativeCharacterSpacingChange](SchemasProbe.swift#L539) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.books.relativeFontChange` | Match | [SBookRelativeFontChange](SchemasProbe.swift#L546) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.books.relativeLineSpacingChange` | Match | [SBookRelativeLineSpacingChange](SchemasProbe.swift#L553) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.books.relativeWordSpacingChange` | Match | [SBookRelativeWordSpacingChange](SchemasProbe.swift#L560) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.books.theme` | Match | [SBookTheme](SchemasProbe.swift#L574) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.browser.clearHistoryTimeFrame` | Match | [SClearHistoryTimeFrameEnum](SchemasProbe.swift#L691) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.calendar.attendeeStatus` | Match | [SParticipantStatus](SchemasProbe.swift#L823) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.calendar.attendeeType` | Match | [SAttendeeType](SchemasProbe.swift#L830) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.calendar.eventSpan` | Match | [SEventSpan](SchemasProbe.swift#L933) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.calendar.eventStatus` | Match | [SEventEntityStatus](SchemasProbe.swift#L876) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.camera.captureDevice` | Match | [SCaptureDevice](SchemasProbe.swift#L965) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.camera.captureDuration` | Match | [SCaptureDuration](SchemasProbe.swift#L972) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.camera.captureMode` | Match | [SCaptureMode](SchemasProbe.swift#L979) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.clock.alarmTriggerState` | Match | [SAlarmTriggerState](SchemasProbe.swift#L1021) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.clock.stopwatchState` | Match | [SStopwatchState](SchemasProbe.swift#L1112) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.clock.timerState` | Match | [STimerState](SchemasProbe.swift#L1047) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.mail.category` | Match | [SMailCategory](SchemasProbe.swift#L1337) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.maps.amenity` | Match | [SMapsAmenityTypeEnum](SchemasProbe.swift#L1540) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.maps.incident` | Match | [SMapsIncidentEnum](SchemasProbe.swift#L1560) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.maps.navigationPreferences` | Match | [SMapsNavigationPreferencesEnum](SchemasProbe.swift#L1567) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.maps.operatingStatus` | Match | [SMapsOperatingStatusEnum](SchemasProbe.swift#L1574) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.maps.priceRange` | Match | [SMapsPriceRangeEnum](SchemasProbe.swift#L1616) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.maps.ratingDescriptor` | Match | [SMapsRatingDescriptor](SchemasProbe.swift#L1623) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.maps.transportType` | Match | [SMapsTransportTypeEnum](SchemasProbe.swift#L1677) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.messages.conversationAttribute` | Match | [SConversationAttribute](SchemasProbe.swift#L1761) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.messages.customReaction` | Match | [SCustomReaction](SchemasProbe.swift#L1803) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.messages.messageAttribute` | Match | [SMessageAttribute](SchemasProbe.swift#L1840) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.messages.messageEffect` | Match | [SMessageEffect](SchemasProbe.swift#L1847) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.messages.messageType` | Match | [SMessageType](SchemasProbe.swift#L1833) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.phone.audioVisualMode` | Match | [SCallAVMode](SchemasProbe.swift#L2009) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.photos.albumType` | Match | [SPhotoAlbumType](SchemasProbe.swift#L2085) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.photos.assetType` | Match | [SPhotoAssetType](SchemasProbe.swift#L2046) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.photos.filterType` | Match | [SPhotoFilterEffectType](SchemasProbe.swift#L2053) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.photos.rotationDirection` | Match | [SPhotoRotationDirection](SchemasProbe.swift#L2233) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.reader.documentKind` | Match | [SReaderDocumentKind](SchemasProbe.swift#L2525) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.reminders.listType` | Match | [SListType](SchemasProbe.swift#L2612) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.reminders.locationTriggerEvent` | Match | [SLocationTriggerEvent](SchemasProbe.swift#L2642) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.whiteboard.color` | Match | [SCanvasColor](SchemasProbe.swift#L2976) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.enum.whiteboard.itemType` | Match | [SCanvasItemType](SchemasProbe.swift#L2990) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.assistant.activate` | Match | [SActivateAssistantIntent](SchemasProbe.swift#L22) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.audio.addToLibrary` | Match | [SAddAudioToLibraryIntent](SchemasProbe.swift#L343) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.audio.addToPlaylist` | Match | [SAddAudioToPlaylistIntent](SchemasProbe.swift#L350) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.audio.createStation` | Match | [SCreateStationIntent](SchemasProbe.swift#L372) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.audio.playAudio` | Match | [SPlayAudioIntent](SchemasProbe.swift#L412) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.audio.recognizeAudio` | Match | [SRecognizeAudioIntent](SchemasProbe.swift#L422) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.audio.updateAudioAffinity` | Match | [SUpdateAudioAffinityIntent](SchemasProbe.swift#L428) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.audio.warmupAudioQueue` | Match | [SWarmupAudioQueueIntent](SchemasProbe.swift#L436) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.books.navigatePage` | Match | [SNavigateBookPageIntent](SchemasProbe.swift#L510) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.books.openBook` | Match | [SOpenBookIntent](SchemasProbe.swift#L518) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.books.playAudiobook` | Match | [SPlayAudiobookIntent](SchemasProbe.swift#L532) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.books.search` | Match | [SSearchLibraryIntent](SchemasProbe.swift#L567) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.books.updateCharacterSpacing` | Match | [SUpdateCharacterSpacingIntent](SchemasProbe.swift#L600) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.books.updateFontSize` | Match | [SUpdateBookFontSizeIntent](SchemasProbe.swift#L608) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.books.updateLineSpacing` | Match | [SUpdateBookLineSpacingIntent](SchemasProbe.swift#L616) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.books.updateSettings` | Match | [SUpdateBookSettingsIntent](SchemasProbe.swift#L624) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.books.updateWordSpacing` | Match | [SUpdateWordSpacingIntent](SchemasProbe.swift#L636) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.browser.bookmarkTab` | Match | [SBookmarkTabIntent](SchemasProbe.swift#L675) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.browser.bookmarkURL` | Match | [SBookmarkURLIntent](SchemasProbe.swift#L683) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.browser.clearHistory` | Match | [SClearHistoryIntent](SchemasProbe.swift#L698) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.browser.closeTabs` | Match | [SCloseTabsIntent](SchemasProbe.swift#L705) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.browser.closeWindows` | Match | [SCloseWindowsIntent](SchemasProbe.swift#L727) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.browser.createTab` | Match | [SCreateTabIntent](SchemasProbe.swift#L734) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.browser.createWindow` | Match | [SCreateWindowIntent](SchemasProbe.swift#L742) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.browser.deleteBookmarks` | Match | [SDeleteBookmarksIntent](SchemasProbe.swift#L749) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.browser.findOnPage` | Match | [SFindOnPageIntent](SchemasProbe.swift#L756) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.browser.openBookmark` | Match | [SOpenBookmarkIntent](SchemasProbe.swift#L764) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.browser.openURLInTab` | Match | [SLoadURLInTabIntent](SchemasProbe.swift#L772) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.browser.search` | Match | [SSearchWebIntent](SchemasProbe.swift#L795) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.browser.switchTab` | Match | [SSwitchToTabIntent](SchemasProbe.swift#L802) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.calendar.createEvent` | Match | [SCreateEventIntent](SchemasProbe.swift#L918) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.calendar.deleteEvent` | Match | [SDeleteEventIntent](SchemasProbe.swift#L940) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.calendar.updateEvent` | Match | [SUpdateEventIntent](SchemasProbe.swift#L948) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.camera.openInCaptureMode` | Match | [SNavigateToCaptureModeIntent](SchemasProbe.swift#L986) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.camera.setDevice` | Match | [SSetActiveDeviceIntent](SchemasProbe.swift#L993) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.camera.startCapture` | Match | [SStartCameraCaptureIntent](SchemasProbe.swift#L1000) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.camera.stopCapture` | Match | [SStopCaptureIntent](SchemasProbe.swift#L1009) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.camera.switchDevice` | Match | [SFlipCameraIntent](SchemasProbe.swift#L1015) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.cancelTimer` | Match | [SCancelTimerIntent](SchemasProbe.swift#L1072) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.createAlarm` | Match | [SCreateAlarmIntent](SchemasProbe.swift#L1079) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.createTimer` | Match | [SCreateTimerIntent](SchemasProbe.swift#L1089) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.deleteAlarm` | Match | [SDeleteAlarmIntent](SchemasProbe.swift#L1098) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.dismissAlarm` | Match | [SDismissAlarmIntent](SchemasProbe.swift#L1105) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.lapStopwatch` | Match | [SLapStopwatchIntent](SchemasProbe.swift#L1136) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.pauseTimer` | Match | [SPauseTimerIntent](SchemasProbe.swift#L1143) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.resetStopwatch` | Match | [SResetStopwatchIntent](SchemasProbe.swift#L1150) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.resumeTimer` | Match | [SResumeTimerIntent](SchemasProbe.swift#L1157) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.snoozeAlarm` | Match | [SSnoozeAlarmIntent](SchemasProbe.swift#L1164) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.startStopwatch` | Match | [SStartStopwatchIntent](SchemasProbe.swift#L1172) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.stopStopwatch` | Match | [SStopStopwatchIntent](SchemasProbe.swift#L1178) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.updateAlarm` | Match | [SUpdateAlarmIntent](SchemasProbe.swift#L1185) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.clock.updateTimer` | Match | [SUpdateTimerIntent](SchemasProbe.swift#L1197) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.files.createFolder` | Match | [SCreateFolderIntent](SchemasProbe.swift#L1223) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.files.deleteFiles` | Match | [SDeleteFilesIntent](SchemasProbe.swift#L1231) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.files.moveFiles` | Match | [SMoveFilesIntent](SchemasProbe.swift#L1238) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.files.openFile` | Match | [SOpenFileIntent](SchemasProbe.swift#L1246) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.files.renameFile` | Match | [SRenameFileIntent](SchemasProbe.swift#L1253) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.journal.createAudioEntry` | Match | [SCreateJournalAudioEntryIntent](SchemasProbe.swift#L1261) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.journal.createEntry` | Match | [SCreateJournalEntryIntent](SchemasProbe.swift#L1285) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.journal.deleteEntry` | Match | [SDeleteJournalEntryIntent](SchemasProbe.swift#L1296) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.journal.search` | Match | [SSearchJournalEntriesIntent](SchemasProbe.swift#L1303) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.journal.updateEntry` | Match | [SUpdateJournalEntryIntent](SchemasProbe.swift#L1310) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.mail.archiveMail` | Match | [SArchiveMailIntent](SchemasProbe.swift#L1387) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.mail.createDraft` | Match | [SCreateDraftIntent](SchemasProbe.swift#L1414) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.mail.deleteDraft` | Match | [SDeleteDraftIntent](SchemasProbe.swift#L1427) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.mail.deleteMail` | Match | [SDeleteMailIntent](SchemasProbe.swift#L1434) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.mail.forwardMail` | Match | [SForwardMailIntent](SchemasProbe.swift#L1441) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.mail.openDraft` | Match | [SMailOpenDraft](SchemasProbe.swift#L1455) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.mail.openMessage` | Match | [SMailOpenMessage](SchemasProbe.swift#L1462) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.mail.replyMail` | Match | [SReplyMailIntent](SchemasProbe.swift#L1469) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.mail.saveDraft` | Match | [SSaveDraftIntent](SchemasProbe.swift#L1484) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.mail.sendDraft` | Match | [SSendDraftIntent](SchemasProbe.swift#L1491) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.mail.updateDraft` | Match | [SUpdateDraftIntent](SchemasProbe.swift#L1515) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.mail.updateMail` | Match | [SUpdateMailIntent](SchemasProbe.swift#L1529) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.maps.reportIncident` | Match | [SReportIncidentIntent](SchemasProbe.swift#L1701) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.maps.shareETA` | Match | [SMapsShareETAIntent](SchemasProbe.swift#L1708) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.maps.startNavigation` | Match | [SMapsStartNavigationIntent](SchemasProbe.swift#L1715) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.maps.stopNavigation` | Match | [SStopNavigationIntent](SchemasProbe.swift#L1725) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.maps.stopShareETA` | Match | [SMapsStopShareETAIntent](SchemasProbe.swift#L1732) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.maps.updateNavigationWaypoints` | Match | [SMapsUpdateNavigationWaypointsIntent](SchemasProbe.swift#L1739) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.messages.draftMessage` | Match | [SDraftMessageIntent](SchemasProbe.swift#L1819) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.messages.editSentMessage` | Match | [SEditSentMessageIntent](SchemasProbe.swift#L1892) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.messages.sendMessage` | Match | [SSendMessageIntent](SchemasProbe.swift#L1900) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.messages.setMessageReadStatus` | Match | [SSetMessageReadStatusIntent](SchemasProbe.swift#L1914) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.messages.unsendMessage` | Match | [SUnsendMessageIntent](SchemasProbe.swift#L1922) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.notes.appendText` | Match | [SNoteAppendTextIntent](SchemasProbe.swift#L1979) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.notes.createNote` | Match | [SCreateNoteIntent](SchemasProbe.swift#L1987) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.notes.updateNote` | Match | [SUpdateNoteIntent](SchemasProbe.swift#L1998) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.phone.startCall` | Match | [SStartCallIntent](SchemasProbe.swift#L2038) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.addAssetsToAlbum` | Match | [SAddMediaAssetsToAlbumIntent](SchemasProbe.swift#L2108) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.cleanupPhoto` | Match | [SCleanupMediaIntent](SchemasProbe.swift#L2116) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.copyEdits` | Match | [SCopyMediaEditsIntent](SchemasProbe.swift#L2123) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.createAlbum` | Match | [SCreateMediaAlbumIntent](SchemasProbe.swift#L2130) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.createAssets` | Match | [SCreateMediaAssetsIntent](SchemasProbe.swift#L2137) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.crop` | Match | [SCropMediaIntent](SchemasProbe.swift#L2144) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.deleteAlbum` | Match | [SDeleteMediaAlbumIntent](SchemasProbe.swift#L2151) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.deleteAssets` | Match | [SDeleteMediaAssetsIntent](SchemasProbe.swift#L2158) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.duplicateAssets` | Match | [SDuplicateMediaAssetsIntent](SchemasProbe.swift#L2165) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.editAsset` | Match | [SEditAsset](SchemasProbe.swift#L2172) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.openAlbum` | Match | [SOpenMediaAlbumIntent](SchemasProbe.swift#L2179) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.openAsset` | Match | [SOpenMediaAssetIntent](SchemasProbe.swift#L2186) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.pasteEdits` | Match | [SPasteMediaEditsIntent](SchemasProbe.swift#L2193) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.postToSharedAlbum` | Match | [SPostToSharedAlbumIntent](SchemasProbe.swift#L2200) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.removeAssetsFromAlbum` | Match | [SRemoveMediaAssetsFromAlbumIntent](SchemasProbe.swift#L2225) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.search` | Match | [SSearchMediaIntent](SchemasProbe.swift#L2240) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.setDepth` | Match | [SSetMediaApertureIntent](SchemasProbe.swift#L2247) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.setExposure` | Match | [SSetMediaExposureIntent](SchemasProbe.swift#L2255) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.setFilter` | Match | [SApplyMediaFilterIntent](SchemasProbe.swift#L2263) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.setRotation` | Match | [SRotateMediaIntent](SchemasProbe.swift#L2271) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.setSaturation` | Match | [SSetMediaSaturationIntent](SchemasProbe.swift#L2279) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.setWarmth` | Match | [SSetMediaWarmthIntent](SchemasProbe.swift#L2287) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.straighten` | Match | [SStraightenMediaIntent](SchemasProbe.swift#L2295) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.toggleDepth` | Match | [SSetMediaDepthIntent](SchemasProbe.swift#L2302) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.toggleSuggestedEdits` | Match | [SEnhanceMediaIntent](SchemasProbe.swift#L2310) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.updateAlbum` | Match | [SUpdateMediaAlbumIntent](SchemasProbe.swift#L2318) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.updateAsset` | Match | [SUpdateMediaAssetIntent](SchemasProbe.swift#L2326) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.photos.updateRecognizedPerson` | Match | [SUpdateMediaPersonIntent](SchemasProbe.swift#L2336) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.addAudioToSlide` | Match | [SAddAudioToPresentationSlideIntent](SchemasProbe.swift#L2375) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.addCommentToSlide` | Match | [SAddCommentToPresentationSlideIntent](SchemasProbe.swift#L2383) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.addImageToSlide` | Match | [SAddImageToPresentationSlideIntent](SchemasProbe.swift#L2391) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.addTextBoxToSlide` | Match | [SAddTextBoxToPresentationSlideIntent](SchemasProbe.swift#L2399) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.addVideoToSlide` | Match | [SAddVideoToPresentationSlideIntent](SchemasProbe.swift#L2407) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.addWebVideoToSlide` | Match | [SAddWebVideoToPresentationSlideIntent](SchemasProbe.swift#L2415) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.create` | Match | [SCreatePresentationIntent](SchemasProbe.swift#L2437) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.createSlide` | Match | [SCreatePresentationSlideIntent](SchemasProbe.swift#L2444) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.deleteSlide` | Match | [SDeletePresentationSlideIntent](SchemasProbe.swift#L2452) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.open` | Match | [SOpenPresentationIntent](SchemasProbe.swift#L2459) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.openSlide` | Match | [SOpenPresentationSlideIntent](SchemasProbe.swift#L2466) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.setSlideTitle` | Match | [SUpdatePresentationSlideIntent](SchemasProbe.swift#L2473) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.startPlayback` | Match | [SStartPlaybackPresentationIntent](SchemasProbe.swift#L2481) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.stopPlayback` | Match | [SStopPlaybackPresentationIntent](SchemasProbe.swift#L2489) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.presentation.update` | Match | [SUpdatePresentationIntent](SchemasProbe.swift#L2496) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reader.deletePages` | Match | [SReaderDeletePagesIntent](SchemasProbe.swift#L2518) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reader.enhanceDocuments` | Match | [SReaderEnhanceDocumentsIntent](SchemasProbe.swift#L2549) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reader.insertPages` | Match | [SReaderInsertPagesIntent](SchemasProbe.swift#L2556) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reader.openDocument` | Match | [SReaderOpenDocumentsIntent](SchemasProbe.swift#L2565) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reader.openPage` | Match | [SReaderOpenPageIntent](SchemasProbe.swift#L2572) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reader.resizeDocuments` | Match | [SReaderResizeDocumentsIntent](SchemasProbe.swift#L2579) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reader.rotateDocuments` | Match | [SReaderRotateDocumentsIntent](SchemasProbe.swift#L2588) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reader.rotatePages` | Match | [SReaderRotatePagesIntent](SchemasProbe.swift#L2596) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reader.searchDocuments` | Match | [SSearchReaderDocumentsIntent](SchemasProbe.swift#L2604) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reminders.createList` | Match | [SCreateListIntent](SchemasProbe.swift#L2634) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reminders.createReminder` | Match | [SCreateReminderIntent](SchemasProbe.swift#L2704) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reminders.createSection` | Match | [SCreateSectionIntent](SchemasProbe.swift#L2721) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reminders.deleteReminders` | Match | [SDeleteRemindersIntent](SchemasProbe.swift#L2729) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.reminders.updateReminder` | Match | [SUpdateReminderIntent](SchemasProbe.swift#L2751) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.addAudioToSheet` | Match | [SAddAudioToSheetIntent](SchemasProbe.swift#L2798) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.addCommentToSheet` | Match | [SAddCommentToSheetIntent](SchemasProbe.swift#L2806) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.addImageToSheet` | Match | [SAddImageToSheetIntent](SchemasProbe.swift#L2814) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.addTextBoxToSheet` | Match | [SAddTextboxToSheetIntent](SchemasProbe.swift#L2822) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.addVideoToSheet` | Match | [SAddVideoToSheetIntent](SchemasProbe.swift#L2830) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.addWebVideoToSheet` | Match | [SAddWebVideoToSheetIntent](SchemasProbe.swift#L2838) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.create` | Match | [SCreateSpreadsheetIntent](SchemasProbe.swift#L2860) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.createSheet` | Match | [SCreateSheetIntent](SchemasProbe.swift#L2867) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.delete` | Match | [SDeleteSpreadsheetIntent](SchemasProbe.swift#L2874) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.deleteSheet` | Match | [SDeleteSheetIntent](SchemasProbe.swift#L2881) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.open` | Match | [SOpenSpreadsheetIntent](SchemasProbe.swift#L2888) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.openSheet` | Match | [SOpenSheetIntent](SchemasProbe.swift#L2895) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.update` | Match | [SUpdateSpreadsheetIntent](SchemasProbe.swift#L2902) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.spreadsheet.updateSheet` | Match | [SUpdateSheetIntent](SchemasProbe.swift#L2910) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.system.open` | Match | [SOpenIntent](SchemasProbe.swift#L2932) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.system.search` | Match | [SShowInAppSearchResultsIntent](SchemasProbe.swift#L2939) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.system.searchInApp` | Match | [SSystemSearchInAppIntent](SchemasProbe.swift#L2946) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.visualIntelligence.semanticContentSearch` | Match | [SShowVisualSearchResultsInAppIntent](SchemasProbe.swift#L2953) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.whiteboard.createBoard` | Match | [SCreateCanvasBoardIntent](SchemasProbe.swift#L2983) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.whiteboard.createItem` | Match | [SCreateCanvasItemIntent](SchemasProbe.swift#L2997) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.whiteboard.deleteBoard` | Match | [SDeleteCanvasBoardIntent](SchemasProbe.swift#L3008) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.whiteboard.deleteItem` | Match | [SDeleteCanvasItemIntent](SchemasProbe.swift#L3034) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.whiteboard.openBoard` | Match | [SOpenCanvasBoardIntent](SchemasProbe.swift#L3041) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.whiteboard.updateBoard` | Match | [SUpdateCanvasBoardIntent](SchemasProbe.swift#L3048) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.whiteboard.updateItem` | Match | [SUpdateCanvasItemIntent](SchemasProbe.swift#L3056) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.wordProcessor.addAudioToPage` | Match | [SAddAudioToWordProcessorPageIntent](SchemasProbe.swift#L3096) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.wordProcessor.addImageToPage` | Match | [SAddImageToWordProcessorPageIntent](SchemasProbe.swift#L3104) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.wordProcessor.addTextBoxToPage` | Match | [SAddTextBoxToWordProcessorPageIntent](SchemasProbe.swift#L3112) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.wordProcessor.addVideoToPage` | Match | [SAddVideoToWordProcessorPageIntent](SchemasProbe.swift#L3120) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.wordProcessor.addWebVideoToPage` | Match | [SAddWebVideoToWordProcessorPageIntent](SchemasProbe.swift#L3128) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.wordProcessor.create` | Match | [SCreateWordProcessorDocumentIntent](SchemasProbe.swift#L3150) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.wordProcessor.createPage` | Match | [SCreateWordProcessorPageIntent](SchemasProbe.swift#L3157) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.wordProcessor.open` | Match | [SOpenWordProcessorDocumentIntent](SchemasProbe.swift#L3165) · [Xcode registration](SchemasProbe.actionsdata) |
+| `schema.intent.wordProcessor.openPage` | Match | [SOpenWordProcessorPageIntent](SchemasProbe.swift#L3172) · [Xcode registration](SchemasProbe.actionsdata) |
 
 ## Macros
 
 | Declaration | Classification | Evidence |
 | --- | --- | --- |
-| `macro.AppEntity(schema:)` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `macro.AppEnum(schema:)` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `macro.AppIntent(schema:)` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `macro.AssistantEntity(schema:)` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `macro.AssistantEnum(schema:)` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
-| `macro.AssistantIntent(schema:)` | Diagnostic | [schema protocol diagnostic](../../src/cli/appintents/metadata.rs#L110) · [test](../../src/cli/appintents/metadata.rs#L1048) |
+| `macro.AppEntity(schema:)` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
+| `macro.AppEnum(schema:)` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
+| `macro.AppIntent(schema:)` | Match | [SchemasProbe](SchemasProbe.swift) · [Xcode registration](SchemasProbe.actionsdata) · [schema table](../../src/cli/appintents/metadata/schemas.rs) |
+| `macro.AssistantEntity(schema:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/schema.rs#L112) · [test](../../src/cli/appintents/metadata.rs#L1179) |
+| `macro.AssistantEnum(schema:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/schema.rs#L112) · [test](../../src/cli/appintents/metadata.rs#L1179) |
+| `macro.AssistantIntent(schema:)` | Diagnostic | [extractor diagnostic](../../src/cli/appintents/metadata/schema.rs#L112) · [test](../../src/cli/appintents/metadata.rs#L1179) |
 | `macro.ComputedProperty()` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `macro.ComputedProperty(customIndexingKey:)` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |
 | `macro.ComputedProperty(indexingKey:)` | Match | [PropertyMacrosEntity](EntityProtocolsProbe.swift#L145) · [Xcode registration](EntityProtocolsProbe.actionsdata) |

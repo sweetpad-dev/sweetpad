@@ -32,8 +32,11 @@ PROBES = {
     "EntityProtocolsProbe": ("EntityProtocolsProbe", "EntityProtocolsProbe.actionsdata"),
     "ContentTypesProbe": ("ContentTypesProbe", "ContentTypesProbe.actionsdata"),
     "ResultProtocols": ("ResultProtocols", "ResultProtocols.actionsdata"),
+    "SchemasProbe": ("SchemasProbe", "SchemasProbe.actionsdata"),
     "Unsupported": ("Unsupported", None),
 }
+# Probes that build for a device, whose SDK has frameworks the simulator's lacks.
+DEVICE = {"SchemasProbe"}
 # Probes Xcode must refuse to build, each with the error it must report. The capture records
 # what this Xcode named in its errors, for the replay to check against the extractor's own.
 REJECTED = {
@@ -105,12 +108,14 @@ def main():
         derived = work / "DerivedData"
 
         def build(module):
+            platform = "iOS" if module in DEVICE else "iOS Simulator"
             command = [str(sweetpad), "build", "--developer-dir", str(developer),
                 "--project", str(work / "AppIntentsOracle.xcodeproj"), "--scheme", module,
-                "--destination", "generic/platform=iOS Simulator", "--json", "--non-interactive",
+                "--destination", f"generic/platform={platform}", "--json", "--non-interactive",
                 "--", "-derivedDataPath", str(derived), "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES", "CODE_SIGNING_ALLOWED=NO"]
             result = subprocess.run(command, capture_output=True, text=True)
-            objects = derived / f"Build/Intermediates.noindex/AppIntentsOracle.build/Debug-iphonesimulator/{module}.build"
+            sdk = "iphoneos" if module in DEVICE else "iphonesimulator"
+            objects = derived / f"Build/Intermediates.noindex/AppIntentsOracle.build/Debug-{sdk}/{module}.build"
             return result, objects / "Objects-normal/arm64"
 
         for source, error in REJECTED.items():
