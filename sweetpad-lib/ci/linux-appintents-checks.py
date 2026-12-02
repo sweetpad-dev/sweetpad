@@ -57,6 +57,11 @@ def main():
         ("app-name-override", "Greet in ${applicationName}", "Saluer", ["--app-name-override"]),
         ("disabled", "Greet in ${applicationName}", "Saluer", ["--disable"]),
         ("string-table", "Greet in ${applicationName}", "Saluer dans ${applicationName}", []),
+        ("missing-parameter", "Greet in ${applicationName}", "Saluer ${nope} ${applicationName}", []),
+        ("two-parameters", "Greet in ${applicationName}", "Saluer ${name} ${nope} ${applicationName}", []),
+        ("unterminated", "Greet in ${applicationName}", "Saluer ${applicationName} ${name", []),
+        ("variations", "Greet in ${applicationName}", {"variations": {"device": {"other": {"stringUnit": {"state": "translated", "value": "Saluer"}}}}}, []),
+        ("malformed", "Greet in ${applicationName}", {}, []),
     ]:
         folder = args.out / "validation" / name
         folder.mkdir(parents=True)
@@ -64,8 +69,9 @@ def main():
         if name == "string-table":
             source.write_text(json.dumps(key) + " = " + json.dumps(text) + ";\n")
         else:
+            unit = text if isinstance(text, dict) else {"stringUnit": {"state": "translated", "value": text}}
             source.write_text(json.dumps({"sourceLanguage": "en", "strings": {key: {"localizations": {
-                "fr": {"stringUnit": {"state": "translated", "value": text}}}}}, "version": "1.0"}))
+                "fr": unit}}}, "version": "1.0"}))
         common = ["--source-file", str(source), "--input-data-path", str(roots["native"] / "Metadata.appintents"),
                   "--platform-family", "iOS", "--deployment-target", "18.0", *extra]
         results = {}

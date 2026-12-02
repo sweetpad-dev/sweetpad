@@ -16,6 +16,11 @@ and the order of `typeSpecificMetadata`, `systemProtocols`, and
 `systemProtocolMetadata` (`V2`) entries, which Xcode writes in hash order.
 The language-model test compares decoded phrases and negative examples.
 It ignores native phrase order and generation timestamps.
+Xcode's phrase validator checks only plain String Catalog entries. It skips any
+localization with variations, and the training processor reads no compiled
+`AppShortcuts.stringsdict`. The validator's messages differ between Xcode 26
+and 27, so the extractor picks them by the metadata's `version.json`.
+`linux-appintents-checks.py` compares its controls with Xcode's own validator.
 
 Registration covers basic intents, primitive parameters, enums, entities,
 queries, widget configuration, the intent, entity, enum, and query protocols in

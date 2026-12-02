@@ -64,6 +64,7 @@ fn validate(args: &Args) -> Result<Vec<Value>, String> {
         &std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?,
     )
     .map_err(|e| e.to_string())?;
+    let messages = Messages::for_metadata(&args.metadata)?;
     let mut used = BTreeMap::new();
     for shortcut in metadata["autoShortcuts"].as_array().into_iter().flatten() {
         for phrase in shortcut["phraseTemplates"].as_array().into_iter().flatten() {
@@ -87,17 +88,20 @@ fn validate(args: &Args) -> Result<Vec<Value>, String> {
             let mut diagnostic =
                 json!({"path": source, "key": key, "languageCode": locale, "line": 1});
             if let Some(action) = used.get(key.as_str()) {
-                if let Some(message) =
-                    phrase_error(&text, &metadata["actions"][*action], args.app_name_override)?
-                {
+                if let Some(message) = phrase_error(
+                    &text,
+                    action,
+                    &metadata["actions"][*action],
+                    args.app_name_override,
+                    &messages,
+                )? {
                     diagnostic["status"] = "error".into();
                     diagnostic["message"] = message.into();
                     diagnostics.push(diagnostic);
                 }
             } else {
                 diagnostic["status"] = "warning".into();
-                diagnostic["message"] =
-                    "This phrase is not used in any App Shortcut or as a Negative Phrase".into();
+                diagnostic["message"] = messages.unused.into();
                 diagnostics.push(diagnostic);
             }
         }
@@ -111,39 +115,120 @@ fn validate(args: &Args) -> Result<Vec<Value>, String> {
     Ok(diagnostics)
 }
 
+/// The diagnostics that Xcode 26 words differently.
+struct Messages {
+    application: &'static str,
+    unused: &'static str,
+    multiple: &'static str,
+    xcode26: bool,
+}
+
+impl Messages {
+    /// Xcode's App Intents tools number 26.x builds `17…`, as the metadata's `version.json` records.
+    fn for_metadata(metadata: &Path) -> Result<Self, String> {
+        let path = metadata.join("version.json");
+        let version: Value = serde_json::from_slice(
+            &std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?,
+        )
+        .map_err(|e| format!("{}: {e}", path.display()))?;
+        let tools = version["toolsVersion"]
+            .as_str()
+            .ok_or_else(|| format!("{}: expected a toolsVersion", path.display()))?;
+        Ok(Self::new(matches!(
+            tools.as_bytes(),
+            [b'1', b'7', b'A'..=b'Z', ..]
+        )))
+    }
+
+    fn new(xcode26: bool) -> Self {
+        if xcode26 {
+            Self {
+                application: "Invalid Utterance. Every App Shortcut utterance should have one '${applicationName}' in it.",
+                unused: "This phrase is not used in any App Shortcut or as a Negative Phrase.",
+                multiple: "Multiple parameters detected in phrase. A single phrase can only use a single parameter.",
+                xcode26,
+            }
+        } else {
+            Self {
+                application: "Every App Shortcut utterance should contain '${applicationName}'",
+                unused: "This phrase is not used in any App Shortcut or as a Negative Phrase",
+                multiple: "A single phrase can only use a single parameter",
+                xcode26,
+            }
+        }
+    }
+
+    fn parameter_type(&self, name: &str) -> String {
+        if self.xcode26 {
+            format!(
+                "Invalid parameter type. AppEntity and AppEnum are the only allowed types for {name}"
+            )
+        } else {
+            format!("'AppEntity' and 'AppEnum' are the only allowed types for '{name}'")
+        }
+    }
+}
+
+/// The names of a phrase's `${name}` parameters, `${applicationName}` included. Like Apple's
+/// validator, a name is word characters only, and anything else is plain text.
+fn tokens(text: &str) -> Result<Vec<&str>, String> {
+    let mut names = Vec::new();
+    let mut search = 0;
+    while let Some(offset) = text[search..].find("${") {
+        let start = search + offset + 2;
+        search = start;
+        let rest = &text[start..];
+        let end = rest
+            .find(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .unwrap_or(rest.len());
+        match rest[end..].chars().next() {
+            Some('}') if end > 0 => names.push(&rest[..end]),
+            // A combining mark is a word character to Apple's validator but not to `char`.
+            Some(c) if !c.is_ascii() && end > 0 => {
+                return Err(format!(
+                    "unsupported character '{c}' in App Shortcut parameter '{}'",
+                    &rest[..end]
+                ));
+            }
+            _ => {}
+        }
+    }
+    Ok(names)
+}
+
 fn phrase_error(
     text: &str,
+    identifier: &str,
     action: &Value,
     app_name_override: bool,
+    messages: &Messages,
 ) -> Result<Option<String>, String> {
-    if !app_name_override && !text.contains("${applicationName}") {
-        return Ok(Some(
-            "Every App Shortcut utterance should contain '${applicationName}'".into(),
-        ));
+    let names = tokens(text)?;
+    if !app_name_override && !names.contains(&"applicationName") {
+        return Ok(Some(messages.application.into()));
     }
-    let mut remaining = text;
-    while let Some((_, tail)) = remaining.split_once("${") {
-        let (name, tail) = tail
-            .split_once('}')
-            .ok_or("unterminated App Shortcut parameter")?;
-        remaining = tail;
-        if name == "applicationName" {
-            continue;
-        }
-        let parameter = action["parameters"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .find(|p| p["name"] == name);
-        if parameter.is_none_or(|p| {
-            !(p["valueType"]["entity"].is_object() || p["valueType"]["enum"].is_object())
-        }) {
-            return Ok(Some(format!(
-                "'AppEntity' and 'AppEnum' are the only allowed types for '{name}'"
-            )));
-        }
+    let parameters: Vec<_> = names
+        .into_iter()
+        .filter(|name| *name != "applicationName")
+        .collect();
+    let [name] = parameters.as_slice() else {
+        return Ok((parameters.len() > 1).then(|| messages.multiple.into()));
+    };
+    let Some(parameter) = action["parameters"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|p| p["name"] == *name)
+    else {
+        return Ok(Some(format!(
+            "Parameter named {name} not found in {identifier}"
+        )));
+    };
+    let kind = &parameter["valueType"];
+    if kind["entity"].is_object() || kind["linkEnumeration"].is_object() {
+        return Ok(None);
     }
-    Ok(None)
+    Ok(Some(messages.parameter_type(name)))
 }
 
 fn entries(source: &Path) -> Result<Vec<(String, String, String)>, String> {
@@ -166,9 +251,13 @@ fn entries(source: &Path) -> Result<Vec<(String, String, String)>, String> {
     let mut result = Vec::new();
     for (key, entry) in strings {
         for (locale, value) in entry["localizations"].as_object().into_iter().flatten() {
+            // Apple's validator checks no localization with variations, even its string unit.
+            if value["variations"].is_object() {
+                continue;
+            }
             let text = value["stringUnit"]["value"]
                 .as_str()
-                .ok_or("App Shortcuts catalog variations are not supported")?;
+                .ok_or("Malformed AppShortcuts.strings file")?;
             result.push((key.clone(), locale.clone(), text.to_string()));
         }
     }
@@ -180,22 +269,79 @@ mod tests {
     use super::*;
 
     #[test]
-    fn native_validation_controls_reject_missing_names_and_primitive_parameters() {
-        let metadata: Value = serde_json::from_str(include_str!(
-            "../../../fixtures/appintents/extract.actionsdata"
-        ))
-        .unwrap();
-        let action = &metadata["actions"]["Greet"];
+    fn phrases_are_checked_as_apples_validator_checks_them() {
+        // Each phrase and the message Xcode 27's and Xcode 26's validators reported for it.
+        let action = json!({"parameters": [
+            {"name": "name", "valueType": {"primitive": {"wrapper": {"typeIdentifier": 0}}}},
+            {"name": "hue", "valueType": {"linkEnumeration": {"wrapper": {"identifier": "Hue"}}}},
+            {"name": "thing", "valueType": {"entity": {"wrapper": {"typeName": "Thing"}}}},
+            {"name": "hues", "valueType": {"array": {"wrapper": {"memberValueType":
+                {"linkEnumeration": {"wrapper": {"identifier": "Hue"}}}}}}},
+        ]});
+        let app = Some("Every App Shortcut utterance should contain '${applicationName}'");
+        let app26 = Some(
+            "Invalid Utterance. Every App Shortcut utterance should have one '${applicationName}' in it.",
+        );
+        let multiple = Some("A single phrase can only use a single parameter");
+        let multiple26 = Some(
+            "Multiple parameters detected in phrase. A single phrase can only use a single parameter.",
+        );
+        let kind = Some("'AppEntity' and 'AppEnum' are the only allowed types for 'name'");
+        let kind26 = Some(
+            "Invalid parameter type. AppEntity and AppEnum are the only allowed types for name",
+        );
+        let missing = Some("Parameter named nope not found in Greet");
+        for (phrase, current, xcode26) in [
+            ("Saluer dans ${applicationName}", None, None),
+            ("${applicationName} ${applicationName}", None, None),
+            ("Saluer", app, app26),
+            ("${ applicationName }", app, app26),
+            ("${hue} ${thing}", app, app26),
+            ("${applicationName} ${hue}", None, None),
+            ("${applicationName} ${thing}", None, None),
+            ("${applicationName} ${name}", kind, kind26),
+            ("${applicationName} ${nope}", missing, missing),
+            ("${applicationName} ${hue} ${hue}", multiple, multiple26),
+            ("${applicationName} ${nope} ${name}", multiple, multiple26),
+            ("${applicationName} ${", None, None),
+            ("${applicationName} ${hue", None, None),
+            ("${applicationName} ${}", None, None),
+            ("${applicationName} ${${hue}}", None, None),
+            ("${applicationName} ${hue-x} ${hue x} ${hue.x}", None, None),
+            ("$applicationName ${applicationName}", None, None),
+        ] {
+            for (expected, xcode26) in [(current, false), (xcode26, true)] {
+                let actual =
+                    phrase_error(phrase, "Greet", &action, false, &Messages::new(xcode26)).unwrap();
+                assert_eq!(actual.as_deref(), expected, "{phrase}");
+            }
+        }
         assert_eq!(
-            phrase_error("Saluer dans ${applicationName}", action, false).unwrap(),
+            phrase_error(
+                "${applicationName} ${hues}",
+                "Greet",
+                &action,
+                false,
+                &Messages::new(false)
+            )
+            .unwrap()
+            .as_deref(),
+            Some("'AppEntity' and 'AppEnum' are the only allowed types for 'hues'")
+        );
+        let messages = Messages::new(false);
+        assert_eq!(
+            phrase_error("Saluer", "Greet", &action, true, &messages).unwrap(),
             None
         );
-        assert!(phrase_error("Saluer", action, false).unwrap().is_some());
         assert!(
-            phrase_error("Saluer ${name} ${applicationName}", action, false)
-                .unwrap()
-                .is_some()
+            phrase_error(
+                "${applicationName} ${hue\u{301}}",
+                "Greet",
+                &action,
+                false,
+                &messages
+            )
+            .is_err()
         );
-        assert_eq!(phrase_error("Saluer", action, true).unwrap(), None);
     }
 }
