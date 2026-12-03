@@ -169,8 +169,16 @@ def verify(captures, binary, update=False):
         work = Path(tmp)
         total = 0
         failures = []
+        # Xcode numbers file content types from the build Mac's UTType table, and macOS 27 adds
+        # .markdown to it. The extractor matches Xcode 26 on macOS 26 and Xcode 27 on macOS 27.
+        host = toolchain.get("macos", "an unrecorded version")
+        wanted = "26" if re.match(r"17[A-Z]", build) else "27"
+        wrong_host = host.split(".")[0] != wanted
+        if wrong_host:
+            failures.append(f"ContentTypesProbe was captured on macOS {host}. Its constantIndex values "
+                            f"depend on the build Mac, so capture it with this Xcode on macOS {wanted}.")
         for source, (module, expected) in PROBES.items():
-            if expected is None:
+            if expected is None or (source == "ContentTypesProbe" and wrong_host):
                 continue
             if compare_baseline:
                 native = read(captures / source / "extract.actionsdata")

@@ -142,4 +142,5 @@ at the position Xcode numbers it, with whether each Xcode builds it. Xcode numbe
 the constants the build Mac knows, in an order that differs from `UTCoreTypes.h`, so
 the same Xcode numbers them differently on macOS 26 and macOS 27. The extractor
 follows macOS 26 for Xcode 26 and macOS 27 for Xcode 27, so replay Xcode 26 captures
-from a macOS 26 runner. CI runs these checks on pushes to `main` and weekly.
+from a macOS 26 runner. The replay refuses a `ContentTypesProbe` capture from any other
+macOS. CI runs these checks on pushes to `main` and weekly.
