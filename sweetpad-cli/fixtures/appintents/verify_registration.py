@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[2] / "sweetpad-lib/ci"))
 from bundle_comparison import differences, normalize_registration
-from regen import PROBES, REJECTED
+from regen import PROBES
 from sdk_coverage import BASELINE, CONTENT_TYPES, checklist, content_types, reviewed_baseline, version_number
 
 
@@ -33,9 +33,13 @@ def extract(binary, work, constants, module, version, expected_error=None):
     work.mkdir()
     listing = work / "inputs"
     listing.write_text("".join(str(path.resolve()) + "\n" for path in constants))
+    # The probes' Swift sources, which the AssistantSchemas macros are read from.
+    sources = work / "sources"
+    sources.write_text("".join(f"{path}\n" for path in sorted(HERE.glob("*.swift"))))
     result = subprocess.run(["appintentsmetadataprocessor", "--compile-time-extraction", "--module-name", module,
                              "--bundle-identifier", "dev.sweetpad." + module, "--xcode-version", version,
-                             "--output", str(work), "--swift-const-vals-list", str(listing)],
+                             "--output", str(work), "--swift-const-vals-list", str(listing),
+                             "--source-file-list", str(sources)],
                             executable=binary, capture_output=True, text=True)
     metadata = work / "Metadata.appintents"
     if expected_error is None:
@@ -56,6 +60,9 @@ def compare_capture(capture, work, binary, module):
         raise ValueError(f"{module}: unexpected registration generators")
     equal(module + "/extract.actionsdata", normalize_registration(native), normalize_registration(actual))
     equal(module + "/version.json", version, read(output / "version.json"))
+    package = capture / "extract.packagedata"
+    if package.exists() or (output / "extract.packagedata").exists():
+        equal(module + "/extract.packagedata", read(package), read(output / "extract.packagedata"))
     return len(native["actions"])
 
 
@@ -69,26 +76,12 @@ def verify_no_effect(registration):
 
 
 def verify_diagnostics(captures, work, binary):
-    case_errors = {
-        "WhenProbe": "unsupported parameterSummary 'AppIntents.ParameterSummaryWhenCondition",
-        "SwitchProbe": "unsupported parameterSummary 'AppIntents.ParameterSummarySwitchCondition",
-        "TableProbe": "unsupported parameterSummary argument 'table'",
-        "RangeProbe": "unsupported App Intents parameter option 'inclusiveRange'",
-        "OptionsProviderProbe": "unsupported App Intents parameter option 'optionsProvider'",
-    }
-    native = captures / "Unsupported"
-    version = read(native / "version.json")["toolsVersion"]
-    types = read(native / "Unsupported.swiftconstvalues")
-    equal("native diagnostic probes", sorted(case_errors), sorted(read(native / "extract.actionsdata")["actions"]))
-    # A failing declaration stops the processor. Isolate them so a prior error cannot mask the next one.
+    version = read(captures / "ResultProtocols/version.json")["toolsVersion"]
+
     def run_case(tag, declarations, error):
         path = work / (tag + ".swiftconstvalues")
         path.write_text(json.dumps(declarations))
-        extract(binary, work / tag, [path], "Unsupported", version, error)
-
-    for name, message in case_errors.items():
-        intent = next(t for t in types if t["typeName"] == "Unsupported." + name)
-        run_case(name, [intent], message)
+        extract(binary, work / tag, [path], "ResultProtocols", version, error)
 
     # Exercise the argument-label guard separately from Swift overload resolution.
     # Each row classified Diagnostic must still reject that exact option.
@@ -101,12 +94,12 @@ def verify_diagnostics(captures, work, binary):
         param = next(p for p in intent["properties"] if p["label"] == "text")
         param["propertyWrappers"][0]["arguments"].append({"label": label, "valueKind": "RawLiteral", "value": "1"})
         run_case(label, [intent], f"unsupported App Intents parameter option '{label}'")
-    return len(case_errors), len(options)
+    return len(options)
 
 
 def verify_rejected_content_types(captures, work, binary):
     """Xcode names exactly the listed UTType constants the extractor rejects, and the extractor stops on each."""
-    (source,) = REJECTED
+    source = "ContentTypesRejected"
     types = read(captures / source / f"{source}.swiftconstvalues")
     native = read(captures / source / "rejected.json")
     version = read(captures / "ContentTypesProbe/version.json")["toolsVersion"]
@@ -121,7 +114,7 @@ def verify_rejected_content_types(captures, work, binary):
         raise ValueError(f"{source}: no supportedContentTypes")
 
     listed = [item["value"]["memberLabel"] for item in listing(types)["value"]]
-    equal(f"{source}/rejected constants", sorted(m for m in listed if rows[m][column] is None), native)
+    equal(f"{source}/rejected constants", sorted(m for m in listed if not rows[m][column]), native)
     # The processor stops at the first rejection, so check each constant on its own.
     for member in native:
         isolated = deepcopy(types)
@@ -131,6 +124,22 @@ def verify_rejected_content_types(captures, work, binary):
         path.write_text(json.dumps(isolated))
         extract(binary, work / f"{source}-{member}", [path], source, version, f"unsupported content type 'UTType.{member}'")
     return len(native)
+
+
+def verify_rejected_deprecation(captures, work, binary):
+    """Xcode fails the build on each computed deprecation message, and the extractor stops on each."""
+    source = "ComputedDeprecationRejected"
+    equal(f"{source}/Xcode errors", ["Expected 'IntentDeprecation' to be provided a text and/or replaced by symbol"],
+          read(captures / source / "rejected.json"))
+    version = read(captures / "IntentProtocolsProbe/version.json")["toolsVersion"]
+    for intent in read(captures / source / f"{source}.swiftconstvalues"):
+        name = intent["typeName"].removeprefix(source + ".")
+        if not name.endswith("Probe"):
+            continue
+        path = work / f"{source}-{name}.swiftconstvalues"
+        path.write_text(json.dumps([intent]))
+        extract(binary, work / f"{source}-{name}", [path], source, version,
+                f"intent '{name}' has a computed deprecation message")
 
 
 def registration_fingerprints(captures, build):
@@ -192,13 +201,17 @@ def verify(captures, binary, update=False):
         except ValueError as error:
             failures.append(str(error))
         try:
-            native, labels = verify_diagnostics(captures, work, binary)
+            labels = verify_diagnostics(captures, work, binary)
         except ValueError as error:
             failures.append(str(error))
         try:
             rejected = verify_rejected_content_types(captures, work, binary)
         except (ValueError, OSError, KeyError) as error:
             failures.append(f"content type rejections: {error!r}")
+        try:
+            verify_rejected_deprecation(captures, work, binary)
+        except (ValueError, OSError) as error:
+            failures.append(f"deprecation rejection: {error!r}")
         try:
             fingerprints = registration_fingerprints(captures, build)
             if not update:
@@ -210,8 +223,8 @@ def verify(captures, binary, update=False):
             raise ValueError("\n\n".join(failures))
         if update:
             (HERE / f"sdk-{sdk}-registration.json").write_text(json.dumps(fingerprints, indent=2, sort_keys=True) + "\n")
-        print(f"{total} actions matched; {native} native diagnostic probes, {labels} option diagnostics "
-              f"and {rejected} rejected UTType constants passed")
+        print(f"{total} actions matched; {labels} option diagnostics "
+              f"and {rejected} rejected UTType constants and the rejected deprecation passed")
 
 
 if __name__ == "__main__":

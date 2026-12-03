@@ -4,6 +4,7 @@
 
 mod metadata;
 pub(crate) mod nlu;
+mod ssu;
 mod training;
 mod validation;
 
@@ -25,6 +26,7 @@ struct Args {
     strings: Vec<PathBuf>,
     dynamic_dependencies: Vec<PathBuf>,
     static_dependencies: Vec<PathBuf>,
+    sources: Vec<PathBuf>,
     disabled: bool,
 }
 
@@ -72,10 +74,11 @@ fn parse(args: &[String]) -> Result<Args, String> {
             | "--target-triple"
             | "-t"
             | "--dependency-file"
-            | "-p"
-            | "--source-file-list"
-            | "-sl" => {
+            | "-p" => {
                 value(flag, &mut args)?;
+            }
+            "--source-file-list" | "-sl" => {
+                out.sources.push(PathBuf::from(value(flag, &mut args)?));
             }
             _ => return Err(format!("unsupported metadata processor option '{flag}'")),
         }
@@ -108,42 +111,14 @@ fn run(args: &Args) -> Result<(), String> {
     if args.disabled {
         return Ok(());
     }
-    for list in &args.static_dependencies {
-        let dependencies =
-            std::fs::read_to_string(list).map_err(|e| format!("{}: {e}", list.display()))?;
-        // Swift Build lists potential metadata paths even for dependencies
-        // that have no App Intents and never create that file.
-        if dependencies.lines().any(|l| Path::new(l.trim()).is_file()) {
-            return Err(
-                "App Intents metadata from statically linked dependency packages or frameworks is not supported yet"
-                    .into(),
-            );
-        }
-    }
-    // Dynamic frameworks and embedded extensions register their own actions.
-    // Their metadata supplies context; it is not copied into this product's
-    // registration, as the native Ice Cubes app/widget outputs demonstrate.
-    for list in &args.dynamic_dependencies {
-        let dependencies =
-            std::fs::read_to_string(list).map_err(|e| format!("{}: {e}", list.display()))?;
-        for path in dependencies
-            .lines()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-        {
-            if !Path::new(path).is_file() {
-                continue;
-            }
-            let value: Value =
-                serde_json::from_slice(&std::fs::read(path).map_err(|e| format!("{path}: {e}"))?)
-                    .map_err(|e| format!("{path}: {e}"))?;
-            if value["version"] != 1 || !value["actions"].is_object() {
-                return Err(format!(
-                    "{path}: unsupported dynamic App Intents metadata schema"
-                ));
-            }
-        }
-    }
+    // Statically linked dependencies' registrations join this product's. Dynamic frameworks and
+    // embedded extensions register their own actions, so their metadata only supplies the types
+    // this target's parameters use, as the native Ice Cubes app and widget outputs show.
+    let statics = dependencies(&args.static_dependencies, "static")?;
+    let dynamics: Vec<Value> = dependencies(&args.dynamic_dependencies, "dynamic")?
+        .into_iter()
+        .map(|(_, value)| value)
+        .collect();
     let mut types = BTreeMap::new();
     for list in &args.constants {
         for file in std::fs::read_to_string(list)
@@ -162,8 +137,22 @@ fn run(args: &Args) -> Result<(), String> {
             }
         }
     }
-    let types: Vec<Value> = types.into_values().collect();
-    let metadata = metadata::extract(&types, &args.version)?;
+    let mut types: Vec<Value> = types.into_values().collect();
+    for dependency in statics.iter().map(|(_, value)| value).chain(&dynamics) {
+        for stub in metadata::dependency_types(dependency) {
+            if !types.iter().any(|t| t["typeName"] == stub["typeName"]) {
+                types.push(stub);
+            }
+        }
+    }
+    let sources = sources(args)?;
+    metadata::resolve_assistant_schemas(&mut types, &sources)?;
+    metadata::resolve_type_names(&mut types, &sources)?;
+    let mut metadata = metadata::extract(&types, &args.version)?;
+    for (path, dependency) in &statics {
+        metadata::merge_static(&mut metadata, dependency, path)?;
+    }
+    let package = metadata::package_includes(&types)?;
     for path in &args.strings {
         if let Some(value) = metadata::strings_data(&types, &metadata) {
             write_json(path, &value)?;
@@ -175,9 +164,11 @@ fn run(args: &Args) -> Result<(), String> {
     if output.exists() {
         std::fs::remove_dir_all(&output).map_err(|e| e.to_string())?;
     }
-    if metadata["actions"]
-        .as_object()
-        .is_none_or(serde_json::Map::is_empty)
+    // A target's package alone makes Xcode write the registration, empty as it is.
+    if package.is_none()
+        && metadata["actions"]
+            .as_object()
+            .is_none_or(serde_json::Map::is_empty)
         && metadata["entities"]
             .as_object()
             .is_none_or(serde_json::Map::is_empty)
@@ -189,11 +180,58 @@ fn run(args: &Args) -> Result<(), String> {
         return Ok(());
     }
     write_json(&output.join("extract.actionsdata"), &metadata)?;
+    // Xcode records the target's package, and the packages it includes, beside the registration.
+    if let Some(includes) = package {
+        let data = format!(r#"{{"version":1,"includes":{}}}"#, json!(includes));
+        std::fs::write(output.join("extract.packagedata"), data).map_err(|e| e.to_string())?;
+    }
     write_json(
         &output.join("version.json"),
         &json!({"toolsVersion":args.version,"version":"3.0"}),
     )?;
     Ok(())
+}
+
+/// The registrations of the dependencies the lists name. Swift Build lists potential metadata
+/// paths even for dependencies that have no App Intents and never create that file.
+fn dependencies(lists: &[PathBuf], kind: &str) -> Result<Vec<(String, Value)>, String> {
+    let mut registrations = Vec::new();
+    for list in lists {
+        let listed =
+            std::fs::read_to_string(list).map_err(|e| format!("{}: {e}", list.display()))?;
+        for path in listed
+            .lines()
+            .map(str::trim)
+            .filter(|l| Path::new(l).is_file())
+        {
+            let value: Value =
+                serde_json::from_slice(&std::fs::read(path).map_err(|e| format!("{path}: {e}"))?)
+                    .map_err(|e| format!("{path}: {e}"))?;
+            if value["version"] != 1 || !value["actions"].is_object() {
+                return Err(format!(
+                    "{path}: unsupported {kind} App Intents metadata schema"
+                ));
+            }
+            registrations.push((path.to_owned(), value));
+        }
+    }
+    Ok(registrations)
+}
+
+/// The Swift files the build's source lists name.
+fn sources(args: &Args) -> Result<Vec<PathBuf>, String> {
+    let mut sources = Vec::new();
+    for list in &args.sources {
+        let listed =
+            std::fs::read_to_string(list).map_err(|e| format!("{}: {e}", list.display()))?;
+        sources.extend(
+            listed
+                .lines()
+                .filter(|l| !l.trim().is_empty())
+                .map(|l| PathBuf::from(l.trim().replace('\\', ""))),
+        );
+    }
+    Ok(sources)
 }
 
 fn write_json(path: &Path, value: &Value) -> Result<(), String> {
@@ -204,11 +242,88 @@ fn write_json(path: &Path, value: &Value) -> Result<(), String> {
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 
+/// Whether a metadata `version.json` comes from Xcode 26, whose App Intents tools number their
+/// builds `17…`.
+fn built_by_xcode26(path: &Path, data: &[u8]) -> Result<bool, String> {
+    let version: serde_json::Value =
+        serde_json::from_slice(data).map_err(|e| format!("{}: {e}", path.display()))?;
+    let tools = version["toolsVersion"]
+        .as_str()
+        .ok_or_else(|| format!("{}: expected a toolsVersion", path.display()))?;
+    Ok(matches!(tools.as_bytes(), [b'1', b'7', b'A'..=b'Z', ..]))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     #[test]
-    fn dependency_lists_only_reject_metadata_that_actually_exists() {
+    fn an_app_intents_package_writes_its_package_data() {
+        let dir = crate::cli::testdir::TempDir::new("sweetpad-appintents-package");
+        let constants = dir.join("Probe.swiftconstvalues");
+        let intent = json!({
+            "typeName": "Probe.PackageProbeIntent", "mangledTypeName": "5Probe0A6IntentV",
+            "conformances": ["AppIntents.AppIntent"], "associatedTypeAliases": [],
+            "properties": [{"label": "title", "isStatic": "true", "valueKind": "RawLiteral", "value": "Package"}]
+        });
+        let package = json!({
+            "typeName": "Probe.ProbePackage", "conformances": ["AppIntents.AppIntentsPackage"],
+            "properties": [], "associatedTypeAliases": []
+        });
+        std::fs::write(
+            &constants,
+            serde_json::to_vec(&json!([intent, package])).unwrap(),
+        )
+        .unwrap();
+        let list = dir.join("constants.list");
+        std::fs::write(&list, constants.display().to_string()).unwrap();
+        let args = Args {
+            output: dir.join("App.app"),
+            module: "Probe".into(),
+            version: "27B52".into(),
+            constants: vec![list],
+            ..Args::default()
+        };
+        run(&args).unwrap();
+        let package = dir.join("App.app/Metadata.appintents/extract.packagedata");
+        assert_eq!(
+            std::fs::read(package).unwrap(),
+            br#"{"version":1,"includes":[]}"#
+        );
+    }
+    #[test]
+    fn a_package_alone_writes_an_empty_registration() {
+        // Xcode 26 and 27 write all three files for a target whose only type is its package.
+        let dir = crate::cli::testdir::TempDir::new("sweetpad-appintents-package-only");
+        let constants = dir.join("Probe.swiftconstvalues");
+        let package = json!({
+            "typeName": "Probe.OnlyPackage", "conformances": ["AppIntents.AppIntentsPackage"],
+            "properties": [], "associatedTypeAliases": []
+        });
+        std::fs::write(&constants, serde_json::to_vec(&json!([package])).unwrap()).unwrap();
+        let list = dir.join("constants.list");
+        std::fs::write(&list, constants.display().to_string()).unwrap();
+        let args = Args {
+            output: dir.join("App.app"),
+            module: "Probe".into(),
+            version: "27B52".into(),
+            constants: vec![list],
+            ..Args::default()
+        };
+        run(&args).unwrap();
+        let output = dir.join("App.app/Metadata.appintents");
+        let registration: Value =
+            serde_json::from_slice(&std::fs::read(output.join("extract.actionsdata")).unwrap())
+                .unwrap();
+        assert_eq!(registration["actions"], json!({}));
+        assert_eq!(registration["enums"], json!([]));
+        assert_eq!(
+            std::fs::read(output.join("extract.packagedata")).unwrap(),
+            br#"{"version":1,"includes":[]}"#
+        );
+        assert!(output.join("version.json").is_file());
+    }
+    #[test]
+    fn dependency_lists_only_read_metadata_that_actually_exists() {
         let dir = crate::cli::testdir::TempDir::new("sweetpad-appintents-dependencies");
         let dependency = dir.join("Framework/Metadata.appintents/extract.actionsdata");
         let list = dir.join("dependencies.list");
@@ -224,7 +339,7 @@ mod tests {
         assert!(
             run(&args)
                 .unwrap_err()
-                .contains("statically linked dependency packages or frameworks")
+                .contains("unsupported static App Intents metadata schema")
         );
     }
     #[test]

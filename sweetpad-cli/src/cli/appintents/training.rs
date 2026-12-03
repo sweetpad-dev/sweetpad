@@ -42,7 +42,9 @@ fn parse_and_run(args: &[String]) -> Result<(), String> {
             "--extracted-metadata-path" => {
                 out.extracted = Some(super::value(flag, &mut args)?.into());
             }
-            "--metadata-file-list" => {
+            // Xcode passes the product's Info.plist as the source file, and the processor
+            // reads neither: its output is the same for a missing one.
+            "--metadata-file-list" | "--source-file" => {
                 super::value(flag, &mut args)?;
             }
             _ => {
@@ -91,6 +93,12 @@ fn train(args: &Args, resources: &Path) -> Result<(), String> {
             .map_err(|e| e.to_string())?
     } else {
         Value::Null
+    };
+    // Xcode 27's training processor leaves out empty titles; Xcode 26's reads them.
+    let version = output.join("version.json");
+    let xcode26 = match std::fs::read(&version) {
+        Ok(data) => super::built_by_xcode26(&version, &data)?,
+        Err(_) => false,
     };
     let values = strings(&args.plist)?;
     let value = |name: &str| values.get(name).map(String::as_str);
@@ -146,9 +154,13 @@ fn train(args: &Args, resources: &Path) -> Result<(), String> {
                 .get("CFBundleDisplayName")
                 .or_else(|| info.get("CFBundleName"))
                 .map_or(app, String::as_str);
-            let translations = strings(&folder.join("AppShortcuts.strings"))?;
+            let table = folder.join("AppShortcuts.strings");
+            if std::fs::metadata(&table).is_ok_and(|m| m.len() == 0) {
+                return Err("Malformed AppShortcuts.strings file".into());
+            }
+            let translations = strings(&table)?;
             let mut translated = metadata.clone();
-            localize(&mut translated, &translations)?;
+            localize(&mut translated, &translations);
             let expansions = if let Some(resources) = &resources {
                 resources.locales.get(locale).cloned().ok_or_else(|| format!("no App Shortcuts expansions exported for locale '{locale}'; export the SDK again on a Mac with 'sweetpad sdk export'"))?
             } else if locale == "en" {
@@ -156,7 +168,15 @@ fn train(args: &Args, resources: &Path) -> Result<(), String> {
             } else {
                 return Err("localized App Shortcuts require appintents-phrases.json in the Darwin SDK; import the SDK from a 'sweetpad sdk export' made on a Mac".into());
             };
-            languages.push(LanguageModel::new(locale, app, &translated, &expansions)?);
+            let titles = strings(&folder.join("Localizable.strings"))?;
+            languages.push(LanguageModel::new(
+                locale,
+                app,
+                &translated,
+                &titles,
+                &expansions,
+                xcode26,
+            )?);
         }
     }
     write_outputs(args, &output, &temporary, bundle, &languages, localized)
@@ -198,7 +218,7 @@ fn write_outputs(
         };
         nlu::write(&directory, bundle, language)?;
     }
-    let yaml = nlu::ssu(bundle, languages)?;
+    let yaml = super::ssu::document(bundle, languages);
     nlu::write_if_changed(&temporary.join("root.ssu.yaml"), yaml.as_bytes())?;
     let archived = output.join("root.ssu.yaml");
     if args.archive && !languages.is_empty() {
@@ -209,32 +229,39 @@ fn write_outputs(
     Ok(())
 }
 
-fn localize(value: &mut Value, strings: &BTreeMap<String, String>) -> Result<(), String> {
-    match value {
-        Value::Object(map) => {
-            if let Some(Value::String(key)) = map.get_mut("key")
-                && let Some(translation) = strings.get(key)
-            {
-                if key.contains("${applicationName}") && !translation.contains("${applicationName}")
-                {
-                    return Err(format!(
-                        "localized shortcut phrase '{key}' loses ${{applicationName}}"
-                    ));
-                }
-                key.clone_from(translation);
-            }
-            for member in map.values_mut() {
-                localize(member, strings)?;
-            }
+/// Each shortcut's phrases in the locale. Once the locale's `AppShortcuts.strings` translates
+/// any phrase of a shortcut, Xcode trains only that shortcut's translated phrases; a shortcut
+/// with none translated keeps its own. Entity and enum titles come from `Localizable.strings`.
+fn localize(metadata: &mut Value, strings: &BTreeMap<String, String>) {
+    // Each shortcut's phrases, and the negative phrases as one group: when any of a group has a
+    // translation, only the translated ones are trained. Xcode's validator, not training, is
+    // what rejects a translation that drops `${applicationName}`.
+    let translate = |phrases: &mut Vec<Value>, key: fn(&mut Value) -> &mut Value| {
+        let translated: Vec<Value> = phrases
+            .iter()
+            .filter_map(|phrase| {
+                let mut phrase = phrase.clone();
+                let translation = strings.get(key(&mut phrase).as_str()?)?;
+                *key(&mut phrase) = Value::String(translation.clone());
+                Some(phrase)
+            })
+            .collect();
+        if !translated.is_empty() {
+            *phrases = translated;
         }
-        Value::Array(items) => {
-            for member in items {
-                localize(member, strings)?;
-            }
+    };
+    for shortcut in metadata["autoShortcuts"]
+        .as_array_mut()
+        .into_iter()
+        .flatten()
+    {
+        if let Some(phrases) = shortcut["phraseTemplates"].as_array_mut() {
+            translate(phrases, |p| &mut p["key"]);
         }
-        _ => {}
     }
-    Ok(())
+    if let Some(negatives) = metadata["negativePhrases"].as_array_mut() {
+        translate(negatives, |p| &mut p["phrase"]["key"]);
+    }
 }
 
 pub(super) fn strings(path: &Path) -> Result<BTreeMap<String, String>, String> {
@@ -288,6 +315,35 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn a_shortcut_with_any_translated_phrase_trains_only_its_translations() {
+        // As Xcode's training processor did for a French table translating one phrase of a
+        // shortcut and one negative phrase.
+        let mut metadata = json!({"autoShortcuts": [
+            {"phraseTemplates": [{"key": "Plain in ${applicationName}"}, {"key": "Another in ${applicationName}"}]},
+            {"phraseTemplates": [{"key": "Mix in ${applicationName}"}]},
+        ], "negativePhrases": [{"phrase": {"key": "Do not open ${applicationName}"}}, {"phrase": {"key": "Never mind"}}]});
+        let translations = BTreeMap::from([
+            (
+                "Plain in ${applicationName}".into(),
+                "Simple dans ${applicationName}".into(),
+            ),
+            ("Never mind".into(), "Laisse tomber".into()),
+        ]);
+        localize(&mut metadata, &translations);
+        assert_eq!(
+            metadata["autoShortcuts"],
+            json!([
+                {"phraseTemplates": [{"key": "Simple dans ${applicationName}"}]},
+                {"phraseTemplates": [{"key": "Mix in ${applicationName}"}]},
+            ])
+        );
+        assert_eq!(
+            metadata["negativePhrases"],
+            json!([{"phrase": {"key": "Laisse tomber"}}])
+        );
+    }
+
+    #[test]
     fn utf16_shortcut_translations_preserve_the_application_placeholder() {
         let dir = TempDir::new("shortcut-strings");
         let table = dir.join("AppShortcuts.strings");
@@ -297,19 +353,21 @@ mod tests {
             data.extend(unit.to_le_bytes());
         }
         std::fs::write(&table, data).unwrap();
-        let mut metadata = json!({"phraseTemplates": [{"key": "Greet in ${applicationName}"}]});
-        localize(&mut metadata, &strings(&table).unwrap()).unwrap();
+        let mut metadata = json!({"autoShortcuts": [{"phraseTemplates": [{"key": "Greet in ${applicationName}"}]}]});
+        localize(&mut metadata, &strings(&table).unwrap());
         assert_eq!(
-            metadata["phraseTemplates"][0]["key"],
+            metadata["autoShortcuts"][0]["phraseTemplates"][0]["key"],
             "Saluer dans ${applicationName}"
         );
-        let mut invalid = json!({"key": "Greet in ${applicationName}"});
+        // Training takes a translation without the app name as it is; the phrase validator is
+        // what rejects it in a build.
+        let mut bare = json!({"autoShortcuts": [{"phraseTemplates": [{"key": "Greet in ${applicationName}"}]}]});
         let translations =
             BTreeMap::from([("Greet in ${applicationName}".into(), "Saluer".into())]);
-        assert!(
-            localize(&mut invalid, &translations)
-                .unwrap_err()
-                .contains("loses ${applicationName}")
+        localize(&mut bare, &translations);
+        assert_eq!(
+            bare["autoShortcuts"][0]["phraseTemplates"][0]["key"],
+            "Saluer"
         );
     }
 

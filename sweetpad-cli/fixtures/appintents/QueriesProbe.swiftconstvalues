@@ -1,0 +1,4197 @@
+[
+  {
+    "typeName": "QueriesProbe.Book",
+    "mangledTypeName": "12QueriesProbe4BookV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 5,
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppEntity",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.DisplayRepresentable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Identifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.InstanceDisplayRepresentable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "DefaultQuery",
+        "substitutedTypeName": "QueriesProbe.BookQuery",
+        "substitutedMangledTypeName": "12QueriesProbe9BookQueryV"
+      },
+      {
+        "typeAliasName": "ID",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "QueriesProbe.Book",
+        "substitutedMangledTypeName": "12QueriesProbe4BookV"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "QueriesProbe.Book",
+        "substitutedMangledTypeName": "12QueriesProbe4BookV"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<QueriesProbe.Book>",
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy12QueriesProbe4BookVG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "id",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 8,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "_title",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 9,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.String>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Title"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_pages",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 10,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Int>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Pages"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_rating",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Double>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 11,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Double>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Rating"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_published",
+        "type": "AppIntents.EntityProperty<Foundation.Date>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 12,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Date>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Published"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_isRead",
+        "type": "AppIntents.EntityProperty<Swift.Bool>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 13,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Bool>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Read"
+            }
+          ]
+        }
+      },
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 6,
+        "valueKind": "RawLiteral",
+        "value": "Book"
+      },
+      {
+        "label": "defaultQuery",
+        "type": "QueriesProbe.BookQuery",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 7,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "QueriesProbe.BookQuery",
+          "arguments": []
+        }
+      },
+      {
+        "label": "title",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 9,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.String>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Title"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "QueriesProbe.swift",
+            "line": 9,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Title"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$title",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 9,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "pages",
+        "type": "Swift.Int",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 10,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Int>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Pages"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "QueriesProbe.swift",
+            "line": 10,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Pages"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$pages",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 10,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "rating",
+        "type": "Swift.Optional<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 11,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Double>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Rating"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "QueriesProbe.swift",
+            "line": 11,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Rating"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$rating",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Double>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 11,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "published",
+        "type": "Foundation.Date",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 12,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Date>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Published"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "QueriesProbe.swift",
+            "line": 12,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Published"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$published",
+        "type": "AppIntents.EntityProperty<Foundation.Date>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 12,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "isRead",
+        "type": "Swift.Bool",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 13,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Bool>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Read"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "QueriesProbe.swift",
+            "line": 13,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Read"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$isRead",
+        "type": "AppIntents.EntityProperty<Swift.Bool>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 13,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "displayRepresentation",
+        "type": "AppIntents.DisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 14,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.DisplayRepresentation",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "InterpolatedStringLiteral",
+              "value": {
+                "segments": [
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  }
+                ]
+              }
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "QueriesProbe.BookQuery",
+    "mangledTypeName": "12QueriesProbe9BookQueryV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 17,
+    "conformances": [
+      "AppIntents.EntityPropertyQuery",
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.EntityPropertyQuery",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.EntityQuery",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.DynamicOptionsProvider",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "ComparatorMappingType",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "Entity",
+        "substitutedTypeName": "QueriesProbe.Book",
+        "substitutedMangledTypeName": "12QueriesProbe4BookV"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<QueriesProbe.Book>",
+        "substitutedMangledTypeName": "Say12QueriesProbe4BookVG"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<QueriesProbe.Book>",
+        "substitutedMangledTypeName": "Say12QueriesProbe4BookVG"
+      },
+      {
+        "typeAliasName": "DefaultValue",
+        "substitutedTypeName": "QueriesProbe.Book",
+        "substitutedMangledTypeName": "12QueriesProbe4BookV"
+      }
+    ],
+    "properties": [
+      {
+        "label": "properties",
+        "type": "AppIntents.EntityQueryProperties<QueriesProbe.Book, Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 18,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQueryProperties<QueriesProbe.Book, Swift.String>",
+          "arguments": [
+            {
+              "label": "properties",
+              "type": "() -> Swift.Array<AppIntents.EntityQueryPropertyDeclaration<QueriesProbe.Book, Swift.String>>",
+              "valueKind": "Builder",
+              "value": {
+                "type": "",
+                "members": [
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<QueriesProbe.Book, QueriesProbe.Book, AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Book, AppIntents.EntityProperty<Swift.String>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$title",
+                              "rootType": "QueriesProbe.Book",
+                              "components": [
+                                {
+                                  "label": "$title",
+                                  "type": "AppIntents.EntityProperty<Swift.String>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<QueriesProbe.Book, QueriesProbe.Book, AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.EqualToComparator<AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.String) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.NotEqualToComparator<AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.String) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.ContainsComparator<AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.String) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.HasPrefixComparator<AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.String) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.HasSuffixComparator<AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.String) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<QueriesProbe.Book, QueriesProbe.Book, AppIntents.EntityProperty<Swift.Int>, Swift.Int, Swift.String>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Book, AppIntents.EntityProperty<Swift.Int>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$pages",
+                              "rootType": "QueriesProbe.Book",
+                              "components": [
+                                {
+                                  "label": "$pages",
+                                  "type": "AppIntents.EntityProperty<Swift.Int>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<QueriesProbe.Book, QueriesProbe.Book, AppIntents.EntityProperty<Swift.Int>, Swift.Int, Swift.String>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.LessThanComparator<AppIntents.EntityProperty<Swift.Int>, Swift.Int, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Int) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.GreaterThanComparator<AppIntents.EntityProperty<Swift.Int>, Swift.Int, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Int) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.LessThanOrEqualToComparator<AppIntents.EntityProperty<Swift.Int>, Swift.Int, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Int) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.GreaterThanOrEqualToComparator<AppIntents.EntityProperty<Swift.Int>, Swift.Int, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Int) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.IsBetweenComparator<AppIntents.EntityProperty<Swift.Int>, Swift.Int, Swift.Int, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Int, Swift.Int) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<QueriesProbe.Book, QueriesProbe.Book, AppIntents.EntityProperty<Swift.Optional<Swift.Double>>, Swift.Optional<Swift.Double>, Swift.String>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Book, AppIntents.EntityProperty<Swift.Optional<Swift.Double>>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$rating",
+                              "rootType": "QueriesProbe.Book",
+                              "components": [
+                                {
+                                  "label": "$rating",
+                                  "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Double>>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<QueriesProbe.Book, QueriesProbe.Book, AppIntents.EntityProperty<Swift.Optional<Swift.Double>>, Swift.Optional<Swift.Double>, Swift.String>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.EqualToComparator<AppIntents.EntityProperty<Swift.Optional<Swift.Double>>, Swift.Optional<Swift.Double>, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Optional<Swift.Double>) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.GreaterThanComparator<AppIntents.EntityProperty<Swift.Optional<Swift.Double>>, Swift.Optional<Swift.Double>, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Double) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<QueriesProbe.Book, QueriesProbe.Book, AppIntents.EntityProperty<Foundation.Date>, Foundation.Date, Swift.String>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Book, AppIntents.EntityProperty<Foundation.Date>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$published",
+                              "rootType": "QueriesProbe.Book",
+                              "components": [
+                                {
+                                  "label": "$published",
+                                  "type": "AppIntents.EntityProperty<Foundation.Date>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<QueriesProbe.Book, QueriesProbe.Book, AppIntents.EntityProperty<Foundation.Date>, Foundation.Date, Swift.String>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.IsBetweenComparator<AppIntents.EntityProperty<Foundation.Date>, Foundation.Date, Foundation.Date, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Date, Foundation.Date) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.LessThanComparator<AppIntents.EntityProperty<Foundation.Date>, Foundation.Date, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Date) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<QueriesProbe.Book, QueriesProbe.Book, AppIntents.EntityProperty<Swift.Bool>, Swift.Bool, Swift.String>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Book, AppIntents.EntityProperty<Swift.Bool>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$isRead",
+                              "rootType": "QueriesProbe.Book",
+                              "components": [
+                                {
+                                  "label": "$isRead",
+                                  "type": "AppIntents.EntityProperty<Swift.Bool>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<QueriesProbe.Book, QueriesProbe.Book, AppIntents.EntityProperty<Swift.Bool>, Swift.Bool, Swift.String>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.EqualToComparator<AppIntents.EntityProperty<Swift.Bool>, Swift.Bool, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Bool) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "sortingOptions",
+        "type": "AppIntents.EntityQuerySortingOptions<QueriesProbe.Book>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 45,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQuerySortingOptions<QueriesProbe.Book>",
+          "arguments": [
+            {
+              "label": "content",
+              "type": "() -> Swift.Array<AppIntents.EntityQuerySortableByProperty<QueriesProbe.Book>>",
+              "valueKind": "Builder",
+              "value": {
+                "type": "",
+                "members": [
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQuerySortableByProperty<QueriesProbe.Book>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Book, AppIntents.EntityProperty<Swift.String>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$title",
+                              "rootType": "QueriesProbe.Book",
+                              "components": [
+                                {
+                                  "label": "$title",
+                                  "type": "AppIntents.EntityProperty<Swift.String>"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQuerySortableByProperty<QueriesProbe.Book>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Book, AppIntents.EntityProperty<Swift.Int>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$pages",
+                              "rootType": "QueriesProbe.Book",
+                              "components": [
+                                {
+                                  "label": "$pages",
+                                  "type": "AppIntents.EntityProperty<Swift.Int>"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQuerySortableByProperty<QueriesProbe.Book>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Book, AppIntents.EntityProperty<Foundation.Date>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$published",
+                              "rootType": "QueriesProbe.Book",
+                              "components": [
+                                {
+                                  "label": "$published",
+                                  "type": "AppIntents.EntityProperty<Foundation.Date>"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "QueriesProbe.Author",
+    "mangledTypeName": "12QueriesProbe6AuthorV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 54,
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppEntity",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.DisplayRepresentable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Identifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.InstanceDisplayRepresentable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "DefaultQuery",
+        "substitutedTypeName": "QueriesProbe.AuthorQuery",
+        "substitutedMangledTypeName": "12QueriesProbe11AuthorQueryV"
+      },
+      {
+        "typeAliasName": "ID",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "QueriesProbe.Author",
+        "substitutedMangledTypeName": "12QueriesProbe6AuthorV"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "QueriesProbe.Author",
+        "substitutedMangledTypeName": "12QueriesProbe6AuthorV"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<QueriesProbe.Author>",
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy12QueriesProbe6AuthorVG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "id",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 57,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 55,
+        "valueKind": "RawLiteral",
+        "value": "Author"
+      },
+      {
+        "label": "defaultQuery",
+        "type": "QueriesProbe.AuthorQuery",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 56,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "QueriesProbe.AuthorQuery",
+          "arguments": []
+        }
+      },
+      {
+        "label": "displayRepresentation",
+        "type": "AppIntents.DisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 58,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.DisplayRepresentation",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "InterpolatedStringLiteral",
+              "value": {
+                "segments": [
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  }
+                ]
+              }
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "QueriesProbe.AuthorQuery",
+    "mangledTypeName": "12QueriesProbe11AuthorQueryV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 61,
+    "conformances": [
+      "AppIntents.EntityStringQuery",
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.EntityStringQuery",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.EntityQuery",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.DynamicOptionsProvider",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "Entity",
+        "substitutedTypeName": "QueriesProbe.Author",
+        "substitutedMangledTypeName": "12QueriesProbe6AuthorV"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<QueriesProbe.Author>",
+        "substitutedMangledTypeName": "Say12QueriesProbe6AuthorVG"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<QueriesProbe.Author>",
+        "substitutedMangledTypeName": "Say12QueriesProbe6AuthorVG"
+      },
+      {
+        "typeAliasName": "DefaultValue",
+        "substitutedTypeName": "QueriesProbe.Author",
+        "substitutedMangledTypeName": "12QueriesProbe6AuthorV"
+      }
+    ],
+    "properties": []
+  },
+  {
+    "typeName": "QueriesProbe.Shelf",
+    "mangledTypeName": "12QueriesProbe5ShelfV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 66,
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppEntity",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.DisplayRepresentable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Identifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.InstanceDisplayRepresentable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "DefaultQuery",
+        "substitutedTypeName": "QueriesProbe.ShelfQuery",
+        "substitutedMangledTypeName": "12QueriesProbe10ShelfQueryV"
+      },
+      {
+        "typeAliasName": "ID",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "QueriesProbe.Shelf",
+        "substitutedMangledTypeName": "12QueriesProbe5ShelfV"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "QueriesProbe.Shelf",
+        "substitutedMangledTypeName": "12QueriesProbe5ShelfV"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<QueriesProbe.Shelf>",
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy12QueriesProbe5ShelfVG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "id",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 69,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "_name",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 70,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.String>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Name"
+            }
+          ]
+        }
+      },
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 67,
+        "valueKind": "RawLiteral",
+        "value": "Shelf"
+      },
+      {
+        "label": "defaultQuery",
+        "type": "QueriesProbe.ShelfQuery",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 68,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "QueriesProbe.ShelfQuery",
+          "arguments": []
+        }
+      },
+      {
+        "label": "name",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 70,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.String>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Name"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "QueriesProbe.swift",
+            "line": 70,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Name"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$name",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 70,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "displayRepresentation",
+        "type": "AppIntents.DisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 71,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.DisplayRepresentation",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "InterpolatedStringLiteral",
+              "value": {
+                "segments": [
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  }
+                ]
+              }
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "QueriesProbe.ShelfQuery",
+    "mangledTypeName": "12QueriesProbe10ShelfQueryV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 74,
+    "conformances": [
+      "AppIntents.EntityPropertyQuery",
+      "AppIntents.EntityStringQuery",
+      "AppIntents.EnumerableEntityQuery",
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.EntityPropertyQuery",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.EntityStringQuery",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.EnumerableEntityQuery",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.EntityQuery",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.DynamicOptionsProvider",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "ComparatorMappingType",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "Entity",
+        "substitutedTypeName": "QueriesProbe.Shelf",
+        "substitutedMangledTypeName": "12QueriesProbe5ShelfV"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<QueriesProbe.Shelf>",
+        "substitutedMangledTypeName": "Say12QueriesProbe5ShelfVG"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<QueriesProbe.Shelf>",
+        "substitutedMangledTypeName": "Say12QueriesProbe5ShelfVG"
+      },
+      {
+        "typeAliasName": "DefaultValue",
+        "substitutedTypeName": "QueriesProbe.Shelf",
+        "substitutedMangledTypeName": "12QueriesProbe5ShelfV"
+      }
+    ],
+    "properties": [
+      {
+        "label": "findIntentDescription",
+        "type": "Swift.Optional<AppIntents.IntentDescription>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 75,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentDescription",
+          "arguments": [
+            {
+              "label": "",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Find shelves"
+            },
+            {
+              "label": "categoryName",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "Library"
+            },
+            {
+              "label": "searchKeywords",
+              "type": "Swift.Array<Foundation.LocalizedStringResource>",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "properties",
+        "type": "AppIntents.EntityQueryProperties<QueriesProbe.Shelf, Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 76,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQueryProperties<QueriesProbe.Shelf, Swift.String>",
+          "arguments": [
+            {
+              "label": "properties",
+              "type": "() -> Swift.Array<AppIntents.EntityQueryPropertyDeclaration<QueriesProbe.Shelf, Swift.String>>",
+              "valueKind": "Builder",
+              "value": {
+                "type": "",
+                "members": [
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<QueriesProbe.Shelf, QueriesProbe.Shelf, AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Shelf, AppIntents.EntityProperty<Swift.String>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$name",
+                              "rootType": "QueriesProbe.Shelf",
+                              "components": [
+                                {
+                                  "label": "$name",
+                                  "type": "AppIntents.EntityProperty<Swift.String>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<QueriesProbe.Shelf, QueriesProbe.Shelf, AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.EqualToComparator<AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.String) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "sortingOptions",
+        "type": "AppIntents.EntityQuerySortingOptions<QueriesProbe.Shelf>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 81,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQuerySortingOptions<QueriesProbe.Shelf>",
+          "arguments": [
+            {
+              "label": "content",
+              "type": "() -> Swift.Array<AppIntents.EntityQuerySortableByProperty<QueriesProbe.Shelf>>",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "QueriesProbe.BookSearch",
+    "mangledTypeName": "12QueriesProbe10BookSearchV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 88,
+    "conformances": [
+      "AppIntents.EntityStringQuery",
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.EntityStringQuery",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.EntityQuery",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.DynamicOptionsProvider",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "Entity",
+        "substitutedTypeName": "QueriesProbe.Book",
+        "substitutedMangledTypeName": "12QueriesProbe4BookV"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<QueriesProbe.Book>",
+        "substitutedMangledTypeName": "Say12QueriesProbe4BookVG"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<QueriesProbe.Book>",
+        "substitutedMangledTypeName": "Say12QueriesProbe4BookVG"
+      },
+      {
+        "typeAliasName": "DefaultValue",
+        "substitutedTypeName": "QueriesProbe.Book",
+        "substitutedMangledTypeName": "12QueriesProbe4BookV"
+      }
+    ],
+    "properties": []
+  },
+  {
+    "typeName": "QueriesProbe.AuthorList",
+    "mangledTypeName": "12QueriesProbe10AuthorListV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 93,
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.EntityQuery",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.DynamicOptionsProvider",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "Entity",
+        "substitutedTypeName": "QueriesProbe.Author",
+        "substitutedMangledTypeName": "12QueriesProbe6AuthorV"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<QueriesProbe.Author>",
+        "substitutedMangledTypeName": "Say12QueriesProbe6AuthorVG"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<QueriesProbe.Author>",
+        "substitutedMangledTypeName": "Say12QueriesProbe6AuthorVG"
+      },
+      {
+        "typeAliasName": "DefaultValue",
+        "substitutedTypeName": "QueriesProbe.Author",
+        "substitutedMangledTypeName": "12QueriesProbe6AuthorV"
+      }
+    ],
+    "properties": []
+  },
+  {
+    "typeName": "QueriesProbe.QueriesIntent",
+    "mangledTypeName": "12QueriesProbe0A6IntentV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 97,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "12QueriesProbe0A6IntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy12QueriesProbe0fC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "_book",
+        "type": "AppIntents.IntentParameter<QueriesProbe.Book>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 100,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<QueriesProbe.Book>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Book"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<QueriesProbe.Book>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_author",
+        "type": "AppIntents.IntentParameter<QueriesProbe.Author>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 101,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<QueriesProbe.Author>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Author"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<QueriesProbe.Author>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_shelf",
+        "type": "AppIntents.IntentParameter<QueriesProbe.Shelf>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 102,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<QueriesProbe.Shelf>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Shelf"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<QueriesProbe.Shelf>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_searched",
+        "type": "AppIntents.IntentParameter<QueriesProbe.Book>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 103,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<QueriesProbe.Book>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Searched"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<QueriesProbe.Book>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "query",
+              "type": "QueriesProbe.BookSearch",
+              "valueKind": "InitCall",
+              "value": {
+                "type": "QueriesProbe.BookSearch",
+                "arguments": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "_listed",
+        "type": "AppIntents.IntentParameter<QueriesProbe.Author>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 104,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<QueriesProbe.Author>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Listed"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<QueriesProbe.Author>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "query",
+              "type": "QueriesProbe.AuthorList",
+              "valueKind": "InitCall",
+              "value": {
+                "type": "QueriesProbe.AuthorList",
+                "arguments": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "_authors",
+        "type": "AppIntents.IntentParameter<Swift.Array<QueriesProbe.Author>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 105,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Array<QueriesProbe.Author>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Authors"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Array<QueriesProbe.Author>>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 98,
+        "valueKind": "RawLiteral",
+        "value": "Queries"
+      },
+      {
+        "label": "description",
+        "type": "AppIntents.IntentDescription",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 99,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentDescription",
+          "arguments": [
+            {
+              "label": "",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Find things"
+            },
+            {
+              "label": "categoryName",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "RawLiteral",
+              "value": "Library"
+            },
+            {
+              "label": "searchKeywords",
+              "type": "Swift.Array<Foundation.LocalizedStringResource>",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "book",
+        "type": "QueriesProbe.Book",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 100,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<QueriesProbe.Book>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Book"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<QueriesProbe.Book>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "QueriesProbe.swift",
+            "line": 100,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Book"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$book",
+        "type": "AppIntents.IntentParameter<QueriesProbe.Book>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 100,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "author",
+        "type": "QueriesProbe.Author",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 101,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<QueriesProbe.Author>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Author"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<QueriesProbe.Author>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "QueriesProbe.swift",
+            "line": 101,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Author"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$author",
+        "type": "AppIntents.IntentParameter<QueriesProbe.Author>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 101,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "shelf",
+        "type": "QueriesProbe.Shelf",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 102,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<QueriesProbe.Shelf>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Shelf"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<QueriesProbe.Shelf>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "QueriesProbe.swift",
+            "line": 102,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Shelf"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$shelf",
+        "type": "AppIntents.IntentParameter<QueriesProbe.Shelf>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 102,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "searched",
+        "type": "QueriesProbe.Book",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 103,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<QueriesProbe.Book>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Searched"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<QueriesProbe.Book>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "query",
+              "type": "QueriesProbe.BookSearch",
+              "valueKind": "InitCall",
+              "value": {
+                "type": "QueriesProbe.BookSearch",
+                "arguments": []
+              }
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "QueriesProbe.swift",
+            "line": 103,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Searched"
+              },
+              {
+                "label": "query",
+                "type": "QueriesProbe.BookSearch",
+                "valueKind": "InitCall",
+                "value": {
+                  "type": "QueriesProbe.BookSearch",
+                  "arguments": []
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$searched",
+        "type": "AppIntents.IntentParameter<QueriesProbe.Book>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 103,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "listed",
+        "type": "QueriesProbe.Author",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 104,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<QueriesProbe.Author>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Listed"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<QueriesProbe.Author>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "query",
+              "type": "QueriesProbe.AuthorList",
+              "valueKind": "InitCall",
+              "value": {
+                "type": "QueriesProbe.AuthorList",
+                "arguments": []
+              }
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "QueriesProbe.swift",
+            "line": 104,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Listed"
+              },
+              {
+                "label": "query",
+                "type": "QueriesProbe.AuthorList",
+                "valueKind": "InitCall",
+                "value": {
+                  "type": "QueriesProbe.AuthorList",
+                  "arguments": []
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$listed",
+        "type": "AppIntents.IntentParameter<QueriesProbe.Author>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 104,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "authors",
+        "type": "Swift.Array<QueriesProbe.Author>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 105,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Array<QueriesProbe.Author>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Authors"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Array<QueriesProbe.Author>>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "QueriesProbe.swift",
+            "line": 105,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Authors"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$authors",
+        "type": "AppIntents.IntentParameter<Swift.Array<QueriesProbe.Author>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 105,
+        "valueKind": "Runtime"
+      }
+    ]
+  },
+  {
+    "typeName": "QueriesProbe.Volume",
+    "mangledTypeName": "12QueriesProbe6VolumeV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 109,
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppEntity",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.DisplayRepresentable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Identifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.InstanceDisplayRepresentable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "DefaultQuery",
+        "substitutedTypeName": "QueriesProbe.VolumeQuery",
+        "substitutedMangledTypeName": "12QueriesProbe11VolumeQueryV"
+      },
+      {
+        "typeAliasName": "ID",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "QueriesProbe.Volume",
+        "substitutedMangledTypeName": "12QueriesProbe6VolumeV"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "QueriesProbe.Volume",
+        "substitutedMangledTypeName": "12QueriesProbe6VolumeV"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<QueriesProbe.Volume>",
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy12QueriesProbe6VolumeVG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "id",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 112,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "_pages",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 113,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Int>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Pages"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_title",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 114,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.String>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Title"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_published",
+        "type": "AppIntents.EntityProperty<Foundation.Date>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 115,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Date>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Published"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_rating",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Double>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 116,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Double>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Rating"
+            }
+          ]
+        }
+      },
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 110,
+        "valueKind": "RawLiteral",
+        "value": "Volume"
+      },
+      {
+        "label": "defaultQuery",
+        "type": "QueriesProbe.VolumeQuery",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 111,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "QueriesProbe.VolumeQuery",
+          "arguments": []
+        }
+      },
+      {
+        "label": "pages",
+        "type": "Swift.Int",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 113,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Int>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Pages"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "QueriesProbe.swift",
+            "line": 113,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Pages"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$pages",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 113,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "title",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 114,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.String>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Title"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "QueriesProbe.swift",
+            "line": 114,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Title"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$title",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 114,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "published",
+        "type": "Foundation.Date",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 115,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Date>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Published"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "QueriesProbe.swift",
+            "line": 115,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Published"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$published",
+        "type": "AppIntents.EntityProperty<Foundation.Date>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 115,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "rating",
+        "type": "Swift.Optional<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 116,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Double>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Rating"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "QueriesProbe.swift",
+            "line": 116,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Rating"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$rating",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Double>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 116,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "displayRepresentation",
+        "type": "AppIntents.DisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "QueriesProbe.swift",
+        "line": 117,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.DisplayRepresentation",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "InterpolatedStringLiteral",
+              "value": {
+                "segments": [
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  }
+                ]
+              }
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "QueriesProbe.PagesFromURL",
+    "mangledTypeName": "12QueriesProbe12PagesFromURLV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 120,
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.Resolver",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Hashable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Equatable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "Input",
+        "substitutedTypeName": "Foundation.URL",
+        "substitutedMangledTypeName": "10Foundation3URLV"
+      },
+      {
+        "typeAliasName": "Output",
+        "substitutedTypeName": "Swift.Int",
+        "substitutedMangledTypeName": "Si"
+      }
+    ],
+    "properties": [
+      {
+        "label": "hashValue",
+        "type": "Swift.Int",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "valueKind": "FunctionCall",
+        "value": {
+          "name": "_hashValue",
+          "arguments": [
+            {
+              "label": "for",
+              "type": "QueriesProbe.PagesFromURL",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "QueriesProbe.TitleFromBool",
+    "mangledTypeName": "12QueriesProbe13TitleFromBoolV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 124,
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.Resolver",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Hashable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Equatable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "Input",
+        "substitutedTypeName": "Swift.Bool",
+        "substitutedMangledTypeName": "Sb"
+      },
+      {
+        "typeAliasName": "Output",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      }
+    ],
+    "properties": [
+      {
+        "label": "hashValue",
+        "type": "Swift.Int",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "valueKind": "FunctionCall",
+        "value": {
+          "name": "_hashValue",
+          "arguments": [
+            {
+              "label": "for",
+              "type": "QueriesProbe.TitleFromBool",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "QueriesProbe.DateFromInt",
+    "mangledTypeName": "12QueriesProbe11DateFromIntV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 128,
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.Resolver",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Hashable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Equatable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "Input",
+        "substitutedTypeName": "Swift.Int",
+        "substitutedMangledTypeName": "Si"
+      },
+      {
+        "typeAliasName": "Output",
+        "substitutedTypeName": "Foundation.Date",
+        "substitutedMangledTypeName": "10Foundation4DateV"
+      }
+    ],
+    "properties": [
+      {
+        "label": "hashValue",
+        "type": "Swift.Int",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "valueKind": "FunctionCall",
+        "value": {
+          "name": "_hashValue",
+          "arguments": [
+            {
+              "label": "for",
+              "type": "QueriesProbe.DateFromInt",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "QueriesProbe.RatingFromInt",
+    "mangledTypeName": "12QueriesProbe13RatingFromIntV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 132,
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.Resolver",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Hashable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Equatable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "Input",
+        "substitutedTypeName": "Swift.Int",
+        "substitutedMangledTypeName": "Si"
+      },
+      {
+        "typeAliasName": "Output",
+        "substitutedTypeName": "Swift.Double",
+        "substitutedMangledTypeName": "Sd"
+      }
+    ],
+    "properties": [
+      {
+        "label": "hashValue",
+        "type": "Swift.Int",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "valueKind": "FunctionCall",
+        "value": {
+          "name": "_hashValue",
+          "arguments": [
+            {
+              "label": "for",
+              "type": "QueriesProbe.RatingFromInt",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "QueriesProbe.VolumeQuery",
+    "mangledTypeName": "12QueriesProbe11VolumeQueryV",
+    "kind": "struct",
+    "file": "QueriesProbe.swift",
+    "line": 136,
+    "conformances": [
+      "AppIntents.EntityPropertyQuery",
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.EntityPropertyQuery",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.EntityQuery",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.DynamicOptionsProvider",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "QueriesProbe"
+      },
+      {
+        "protocolName": "Swift.BitwiseCopyable",
+        "conformanceDefiningModule": "QueriesProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "ComparatorMappingType",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "Entity",
+        "substitutedTypeName": "QueriesProbe.Volume",
+        "substitutedMangledTypeName": "12QueriesProbe6VolumeV"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<QueriesProbe.Volume>",
+        "substitutedMangledTypeName": "Say12QueriesProbe6VolumeVG"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<QueriesProbe.Volume>",
+        "substitutedMangledTypeName": "Say12QueriesProbe6VolumeVG"
+      },
+      {
+        "typeAliasName": "DefaultValue",
+        "substitutedTypeName": "QueriesProbe.Volume",
+        "substitutedMangledTypeName": "12QueriesProbe6VolumeV"
+      }
+    ],
+    "properties": [
+      {
+        "label": "properties",
+        "type": "AppIntents.EntityQueryProperties<QueriesProbe.Volume, Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 137,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQueryProperties<QueriesProbe.Volume, Swift.String>",
+          "arguments": [
+            {
+              "label": "properties",
+              "type": "() -> Swift.Array<AppIntents.EntityQueryPropertyDeclaration<QueriesProbe.Volume, Swift.String>>",
+              "valueKind": "Builder",
+              "value": {
+                "type": "",
+                "members": [
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<QueriesProbe.Volume, QueriesProbe.Volume, AppIntents.EntityProperty<Swift.Int>, Swift.Int, Swift.String>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Volume, AppIntents.EntityProperty<Swift.Int>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$pages",
+                              "rootType": "QueriesProbe.Volume",
+                              "components": [
+                                {
+                                  "label": "$pages",
+                                  "type": "AppIntents.EntityProperty<Swift.Int>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<QueriesProbe.Volume, QueriesProbe.Volume, AppIntents.EntityProperty<Swift.Int>, Swift.Int, Swift.String>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.EqualToComparator<AppIntents.EntityProperty<Swift.Int>, Swift.Int, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "withResolvers",
+                                          "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, AppIntents.IntFromStringResolver>",
+                                          "valueKind": "Builder",
+                                          "value": {
+                                            "type": "",
+                                            "members": [
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {
+                                                  "valueKind": "InitCall",
+                                                  "value": {
+                                                    "type": "AppIntents.IntFromStringResolver",
+                                                    "arguments": [
+                                                      {
+                                                        "label": "radix",
+                                                        "type": "Swift.Int",
+                                                        "valueKind": "Runtime"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {}
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Int) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.NotEqualToComparator<AppIntents.EntityProperty<Swift.Int>, Swift.Int, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "withResolvers",
+                                          "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, AppIntents.IntFromDoubleResolver, AppIntents.IntFromStringResolver>",
+                                          "valueKind": "Builder",
+                                          "value": {
+                                            "type": "",
+                                            "members": [
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {
+                                                  "valueKind": "InitCall",
+                                                  "value": {
+                                                    "type": "AppIntents.IntFromDoubleResolver",
+                                                    "arguments": [
+                                                      {
+                                                        "label": "roundingRule",
+                                                        "type": "Swift.FloatingPointRoundingRule",
+                                                        "valueKind": "Runtime"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {
+                                                  "valueKind": "InitCall",
+                                                  "value": {
+                                                    "type": "AppIntents.IntFromStringResolver",
+                                                    "arguments": [
+                                                      {
+                                                        "label": "radix",
+                                                        "type": "Swift.Int",
+                                                        "valueKind": "Runtime"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {}
+                                              },
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {}
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Int) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.LessThanComparator<AppIntents.EntityProperty<Swift.Int>, Swift.Int, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "withResolvers",
+                                          "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, QueriesProbe.PagesFromURL>",
+                                          "valueKind": "Builder",
+                                          "value": {
+                                            "type": "",
+                                            "members": [
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {
+                                                  "valueKind": "InitCall",
+                                                  "value": {
+                                                    "type": "QueriesProbe.PagesFromURL",
+                                                    "arguments": []
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {}
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Int) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.IsBetweenComparator<AppIntents.EntityProperty<Swift.Int>, Swift.Int, Swift.Int, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "withResolvers",
+                                          "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, QueriesProbe.PagesFromURL>",
+                                          "valueKind": "Builder",
+                                          "value": {
+                                            "type": "",
+                                            "members": [
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {
+                                                  "valueKind": "InitCall",
+                                                  "value": {
+                                                    "type": "QueriesProbe.PagesFromURL",
+                                                    "arguments": []
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {}
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Int, Swift.Int) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<QueriesProbe.Volume, QueriesProbe.Volume, AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Volume, AppIntents.EntityProperty<Swift.String>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$title",
+                              "rootType": "QueriesProbe.Volume",
+                              "components": [
+                                {
+                                  "label": "$title",
+                                  "type": "AppIntents.EntityProperty<Swift.String>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<QueriesProbe.Volume, QueriesProbe.Volume, AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.ContainsComparator<AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "withResolvers",
+                                          "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.String>.Specification<Swift.String, QueriesProbe.TitleFromBool>",
+                                          "valueKind": "Builder",
+                                          "value": {
+                                            "type": "",
+                                            "members": [
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {
+                                                  "valueKind": "InitCall",
+                                                  "value": {
+                                                    "type": "QueriesProbe.TitleFromBool",
+                                                    "arguments": []
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {}
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.String) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<QueriesProbe.Volume, QueriesProbe.Volume, AppIntents.EntityProperty<Foundation.Date>, Foundation.Date, Swift.String>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Volume, AppIntents.EntityProperty<Foundation.Date>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$published",
+                              "rootType": "QueriesProbe.Volume",
+                              "components": [
+                                {
+                                  "label": "$published",
+                                  "type": "AppIntents.EntityProperty<Foundation.Date>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<QueriesProbe.Volume, QueriesProbe.Volume, AppIntents.EntityProperty<Foundation.Date>, Foundation.Date, Swift.String>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.GreaterThanComparator<AppIntents.EntityProperty<Foundation.Date>, Foundation.Date, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "withResolvers",
+                                          "type": "() -> AppIntents.ResolverSpecificationBuilder<Foundation.Date>.Specification<Foundation.Date, QueriesProbe.DateFromInt>",
+                                          "valueKind": "Builder",
+                                          "value": {
+                                            "type": "",
+                                            "members": [
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {
+                                                  "valueKind": "InitCall",
+                                                  "value": {
+                                                    "type": "QueriesProbe.DateFromInt",
+                                                    "arguments": []
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {}
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Date) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<QueriesProbe.Volume, QueriesProbe.Volume, AppIntents.EntityProperty<Swift.Optional<Swift.Double>>, Swift.Optional<Swift.Double>, Swift.String>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Volume, AppIntents.EntityProperty<Swift.Optional<Swift.Double>>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$rating",
+                              "rootType": "QueriesProbe.Volume",
+                              "components": [
+                                {
+                                  "label": "$rating",
+                                  "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Double>>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<QueriesProbe.Volume, QueriesProbe.Volume, AppIntents.EntityProperty<Swift.Optional<Swift.Double>>, Swift.Optional<Swift.Double>, Swift.String>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.EqualToComparator<AppIntents.EntityProperty<Swift.Optional<Swift.Double>>, Swift.Optional<Swift.Double>, Swift.String>",
+                                      "arguments": [
+                                        {
+                                          "label": "withResolvers",
+                                          "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Double>.Specification<Swift.Double, QueriesProbe.RatingFromInt>",
+                                          "valueKind": "Builder",
+                                          "value": {
+                                            "type": "",
+                                            "members": [
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {
+                                                  "valueKind": "InitCall",
+                                                  "value": {
+                                                    "type": "QueriesProbe.RatingFromInt",
+                                                    "arguments": []
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "kind": "buildExpression",
+                                                "element": {}
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Optional<Swift.Double>) -> Swift.String",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "sortingOptions",
+        "type": "AppIntents.EntityQuerySortingOptions<QueriesProbe.Volume>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "QueriesProbe.swift",
+        "line": 154,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQuerySortingOptions<QueriesProbe.Volume>",
+          "arguments": [
+            {
+              "label": "content",
+              "type": "() -> Swift.Array<AppIntents.EntityQuerySortableByProperty<QueriesProbe.Volume>>",
+              "valueKind": "Builder",
+              "value": {
+                "type": "",
+                "members": [
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQuerySortableByProperty<QueriesProbe.Volume>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<QueriesProbe.Volume, AppIntents.EntityProperty<Swift.Int>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$pages",
+                              "rootType": "QueriesProbe.Volume",
+                              "components": [
+                                {
+                                  "label": "$pages",
+                                  "type": "AppIntents.EntityProperty<Swift.Int>"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

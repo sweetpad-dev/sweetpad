@@ -3,10 +3,19 @@
 use serde_json::{Value, json};
 use std::fmt::Write as _;
 
+mod case_title;
 mod content_types;
+mod options;
 mod parameters;
+mod queries;
 mod representations;
-use representations::{entity, enumeration, query};
+mod schema;
+pub(super) use representations::resolve_type_names;
+pub(super) use schema::resolve_assistant_schemas;
+mod schemas;
+mod summary;
+use representations::{alias, entity, enumeration, query};
+use schema::SchemaKind;
 
 fn array(value: &Value) -> &[Value] {
     value.as_array().map_or(&[], Vec::as_slice)
@@ -19,6 +28,12 @@ fn properties(value: &Value) -> &[Value] {
 }
 fn property<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
     properties(value).iter().find(|p| p["label"] == name)
+}
+/// A type-level requirement, which an instance member of the same name (a parameter) never shadows.
+fn static_property<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
+    properties(value)
+        .iter()
+        .find(|p| p["label"] == name && p["isStatic"] == "true")
 }
 fn conforms(value: &Value, name: &str) -> bool {
     array(&value["conformances"])
@@ -144,7 +159,8 @@ fn resolved_entity(
     let mut entity = entity(value, format)?;
     entity["properties"] = json!(representations::entity_properties(
         &entity["properties"],
-        types
+        types,
+        schema::adopted(value, SchemaKind::Entity)?,
     )?);
     Ok(entity)
 }
@@ -154,6 +170,140 @@ fn associated_type<'a>(value: &'a Value, name: &str) -> Option<&'a str> {
         .iter()
         .find(|a| a["typeAliasName"] == name)
         .map(|a| text(&a["substitutedTypeName"]))
+}
+
+/// The mangled names of the packages the target's `AppIntentsPackage` includes, or `None` when
+/// the target declares no package.
+pub(super) fn package_includes(types: &[Value]) -> Result<Option<Vec<String>>, String> {
+    let Some(package) = types.iter().find(|t| conforms(t, "AppIntentsPackage")) else {
+        return Ok(None);
+    };
+    let Some(included) = property(package, "includedPackages") else {
+        return Ok(Some(Vec::new()));
+    };
+    let invalid = || {
+        format!(
+            "includedPackages of '{}' must be a constant list of package types",
+            identifier(package)
+        )
+    };
+    if included["valueKind"] != "Array" {
+        return Err(invalid());
+    }
+    array(&included["value"])
+        .iter()
+        .map(|item| {
+            item["value"]["mangledName"]
+                .as_str()
+                .filter(|_| item["valueKind"] == "Type")
+                .map(str::to_owned)
+                .ok_or_else(invalid)
+        })
+        .collect::<Result<_, _>>()
+        .map(Some)
+}
+
+/// Declarations that stand in for a dependency's enums, entities and queries, so this target's
+/// parameters can use them. Extraction doesn't register them again.
+pub(super) fn dependency_types(registration: &Value) -> Vec<Value> {
+    let mut types = Vec::new();
+    for value in array(&registration["enums"]) {
+        types.push(json!({
+            "typeName":value["fullyQualifiedTypeName"],"dependency":true,
+            "conformances":["AppIntents.AppEnum"],"associatedTypeAliases":[],"properties":[],
+        }));
+    }
+    for value in registration["entities"]
+        .as_object()
+        .into_iter()
+        .flat_map(|e| e.values())
+    {
+        let mut conformances = vec!["AppIntents.AppEntity"];
+        if value["transient"] == true {
+            conformances.push("AppIntents.TransientAppEntity");
+        }
+        let query = registration["queries"]
+            .as_object()
+            .into_iter()
+            .flat_map(|q| q.values())
+            .find(|q| q["defaultQueryForEntity"] == true && q["entityType"] == value["typeName"]);
+        let aliases: Vec<Value> = query
+            .map(|q| json!({"typeAliasName":"DefaultQuery","substitutedTypeName":q["fullyQualifiedIdentifier"]}))
+            .into_iter()
+            .collect();
+        types.push(json!({
+            "typeName":value["fullyQualifiedTypeName"],"dependency":true,
+            "conformances":conformances,"associatedTypeAliases":aliases,"properties":[],
+        }));
+    }
+    for value in registration["queries"]
+        .as_object()
+        .into_iter()
+        .flat_map(|q| q.values())
+    {
+        let mut conformances = vec!["AppIntents.EntityQuery"];
+        if value["capabilities"].as_u64().is_some_and(|c| c & 0x4 != 0) {
+            conformances.push("AppIntents.EntityStringQuery");
+        }
+        types.push(json!({
+            "typeName":value["fullyQualifiedIdentifier"],"dependency":true,
+            "conformances":conformances,"associatedTypeAliases":[],"properties":[],
+        }));
+    }
+    types
+}
+
+/// Adds a statically linked dependency's registration, which Xcode registers in the product
+/// that links it. Enums are listed by identifier once a dependency adds any.
+pub(super) fn merge_static(
+    metadata: &mut Value,
+    dependency: &Value,
+    path: &str,
+) -> Result<(), String> {
+    for (key, value) in dependency.as_object().into_iter().flatten() {
+        let empty = value.as_array().is_some_and(Vec::is_empty)
+            || value.as_object().is_some_and(serde_json::Map::is_empty);
+        if matches!(key.as_str(), "actions" | "entities" | "queries" | "enums")
+            || matches!(key.as_str(), "generator" | "version" | "shortcutTileColor")
+            || empty
+        {
+            continue;
+        }
+        return Err(format!(
+            "{path}: '{key}' in a statically linked dependency's App Intents metadata is not supported yet"
+        ));
+    }
+    for key in ["actions", "entities", "queries"] {
+        for (name, value) in dependency[key].as_object().into_iter().flatten() {
+            match metadata[key].get(name) {
+                Some(existing) if existing != value => {
+                    return Err(format!(
+                        "{path}: '{name}' is registered by this target and by a statically linked dependency"
+                    ));
+                }
+                Some(_) => {}
+                None => metadata[key][name] = value.clone(),
+            }
+        }
+    }
+    let enums = metadata["enums"].as_array_mut().ok_or("no enums")?;
+    for value in array(&dependency["enums"]) {
+        match enums
+            .iter()
+            .find(|e| e["identifier"] == value["identifier"])
+        {
+            Some(existing) if existing != value => {
+                return Err(format!(
+                    "{path}: '{}' is registered by this target and by a statically linked dependency",
+                    text(&value["identifier"])
+                ));
+            }
+            Some(_) => {}
+            None => enums.push(value.clone()),
+        }
+    }
+    enums.sort_by(|a, b| text(&a["identifier"]).cmp(text(&b["identifier"])));
+    Ok(())
 }
 
 pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, String> {
@@ -176,19 +326,24 @@ pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, Strin
     {
         return Err("assistant schema metadata is not supported yet".into());
     }
-    if types.iter().any(|t| conforms(t, "AppIntentsPackage")) {
-        return Err("AppIntentsPackage registration is not supported yet".into());
-    }
     let mut result = json!({"actions":{},"assistantEntities":[],"assistantIntentNegativePhrases":[],"assistantIntents":[],"autoShortcuts":[],"entities":{},"enums":[],"generator":{"name":"sweetpad","version":env!("CARGO_PKG_VERSION")},"negativePhrases":[],"queries":{},"shortcutTileColor":14,"version":1});
     for value in types {
         // Swift emits Never's imported conformances when a source extends it.
         // This uninhabited type is a protocol placeholder, not an app action.
-        if value["typeName"] == "Swift.Never" {
+        if value["typeName"] == "Swift.Never" || value["dependency"] == true {
             continue;
         }
         let id = identifier(value);
-        if conforms(value, "AppUnionValue") || conforms(value, "AppUnionValueCasesProviding") {
-            return Err(format!("@UnionValue type '{id}' is not supported yet"));
+        // A union registers through its generated cases enum and the parameters that use it.
+        if conforms(value, "AppUnionValueCasesProviding") {
+            result["enums"]
+                .as_array_mut()
+                .unwrap()
+                .push(representations::union_cases(value, types, format)?);
+            continue;
+        }
+        if conforms(value, "AppUnionValue") {
+            continue;
         }
         if conforms(value, "AppEnum") {
             result["enums"]
@@ -210,37 +365,124 @@ pub(super) fn extract(types: &[Value], xcode_build: &str) -> Result<Value, Strin
         if conforms(value, "AppShortcutsProvider") {
             result["autoShortcutProviderMangledName"] = value["mangledTypeName"].clone();
             result["autoShortcuts"] = shortcuts(value, types)?;
+            if let Some(color) = property(value, "shortcutTileColor") {
+                let name = text(&color["value"]["name"]);
+                let index = TILE_COLORS
+                    .iter()
+                    .position(|c| *c == name)
+                    .filter(|_| color["valueKind"] == "Enum")
+                    .ok_or_else(|| format!("unsupported shortcutTileColor '{name}'"))?;
+                result["shortcutTileColor"] = json!(index);
+            }
+            if let Some(negatives) = property(value, "negativePhrases") {
+                let phrases = argument(negatives, "phrases")
+                    .filter(|_| negatives["value"]["type"] == "AppIntents.NegativeAppShortcutPhrases")
+                    .filter(|p| p["valueKind"] == "Array")
+                    .ok_or("negativePhrases must construct NegativeAppShortcutPhrases from constant phrases")?;
+                result["negativePhrases"] = array(&phrases["value"])
+                    .iter()
+                    .map(|p| phrase(p, &[]).map(|p| json!({"phrase":localized(&p)})))
+                    .collect::<Result<Vec<_>, _>>()?
+                    .into();
+            }
         }
     }
     Ok(result)
 }
 
+/// One entry per shortcut, keyed by its first phrase, with the intent's title and each of its
+/// entity and enum parameters: the type it names, and that type's titles.
 pub(super) fn strings_data(types: &[Value], metadata: &Value) -> Option<Value> {
     let provider = types.iter().find(|t| conforms(t, "AppShortcutsProvider"))?;
     let property = property(provider, "appShortcuts")?;
     let mut entries = Vec::new();
     for (index, shortcut) in array(&metadata["autoShortcuts"]).iter().enumerate() {
-        for phrase in array(&shortcut["phraseTemplates"]) {
-            entries.push(json!({
-                "appShortcutMetadata":[{"actionIdentifier":shortcut["actionIdentifier"],"index":index,"parameterDisplayRepresentations":{},"parameterTypes":{},"title":shortcut["shortTitle"]["key"]}],
-                "key":phrase["key"],"location":{"startingColumn":0,"startingLine":property["line"]},"values":[phrase["key"]],
-            }));
-        }
+        let phrases: Vec<&Value> = array(&shortcut["phraseTemplates"])
+            .iter()
+            .map(|p| &p["key"])
+            .collect();
+        let action = &metadata["actions"][text(&shortcut["actionIdentifier"])];
+        let (kinds, titles) = phrase_parameters(action, metadata);
+        entries.push(json!({
+            "appShortcutMetadata":[{"actionIdentifier":shortcut["actionIdentifier"],"index":index,"parameterDisplayRepresentations":titles,"parameterTypes":kinds,"title":action["title"]["key"]}],
+            "key":phrases.first(),"location":{"startingColumn":0,"startingLine":property["line"]},"values":phrases,
+        }));
+    }
+    let negatives: Vec<&Value> = array(&metadata["negativePhrases"])
+        .iter()
+        .map(|p| &p["phrase"]["key"])
+        .collect();
+    if let Some(first) = negatives.first() {
+        entries.push(json!({
+            "appShortcutMetadata":[{"actionIdentifier":"","index":-1,"parameterDisplayRepresentations":{},"parameterTypes":{}}],
+            "key":first,"values":negatives,
+        }));
     }
     Some(json!({"source":property["file"],"tables":{"AppShortcuts":entries},"version":2}))
 }
 
-/// The registered identifier. A migrated SiriKit intent keeps its custom intent class name.
-fn action_identifier(value: &Value) -> Result<String, String> {
-    if !conforms(value, "CustomIntentMigratedAppIntent") {
-        return Ok(identifier(value).to_owned());
+/// The type each entity or enum parameter of a registered action names, and the titles a
+/// phrase can say for that type: an entity's type name, or an enum's case titles.
+pub(super) fn phrase_parameters(
+    action: &Value,
+    metadata: &Value,
+) -> (
+    serde_json::Map<String, Value>,
+    serde_json::Map<String, Value>,
+) {
+    let mut kinds = serde_json::Map::new();
+    let mut titles = serde_json::Map::new();
+    for parameter in array(&action["parameters"]) {
+        let kind = &parameter["valueType"];
+        let (id, names) = if let Some(id) = kind.pointer("/linkEnumeration/wrapper/identifier") {
+            let cases = array(&metadata["enums"])
+                .iter()
+                .find(|e| e["identifier"] == *id)
+                .map(|e| array(&e["cases"]))
+                .unwrap_or_default();
+            let names: Vec<Value> = cases
+                .iter()
+                .map(|c| c["displayRepresentation"]["title"]["key"].clone())
+                .collect();
+            (id, names)
+        } else if let Some(id) = kind.pointer("/entity/wrapper/typeName") {
+            let name = &metadata["entities"][text(id)]["displayTypeName"]["key"];
+            (id, vec![name.clone()])
+        } else {
+            continue;
+        };
+        kinds.insert(text(&parameter["name"]).to_owned(), id.clone());
+        titles.insert(text(id).to_owned(), Value::Array(names));
     }
-    literal(property(value, "intentClassName").ok_or_else(|| {
-        format!(
-            "intent '{}' has no constant intentClassName",
-            identifier(value)
-        )
-    })?)
+    (kinds, titles)
+}
+
+/// A migrated SiriKit intent's constant class name. Xcode registers a migrated intent with a
+/// computed class name like any other intent, under its type name.
+fn custom_intent_class_name(value: &Value) -> Option<String> {
+    conforms(value, "CustomIntentMigratedAppIntent")
+        .then(|| static_property(value, "intentClassName"))
+        .flatten()
+        .and_then(|class_name| literal(class_name).ok())
+}
+
+/// The registered identifier. A migrated SiriKit intent keeps its custom intent class name.
+fn action_identifier(value: &Value) -> String {
+    custom_intent_class_name(value).unwrap_or_else(|| identifier(value).to_owned())
+}
+
+fn authentication_policy(value: &Value, id: &str) -> Result<u8, String> {
+    let Some(policy) = static_property(value, "authenticationPolicy") else {
+        return Ok(0);
+    };
+    match text(&policy["value"]["name"]) {
+        "alwaysAllowed" => Ok(0),
+        "requiresAuthentication" => Ok(1),
+        "requiresLocalDeviceAuthentication" => Ok(2),
+        name => Err(format!(
+            "unsupported authenticationPolicy '{name}' in intent '{id}'"
+        )),
+    }
 }
 
 fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<Value, String> {
@@ -252,55 +494,50 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
         .collect();
     known_protocols(value, "Intent", &known, "intent")?;
     let widget = conforms(value, "WidgetConfigurationIntent");
-    // Widget and control configuration intents stay out of the top-level action list.
-    let configuration = widget || conforms(value, "ControlConfigurationIntent");
+    // Widget and control configuration intents stay out of the top-level action list unless
+    // they implement `perform()`.
+    let configuration = (widget || conforms(value, "ControlConfigurationIntent"))
+        && alias(value, "PerformResult").is_none_or(|result| result == "Swift.Never");
     let snippet = conforms(value, "SnippetIntent");
-    let open = open_app_when_run(value, id)?;
+    let modes = explicit_modes(value, id)?;
+    let open = match modes {
+        Some(mask) => mask & 0b0110 != 0,
+        None => open_app_when_run(value, id)?,
+    };
     let (flags, output) = action_result(value, types)?;
     // Native registration hides a snippet without an output value unless the author opts in.
     let discoverable = boolean(value, "isDiscoverable", !snippet || output.is_some())?;
-    let authentication = if let Some(policy) = property(value, "authenticationPolicy") {
-        match text(&policy["value"]["name"]) {
-            "alwaysAllowed" => 0,
-            "requiresAuthentication" => 1,
-            "requiresLocalDeviceAuthentication" => 2,
-            name => {
-                return Err(format!(
-                    "unsupported authenticationPolicy '{name}' in intent '{id}'"
-                ));
-            }
-        }
-    } else {
-        0
+    let authentication = authentication_policy(value, id)?;
+    let schema = schema::adopted(value, SchemaKind::Intent)?;
+    // A schema intent takes its title from the schema, and registers none of its own.
+    let title = match static_property(value, "title") {
+        Some(title) => Some(literal(title)?),
+        None if schema.is_some() => None,
+        None => return Err(format!("intent '{id}' has no constant title")),
     };
-    if property(value, "supportedModes").is_some() {
-        return Err(format!(
-            "explicit supportedModes metadata is not supported yet in intent '{id}'"
-        ));
-    }
-    let title = literal(
-        property(value, "title").ok_or_else(|| format!("intent '{id}' has no constant title"))?,
-    )?;
     let mut action = json!({
         "assistantDefinedSchemaTraits":[],"assistantDefinedSchemas":[],"authenticationPolicy":authentication,
         "availabilityAnnotations":declared_availability(value),"effectiveBundleIdentifiers":[],
-        "fullyQualifiedTypeName":value["typeName"],"identifier":action_identifier(value)?,"isAuthPolExplicit":property(value,"authenticationPolicy").is_some(),
+        "fullyQualifiedTypeName":value["typeName"],"identifier":action_identifier(value),"isAuthPolExplicit":static_property(value,"authenticationPolicy").is_some(),
         "mangledTypeName":value["mangledTypeName"],
         "mangledTypeNameByBundleIdentifier":{},"mangledTypeNameByBundleIdentifierV2":{},
         "mangledTypeNameV2":value["mangledTypeName"],"openAppWhenRun":open,
         "isDiscoverable":discoverable && !configuration,"outputFlags":flags,"parameters":[],"presentationStyle":0,
-        "requiredCapabilities":[],"supportedModes":supported_modes(value, open),
+        "requiredCapabilities":[],"supportedModes":modes.unwrap_or_else(|| supported_modes(value, open)),
         "systemProtocolMetadata":[],"systemProtocolMetadataV2":[],"systemProtocols":[],
-        "title":localized(&title),"typeSpecificMetadata":[],"visibilityMetadata":visibility(),
+        "typeSpecificMetadata":[],"visibilityMetadata":visibility(),
     });
+    if let Some(title) = title {
+        action["title"] = localized(&title);
+    }
     action["visibilityMetadata"]["isDiscoverable"] = json!(discoverable);
-    if conforms(value, "CustomIntentMigratedAppIntent") {
-        action["customIntentClassName"] = action["identifier"].clone();
+    if let Some(class_name) = custom_intent_class_name(value) {
+        action["customIntentClassName"] = json!(class_name);
     }
     if conforms(value, "DeprecatedAppIntent") {
         action["deprecationMetadata"] = deprecation(value, types, id)?;
     }
-    for (protocol, metadata) in system_protocols(value, id)? {
+    for (protocol, metadata) in system_protocols(value, modes, id)? {
         action["systemProtocolMetadata"]
             .as_array_mut()
             .unwrap()
@@ -310,6 +547,9 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
             .unwrap()
             .push(json!(protocol));
     }
+    if let Some(schema) = schema {
+        schema.register_intent(&mut action, format);
+    }
     action["systemProtocolMetadataV2"] = action["systemProtocolMetadata"].clone();
     if let Some(entity_metadata) = entity_action_metadata(value, types, format, id)? {
         action["typeSpecificMetadata"]
@@ -317,9 +557,8 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
             .unwrap()
             .extend(entity_metadata);
     }
-    if let Some(description) = property(value, "description") {
-        action["descriptionMetadata"] =
-            json!({"descriptionText":localized(&literal(description)?),"searchKeywords":[]});
+    if let Some(description) = static_property(value, "description") {
+        action["descriptionMetadata"] = queries::description_metadata(description)?;
     }
     for parameter in properties(value).iter().filter(|p| {
         array(&p["propertyWrappers"])
@@ -329,9 +568,12 @@ fn action(value: &Value, types: &[Value], format: RegistrationFormat) -> Result<
         action["parameters"]
             .as_array_mut()
             .unwrap()
-            .push(parameters::parameter(parameter, types, format)?);
+            .push(parameters::parameter(parameter, types, format, schema)?);
     }
-    if let Some(summary) = action_summary(value, id)? {
+    if let Some(schema) = schema {
+        schema.register_traits(&mut action, id)?;
+    }
+    if let Some(summary) = summary::action_summary(value, id, array(&action["parameters"]))? {
         action["actionConfiguration"] = summary;
     }
     if let Some(output) = output {
@@ -434,17 +676,21 @@ const KNOWN_INTENT_PROTOCOLS: &[&str] = &[
     "DeprecatedAppIntent",
     "PredictableIntent",
     "TargetContentProvidingIntent",
+    "AssistantSchemaIntent",
+    "AssistantIntent",
+];
+
+const OPEN_APP_PROTOCOLS: [&str; 4] = [
+    "CameraCaptureIntent",
+    "PlayVideoIntent",
+    "ShowInAppSearchResultsIntent",
+    "StartWorkoutIntent",
 ];
 
 fn open_app_when_run(value: &Value, id: &str) -> Result<bool, String> {
-    let requires_open_app = [
-        "CameraCaptureIntent",
-        "PlayVideoIntent",
-        "ShowInAppSearchResultsIntent",
-        "StartWorkoutIntent",
-    ]
-    .into_iter()
-    .find(|protocol| conforms(value, protocol));
+    let requires_open_app = OPEN_APP_PROTOCOLS
+        .into_iter()
+        .find(|protocol| conforms(value, protocol));
     let default_open = requires_open_app.is_some() || conforms(value, "OpenIntent");
     let open = boolean(value, "openAppWhenRun", default_open)?;
     if let Some(protocol) = requires_open_app
@@ -455,6 +701,59 @@ fn open_app_when_run(value: &Value, id: &str) -> Result<bool, String> {
         ));
     }
     Ok(open)
+}
+
+/// An explicit `supportedModes` as Xcode registers it: background is 1, foreground and
+/// `.foreground(.immediate)` are 2, `.foreground(.deferred)` is 4 and `.foreground(.dynamic)` is 8.
+/// An intent with an immediate or deferred foreground mode opens the app when run.
+fn explicit_modes(value: &Value, id: &str) -> Result<Option<u8>, String> {
+    let Some(modes) = static_property(value, "supportedModes") else {
+        return Ok(None);
+    };
+    let combined = static_property(value, "openAppWhenRun").is_some()
+        || conforms(value, "ForegroundContinuableIntent")
+        || conforms(value, "OpenIntent")
+        || OPEN_APP_PROTOCOLS.iter().any(|p| conforms(value, p));
+    if combined {
+        return Err(format!(
+            "intent '{id}' combines supportedModes with a protocol or openAppWhenRun that also sets its modes"
+        ));
+    }
+    let items: Vec<&Value> = if modes["valueKind"] == "Array" {
+        array(&modes["value"]).iter().collect()
+    } else {
+        vec![modes]
+    };
+    items
+        .into_iter()
+        .try_fold(0, |mask, item| {
+            intent_mode(item).map(|mode| mask | mode).ok_or_else(|| {
+                format!("supportedModes must be constant IntentModes in intent '{id}'")
+            })
+        })
+        .map(Some)
+}
+
+fn intent_mode(item: &Value) -> Option<u8> {
+    match (
+        text(&item["valueKind"]),
+        text(&item["value"]["memberLabel"]),
+    ) {
+        ("MemberReference", "background") => Some(1),
+        ("MemberReference", "foreground") => Some(2),
+        ("StaticFunctionCall", "foreground") => match array(&item["value"]["arguments"]) {
+            [mode] if mode["valueKind"] == "MemberReference" => {
+                match text(&mode["value"]["memberLabel"]) {
+                    "immediate" => Some(2),
+                    "deferred" => Some(4),
+                    "dynamic" => Some(8),
+                    _ => None,
+                }
+            }
+            _ => None,
+        },
+        _ => None,
+    }
 }
 
 fn supported_modes(value: &Value, open: bool) -> u8 {
@@ -468,10 +767,16 @@ fn supported_modes(value: &Value, open: bool) -> u8 {
 }
 
 fn deprecation(value: &Value, types: &[Value], id: &str) -> Result<Value, String> {
-    let call = property(value, "deprecation")
+    let call = static_property(value, "deprecation")
         .filter(|p| p["valueKind"] == "InitCall")
         .ok_or_else(|| format!("intent '{id}' has no constant deprecation"))?;
-    let message = argument(call, "message").map(literal).transpose()?;
+    let message = argument(call, "message")
+        .map(|message| {
+            literal(message).map_err(|_| {
+                format!("intent '{id}' has a computed deprecation message, which Xcode fails the build on")
+            })
+        })
+        .transpose()?;
     // Xcode registers this placeholder when the deprecation names only a replacement.
     let mut metadata = json!({"messageText":localized(message.as_deref().unwrap_or("Deprecated"))});
     if let Some(replacement) =
@@ -484,12 +789,16 @@ fn deprecation(value: &Value, types: &[Value], id: &str) -> Result<Value, String
             .ok_or_else(|| {
                 format!("unsupported deprecation replacement '{name}' in intent '{id}'")
             })?;
-        metadata["replacedByIntentIdentifier"] = json!(action_identifier(target)?);
+        metadata["replacedByIntentIdentifier"] = json!(action_identifier(target));
     }
     Ok(metadata)
 }
 
-fn system_protocols(value: &Value, id: &str) -> Result<Vec<(&'static str, Value)>, String> {
+fn system_protocols(
+    value: &Value,
+    modes: Option<u8>,
+    id: &str,
+) -> Result<Vec<(&'static str, Value)>, String> {
     let mut result: Vec<(&'static str, Value)> = Vec::new();
     let mut push = |protocol: &'static str, metadata: Value| {
         if !result.iter().any(|(existing, _)| *existing == protocol) {
@@ -500,6 +809,13 @@ fn system_protocols(value: &Value, id: &str) -> Result<Vec<(&'static str, Value)
         if conforms(value, swift_protocol) {
             push(link_protocol, json!({"empty":{}}));
         }
+    }
+    // A deferred or dynamic foreground mode makes the intent foreground-continuable.
+    if modes.is_some_and(|mask| mask & 0b1100 != 0) {
+        push(
+            "com.apple.link.systemProtocol.ForegroundContinuable",
+            json!({"empty":{}}),
+        );
     }
     if conforms(value, "PlayVideoIntent") {
         let categories = enum_array_property(
@@ -639,91 +955,84 @@ fn action_result(value: &Value, types: &[Value]) -> Result<(u8, Option<Value>), 
     Ok((flags, output))
 }
 
-/// `parameterSummary` as a plain `Summary`: constant text with parameter key paths,
-/// plus the parameters its trailing builder lists. Conditional summaries
-/// (`When`, `Switch`) and localization tables are not supported yet.
-fn action_summary(value: &Value, id: &str) -> Result<Option<Value>, String> {
-    let Some(summary) = properties(value)
-        .iter()
-        .find(|p| p["label"] == "parameterSummary" && p["isStatic"] == "true")
-    else {
-        return Ok(None);
-    };
-    let unsupported = |what: &str| format!("unsupported parameterSummary {what} in intent '{id}'");
-    if summary["valueKind"] != "InitCall"
-        || !text(&summary["value"]["type"]).starts_with("AppIntents.IntentParameterSummary<")
-    {
-        return Err(unsupported(&format!(
-            "'{}'",
-            text(&summary["value"]["type"])
-        )));
-    }
-    let mut format = None;
-    let mut inline = Vec::new();
-    let mut other = Vec::new();
-    for argument in array(&summary["value"]["arguments"]) {
-        match (text(&argument["label"]), text(&argument["valueKind"])) {
-            ("", "RawLiteral") => format = Some(text(&argument["value"]).to_owned()),
-            ("", "InterpolatedStringLiteral") => {
-                let mut string = String::new();
-                for segment in array(&argument["value"]["segments"]) {
-                    if segment["valueKind"] == "RawLiteral" {
-                        string.push_str(text(&segment["value"]));
-                    } else {
-                        let name = summary_parameter(segment).ok_or_else(|| unsupported("text"))?;
-                        let _ = write!(string, "${{{name}}}");
-                        inline.push(name);
-                    }
-                }
-                format = Some(string);
-            }
-            ("", "Builder") => {
-                for member in array(&argument["value"]["members"]) {
-                    other.push(
-                        summary_parameter(&member["element"])
-                            .filter(|_| member["kind"] == "buildExpression")
-                            .ok_or_else(|| unsupported("parameter list"))?,
-                    );
-                }
-            }
-            ("table", "NilLiteral") => {}
-            (label, _) => return Err(unsupported(&format!("argument '{label}'"))),
-        }
-    }
-    let mut wrapper = json!({"otherParameterIdentifiers":other});
-    if let Some(format) = format {
-        wrapper["summaryString"] = json!({"formatString":format,"parameterIdentifiers":inline});
-    }
-    Ok(Some(json!({"actionSummary":{"wrapper":wrapper}})))
-}
-
-/// A `\.$name` key path to one of the intent's parameters.
-fn summary_parameter(value: &Value) -> Option<&str> {
-    let components = array(&value["value"]["components"]);
-    if value["valueKind"] != "KeyPath" || components.len() != 1 {
-        return None;
-    }
-    text(&components[0]["label"]).strip_prefix('$')
-}
+/// `ShortcutTileColor`'s cases, numbered as Xcode registers them.
+const TILE_COLORS: [&str; 15] = [
+    "red",
+    "orange",
+    "tangerine",
+    "yellow",
+    "lime",
+    "teal",
+    "lightBlue",
+    "blue",
+    "navy",
+    "grape",
+    "purple",
+    "pink",
+    "grayBlue",
+    "grayGreen",
+    "grayBrown",
+];
 
 fn shortcuts(provider: &Value, types: &[Value]) -> Result<Value, String> {
     let value =
         property(provider, "appShortcuts").ok_or("an AppShortcutsProvider has no appShortcuts")?;
     let mut items = Vec::new();
-    shortcut_items(value, types, &mut items)?;
+    shortcut_items(value, types, &mut items, &mut availability())?;
     Ok(Value::Array(items))
 }
 
-fn shortcut_items(value: &Value, types: &[Value], items: &mut Vec<Value>) -> Result<(), String> {
+/// An `if #available` block's platforms as registration annotations, for the platforms Xcode
+/// registers.
+fn block_availability(member: &Value) -> Value {
+    let mut annotations = availability();
+    for attribute in array(&member["availabilityAttributes"]) {
+        let platform = match text(&attribute["platform"]) {
+            "iOS" => "LNPlatformNameIOS",
+            "macOS" => "LNPlatformNameMACOS",
+            "tvOS" => "LNPlatformNameTVOS",
+            "watchOS" => "LNPlatformNameWATCHOS",
+            "visionOS" => "LNPlatformNameVISIONOS",
+            _ => continue,
+        };
+        annotations[platform] = json!({"introducedVersion": attribute["minVersion"]});
+    }
+    annotations
+}
+
+/// The shortcuts a builder lists. Xcode gives each shortcut the platforms of the last
+/// `if #available` block before or around it, including a shortcut after the block, and
+/// skips one in a nested block, which the compiler records as an empty element.
+fn shortcut_items(
+    value: &Value,
+    types: &[Value],
+    items: &mut Vec<Value>,
+    current: &mut Value,
+) -> Result<(), String> {
     match text(&value["valueKind"]) {
         "Builder" => {
             for member in array(&value["value"]["members"]) {
-                shortcut_items(&member["element"], types, items)?;
+                match text(&member["kind"]) {
+                    "buildExpression" => shortcut_items(&member["element"], types, items, current)?,
+                    "buildLimitedAvailability" if array(&member["elseElements"]).is_empty() => {
+                        *current = block_availability(member);
+                        for element in array(&member["ifElements"]) {
+                            let element = &element["element"];
+                            if element.as_object().is_some_and(serde_json::Map::is_empty) {
+                                continue;
+                            }
+                            shortcut_items(element, types, items, current)?;
+                        }
+                    }
+                    kind => {
+                        return Err(format!("unsupported AppShortcuts builder member '{kind}'"));
+                    }
+                }
             }
         }
         "Array" => {
             for item in array(&value["value"]) {
-                shortcut_items(item, types, items)?;
+                shortcut_items(item, types, items, current)?;
             }
         }
         "InitCall" if value["value"]["type"] == "AppIntents.AppShortcut" => {
@@ -731,7 +1040,7 @@ fn shortcut_items(value: &Value, types: &[Value], items: &mut Vec<Value>) -> Res
             // A shortcut names the intent by its registered identifier, which is the
             // custom intent class name for a migrated SiriKit intent.
             let intent = match types.iter().find(|t| t["typeName"] == intent["type"]) {
-                Some(declaration) => action_identifier(declaration)?,
+                Some(declaration) => action_identifier(declaration),
                 None => text(&intent["type"])
                     .split_once('.')
                     .map_or(text(&intent["type"]), |(_, n)| n)
@@ -740,22 +1049,124 @@ fn shortcut_items(value: &Value, types: &[Value], items: &mut Vec<Value>) -> Res
             let phrases = argument(value, "phrases").ok_or("an AppShortcut has no phrases")?;
             let templates = array(&phrases["value"])
                 .iter()
-                .map(|p| phrase(p).map(|s| localized(&s)))
+                .map(|p| phrase(p, types).map(|s| localized(&s)))
                 .collect::<Result<Vec<_>, _>>()?;
-            let title =
-                literal(argument(value, "shortTitle").ok_or("an AppShortcut has no shortTitle")?)?;
-            let image = literal(
-                argument(value, "systemImageName")
-                    .ok_or("an AppShortcut has no systemImageName")?,
-            )?;
-            items.push(json!({"actionIdentifier":intent,"availabilityAnnotations":availability(),"phraseTemplates":templates,"shortTitle":localized(&title),"systemImageName":image}));
+            for argument in array(&value["value"]["arguments"]) {
+                let label = text(&argument["label"]);
+                if !matches!(
+                    label,
+                    "intent"
+                        | "phrases"
+                        | "shortTitle"
+                        | "systemImageName"
+                        | "parameterPresentation"
+                ) {
+                    return Err(format!("unsupported AppShortcut argument '{label}'"));
+                }
+            }
+            let given =
+                |label: &str| argument(value, label).filter(|a| a["valueKind"] != "NilLiteral");
+            // Without them, Xcode registers no short title and an empty image name.
+            let image = given("systemImageName")
+                .map(literal)
+                .transpose()?
+                .unwrap_or_default();
+            let mut item = json!({"actionIdentifier":intent,"availabilityAnnotations":current.clone(),"phraseTemplates":templates,"systemImageName":image});
+            if let Some(title) = given("shortTitle") {
+                item["shortTitle"] = localized(&literal(title)?);
+            }
+            if let Some(presentation) = given("parameterPresentation")
+                && let Some(presentation) = parameter_presentation(presentation)?
+            {
+                item["parameterPresentation"] = presentation;
+            }
+            items.push(item);
         }
         kind => return Err(format!("unsupported AppShortcuts builder value '{kind}'")),
     }
     Ok(())
 }
 
-fn phrase(value: &Value) -> Result<String, String> {
+/// A shortcut's `ParameterPresentation`: the parameter, a summary that names it, and the option
+/// collections. Xcode registers none for a summary that doesn't name the parameter.
+fn parameter_presentation(value: &Value) -> Result<Option<Value>, String> {
+    let invalid = |what: &str| format!("unsupported AppShortcut parameterPresentation {what}");
+    let path = argument(value, "for").ok_or_else(|| invalid("parameter"))?;
+    let [component] = array(&path["value"]["components"]) else {
+        return Err(invalid("parameter"));
+    };
+    let name = text(&component["label"])
+        .strip_prefix('$')
+        .ok_or_else(|| invalid("parameter"))?;
+    let summary = argument(value, "summary").ok_or_else(|| invalid("summary"))?;
+    let mut format = String::new();
+    let mut named = Vec::new();
+    let mut table = None;
+    for argument in array(&summary["value"]["arguments"]) {
+        match (text(&argument["label"]), text(&argument["valueKind"])) {
+            ("", "RawLiteral") => format.push_str(text(&argument["value"])),
+            ("", "InterpolatedStringLiteral") => {
+                for segment in array(&argument["value"]["segments"]) {
+                    match text(&segment["valueKind"]) {
+                        "RawLiteral" => format.push_str(text(&segment["value"])),
+                        "KeyPath" => {
+                            let [component] = array(&segment["value"]["components"]) else {
+                                return Err(invalid("summary"));
+                            };
+                            let segment = text(&component["label"])
+                                .strip_prefix('$')
+                                .ok_or_else(|| invalid("summary"))?;
+                            let _ = write!(format, "${{{segment}}}");
+                            named.push(segment.to_owned());
+                        }
+                        _ => return Err(invalid("summary")),
+                    }
+                }
+            }
+            ("table", "NilLiteral") => {}
+            ("table", "RawLiteral") => table = Some(text(&argument["value"]).to_owned()),
+            _ => return Err(invalid("summary")),
+        }
+    }
+    if !named.iter().any(|n| n == name) {
+        return Ok(None);
+    }
+    let collections = argument(value, "optionsCollections")
+        .filter(|c| c["valueKind"] == "Builder")
+        .ok_or_else(|| invalid("options collections"))?;
+    let mut options = Vec::new();
+    for member in array(&collections["value"]["members"]) {
+        let collection = &member["element"];
+        if member["kind"] != "buildExpression"
+            || !text(&collection["value"]["type"])
+                .starts_with("AppIntents.AppShortcutOptionsCollection<")
+        {
+            return Err(invalid("options collection"));
+        }
+        let mut option = json!({});
+        for argument in array(&collection["value"]["arguments"]) {
+            match (text(&argument["label"]), text(&argument["valueKind"])) {
+                ("", "InitCall") | ("systemImageName", "NilLiteral") => {}
+                ("title", _) => option["title"] = localized(&literal(argument)?),
+                ("systemImageName", _) => option["systemImageName"] = json!(literal(argument)?),
+                _ => return Err(invalid("options collection")),
+            }
+        }
+        options.push(option);
+    }
+    let mut presentation = json!({
+        "genericTitle":"","optionsCollection":options,"parameterIdentifier":name,
+        "specificTitle":{"formatString":format,"parameterIdentifiers":named},
+    });
+    if let Some(table) = table {
+        presentation["localizationTable"] = json!(table);
+    }
+    Ok(Some(presentation))
+}
+
+/// A phrase's text, with `${applicationName}` and at most one `${parameter}`, which must be an
+/// entity or enum parameter. Xcode reports both rules in its App Shortcuts validator's words.
+fn phrase(value: &Value, types: &[Value]) -> Result<String, String> {
     if value["valueKind"] == "RawLiteral" {
         return literal(value);
     }
@@ -763,16 +1174,40 @@ fn phrase(value: &Value) -> Result<String, String> {
         return Err("AppShortcut phrases must be constant strings".into());
     }
     let mut phrase = String::new();
+    let mut parameters = 0;
     for segment in array(&value["value"]["segments"]) {
         match text(&segment["valueKind"]) {
             "RawLiteral" => phrase.push_str(text(&segment["value"])),
             "Enum" if segment["value"]["name"] == "applicationName" => {
                 phrase.push_str("${applicationName}");
             }
+            "KeyPath" => {
+                let [component] = array(&segment["value"]["components"]) else {
+                    return Err("unsupported AppShortcut phrase key path".into());
+                };
+                let name = text(&component["label"])
+                    .strip_prefix('$')
+                    .ok_or("unsupported AppShortcut phrase key path")?;
+                parameters += 1;
+                if parameters > 1 {
+                    return Err("A single phrase can only use a single parameter".into());
+                }
+                let kind = text(&component["type"])
+                    .strip_prefix("AppIntents.IntentParameter<")
+                    .and_then(|t| t.strip_suffix('>'))
+                    .ok_or("unsupported AppShortcut phrase key path")?;
+                let (kind, _) = parameters::optional(kind);
+                if !types.iter().any(|t| {
+                    t["typeName"] == kind && (conforms(t, "AppEntity") || conforms(t, "AppEnum"))
+                }) {
+                    return Err(format!(
+                        "'AppEntity' and 'AppEnum' are the only allowed types for '{name}'"
+                    ));
+                }
+                let _ = write!(phrase, "${{{name}}}");
+            }
             _ => {
-                return Err(
-                    "AppShortcut phrase interpolation is only supported for applicationName".into(),
-                );
+                return Err("unsupported AppShortcut phrase interpolation".into());
             }
         }
     }
@@ -818,6 +1253,105 @@ mod tests {
         ))
         .unwrap();
         assert_eq!(actual, expected);
+        // Several phrases per shortcut, and entity and enum parameters with their titles.
+        let mut types: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutsProbe.swiftconstvalues"
+        ))
+        .unwrap();
+        let source =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/appintents/ShortcutsProbe.swift");
+        resolve_type_names(&mut types, &[source]).unwrap();
+        types.sort_by(|a, b| text(&a["typeName"]).cmp(text(&b["typeName"])));
+        let actual = strings_data(&types, &extract(&types, "27B52").unwrap()).unwrap();
+        let expected: Value = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutsProbe.stringsdata"
+        ))
+        .unwrap();
+        assert_eq!(actual, expected);
+        // The negative phrases, after the shortcuts' entries.
+        let mut types: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutOptionsProbe.swiftconstvalues"
+        ))
+        .unwrap();
+        types.sort_by(|a, b| text(&a["typeName"]).cmp(text(&b["typeName"])));
+        let actual = strings_data(&types, &extract(&types, "27B52").unwrap()).unwrap();
+        let expected: Value = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutOptionsProbe.stringsdata"
+        ))
+        .unwrap();
+        assert_eq!(actual, expected);
+    }
+    #[test]
+    fn provider_options_outside_the_registered_forms_stop_extraction() {
+        fn provider(types: &mut [Value]) -> &mut Value {
+            types
+                .iter_mut()
+                .find(|t| t["typeName"] == "ShortcutOptionsProbe.Shortcuts")
+                .unwrap()
+        }
+        let types: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutOptionsProbe.swiftconstvalues"
+        ))
+        .unwrap();
+        let mut computed = types.clone();
+        provider(&mut computed)["properties"][1]["valueKind"] = json!("Runtime");
+        assert_eq!(
+            extract(&computed, "27B52").unwrap_err(),
+            "unsupported shortcutTileColor 'orange'"
+        );
+        let mut unknown = types.clone();
+        provider(&mut unknown)
+            .pointer_mut("/properties/0/value/members/0/element/value/arguments")
+            .unwrap()
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"label": "future", "type": "Swift.Int", "valueKind": "RawLiteral", "value": 1}));
+        assert_eq!(
+            extract(&unknown, "27B52").unwrap_err(),
+            "unsupported AppShortcut argument 'future'"
+        );
+    }
+
+    #[test]
+    fn shortcut_phrases_name_one_entity_or_enum_parameter() {
+        let mut types: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/ShortcutsProbe.swiftconstvalues"
+        ))
+        .unwrap();
+        let provider = types
+            .iter_mut()
+            .find(|t| t["typeName"] == "ShortcutsProbe.Shortcuts")
+            .unwrap();
+        let phrase = provider
+            .pointer_mut(
+                "/properties/0/value/members/1/element/value/arguments/1/value/0/value/segments",
+            )
+            .unwrap();
+        let original = phrase.clone();
+        // Xcode's errors for `\(\.$text)`, a String parameter, and for two parameters.
+        let text_parameter = json!({"valueKind": "KeyPath", "value": {"path": "$text", "components": [
+            {"label": "$text", "type": "AppIntents.IntentParameter<Swift.String>"}]}});
+        phrase.as_array_mut().unwrap()[1] = text_parameter;
+        assert_eq!(
+            extract(&types, "27B52").unwrap_err(),
+            "'AppEntity' and 'AppEnum' are the only allowed types for 'text'"
+        );
+        let provider = types
+            .iter_mut()
+            .find(|t| t["typeName"] == "ShortcutsProbe.Shortcuts")
+            .unwrap();
+        let phrase = provider
+            .pointer_mut(
+                "/properties/0/value/members/1/element/value/arguments/1/value/0/value/segments",
+            )
+            .unwrap();
+        *phrase = original.clone();
+        let size = phrase[1].clone();
+        phrase.as_array_mut().unwrap().insert(2, size);
+        assert_eq!(
+            extract(&types, "27B52").unwrap_err(),
+            "A single phrase can only use a single parameter"
+        );
     }
     fn normalize(value: &mut Value) {
         if let Some(generator) = value.get_mut("generator").and_then(Value::as_object_mut) {
@@ -885,9 +1419,51 @@ mod tests {
                 "ContentTypesProbe.swiftconstvalues",
                 "ContentTypesProbe.actionsdata",
             ),
+            ("SchemasProbe.swiftconstvalues", "SchemasProbe.actionsdata"),
+            (
+                "SummariesProbe.swiftconstvalues",
+                "SummariesProbe.actionsdata",
+            ),
+            (
+                "ParameterOptionsProbe.swiftconstvalues",
+                "ParameterOptionsProbe.actionsdata",
+            ),
+            (
+                "ParameterLookupProbe.swiftconstvalues",
+                "ParameterLookupProbe.actionsdata",
+            ),
+            ("QueriesProbe.swiftconstvalues", "QueriesProbe.actionsdata"),
+            (
+                "AssistantSchemasProbe.swiftconstvalues",
+                "AssistantSchemasProbe.actionsdata",
+            ),
+            (
+                "ResolversProbe.swiftconstvalues",
+                "ResolversProbe.actionsdata",
+            ),
+            ("PackageProbe.swiftconstvalues", "PackageProbe.actionsdata"),
+            (
+                "DefaultsProbe.swiftconstvalues",
+                "DefaultsProbe.actionsdata",
+            ),
+            (
+                "ShortcutsProbe.swiftconstvalues",
+                "ShortcutsProbe.actionsdata",
+            ),
+            (
+                "ShortcutOptionsProbe.swiftconstvalues",
+                "ShortcutOptionsProbe.actionsdata",
+            ),
         ] {
             let mut types: Vec<Value> =
                 serde_json::from_slice(&std::fs::read(dir.join(input)).unwrap()).unwrap();
+            let sources: Vec<_> = std::fs::read_dir(&dir)
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .filter(|path| path.extension().is_some_and(|e| e == "swift"))
+                .collect();
+            resolve_assistant_schemas(&mut types, &sources).unwrap();
+            resolve_type_names(&mut types, &sources).unwrap();
             // The processor entry point orders declarations by type name, as Xcode does.
             types.sort_by(|a, b| text(&a["typeName"]).cmp(text(&b["typeName"])));
             let mut actual = extract(&types, "27B52").unwrap();
@@ -897,6 +1473,45 @@ mod tests {
             normalize(&mut expected);
             assert_eq!(actual, expected, "{input}");
         }
+    }
+    #[test]
+    fn an_app_registers_its_static_dependencies_and_their_package() {
+        let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/appintents/static");
+        let dir = crate::cli::testdir::TempDir::new("sweetpad-appintents-static");
+        let constants = dir.join("constants.list");
+        std::fs::write(
+            &constants,
+            fixtures.join("App.swiftconstvalues").display().to_string(),
+        )
+        .unwrap();
+        let statics = dir.join("statics.list");
+        std::fs::write(
+            &statics,
+            fixtures.join("Kit.actionsdata").display().to_string(),
+        )
+        .unwrap();
+        let args = super::super::Args {
+            output: dir.join("MultiApp.app"),
+            module: "MultiApp".into(),
+            version: "27B52".into(),
+            constants: vec![constants],
+            static_dependencies: vec![statics],
+            ..super::super::Args::default()
+        };
+        super::super::run(&args).unwrap();
+        let output = dir.join("MultiApp.app/Metadata.appintents");
+        let read = |path: &Path| -> Value {
+            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
+        };
+        let mut actual = read(&output.join("extract.actionsdata"));
+        let mut expected = read(&fixtures.join("MultiApp.actionsdata"));
+        normalize(&mut actual);
+        normalize(&mut expected);
+        assert_eq!(actual, expected);
+        assert_eq!(
+            read(&output.join("extract.packagedata")),
+            read(&fixtures.join("MultiApp.packagedata"))
+        );
     }
     #[test]
     fn content_types_xcode_rejects_stop_extraction() {
@@ -945,6 +1560,13 @@ mod tests {
             "../../../fixtures/appintents/Types.swiftconstvalues"
         ))
         .unwrap();
+        // Xcode 26 cannot build the union probes, which only the Xcode 27 compiler sees.
+        let err = extract(&types, "17F113").unwrap_err();
+        assert!(err.contains("needs Xcode 27"), "{err}");
+        let types: Vec<Value> = types
+            .into_iter()
+            .filter(|t| !text(&t["typeName"]).contains("Union"))
+            .collect();
         let registration = extract(&types, "17F113").unwrap();
         let entity = &registration["entities"]["SampleEntity"];
         assert!(entity.get("entitySyncMetadata").is_none());
@@ -1045,23 +1667,12 @@ mod tests {
                 "unsupported App Intents protocol 'FutureIntent' in intent 'FutureProbe'",
             ),
             (
-                &[
-                    "AppIntents.AssistantSchemaIntent",
-                    "AppIntents.AssistantIntent",
-                    "AppIntents.AppIntent",
-                ][..],
-                "unsupported App Intents protocol 'AssistantSchemaIntent' in intent 'FutureProbe'",
+                &["AppIntents.FutureEntity", "AppIntents.AppEntity"][..],
+                "unsupported App Intents protocol 'FutureEntity' in entity 'FutureProbe'",
             ),
             (
-                &["AppIntents.AssistantSchemaEntity", "AppIntents.AppEntity"][..],
-                "unsupported App Intents protocol 'AssistantSchemaEntity' in entity 'FutureProbe'",
-            ),
-            (
-                &[
-                    "AppIntents.AppUnionValue",
-                    "AppIntents.TypeDisplayRepresentable",
-                ][..],
-                "@UnionValue type 'FutureProbe' is not supported yet",
+                &["AppIntents.FutureEnum", "AppIntents.AppEnum"][..],
+                "unsupported App Intents protocol 'FutureEnum' in enum 'FutureProbe'",
             ),
         ] {
             let err = extract(&[declaration(conformances)], "27B52").unwrap_err();
@@ -1071,6 +1682,169 @@ mod tests {
         let direct = declaration(&["AppIntents.SystemIntent", "AppIntents.AppIntent"]);
         let action = &extract(&[direct], "27B52").unwrap()["actions"]["FutureProbe"];
         assert_eq!(action["systemProtocols"], json!([]));
+    }
+    #[test]
+    fn assistant_schemas_macros_without_their_source_stop_extraction() {
+        // `@AssistantIntent(schema: .journal.createEntry)`, as Xcode 26 and 27 capture it.
+        let mut intent = json!({
+            "file": "Missing.swift", "line": 2,
+            "typeName": "Probe.CreateEntryIntent",
+            "mangledTypeName": "5Probe17CreateEntryIntentV",
+            "conformances": ["AppIntents.AssistantSchemaIntent", "AppIntents.AppIntent"],
+            "properties": [{
+                "label": "__assistantSchemaIntent", "isStatic": "true", "valueKind": "InitCall",
+                "value": {"type": "AppIntents.AssistantSchema", "arguments": [
+                    {"label": "", "type": "some AppIntents.AssistantSchemas.Intent", "valueKind": "Runtime"}
+                ]}
+            }],
+            "associatedTypeAliases": []
+        });
+        let err = resolve_assistant_schemas(std::slice::from_mut(&mut intent), &[]).unwrap_err();
+        assert!(
+            err.contains("'CreateEntryIntent' adopts an Apple Intelligence schema through AssistantSchemas, which Xcode reads from its source, and 'Missing.swift' can't be read"),
+            "{err}"
+        );
+    }
+    #[test]
+    fn a_union_case_missing_from_its_declared_titles_stops_extraction() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/appintents");
+        let mut types: Vec<Value> = serde_json::from_slice(
+            &std::fs::read(dir.join("DefaultsProbe.swiftconstvalues")).unwrap(),
+        )
+        .unwrap();
+        let union = types
+            .iter_mut()
+            .find(|t| t["typeName"] == "DefaultsProbe.Pick")
+            .unwrap();
+        let titles = union["properties"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|p| p["label"] == "caseDisplayRepresentations")
+            .unwrap();
+        titles["value"].as_array_mut().unwrap().pop();
+        types.sort_by(|a, b| text(&a["typeName"]).cmp(text(&b["typeName"])));
+        let err = extract(&types, "27B52").unwrap_err();
+        assert!(
+            err.contains(
+                "@UnionValue case 'hue' in 'Pick' has no caseDisplayRepresentations entry"
+            ),
+            "{err}"
+        );
+    }
+    #[test]
+    fn union_case_titles_match_xcode() {
+        // Each pair is a case name and the title Xcode 27.2 registered for it.
+        for (name, title) in [
+            ("favoriteSong", "Favorite Song"),
+            ("albumV2", "Album V2"),
+            ("urlValue", "Url Value"),
+            ("HTTPThing", "HTTP Thing"),
+            ("album2", "Album 2"),
+            ("mp3Player", "Mp 3 Player"),
+            ("mp3player", "Mp 3 Player"),
+            ("v2beta", "V 2 Beta"),
+            ("a", "A"),
+            ("X", "X"),
+            ("ABC", "ABC"),
+            ("AB2c", "A B2 C"),
+            ("aB", "A B"),
+            ("ab12CD", "Ab 12 CD"),
+            ("iOSApp", "I OS App"),
+            ("snake_case", "Snake Case"),
+            ("double__under", "Double Under"),
+            ("track10Mix", "Track 10 Mix"),
+            ("default", "Default"),
+            ("_leading", "leading"),
+            ("trailing_", "trailing"),
+            ("_a_", "a"),
+            ("___", "___"),
+            ("my_HTTPServer", "My Httpserver"),
+            ("iOS_app", "Ios App"),
+            ("foo_1st", "Foo 1St"),
+            ("ABc", "Abc"),
+            ("ABcD", "A Bc D"),
+            ("AB1", "Ab1"),
+            ("AB12", "A B12"),
+            ("aBC1", "A Bc1"),
+            ("UIViewController", "UI View Controller"),
+            ("lowerUPPERlower", "Lower UPPE Rlower"),
+            ("caf\u{e9}Bar", "Caf\u{e9} Bar"),
+            ("\u{df}", "Ss"),
+            ("\u{fb01}le", "File"),
+            ("a\u{1c5}b", "A\u{1c6}b"),
+            ("\u{1f1}a", "\u{1f1}a"),
+            ("foo_\u{3a3}\u{3a3}", "Foo \u{3a3}\u{3c3}"),
+            ("q_a\u{130}", "Q Ai\u{307}"),
+            ("a\u{4e2d}b", "A\u{4e2d}B"),
+            ("a\u{4e00}b", "A \u{4e00} B"),
+            ("a\u{aa}b", "A \u{aa}B"),
+            ("q_a\u{b7}B", "Q A\u{b7}B"),
+            ("q_a\u{2b0}B", "Q A\u{2b0}b"),
+            ("a\u{24b6}b", "A \u{24b6}B"),
+            ("\u{216b}roman", "\u{216b} Roman"),
+            ("e\u{301}x", "E\u{301}x"),
+            ("q_\u{301}x", "Q_\u{301}X"),
+        ] {
+            assert_eq!(
+                case_title::union_case_title(name).as_deref(),
+                Some(title),
+                "{name}"
+            );
+        }
+        // Letters from scripts the casing tables do not cover have no derivable title.
+        for name in ["a\u{915}b", "q_a\u{37a}B"] {
+            assert_eq!(case_title::union_case_title(name), None, "{name}");
+        }
+    }
+    #[test]
+    fn computed_deprecation_message_stops_extraction() {
+        // Xcode fails the build on any message that is not a literal.
+        let intent = json!({
+            "typeName": "Probe.ComputedProbe",
+            "mangledTypeName": "5Probe08ComputedB0V",
+            "conformances": ["AppIntents.DeprecatedAppIntent", "AppIntents.AppIntent"],
+            "properties": [
+                {"label": "title", "isStatic": "true", "valueKind": "RawLiteral", "value": "Computed"},
+                {"label": "deprecation", "isStatic": "true", "valueKind": "InitCall", "value": {
+                    "type": "AppIntents.IntentDeprecation<Swift.Never>",
+                    "arguments": [{"label": "message", "valueKind": "StaticFunctionCall", "value": {}}]
+                }}
+            ],
+            "associatedTypeAliases": []
+        });
+        let err = extract(&[intent], "27B52").unwrap_err();
+        assert!(err.contains("has a computed deprecation message"), "{err}");
+    }
+    #[test]
+    fn content_type_initializers_without_a_string_literal_stop_extraction() {
+        let types: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../fixtures/appintents/EntityProtocolsProbe.swiftconstvalues"
+        ))
+        .unwrap();
+        let entity = types
+            .iter()
+            .position(|t| t["typeName"] == "EntityProtocolsProbe.FileProbeEntity")
+            .unwrap();
+        let listing = types[entity]["properties"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|p| p["label"] == "supportedContentTypes")
+            .unwrap();
+        // Xcode fails the build on a string it cannot read, and init(from:) takes a decoder.
+        let reference = json!({"valueKind": "MemberReference", "value": {"baseType": "Ids", "memberLabel": "png"}});
+        for (label, value) in [("", reference), ("from", json!({"valueKind": "Runtime"}))] {
+            let mut probe = types.clone();
+            let mut argument = value;
+            argument["label"] = json!(label);
+            probe[entity]["properties"][listing]["value"] = json!([{
+                "valueKind": "InitCall",
+                "value": {"type": "Swift.Optional<UniformTypeIdentifiers.UTType>", "arguments": [argument]}
+            }]);
+            let err = extract(&probe, "27B52").unwrap_err();
+            assert!(err.contains("must take a string literal"), "{label}: {err}");
+        }
     }
     #[test]
     fn system_protocol_errors_report_invalid_options_and_targets() {
@@ -1161,37 +1935,22 @@ mod tests {
         );
     }
     #[test]
-    fn unsupported_swift_declarations_report_the_rejected_option_or_summary() {
-        let types: Vec<Value> = serde_json::from_str(include_str!(
-            "../../../fixtures/appintents/Unsupported.swiftconstvalues"
-        ))
-        .unwrap();
-        for (name, diagnostic) in [
-            (
-                "WhenProbe",
-                "unsupported parameterSummary 'AppIntents.ParameterSummaryWhenCondition",
-            ),
-            (
-                "SwitchProbe",
-                "unsupported parameterSummary 'AppIntents.ParameterSummarySwitchCondition",
-            ),
-            (
-                "TableProbe",
-                "unsupported parameterSummary argument 'table'",
-            ),
-            (
-                "RangeProbe",
-                "unsupported App Intents parameter option 'inclusiveRange'",
-            ),
-            (
-                "OptionsProviderProbe",
-                "unsupported App Intents parameter option 'optionsProvider'",
-            ),
-        ] {
-            let intent = types.iter().find(|t| identifier(t) == name).unwrap();
-            let error = extract(std::slice::from_ref(intent), "27B52").unwrap_err();
-            assert!(error.contains(diagnostic), "{name}: {error}");
-        }
+    fn package_includes_name_each_included_package() {
+        let package = json!({
+            "typeName": "Probe.ProbePackage",
+            "conformances": ["AppIntents.AppIntentsPackage"],
+            "properties": [{"label": "includedPackages", "isStatic": "true", "valueKind": "Array",
+                "value": [{"valueKind": "Type", "value": {"type": "Kit.KitPackage", "mangledName": "3Kit0A7PackageV"}}]}],
+            "associatedTypeAliases": []
+        });
+        assert_eq!(
+            package_includes(std::slice::from_ref(&package)).unwrap(),
+            Some(vec!["3Kit0A7PackageV".to_owned()])
+        );
+        let mut computed = package;
+        computed["properties"][0] =
+            json!({"label": "includedPackages", "isStatic": "true", "valueKind": "Runtime"});
+        assert!(package_includes(&[computed]).is_err());
     }
     #[test]
     fn unknown_sdk_result_protocols_report_the_protocol_and_intent() {

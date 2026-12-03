@@ -88,7 +88,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 6,
+    "line": 7,
     "mangledTypeName": "20IntentProtocolsProbe0aC6EntityV",
     "properties": [
       {
@@ -96,7 +96,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "id",
-        "line": 9,
+        "line": 10,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "valueKind": "Runtime"
@@ -106,7 +106,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "typeDisplayRepresentation",
-        "line": 7,
+        "line": 8,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.TypeDisplayRepresentation",
         "value": "Item",
@@ -117,7 +117,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "defaultQuery",
-        "line": 8,
+        "line": 9,
         "mangledTypeName": "n/a - deprecated",
         "type": "IntentProtocolsProbe.IntentProbeEntityQuery",
         "value": {
@@ -131,7 +131,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "displayRepresentation",
-        "line": 10,
+        "line": 11,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -238,7 +238,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 15,
+    "line": 16,
     "mangledTypeName": "20IntentProtocolsProbe0aC11EntityQueryV",
     "properties": [],
     "typeName": "IntentProtocolsProbe.IntentProbeEntityQuery"
@@ -305,7 +305,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 21,
+    "line": 22,
     "mangledTypeName": "20IntentProtocolsProbe011CancellableC0V",
     "properties": [
       {
@@ -313,7 +313,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 22,
+        "line": 23,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Cancellable",
@@ -380,7 +380,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 27,
+    "line": 28,
     "mangledTypeName": "20IntentProtocolsProbe020ControlConfigurationC0V",
     "properties": [
       {
@@ -388,7 +388,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_item",
-        "line": 29,
+        "line": 30,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Optional<IntentProtocolsProbe.IntentProbeEntity>>",
         "value": {
@@ -434,7 +434,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 28,
+        "line": 29,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Control configuration",
@@ -445,7 +445,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "item",
-        "line": 29,
+        "line": 30,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -458,7 +458,7 @@
               }
             ],
             "file": "IntentProtocolsProbe.swift",
-            "line": 29,
+            "line": 30,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -506,13 +506,276 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$item",
-        "line": 29,
+        "line": 30,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Optional<IntentProtocolsProbe.IntentProbeEntity>>",
         "valueKind": "Runtime"
       }
     ],
     "typeName": "IntentProtocolsProbe.ControlConfigurationProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.ControlConfigurationIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "s5NeverO",
+        "substitutedTypeName": "Swift.Never",
+        "typeAliasName": "NeverResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20IntentProtocolsProbe014ControlPerformC0V7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy0C14ProtocolsProbe014ControlPerformG0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.ControlConfigurationIntent",
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 34,
+    "mangledTypeName": "20IntentProtocolsProbe014ControlPerformC0V",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 35,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Control perform",
+        "valueKind": "RawLiteral"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.ControlPerformProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.WidgetConfigurationIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "s5NeverO",
+        "substitutedTypeName": "Swift.Never",
+        "typeAliasName": "NeverResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20IntentProtocolsProbe013WidgetPerformC0V7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy0C14ProtocolsProbe013WidgetPerformG0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.WidgetConfigurationIntent",
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 39,
+    "mangledTypeName": "20IntentProtocolsProbe013WidgetPerformC0V",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 40,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Widget perform",
+        "valueKind": "RawLiteral"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.WidgetPerformProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.WidgetConfigurationIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "s5NeverO",
+        "substitutedTypeName": "Swift.Never",
+        "typeAliasName": "NeverResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20IntentProtocolsProbe019HiddenWidgetPerformC0V7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy0C14ProtocolsProbe019HiddenWidgetPerformG0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.WidgetConfigurationIntent",
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 44,
+    "mangledTypeName": "20IntentProtocolsProbe019HiddenWidgetPerformC0V",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 45,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Hidden widget perform",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "isDiscoverable",
+        "line": 46,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Bool",
+        "value": "false",
+        "valueKind": "RawLiteral"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.HiddenWidgetPerformProbe"
   },
   {
     "allConformances": [
@@ -576,7 +839,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 32,
+    "line": 50,
     "mangledTypeName": "20IntentProtocolsProbe06Customa8MigratedC0V",
     "properties": [
       {
@@ -584,7 +847,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 33,
+        "line": 51,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Migrated",
@@ -595,7 +858,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "intentClassName",
-        "line": 34,
+        "line": 52,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "value": "MigratedProbeIntent",
@@ -603,6 +866,230 @@
       }
     ],
     "typeName": "IntentProtocolsProbe.CustomIntentMigratedProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.CustomIntentMigratedAppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20IntentProtocolsProbe017ComputedClassNameC0V7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy0C14ProtocolsProbe017ComputedClassNameG0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.CustomIntentMigratedAppIntent",
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 57,
+    "mangledTypeName": "20IntentProtocolsProbe017ComputedClassNameC0V",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 58,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Computed class name",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "intentClassName",
+        "line": 59,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "value": {
+          "baseValue": {
+            "value": [
+              {
+                "value": "Computed",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "value": "ClassName",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "valueKind": "Array"
+          },
+          "calls": [
+            {
+              "arguments": [
+                {
+                  "label": "separator",
+                  "type": "Swift.String",
+                  "valueKind": "Runtime"
+                }
+              ],
+              "memberLabel": "joined"
+            }
+          ]
+        },
+        "valueKind": "MemberFunctionCall"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.ComputedClassNameProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.DeprecatedAppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "20IntentProtocolsProbe017ComputedClassNameC0V",
+        "substitutedTypeName": "IntentProtocolsProbe.ComputedClassNameProbe",
+        "typeAliasName": "ReplacementIntent"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20IntentProtocolsProbe018ReplacedByComputedC0V7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy0C14ProtocolsProbe018ReplacedByComputedG0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.DeprecatedAppIntent",
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 63,
+    "mangledTypeName": "20IntentProtocolsProbe018ReplacedByComputedC0V",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 64,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Replaced by computed",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "deprecation",
+        "line": 65,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentDeprecation<IntentProtocolsProbe.ComputedClassNameProbe>",
+        "value": {
+          "arguments": [
+            {
+              "label": "replacedBy",
+              "type": "IntentProtocolsProbe.ComputedClassNameProbe.Type",
+              "value": {
+                "mangledName": "20IntentProtocolsProbe017ComputedClassNameC0V",
+                "type": "IntentProtocolsProbe.ComputedClassNameProbe"
+              },
+              "valueKind": "Type"
+            }
+          ],
+          "type": "AppIntents.IntentDeprecation<IntentProtocolsProbe.ComputedClassNameProbe>"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.ReplacedByComputedProbe"
   },
   {
     "allConformances": [
@@ -671,7 +1158,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 38,
+    "line": 71,
     "mangledTypeName": "20IntentProtocolsProbe017DeprecatedMessageC0V",
     "properties": [
       {
@@ -679,7 +1166,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 39,
+        "line": 72,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Deprecated message",
@@ -690,7 +1177,7 @@
         "isComputed": "true",
         "isStatic": "true",
         "label": "deprecation",
-        "line": 40,
+        "line": 73,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentDeprecation<Swift.Never>",
         "value": {
@@ -776,7 +1263,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 46,
+    "line": 79,
     "mangledTypeName": "20IntentProtocolsProbe021DeprecatedReplacementC0V",
     "properties": [
       {
@@ -784,7 +1271,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 47,
+        "line": 80,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Deprecated replacement",
@@ -795,7 +1282,7 @@
         "isComputed": "true",
         "isStatic": "true",
         "label": "deprecation",
-        "line": 48,
+        "line": 81,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentDeprecation<IntentProtocolsProbe.PredictableProbe>",
         "value": {
@@ -887,7 +1374,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 55,
+    "line": 88,
     "mangledTypeName": "20IntentProtocolsProbe021ForegroundContinuableC0V",
     "properties": [
       {
@@ -895,7 +1382,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 56,
+        "line": 89,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Foreground continuable",
@@ -974,7 +1461,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 61,
+    "line": 94,
     "mangledTypeName": "20IntentProtocolsProbe025ForegroundContinuableOpenC0V",
     "properties": [
       {
@@ -982,7 +1469,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 62,
+        "line": 95,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Foreground continuable open",
@@ -993,7 +1480,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "openAppWhenRun",
-        "line": 63,
+        "line": 96,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.Bool",
         "value": "true",
@@ -1068,7 +1555,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 67,
+    "line": 100,
     "mangledTypeName": "20IntentProtocolsProbe011PredictableC0V",
     "properties": [
       {
@@ -1076,7 +1563,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_name",
-        "line": 69,
+        "line": 102,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.String>",
         "value": {
@@ -1122,7 +1609,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 68,
+        "line": 101,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Predictable",
@@ -1133,7 +1620,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "name",
-        "line": 69,
+        "line": 102,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -1146,7 +1633,7 @@
               }
             ],
             "file": "IntentProtocolsProbe.swift",
-            "line": 69,
+            "line": 102,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -1194,7 +1681,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$name",
-        "line": 69,
+        "line": 102,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.String>",
         "valueKind": "Runtime"
@@ -1204,7 +1691,7 @@
         "isComputed": "true",
         "isStatic": "true",
         "label": "predictionConfiguration",
-        "line": 70,
+        "line": 103,
         "mangledTypeName": "n/a - deprecated",
         "type": "some AppIntents.IntentPredictionConfiguration",
         "value": {
@@ -1310,7 +1797,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 78,
+    "line": 111,
     "mangledTypeName": "20IntentProtocolsProbe017ProgressReportingC0V",
     "properties": [
       {
@@ -1318,7 +1805,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 79,
+        "line": 112,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Progress reporting",
@@ -1394,7 +1881,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 83,
+    "line": 116,
     "mangledTypeName": "20IntentProtocolsProbe011FocusFilterC0V",
     "properties": [
       {
@@ -1402,7 +1889,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_quiet",
-        "line": 85,
+        "line": 118,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Optional<Swift.Bool>>",
         "value": {
@@ -1448,7 +1935,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 84,
+        "line": 117,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Focus filter",
@@ -1459,7 +1946,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "quiet",
-        "line": 85,
+        "line": 118,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -1472,7 +1959,7 @@
               }
             ],
             "file": "IntentProtocolsProbe.swift",
-            "line": 85,
+            "line": 118,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -1520,7 +2007,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$quiet",
-        "line": 85,
+        "line": 118,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Optional<Swift.Bool>>",
         "valueKind": "Runtime"
@@ -1530,7 +2017,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "displayRepresentation",
-        "line": 86,
+        "line": 119,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -1621,7 +2108,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 92,
+    "line": 125,
     "mangledTypeName": "20IntentProtocolsProbe08SetValueC0V",
     "properties": [
       {
@@ -1629,7 +2116,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_value",
-        "line": 94,
+        "line": 127,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Bool>",
         "value": {
@@ -1675,7 +2162,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 93,
+        "line": 126,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Set value",
@@ -1686,7 +2173,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "value",
-        "line": 94,
+        "line": 127,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -1699,7 +2186,7 @@
               }
             ],
             "file": "IntentProtocolsProbe.swift",
-            "line": 94,
+            "line": 127,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -1747,7 +2234,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$value",
-        "line": 94,
+        "line": 127,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<Swift.Bool>",
         "valueKind": "Runtime"
@@ -1825,7 +2312,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 99,
+    "line": 132,
     "mangledTypeName": "20IntentProtocolsProbe013TargetContentC0V",
     "properties": [
       {
@@ -1833,7 +2320,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 100,
+        "line": 133,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Target content",
@@ -1917,7 +2404,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 104,
+    "line": 137,
     "mangledTypeName": "20IntentProtocolsProbe05SceneC0V",
     "properties": [
       {
@@ -1925,7 +2412,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 105,
+        "line": 138,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Scene",
@@ -1992,7 +2479,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 108,
+    "line": 141,
     "mangledTypeName": "20IntentProtocolsProbe016URLRepresentableC0V",
     "properties": [
       {
@@ -2000,7 +2487,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 109,
+        "line": 142,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "URL representable",
@@ -2011,7 +2498,7 @@
         "isComputed": "true",
         "isStatic": "true",
         "label": "urlRepresentation",
-        "line": 110,
+        "line": 143,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentURLRepresentation<IntentProtocolsProbe.URLRepresentableProbe>",
         "value": "https://example.com/open",
@@ -2019,6 +2506,865 @@
       }
     ],
     "typeName": "IntentProtocolsProbe.URLRepresentableProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20IntentProtocolsProbe015ModesBackgroundC0V7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy0C14ProtocolsProbe015ModesBackgroundG0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "26.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 150,
+    "mangledTypeName": "20IntentProtocolsProbe015ModesBackgroundC0V",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 151,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Modes Background",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "supportedModes",
+        "line": 152,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentModes",
+        "value": {
+          "baseType": "AppIntents.IntentModes",
+          "memberLabel": "background"
+        },
+        "valueKind": "MemberReference"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.ModesBackgroundProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20IntentProtocolsProbe015ModesForegroundC0V7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy0C14ProtocolsProbe015ModesForegroundG0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "26.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 157,
+    "mangledTypeName": "20IntentProtocolsProbe015ModesForegroundC0V",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 158,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Modes Foreground",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "supportedModes",
+        "line": 159,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentModes",
+        "value": {
+          "baseType": "AppIntents.IntentModes",
+          "memberLabel": "foreground"
+        },
+        "valueKind": "MemberReference"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.ModesForegroundProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20IntentProtocolsProbe014ModesImmediateC0V7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy0C14ProtocolsProbe014ModesImmediateG0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "26.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 164,
+    "mangledTypeName": "20IntentProtocolsProbe014ModesImmediateC0V",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 165,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Modes Immediate",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "supportedModes",
+        "line": 166,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentModes",
+        "value": {
+          "arguments": [
+            {
+              "label": "",
+              "type": "AppIntents.IntentModes.ForegroundMode",
+              "value": {
+                "baseType": "AppIntents.IntentModes.ForegroundMode",
+                "memberLabel": "immediate"
+              },
+              "valueKind": "MemberReference"
+            }
+          ],
+          "memberLabel": "foreground",
+          "type": "AppIntents.IntentModes"
+        },
+        "valueKind": "StaticFunctionCall"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.ModesImmediateProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20IntentProtocolsProbe013ModesDeferredC0V7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy0C14ProtocolsProbe013ModesDeferredG0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "26.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 171,
+    "mangledTypeName": "20IntentProtocolsProbe013ModesDeferredC0V",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 172,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Modes Deferred",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "supportedModes",
+        "line": 173,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentModes",
+        "value": {
+          "arguments": [
+            {
+              "label": "",
+              "type": "AppIntents.IntentModes.ForegroundMode",
+              "value": {
+                "baseType": "AppIntents.IntentModes.ForegroundMode",
+                "memberLabel": "deferred"
+              },
+              "valueKind": "MemberReference"
+            }
+          ],
+          "memberLabel": "foreground",
+          "type": "AppIntents.IntentModes"
+        },
+        "valueKind": "StaticFunctionCall"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.ModesDeferredProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20IntentProtocolsProbe012ModesDynamicC0V7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy0C14ProtocolsProbe012ModesDynamicG0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "26.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 178,
+    "mangledTypeName": "20IntentProtocolsProbe012ModesDynamicC0V",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 179,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Modes Dynamic",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "supportedModes",
+        "line": 180,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentModes",
+        "value": {
+          "arguments": [
+            {
+              "label": "",
+              "type": "AppIntents.IntentModes.ForegroundMode",
+              "value": {
+                "baseType": "AppIntents.IntentModes.ForegroundMode",
+                "memberLabel": "dynamic"
+              },
+              "valueKind": "MemberReference"
+            }
+          ],
+          "memberLabel": "foreground",
+          "type": "AppIntents.IntentModes"
+        },
+        "valueKind": "StaticFunctionCall"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.ModesDynamicProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20IntentProtocolsProbe022ModesBackgroundDynamicC0V7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy0C14ProtocolsProbe022ModesBackgroundDynamicG0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "26.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 185,
+    "mangledTypeName": "20IntentProtocolsProbe022ModesBackgroundDynamicC0V",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 186,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Modes BackgroundDynamic",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "supportedModes",
+        "line": 187,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentModes",
+        "value": [
+          {
+            "value": {
+              "baseType": "AppIntents.IntentModes",
+              "memberLabel": "background"
+            },
+            "valueKind": "MemberReference"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "",
+                  "type": "AppIntents.IntentModes.ForegroundMode",
+                  "value": {
+                    "baseType": "AppIntents.IntentModes.ForegroundMode",
+                    "memberLabel": "dynamic"
+                  },
+                  "valueKind": "MemberReference"
+                }
+              ],
+              "memberLabel": "foreground",
+              "type": "AppIntents.IntentModes"
+            },
+            "valueKind": "StaticFunctionCall"
+          }
+        ],
+        "valueKind": "Array"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.ModesBackgroundDynamicProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20IntentProtocolsProbe023ModesBackgroundDeferredC0V7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy0C14ProtocolsProbe023ModesBackgroundDeferredG0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "26.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 192,
+    "mangledTypeName": "20IntentProtocolsProbe023ModesBackgroundDeferredC0V",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 193,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Modes BackgroundDeferred",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "supportedModes",
+        "line": 194,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentModes",
+        "value": [
+          {
+            "value": {
+              "baseType": "AppIntents.IntentModes",
+              "memberLabel": "background"
+            },
+            "valueKind": "MemberReference"
+          },
+          {
+            "value": {
+              "arguments": [
+                {
+                  "label": "",
+                  "type": "AppIntents.IntentModes.ForegroundMode",
+                  "value": {
+                    "baseType": "AppIntents.IntentModes.ForegroundMode",
+                    "memberLabel": "deferred"
+                  },
+                  "valueKind": "MemberReference"
+                }
+              ],
+              "memberLabel": "foreground",
+              "type": "AppIntents.IntentModes"
+            },
+            "valueKind": "StaticFunctionCall"
+          }
+        ],
+        "valueKind": "Array"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.ModesBackgroundDeferredProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "IntentProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20IntentProtocolsProbe025ModesBackgroundForegroundC0V7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy0C14ProtocolsProbe025ModesBackgroundForegroundG0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "26.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "IntentProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 199,
+    "mangledTypeName": "20IntentProtocolsProbe025ModesBackgroundForegroundC0V",
+    "properties": [
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 200,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Modes BackgroundForeground",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "IntentProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "supportedModes",
+        "line": 201,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentModes",
+        "value": [
+          {
+            "value": {
+              "baseType": "AppIntents.IntentModes",
+              "memberLabel": "background"
+            },
+            "valueKind": "MemberReference"
+          },
+          {
+            "value": {
+              "baseType": "AppIntents.IntentModes",
+              "memberLabel": "foreground"
+            },
+            "valueKind": "MemberReference"
+          }
+        ],
+        "valueKind": "Array"
+      }
+    ],
+    "typeName": "IntentProtocolsProbe.ModesBackgroundForegroundProbe"
   },
   {
     "allConformances": [
@@ -2095,7 +3441,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 117,
+    "line": 207,
     "mangledTypeName": "20IntentProtocolsProbe011LongRunningC0V",
     "properties": [
       {
@@ -2103,7 +3449,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 118,
+        "line": 208,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Long running",
@@ -2140,7 +3486,7 @@
     ],
     "file": "IntentProtocolsProbe.swift",
     "kind": "struct",
-    "line": 123,
+    "line": 213,
     "mangledTypeName": "20IntentProtocolsProbe0aB9ShortcutsV",
     "properties": [
       {
@@ -2148,7 +3494,7 @@
         "isComputed": "true",
         "isStatic": "true",
         "label": "appShortcuts",
-        "line": 124,
+        "line": 214,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.Array<AppIntents.AppShortcut>",
         "value": {

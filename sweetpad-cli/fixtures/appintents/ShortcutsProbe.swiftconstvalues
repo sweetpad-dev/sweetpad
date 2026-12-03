@@ -1,0 +1,6032 @@
+[
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "Si",
+        "substitutedTypeName": "Swift.Int",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4SizeO",
+        "substitutedTypeName": "ShortcutsProbe.Size",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4SizeO",
+        "substitutedTypeName": "ShortcutsProbe.Size",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ShortcutsProbe4SizeO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe4SizeOG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.Size>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "small",
+        "rawValue": "3"
+      },
+      {
+        "name": "large",
+        "rawValue": "4"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "enum",
+    "line": 5,
+    "mangledTypeName": "14ShortcutsProbe4SizeO",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 7,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Size",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 8,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ShortcutsProbe.Size, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "large"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "Large",
+              "valueKind": "RawLiteral"
+            }
+          },
+          {
+            "key": {
+              "value": {
+                "name": "small"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": {
+                "arguments": [
+                  {
+                    "label": "title",
+                    "type": "Foundation.LocalizedStringResource",
+                    "value": "Small",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "label": "subtitle",
+                    "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+                    "value": "Tiny",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "label": "image",
+                    "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+                    "valueKind": "NilLiteral"
+                  }
+                ],
+                "type": "AppIntents.DisplayRepresentation"
+              },
+              "valueKind": "InitCall"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ShortcutsProbe.Size>",
+        "value": [
+          {
+            "value": {
+              "name": "small"
+            },
+            "valueKind": "Enum"
+          },
+          {
+            "value": {
+              "name": "large"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.Size"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4MoodO",
+        "substitutedTypeName": "ShortcutsProbe.Mood",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4MoodO",
+        "substitutedTypeName": "ShortcutsProbe.Mood",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ShortcutsProbe4MoodO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe4MoodOG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.Mood>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "calm",
+        "rawValue": "calm"
+      },
+      {
+        "name": "angry",
+        "rawValue": "angry"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "enum",
+    "line": 11,
+    "mangledTypeName": "14ShortcutsProbe4MoodO",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 13,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Mood",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "value": {
+                      "name": "int"
+                    },
+                    "valueKind": "Enum"
+                  },
+                  {
+                    "value": " moods",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 14,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ShortcutsProbe.Mood, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "calm"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "Calm",
+              "valueKind": "RawLiteral"
+            }
+          },
+          {
+            "key": {
+              "value": {
+                "name": "angry"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "Angry",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ShortcutsProbe.Mood>",
+        "value": [
+          {
+            "value": {
+              "name": "calm"
+            },
+            "valueKind": "Enum"
+          },
+          {
+            "value": {
+              "name": "angry"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.Mood"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEntity"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.DisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Identifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.InstanceDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe9NoteQueryV",
+        "substitutedTypeName": "ShortcutsProbe.NoteQuery",
+        "typeAliasName": "DefaultQuery"
+      },
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "ID"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4NoteV",
+        "substitutedTypeName": "ShortcutsProbe.Note",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4NoteV",
+        "substitutedTypeName": "ShortcutsProbe.Note",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy14ShortcutsProbe4NoteVG",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<ShortcutsProbe.Note>",
+        "typeAliasName": "Specification"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "struct",
+    "line": 17,
+    "mangledTypeName": "14ShortcutsProbe4NoteV",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "id",
+        "line": 20,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 18,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Notebook entry",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "value": {
+                      "name": "int"
+                    },
+                    "valueKind": "Enum"
+                  },
+                  {
+                    "value": " entries",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "defaultQuery",
+        "line": 19,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "ShortcutsProbe.NoteQuery",
+        "value": {
+          "arguments": [],
+          "type": "ShortcutsProbe.NoteQuery"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "displayRepresentation",
+        "line": 21,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.DisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ],
+          "type": "AppIntents.DisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "ShortcutsProbe.Note"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.EntityQuery"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.DynamicOptionsProvider"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4NoteV",
+        "substitutedTypeName": "ShortcutsProbe.Note",
+        "typeAliasName": "Entity"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe4NoteVG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.Note>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe4NoteVG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.Note>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4NoteV",
+        "substitutedTypeName": "ShortcutsProbe.Note",
+        "typeAliasName": "DefaultValue"
+      }
+    ],
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "struct",
+    "line": 24,
+    "mangledTypeName": "14ShortcutsProbe9NoteQueryV",
+    "properties": [],
+    "typeName": "ShortcutsProbe.NoteQuery"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "14ShortcutsProbe11PlainIntentV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy14ShortcutsProbe05PlainC0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "struct",
+    "line": 28,
+    "mangledTypeName": "14ShortcutsProbe11PlainIntentV",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 29,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Plain title",
+        "valueKind": "RawLiteral"
+      }
+    ],
+    "typeName": "ShortcutsProbe.PlainIntent"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "14ShortcutsProbe11MixedIntentV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy14ShortcutsProbe05MixedC0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "struct",
+    "line": 33,
+    "mangledTypeName": "14ShortcutsProbe11MixedIntentV",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_size",
+        "line": 35,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.Size>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Size",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.Size>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.Size>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.Size>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_mood",
+        "line": 36,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Optional<ShortcutsProbe.Mood>>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Mood",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.Mood>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.Mood>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Optional<ShortcutsProbe.Mood>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_note",
+        "line": 37,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.Note>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Note",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.Note>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.Note>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_moods",
+        "line": 38,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Array<ShortcutsProbe.Mood>>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Moods",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Array<ShortcutsProbe.Mood>>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.Mood>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Array<ShortcutsProbe.Mood>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_text",
+        "line": 39,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.String>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Text",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.String>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputOptions",
+              "type": "Swift.Optional<Swift.String.IntentInputOptions>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 34,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Mixed title",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "size",
+        "line": 35,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Size",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 35,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.Size",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Size",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.Size>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.Size>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.Size>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$size",
+        "line": 35,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.Size>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "mood",
+        "line": 36,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Mood",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 36,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Swift.Optional<ShortcutsProbe.Mood>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Mood",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.Mood>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.Mood>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Optional<ShortcutsProbe.Mood>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$mood",
+        "line": 36,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Optional<ShortcutsProbe.Mood>>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "note",
+        "line": 37,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Note",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 37,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.Note",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Note",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.Note>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.Note>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$note",
+        "line": 37,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.Note>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "moods",
+        "line": 38,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Moods",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 38,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Swift.Array<ShortcutsProbe.Mood>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Moods",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Array<ShortcutsProbe.Mood>>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.Mood>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Array<ShortcutsProbe.Mood>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$moods",
+        "line": 38,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Array<ShortcutsProbe.Mood>>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "text",
+        "line": 39,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Text",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 39,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Swift.String",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Text",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.String>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputOptions",
+              "type": "Swift.Optional<Swift.String.IntentInputOptions>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$text",
+        "line": 39,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.String>",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.MixedIntent"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppShortcutsProvider"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [],
+    "conformances": [
+      "AppIntents.AppShortcutsProvider",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "struct",
+    "line": 43,
+    "mangledTypeName": "14ShortcutsProbe0A0V",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "appShortcuts",
+        "line": 44,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<AppIntents.AppShortcut>",
+        "value": {
+          "members": [
+            {
+              "element": {
+                "value": {
+                  "arguments": [
+                    {
+                      "label": "intent",
+                      "type": "ShortcutsProbe.PlainIntent",
+                      "value": {
+                        "arguments": [],
+                        "type": "ShortcutsProbe.PlainIntent"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    {
+                      "label": "phrases",
+                      "type": "Swift.Array<AppIntents.AppShortcutPhrase<ShortcutsProbe.PlainIntent>>",
+                      "value": [
+                        {
+                          "value": {
+                            "segments": [
+                              {
+                                "value": "Plain in ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "name": "applicationName"
+                                },
+                                "valueKind": "Enum"
+                              },
+                              {
+                                "value": "",
+                                "valueKind": "RawLiteral"
+                              }
+                            ]
+                          },
+                          "valueKind": "InterpolatedStringLiteral"
+                        },
+                        {
+                          "value": {
+                            "segments": [
+                              {
+                                "value": "Another plain in ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "name": "applicationName"
+                                },
+                                "valueKind": "Enum"
+                              },
+                              {
+                                "value": "",
+                                "valueKind": "RawLiteral"
+                              }
+                            ]
+                          },
+                          "valueKind": "InterpolatedStringLiteral"
+                        }
+                      ],
+                      "valueKind": "Array"
+                    },
+                    {
+                      "label": "shortTitle",
+                      "type": "Foundation.LocalizedStringResource",
+                      "value": "Plain short",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "systemImageName",
+                      "type": "Swift.String",
+                      "value": "star",
+                      "valueKind": "RawLiteral"
+                    }
+                  ],
+                  "type": "AppIntents.AppShortcut"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [
+                    {
+                      "label": "intent",
+                      "type": "ShortcutsProbe.MixedIntent",
+                      "value": {
+                        "arguments": [],
+                        "type": "ShortcutsProbe.MixedIntent"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    {
+                      "label": "phrases",
+                      "type": "Swift.Array<AppIntents.AppShortcutPhrase<ShortcutsProbe.MixedIntent>>",
+                      "value": [
+                        {
+                          "value": {
+                            "segments": [
+                              {
+                                "value": "Mix ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "components": [
+                                    {
+                                      "label": "$size",
+                                      "type": "AppIntents.IntentParameter<ShortcutsProbe.Size>"
+                                    }
+                                  ],
+                                  "path": "$size",
+                                  "rootType": "ShortcutsProbe.MixedIntent"
+                                },
+                                "valueKind": "KeyPath"
+                              },
+                              {
+                                "value": " in ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "name": "applicationName"
+                                },
+                                "valueKind": "Enum"
+                              },
+                              {
+                                "value": "",
+                                "valueKind": "RawLiteral"
+                              }
+                            ]
+                          },
+                          "valueKind": "InterpolatedStringLiteral"
+                        },
+                        {
+                          "value": {
+                            "segments": [
+                              {
+                                "value": "Mix in ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "name": "applicationName"
+                                },
+                                "valueKind": "Enum"
+                              },
+                              {
+                                "value": "",
+                                "valueKind": "RawLiteral"
+                              }
+                            ]
+                          },
+                          "valueKind": "InterpolatedStringLiteral"
+                        }
+                      ],
+                      "valueKind": "Array"
+                    },
+                    {
+                      "label": "shortTitle",
+                      "type": "Foundation.LocalizedStringResource",
+                      "value": "Mixed short",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "systemImageName",
+                      "type": "Swift.String",
+                      "value": "star",
+                      "valueKind": "RawLiteral"
+                    }
+                  ],
+                  "type": "AppIntents.AppShortcut"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [
+                    {
+                      "label": "intent",
+                      "type": "ShortcutsProbe.PlainIntent",
+                      "value": {
+                        "arguments": [],
+                        "type": "ShortcutsProbe.PlainIntent"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    {
+                      "label": "phrases",
+                      "type": "Swift.Array<AppIntents.AppShortcutPhrase<ShortcutsProbe.PlainIntent>>",
+                      "value": [
+                        {
+                          "value": {
+                            "segments": [
+                              {
+                                "value": "Plain again in ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "name": "applicationName"
+                                },
+                                "valueKind": "Enum"
+                              },
+                              {
+                                "value": "",
+                                "valueKind": "RawLiteral"
+                              }
+                            ]
+                          },
+                          "valueKind": "InterpolatedStringLiteral"
+                        }
+                      ],
+                      "valueKind": "Array"
+                    },
+                    {
+                      "label": "shortTitle",
+                      "type": "Foundation.LocalizedStringResource",
+                      "value": "Again",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "systemImageName",
+                      "type": "Swift.String",
+                      "value": "star",
+                      "valueKind": "RawLiteral"
+                    }
+                  ],
+                  "type": "AppIntents.AppShortcut"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            }
+          ],
+          "type": "AppIntents.AppShortcutsBuilder"
+        },
+        "valueKind": "Builder"
+      }
+    ],
+    "typeName": "ShortcutsProbe.Shortcuts"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4IntEO",
+        "substitutedTypeName": "ShortcutsProbe.IntE",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4IntEO",
+        "substitutedTypeName": "ShortcutsProbe.IntE",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ShortcutsProbe4IntEO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe4IntEOG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.IntE>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "one",
+        "rawValue": "one"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "enum",
+    "line": 51,
+    "mangledTypeName": "14ShortcutsProbe4IntEO",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 53,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Int thing",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "value": {
+                      "name": "int"
+                    },
+                    "valueKind": "Enum"
+                  },
+                  {
+                    "value": " int things",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 54,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ShortcutsProbe.IntE, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "one"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "One",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ShortcutsProbe.IntE>",
+        "value": [
+          {
+            "value": {
+              "name": "one"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.IntE"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe5UintEO",
+        "substitutedTypeName": "ShortcutsProbe.UintE",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe5UintEO",
+        "substitutedTypeName": "ShortcutsProbe.UintE",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ShortcutsProbe5UintEO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe5UintEOG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.UintE>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "one",
+        "rawValue": "one"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "enum",
+    "line": 57,
+    "mangledTypeName": "14ShortcutsProbe5UintEO",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 59,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Uint thing",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "value": {
+                      "name": "uint"
+                    },
+                    "valueKind": "Enum"
+                  },
+                  {
+                    "value": " things",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 60,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ShortcutsProbe.UintE, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "one"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "One",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ShortcutsProbe.UintE>",
+        "value": [
+          {
+            "value": {
+              "name": "one"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.UintE"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe7DoubleEO",
+        "substitutedTypeName": "ShortcutsProbe.DoubleE",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe7DoubleEO",
+        "substitutedTypeName": "ShortcutsProbe.DoubleE",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ShortcutsProbe7DoubleEO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe7DoubleEOG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.DoubleE>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "one",
+        "rawValue": "one"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "enum",
+    "line": 63,
+    "mangledTypeName": "14ShortcutsProbe7DoubleEO",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 65,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Double thing",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "value": {
+                      "name": "double"
+                    },
+                    "valueKind": "Enum"
+                  },
+                  {
+                    "value": " things",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 66,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ShortcutsProbe.DoubleE, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "one"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "One",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ShortcutsProbe.DoubleE>",
+        "value": [
+          {
+            "value": {
+              "name": "one"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.DoubleE"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe6FloatEO",
+        "substitutedTypeName": "ShortcutsProbe.FloatE",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe6FloatEO",
+        "substitutedTypeName": "ShortcutsProbe.FloatE",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ShortcutsProbe6FloatEO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe6FloatEOG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.FloatE>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "one",
+        "rawValue": "one"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "enum",
+    "line": 69,
+    "mangledTypeName": "14ShortcutsProbe6FloatEO",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 71,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Float thing",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "value": {
+                      "name": "float"
+                    },
+                    "valueKind": "Enum"
+                  },
+                  {
+                    "value": " things",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 72,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ShortcutsProbe.FloatE, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "one"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "One",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ShortcutsProbe.FloatE>",
+        "value": [
+          {
+            "value": {
+              "name": "one"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.FloatE"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe7ObjectEO",
+        "substitutedTypeName": "ShortcutsProbe.ObjectE",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe7ObjectEO",
+        "substitutedTypeName": "ShortcutsProbe.ObjectE",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ShortcutsProbe7ObjectEO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe7ObjectEOG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.ObjectE>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "one",
+        "rawValue": "one"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "enum",
+    "line": 75,
+    "mangledTypeName": "14ShortcutsProbe7ObjectEO",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 77,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Object thing",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "value": {
+                      "name": "object"
+                    },
+                    "valueKind": "Enum"
+                  },
+                  {
+                    "value": " things",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 78,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ShortcutsProbe.ObjectE, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "one"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "One",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ShortcutsProbe.ObjectE>",
+        "value": [
+          {
+            "value": {
+              "name": "one"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.ObjectE"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe5SpecEO",
+        "substitutedTypeName": "ShortcutsProbe.SpecE",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe5SpecEO",
+        "substitutedTypeName": "ShortcutsProbe.SpecE",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ShortcutsProbe5SpecEO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe5SpecEOG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.SpecE>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "one",
+        "rawValue": "one"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "enum",
+    "line": 81,
+    "mangledTypeName": "14ShortcutsProbe5SpecEO",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 83,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Spec thing",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "value": {
+                      "name": "int"
+                    },
+                    "valueKind": "Enum"
+                  },
+                  {
+                    "value": " things",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 84,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ShortcutsProbe.SpecE, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "one"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "One",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ShortcutsProbe.SpecE>",
+        "value": [
+          {
+            "value": {
+              "name": "one"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.SpecE"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4SynEO",
+        "substitutedTypeName": "ShortcutsProbe.SynE",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4SynEO",
+        "substitutedTypeName": "ShortcutsProbe.SynE",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ShortcutsProbe4SynEO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe4SynEOG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.SynE>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "one",
+        "rawValue": "one"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "enum",
+    "line": 87,
+    "mangledTypeName": "14ShortcutsProbe4SynEO",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 89,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Syn thing",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "value": {
+                      "name": "int"
+                    },
+                    "valueKind": "Enum"
+                  },
+                  {
+                    "value": " syns",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            },
+            {
+              "label": "synonyms",
+              "type": "Swift.Array<Foundation.LocalizedStringResource>",
+              "value": [
+                {
+                  "value": "Alias",
+                  "valueKind": "RawLiteral"
+                },
+                {
+                  "value": "Other alias",
+                  "valueKind": "RawLiteral"
+                }
+              ],
+              "valueKind": "Array"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 90,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ShortcutsProbe.SynE, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "one"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "One",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ShortcutsProbe.SynE>",
+        "value": [
+          {
+            "value": {
+              "name": "one"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.SynE"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe8SynOnlyEO",
+        "substitutedTypeName": "ShortcutsProbe.SynOnlyE",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe8SynOnlyEO",
+        "substitutedTypeName": "ShortcutsProbe.SynOnlyE",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ShortcutsProbe8SynOnlyEO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe8SynOnlyEOG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.SynOnlyE>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "one",
+        "rawValue": "one"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "enum",
+    "line": 93,
+    "mangledTypeName": "14ShortcutsProbe8SynOnlyEO",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 95,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Syn only",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "synonyms",
+              "type": "Swift.Array<Foundation.LocalizedStringResource>",
+              "value": [
+                {
+                  "value": "Alias",
+                  "valueKind": "RawLiteral"
+                }
+              ],
+              "valueKind": "Array"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 96,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ShortcutsProbe.SynOnlyE, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "one"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "One",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ShortcutsProbe.SynOnlyE>",
+        "value": [
+          {
+            "value": {
+              "name": "one"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.SynOnlyE"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe6PlainEO",
+        "substitutedTypeName": "ShortcutsProbe.PlainE",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe6PlainEO",
+        "substitutedTypeName": "ShortcutsProbe.PlainE",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ShortcutsProbe6PlainEO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe6PlainEOG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.PlainE>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "one",
+        "rawValue": "one"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "enum",
+    "line": 100,
+    "mangledTypeName": "14ShortcutsProbe6PlainEO",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 102,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Plain thing",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 103,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ShortcutsProbe.PlainE, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "one"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "One",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ShortcutsProbe.PlainE>",
+        "value": [
+          {
+            "value": {
+              "name": "one"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.PlainE"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4TwoEO",
+        "substitutedTypeName": "ShortcutsProbe.TwoE",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe4TwoEO",
+        "substitutedTypeName": "ShortcutsProbe.TwoE",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ShortcutsProbe4TwoEO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe4TwoEOG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.TwoE>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "one",
+        "rawValue": "one"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "enum",
+    "line": 106,
+    "mangledTypeName": "14ShortcutsProbe4TwoEO",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 108,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Two thing",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "value": {
+                      "name": "int"
+                    },
+                    "valueKind": "Enum"
+                  },
+                  {
+                    "value": " of ",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "value": {
+                      "name": "int"
+                    },
+                    "valueKind": "Enum"
+                  },
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 109,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ShortcutsProbe.TwoE, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "one"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "One",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ShortcutsProbe.TwoE>",
+        "value": [
+          {
+            "value": {
+              "name": "one"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.TwoE"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe5TextEO",
+        "substitutedTypeName": "ShortcutsProbe.TextE",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe5TextEO",
+        "substitutedTypeName": "ShortcutsProbe.TextE",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ShortcutsProbe5TextEO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe5TextEOG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.TextE>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "one",
+        "rawValue": "one"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "enum",
+    "line": 112,
+    "mangledTypeName": "14ShortcutsProbe5TextEO",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 114,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Text thing",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "value": "many things",
+              "valueKind": "RawLiteral"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 115,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ShortcutsProbe.TextE, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "one"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "One",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ShortcutsProbe.TextE>",
+        "value": [
+          {
+            "value": {
+              "name": "one"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.TextE"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppEntity"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.DisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Identifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.InstanceDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe11FormatQueryV",
+        "substitutedTypeName": "ShortcutsProbe.FormatQuery",
+        "typeAliasName": "DefaultQuery"
+      },
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "ID"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe16EntityWithFormatV",
+        "substitutedTypeName": "ShortcutsProbe.EntityWithFormat",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe16EntityWithFormatV",
+        "substitutedTypeName": "ShortcutsProbe.EntityWithFormat",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy14ShortcutsProbe16EntityWithFormatVG",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<ShortcutsProbe.EntityWithFormat>",
+        "typeAliasName": "Specification"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "struct",
+    "line": 118,
+    "mangledTypeName": "14ShortcutsProbe16EntityWithFormatV",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "id",
+        "line": 121,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 119,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "name",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Format entity",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "numericFormat",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "value": {
+                      "name": "int"
+                    },
+                    "valueKind": "Enum"
+                  },
+                  {
+                    "value": " format entities",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            },
+            {
+              "label": "synonyms",
+              "type": "Swift.Array<Foundation.LocalizedStringResource>",
+              "value": [
+                {
+                  "value": "Formatted",
+                  "valueKind": "RawLiteral"
+                }
+              ],
+              "valueKind": "Array"
+            }
+          ],
+          "type": "AppIntents.TypeDisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "defaultQuery",
+        "line": 120,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "ShortcutsProbe.FormatQuery",
+        "value": {
+          "arguments": [],
+          "type": "ShortcutsProbe.FormatQuery"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "displayRepresentation",
+        "line": 122,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.DisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ],
+          "type": "AppIntents.DisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "ShortcutsProbe.EntityWithFormat"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.EntityQuery"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.DynamicOptionsProvider"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe16EntityWithFormatV",
+        "substitutedTypeName": "ShortcutsProbe.EntityWithFormat",
+        "typeAliasName": "Entity"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe16EntityWithFormatVG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.EntityWithFormat>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ShortcutsProbe16EntityWithFormatVG",
+        "substitutedTypeName": "Swift.Array<ShortcutsProbe.EntityWithFormat>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "14ShortcutsProbe16EntityWithFormatV",
+        "substitutedTypeName": "ShortcutsProbe.EntityWithFormat",
+        "typeAliasName": "DefaultValue"
+      }
+    ],
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "struct",
+    "line": 125,
+    "mangledTypeName": "14ShortcutsProbe11FormatQueryV",
+    "properties": [],
+    "typeName": "ShortcutsProbe.FormatQuery"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "14ShortcutsProbe15TypeNamesIntentV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy14ShortcutsProbe09TypeNamesC0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "file": "ShortcutsProbe.swift",
+    "kind": "struct",
+    "line": 129,
+    "mangledTypeName": "14ShortcutsProbe15TypeNamesIntentV",
+    "properties": [
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_pIntE",
+        "line": 131,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.IntE>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "IntE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.IntE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.IntE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.IntE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_pUintE",
+        "line": 132,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.UintE>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "UintE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.UintE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.UintE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.UintE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_pDoubleE",
+        "line": 133,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.DoubleE>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "DoubleE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.DoubleE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.DoubleE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.DoubleE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_pFloatE",
+        "line": 134,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.FloatE>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "FloatE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.FloatE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.FloatE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.FloatE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_pObjectE",
+        "line": 135,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.ObjectE>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "ObjectE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.ObjectE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.ObjectE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.ObjectE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_pSpecE",
+        "line": 136,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.SpecE>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "SpecE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.SpecE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.SpecE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.SpecE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_pSynE",
+        "line": 137,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.SynE>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "SynE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.SynE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.SynE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.SynE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_pSynOnlyE",
+        "line": 138,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.SynOnlyE>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "SynOnlyE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.SynOnlyE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.SynOnlyE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.SynOnlyE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_pPlainE",
+        "line": 139,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.PlainE>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "PlainE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.PlainE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.PlainE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.PlainE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_pTwoE",
+        "line": 140,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.TwoE>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "TwoE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.TwoE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.TwoE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.TwoE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_pTextE",
+        "line": 141,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.TextE>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "TextE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.TextE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.TextE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.TextE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_entity",
+        "line": 142,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.EntityWithFormat>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Entity",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.EntityWithFormat>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.EntityWithFormat>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 130,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Type names",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "pIntE",
+        "line": 131,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "IntE",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 131,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.IntE",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "IntE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.IntE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.IntE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.IntE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$pIntE",
+        "line": 131,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.IntE>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "pUintE",
+        "line": 132,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "UintE",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 132,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.UintE",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "UintE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.UintE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.UintE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.UintE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$pUintE",
+        "line": 132,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.UintE>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "pDoubleE",
+        "line": 133,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "DoubleE",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 133,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.DoubleE",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "DoubleE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.DoubleE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.DoubleE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.DoubleE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$pDoubleE",
+        "line": 133,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.DoubleE>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "pFloatE",
+        "line": 134,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "FloatE",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 134,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.FloatE",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "FloatE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.FloatE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.FloatE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.FloatE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$pFloatE",
+        "line": 134,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.FloatE>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "pObjectE",
+        "line": 135,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "ObjectE",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 135,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.ObjectE",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "ObjectE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.ObjectE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.ObjectE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.ObjectE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$pObjectE",
+        "line": 135,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.ObjectE>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "pSpecE",
+        "line": 136,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "SpecE",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 136,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.SpecE",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "SpecE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.SpecE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.SpecE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.SpecE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$pSpecE",
+        "line": 136,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.SpecE>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "pSynE",
+        "line": 137,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "SynE",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 137,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.SynE",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "SynE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.SynE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.SynE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.SynE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$pSynE",
+        "line": 137,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.SynE>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "pSynOnlyE",
+        "line": 138,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "SynOnlyE",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 138,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.SynOnlyE",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "SynOnlyE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.SynOnlyE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.SynOnlyE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.SynOnlyE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$pSynOnlyE",
+        "line": 138,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.SynOnlyE>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "pPlainE",
+        "line": 139,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "PlainE",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 139,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.PlainE",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "PlainE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.PlainE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.PlainE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.PlainE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$pPlainE",
+        "line": 139,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.PlainE>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "pTwoE",
+        "line": 140,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "TwoE",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 140,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.TwoE",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "TwoE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.TwoE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.TwoE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.TwoE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$pTwoE",
+        "line": 140,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.TwoE>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "pTextE",
+        "line": 141,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "TextE",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 141,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.TextE",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "TextE",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.TextE>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ShortcutsProbe.TextE>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.TextE>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$pTextE",
+        "line": 141,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.TextE>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "entity",
+        "line": 142,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Entity",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutsProbe.swift",
+            "line": 142,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutsProbe.EntityWithFormat",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Entity",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutsProbe.EntityWithFormat>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutsProbe.EntityWithFormat>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$entity",
+        "line": 142,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutsProbe.EntityWithFormat>",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutsProbe.TypeNamesIntent"
+  }
+]

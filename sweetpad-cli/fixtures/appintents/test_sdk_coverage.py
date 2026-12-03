@@ -22,7 +22,10 @@ class SDKCoverageTests(unittest.TestCase):
                    symbol("KnownResult", "protocol"), symbol("FutureResult", "protocol"),
                    symbol("NewSummary", "struct"), symbol("IntentParameter.init(title:future:)", "init"),
                    *(symbol(root, "protocol") for root in roots), symbol("FutureIntent", "protocol"),
-                   symbol("_PrivateIntent", "protocol"), symbol("ConformingIntent", "struct")]
+                   symbol("_PrivateIntent", "protocol"), symbol("ConformingIntent", "struct"),
+                   symbol("AppSchema.VisualIntelligenceEntity.photo", "property"),
+                   symbol("AssistantSchemas.VisualIntelligenceEntity.photo", "property", "old"),
+                   symbol("AppSchema.Kind", "protocol"), symbol("FutureMacro(schema:)", "macro")]
         # Never's conformance arrives as an edge from a symbol in another module.
         edges = [("KnownResult", "IntentResult"), ("FutureResult", "KnownResult"), ("NewSummary", "ParameterSummary"),
                  ("FutureIntent", "AppIntent"), ("_PrivateIntent", "AppIntent"), ("ConformingIntent", "AppIntent"),
@@ -30,7 +33,8 @@ class SDKCoverageTests(unittest.TestCase):
         keys, declarations = sdk.inventory([{"symbols": symbols, "relationships": [
             {"kind": "conformsTo", "source": src, "target": dst} for src, dst in edges]}])
         self.assertFalse({"protocol._PrivateIntent", "protocol.ConformingIntent"} & keys)
-        unknown = {"parameter.future", "result.FutureResult", "summary.NewSummary", "protocol.FutureIntent"}
+        unknown = {"parameter.future", "result.FutureResult", "summary.NewSummary", "protocol.FutureIntent",
+                   "schema.entity.visualIntelligence.photo", "macro.FutureMacro(schema:)"}
         self.assertTrue(unknown <= keys)
         with patch.object(sdk, "checklist", return_value=dict.fromkeys(keys - unknown, "Match")):
             with self.assertRaises(ValueError) as failed:
@@ -44,10 +48,10 @@ class SDKCoverageTests(unittest.TestCase):
              "availability": [{"domain": "macOS", "introduced": {"major": 11}}, {"domain": "iOS", "introduced": {"major": 14}}]},
             {"pathComponents": ["UTType", "init(filenameExtension:)"], "kind": {"identifier": "swift.init"}}]}
         self.assertEqual(sdk.sdk_content_types([graph]), {"item": 14})
-        table = ('("item", "public.item", 0, Some(0), Some(0)),\n'
-                 '("markdown", "net.daringfireball.markdown", 27, None, Some(50)),\n'
-                 '(\n    "jpegxl",\n    "public.jpeg-xl",\n    0,\n    None,\n    None,\n),')
-        self.assertEqual(sdk.content_types(table)["markdown"], ("net.daringfireball.markdown", 27, None, 50))
+        table = ('("item", "public.item", 0, true, true),\n'
+                 '("markdown", "net.daringfireball.markdown", 27, false, true),\n'
+                 '(\n    "jpegxl",\n    "public.jpeg-xl",\n    0,\n    false,\n    false,\n),')
+        self.assertEqual(sdk.content_types(table)["markdown"], ("net.daringfireball.markdown", 27, False, True))
         members = {"item": 14, "markdown": 27, "jpegxl": 18}
         sdk.check_content_types(members, table, "27.2")
         # An older SDK has no constant introduced after it.

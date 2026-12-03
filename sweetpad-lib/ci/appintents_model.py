@@ -68,17 +68,40 @@ class Model:
         application, = self.vector(self.reference(group, 1))
         def phrases(at):
             return sorted(self.string(self.reference(self.reference(t, 1), 0)) for t in self.vector(at))
-        intents = {}
+        intents, values = {}, {}
         for intent in self.vector(self.reference(application, 1)):
             name = self.string(self.reference(intent, 0))
             if name in intents:
                 raise ValueError("duplicate shortcut model intent")
             intents[name] = phrases(self.reference(intent, 2))
+            # Each parameter type a phrase names, with its first title; Xcode's order varies.
+            pairs = sorted([self.string(self.reference(t, 0)), self.string(self.reference(t, 1))]
+                           for t in self.vector(self.reference(intent, 1)))
+            if pairs:
+                values[name] = pairs
         version = self.reference(root, 1)
         return {"locale": self.string(self.reference(root, 2)),
                 "bundle": self.string(self.reference(application, 0)),
                 "formatVersion": self.string(self.reference(version, 3)),
-                "intents": intents, "negatives": phrases(self.reference(application, 2))}, self.string(self.reference(version, 0))
+                "intents": intents, "values": values, "negatives": phrases(self.reference(application, 2))}, self.string(self.reference(version, 0))
+
+
+def ssu_canonical(text):
+    """A root.ssu.yaml with its locales and variables sorted: Xcode keeps them in dictionaries,
+    so their order varies from run to run."""
+    import re
+    head, _, tail = text.partition("variables:\n")
+    intents = re.split(r"(?m)^(?=    - metadata:)", head)
+    out = intents[0]
+    for intent in intents[1:]:
+        top, _, corpuses = intent.partition("        training:\n")
+        out += top + "        training:\n" + "".join(sorted(p for p in re.split(r"(?m)^(?=        - locale: )", corpuses) if p))
+    blocks = []
+    for block in re.split(r"(?m)^(?=- name: )", tail):
+        if block:
+            top, _, definitions = block.partition("  definitions:\n")
+            blocks.append(top + "  definitions:\n" + "".join(sorted(p for p in re.split(r"(?m)^(?=  - locale: )", definitions) if p)))
+    return out + "variables:\n" + "".join(sorted(blocks))
 
 
 def read(path, allow_stale=False):

@@ -3434,6 +3434,1325 @@
     "allConformances": [
       {
         "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.IndexedEntity"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.AppEntity"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.DisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.Identifiable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.InstanceDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "20EntityProtocolsProbe19PropertyMacrosQueryV",
+        "substitutedTypeName": "EntityProtocolsProbe.PropertyMacrosQuery",
+        "typeAliasName": "DefaultQuery"
+      },
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "ID"
+      },
+      {
+        "substitutedMangledTypeName": "20EntityProtocolsProbe014PropertyMacrosA0V",
+        "substitutedTypeName": "EntityProtocolsProbe.PropertyMacrosEntity",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "20EntityProtocolsProbe014PropertyMacrosA0V",
+        "substitutedTypeName": "EntityProtocolsProbe.PropertyMacrosEntity",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy20EntityProtocolsProbe014PropertyMacrosF0VG",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<EntityProtocolsProbe.PropertyMacrosEntity>",
+        "typeAliasName": "Specification"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "26.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.IndexedEntity",
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "file": "EntityProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 145,
+    "mangledTypeName": "20EntityProtocolsProbe014PropertyMacrosA0V",
+    "properties": [
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "id",
+        "line": 148,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "body",
+        "line": 149,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V4bare08ComputedD0fMp_.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_bare",
+        "line": 1,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "value": {
+          "arguments": [
+            {
+              "label": "identifier",
+              "type": "Swift.String",
+              "value": "bare",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "getter",
+              "type": "Swift.KeyPath<EntityProtocolsProbe.PropertyMacrosEntity, Swift.Int>",
+              "value": {
+                "components": [
+                  {
+                    "label": "bare",
+                    "type": "Swift.Int"
+                  }
+                ],
+                "path": "bare",
+                "rootType": "EntityProtocolsProbe.PropertyMacrosEntity"
+              },
+              "valueKind": "KeyPath"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.Int>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_title",
+        "line": 151,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Title",
+              "valueKind": "RawLiteral"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V6length08ComputedD0fMp_.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_length",
+        "line": 1,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "value": {
+          "arguments": [
+            {
+              "label": "identifier",
+              "type": "Swift.String",
+              "value": "length",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Length",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "getter",
+              "type": "Swift.KeyPath<EntityProtocolsProbe.PropertyMacrosEntity, Swift.Int>",
+              "value": {
+                "components": [
+                  {
+                    "label": "length",
+                    "type": "Swift.Int"
+                  }
+                ],
+                "path": "length",
+                "rootType": "EntityProtocolsProbe.PropertyMacrosEntity"
+              },
+              "valueKind": "KeyPath"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.Int>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V7indexed08ComputedD0fMp_.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_indexed",
+        "line": 1,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "value": {
+          "arguments": [
+            {
+              "label": "identifier",
+              "type": "Swift.String",
+              "value": "indexed",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "indexingKey",
+              "type": "Swift.PartialKeyPath<CoreSpotlight.CSSearchableItemAttributeSet>",
+              "value": {
+                "components": [
+                  {
+                    "label": "contentDescription",
+                    "type": "Swift.Optional<Swift.String>"
+                  }
+                ],
+                "path": "contentDescription",
+                "rootType": "CoreSpotlight.CSSearchableItemAttributeSet"
+              },
+              "valueKind": "KeyPath"
+            },
+            {
+              "label": "getter",
+              "type": "Swift.KeyPath<EntityProtocolsProbe.PropertyMacrosEntity, Swift.String>",
+              "value": {
+                "components": [
+                  {
+                    "label": "indexed",
+                    "type": "Swift.String"
+                  }
+                ],
+                "path": "indexed",
+                "rootType": "EntityProtocolsProbe.PropertyMacrosEntity"
+              },
+              "valueKind": "KeyPath"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V12indexedTitle08ComputedD0fMp_.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_indexedTitle",
+        "line": 1,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "value": {
+          "arguments": [
+            {
+              "label": "identifier",
+              "type": "Swift.String",
+              "value": "indexedTitle",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Indexed title",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "indexingKey",
+              "type": "Swift.PartialKeyPath<CoreSpotlight.CSSearchableItemAttributeSet>",
+              "value": {
+                "components": [
+                  {
+                    "label": "displayName",
+                    "type": "Swift.Optional<Swift.String>"
+                  }
+                ],
+                "path": "displayName",
+                "rootType": "CoreSpotlight.CSSearchableItemAttributeSet"
+              },
+              "valueKind": "KeyPath"
+            },
+            {
+              "label": "getter",
+              "type": "Swift.KeyPath<EntityProtocolsProbe.PropertyMacrosEntity, Swift.String>",
+              "value": {
+                "components": [
+                  {
+                    "label": "indexedTitle",
+                    "type": "Swift.String"
+                  }
+                ],
+                "path": "indexedTitle",
+                "rootType": "EntityProtocolsProbe.PropertyMacrosEntity"
+              },
+              "valueKind": "KeyPath"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V6custom08ComputedD0fMp_.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_custom",
+        "line": 1,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "value": {
+          "arguments": [
+            {
+              "label": "identifier",
+              "type": "Swift.String",
+              "value": "custom",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "customIndexingKey",
+              "type": "CoreSpotlight.CSCustomAttributeKey",
+              "value": {
+                "arguments": [
+                  {
+                    "label": "keyName",
+                    "type": "Swift.String",
+                    "value": "noteKey",
+                    "valueKind": "RawLiteral"
+                  }
+                ],
+                "type": "Swift.Optional<CoreSpotlight.CSCustomAttributeKey>"
+              },
+              "valueKind": "InitCall"
+            },
+            {
+              "label": "getter",
+              "type": "Swift.KeyPath<EntityProtocolsProbe.PropertyMacrosEntity, Swift.String>",
+              "value": {
+                "components": [
+                  {
+                    "label": "custom",
+                    "type": "Swift.String"
+                  }
+                ],
+                "path": "custom",
+                "rootType": "EntityProtocolsProbe.PropertyMacrosEntity"
+              },
+              "valueKind": "KeyPath"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V11customTitle08ComputedD0fMp_.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_customTitle",
+        "line": 1,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "value": {
+          "arguments": [
+            {
+              "label": "identifier",
+              "type": "Swift.String",
+              "value": "customTitle",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Custom title",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "customIndexingKey",
+              "type": "CoreSpotlight.CSCustomAttributeKey",
+              "value": {
+                "arguments": [
+                  {
+                    "label": "keyName",
+                    "type": "Swift.String",
+                    "value": "noteTitleKey",
+                    "valueKind": "RawLiteral"
+                  }
+                ],
+                "type": "Swift.Optional<CoreSpotlight.CSCustomAttributeKey>"
+              },
+              "valueKind": "InitCall"
+            },
+            {
+              "label": "getter",
+              "type": "Swift.KeyPath<EntityProtocolsProbe.PropertyMacrosEntity, Swift.String>",
+              "value": {
+                "components": [
+                  {
+                    "label": "customTitle",
+                    "type": "Swift.String"
+                  }
+                ],
+                "path": "customTitle",
+                "rootType": "EntityProtocolsProbe.PropertyMacrosEntity"
+              },
+              "valueKind": "KeyPath"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V12deferredBare08DeferredD0fMp_.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_deferredBare",
+        "line": 1,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "value": {
+          "arguments": [
+            {
+              "label": "identifier",
+              "type": "Swift.String",
+              "value": "deferredBare",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "asyncGetter",
+              "type": "@Sendable (EntityProtocolsProbe.PropertyMacrosEntity) async throws -> Swift.String",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V7summary08DeferredD0fMp_.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_summary",
+        "line": 1,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "value": {
+          "arguments": [
+            {
+              "label": "identifier",
+              "type": "Swift.String",
+              "value": "summary",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Summary",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "asyncGetter",
+              "type": "@Sendable (EntityProtocolsProbe.PropertyMacrosEntity) async throws -> Swift.String",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_tag",
+        "line": 160,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Swift.String>>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Tag",
+              "valueKind": "RawLiteral"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.Optional<Swift.String>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V8optional08ComputedD0fMp_.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_optional",
+        "line": 1,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Foundation.Date>>",
+        "value": {
+          "arguments": [
+            {
+              "label": "identifier",
+              "type": "Swift.String",
+              "value": "optional",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Optional",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "getter",
+              "type": "Swift.KeyPath<EntityProtocolsProbe.PropertyMacrosEntity, Swift.Optional<Foundation.Date>>",
+              "value": {
+                "components": [
+                  {
+                    "label": "optional",
+                    "type": "Swift.Optional<Foundation.Date>"
+                  }
+                ],
+                "path": "optional",
+                "rootType": "EntityProtocolsProbe.PropertyMacrosEntity"
+              },
+              "valueKind": "KeyPath"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.Optional<Foundation.Date>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "__rawName",
+        "line": 162,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "value": {
+          "arguments": [],
+          "type": "AppIntents.EntityProperty<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_URLString",
+        "line": 163,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "value": {
+          "arguments": [],
+          "type": "AppIntents.EntityProperty<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V0010cafBar_dva08ComputedD0fMp_.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_caf\u00e9Bar",
+        "line": 1,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "value": {
+          "arguments": [
+            {
+              "label": "identifier",
+              "type": "Swift.String",
+              "value": "caf\u00e9Bar",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "getter",
+              "type": "Swift.KeyPath<EntityProtocolsProbe.PropertyMacrosEntity, Swift.Int>",
+              "value": {
+                "components": [
+                  {
+                    "label": "caf\u00e9Bar",
+                    "type": "Swift.Int"
+                  }
+                ],
+                "path": "caf\u00e9Bar",
+                "rootType": "EntityProtocolsProbe.PropertyMacrosEntity"
+              },
+              "valueKind": "KeyPath"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.Int>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 146,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Note",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "defaultQuery",
+        "line": 147,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "EntityProtocolsProbe.PropertyMacrosQuery",
+        "value": {
+          "arguments": [],
+          "type": "EntityProtocolsProbe.PropertyMacrosQuery"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V4bare08ComputedD0fMp_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$bare",
+        "line": 3,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "bare",
+        "line": 150,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "title",
+        "line": 151,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Title",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "EntityProtocolsProbe.swift",
+            "line": 151,
+            "type": "AppIntents.EntityProperty"
+          }
+        ],
+        "type": "Swift.String",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Title",
+              "valueKind": "RawLiteral"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$title",
+        "line": 151,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V6length08ComputedD0fMp_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$length",
+        "line": 3,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "length",
+        "line": 152,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V7indexed08ComputedD0fMp_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$indexed",
+        "line": 3,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "indexed",
+        "line": 153,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V12indexedTitle08ComputedD0fMp_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$indexedTitle",
+        "line": 3,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "indexedTitle",
+        "line": 154,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V6custom08ComputedD0fMp_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$custom",
+        "line": 3,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "custom",
+        "line": 155,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V11customTitle08ComputedD0fMp_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$customTitle",
+        "line": 3,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "customTitle",
+        "line": 157,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V12deferredBare08DeferredD0fMp_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$deferredBare",
+        "line": 5,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "deferredBare",
+        "line": 158,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V7summary08DeferredD0fMp_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$summary",
+        "line": 5,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "summary",
+        "line": 159,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "tag",
+        "line": 160,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Tag",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "EntityProtocolsProbe.swift",
+            "line": 160,
+            "type": "AppIntents.EntityProperty"
+          }
+        ],
+        "type": "Swift.Optional<Swift.String>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Tag",
+              "valueKind": "RawLiteral"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.Optional<Swift.String>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$tag",
+        "line": 160,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Swift.String>>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V8optional08ComputedD0fMp_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$optional",
+        "line": 3,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Foundation.Date>>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "optional",
+        "line": 161,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Optional<Foundation.Date>",
+        "valueKind": "NilLiteral"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "_rawName",
+        "line": 162,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [],
+            "file": "EntityProtocolsProbe.swift",
+            "line": 162,
+            "type": "AppIntents.EntityProperty"
+          }
+        ],
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$_rawName",
+        "line": 162,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "URLString",
+        "line": 163,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [],
+            "file": "EntityProtocolsProbe.swift",
+            "line": 163,
+            "type": "AppIntents.EntityProperty"
+          }
+        ],
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$URLString",
+        "line": 163,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe014PropertyMacrosA0V0010cafBar_dva08ComputedD0fMp_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$caf\u00e9Bar",
+        "line": 3,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "caf\u00e9Bar",
+        "line": 164,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "displayRepresentation",
+        "line": 165,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.DisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ],
+          "type": "AppIntents.DisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "EntityProtocolsProbe.PropertyMacrosEntity"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.EntityQuery"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.DynamicOptionsProvider"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "20EntityProtocolsProbe014PropertyMacrosA0V",
+        "substitutedTypeName": "EntityProtocolsProbe.PropertyMacrosEntity",
+        "typeAliasName": "Entity"
+      },
+      {
+        "substitutedMangledTypeName": "Say20EntityProtocolsProbe014PropertyMacrosA0VG",
+        "substitutedTypeName": "Swift.Array<EntityProtocolsProbe.PropertyMacrosEntity>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "Say20EntityProtocolsProbe014PropertyMacrosA0VG",
+        "substitutedTypeName": "Swift.Array<EntityProtocolsProbe.PropertyMacrosEntity>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "20EntityProtocolsProbe014PropertyMacrosA0V",
+        "substitutedTypeName": "EntityProtocolsProbe.PropertyMacrosEntity",
+        "typeAliasName": "DefaultValue"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "26.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "EntityProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 169,
+    "mangledTypeName": "20EntityProtocolsProbe19PropertyMacrosQueryV",
+    "properties": [],
+    "typeName": "EntityProtocolsProbe.PropertyMacrosQuery"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20EntityProtocolsProbe20PropertyMacrosIntentV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy20EntityProtocolsProbe014PropertyMacrosC0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "26.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "file": "EntityProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 174,
+    "mangledTypeName": "20EntityProtocolsProbe20PropertyMacrosIntentV",
+    "properties": [
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_note",
+        "line": 176,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<EntityProtocolsProbe.PropertyMacrosEntity>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Note",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntityProtocolsProbe.PropertyMacrosEntity>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<EntityProtocolsProbe.PropertyMacrosEntity>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 175,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Property macros",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "note",
+        "line": 176,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Note",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "EntityProtocolsProbe.swift",
+            "line": 176,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "EntityProtocolsProbe.PropertyMacrosEntity",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Note",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntityProtocolsProbe.PropertyMacrosEntity>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<EntityProtocolsProbe.PropertyMacrosEntity>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$note",
+        "line": 176,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<EntityProtocolsProbe.PropertyMacrosEntity>",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "EntityProtocolsProbe.PropertyMacrosIntent"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
         "protocolName": "AppIntents.SyncableEntity"
       },
       {
@@ -3532,7 +4851,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 144,
+    "line": 182,
     "mangledTypeName": "20EntityProtocolsProbe08SyncablecA0V",
     "properties": [
       {
@@ -3540,7 +4859,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "id",
-        "line": 147,
+        "line": 185,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "valueKind": "Runtime"
@@ -3550,7 +4869,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "typeDisplayRepresentation",
-        "line": 145,
+        "line": 183,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.TypeDisplayRepresentation",
         "value": "Synced",
@@ -3561,7 +4880,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "defaultQuery",
-        "line": 146,
+        "line": 184,
         "mangledTypeName": "n/a - deprecated",
         "type": "EntityProtocolsProbe.SyncableProbeQuery",
         "value": {
@@ -3575,7 +4894,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "displayRepresentation",
-        "line": 148,
+        "line": 186,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -3690,7 +5009,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 154,
+    "line": 192,
     "mangledTypeName": "20EntityProtocolsProbe08SyncableC5QueryV",
     "properties": [],
     "typeName": "EntityProtocolsProbe.SyncableProbeQuery"
@@ -3797,7 +5116,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 159,
+    "line": 197,
     "mangledTypeName": "20EntityProtocolsProbe05OwnedcA0V",
     "properties": [
       {
@@ -3805,7 +5124,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "id",
-        "line": 162,
+        "line": 200,
         "mangledTypeName": "n/a - deprecated",
         "type": "Swift.String",
         "valueKind": "Runtime"
@@ -3815,7 +5134,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "typeDisplayRepresentation",
-        "line": 160,
+        "line": 198,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.TypeDisplayRepresentation",
         "value": "Owned",
@@ -3826,7 +5145,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "defaultQuery",
-        "line": 161,
+        "line": 199,
         "mangledTypeName": "n/a - deprecated",
         "type": "EntityProtocolsProbe.OwnedProbeQuery",
         "value": {
@@ -3840,7 +5159,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "ownership",
-        "line": 163,
+        "line": 201,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.EntityOwnership",
         "value": {
@@ -3854,7 +5173,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "displayRepresentation",
-        "line": 164,
+        "line": 202,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.DisplayRepresentation",
         "value": {
@@ -3969,7 +5288,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 170,
+    "line": 208,
     "mangledTypeName": "20EntityProtocolsProbe05OwnedC5QueryV",
     "properties": [],
     "typeName": "EntityProtocolsProbe.OwnedProbeQuery"
@@ -4051,7 +5370,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 175,
+    "line": 213,
     "mangledTypeName": "20EntityProtocolsProbe011IndexedListC5QueryV",
     "properties": [],
     "typeName": "EntityProtocolsProbe.IndexedListProbeQuery"
@@ -4116,7 +5435,7 @@
     ],
     "file": "EntityProtocolsProbe.swift",
     "kind": "struct",
-    "line": 182,
+    "line": 220,
     "mangledTypeName": "20EntityProtocolsProbe0A17Protocols27IntentV",
     "properties": [
       {
@@ -4124,7 +5443,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_synced",
-        "line": 184,
+        "line": 222,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<EntityProtocolsProbe.SyncableProbeEntity>",
         "value": {
@@ -4170,7 +5489,7 @@
         "isComputed": "false",
         "isStatic": "false",
         "label": "_owned",
-        "line": 185,
+        "line": 223,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<EntityProtocolsProbe.OwnedProbeEntity>",
         "value": {
@@ -4216,7 +5535,7 @@
         "isComputed": "false",
         "isStatic": "true",
         "label": "title",
-        "line": 183,
+        "line": 221,
         "mangledTypeName": "n/a - deprecated",
         "type": "Foundation.LocalizedStringResource",
         "value": "Use iOS 27 entities",
@@ -4227,7 +5546,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "synced",
-        "line": 184,
+        "line": 222,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -4240,7 +5559,7 @@
               }
             ],
             "file": "EntityProtocolsProbe.swift",
-            "line": 184,
+            "line": 222,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -4288,7 +5607,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$synced",
-        "line": 184,
+        "line": 222,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<EntityProtocolsProbe.SyncableProbeEntity>",
         "valueKind": "Runtime"
@@ -4298,7 +5617,7 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "owned",
-        "line": 185,
+        "line": 223,
         "mangledTypeName": "n/a - deprecated",
         "propertyWrappers": [
           {
@@ -4311,7 +5630,7 @@
               }
             ],
             "file": "EntityProtocolsProbe.swift",
-            "line": 185,
+            "line": 223,
             "type": "AppIntents.IntentParameter"
           }
         ],
@@ -4359,12 +5678,595 @@
         "isComputed": "true",
         "isStatic": "false",
         "label": "$owned",
-        "line": 185,
+        "line": 223,
         "mangledTypeName": "n/a - deprecated",
         "type": "AppIntents.IntentParameter<EntityProtocolsProbe.OwnedProbeEntity>",
         "valueKind": "Runtime"
       }
     ],
     "typeName": "EntityProtocolsProbe.EntityProtocols27Intent"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.AppEntity"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.DisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.Identifiable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.InstanceDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "20EntityProtocolsProbe20DeferredIndexedQueryV",
+        "substitutedTypeName": "EntityProtocolsProbe.DeferredIndexedQuery",
+        "typeAliasName": "DefaultQuery"
+      },
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "ID"
+      },
+      {
+        "substitutedMangledTypeName": "20EntityProtocolsProbe015DeferredIndexedA0V",
+        "substitutedTypeName": "EntityProtocolsProbe.DeferredIndexedEntity",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "20EntityProtocolsProbe015DeferredIndexedA0V",
+        "substitutedTypeName": "EntityProtocolsProbe.DeferredIndexedEntity",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy20EntityProtocolsProbe015DeferredIndexedF0VG",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<EntityProtocolsProbe.DeferredIndexedEntity>",
+        "typeAliasName": "Specification"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "27.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "file": "EntityProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 228,
+    "mangledTypeName": "20EntityProtocolsProbe015DeferredIndexedA0V",
+    "properties": [
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "id",
+        "line": 231,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe015DeferredIndexedA0V08deferredE00D8PropertyfMp_.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_deferredIndexed",
+        "line": 1,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Array<Swift.String>>",
+        "value": {
+          "arguments": [
+            {
+              "label": "identifier",
+              "type": "Swift.String",
+              "value": "deferredIndexed",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "indexingKey",
+              "type": "Swift.PartialKeyPath<CoreSpotlight.CSSearchableItemAttributeSet>",
+              "value": {
+                "components": [
+                  {
+                    "label": "keywords",
+                    "type": "Swift.Optional<Swift.Array<Swift.String>>"
+                  }
+                ],
+                "path": "keywords",
+                "rootType": "CoreSpotlight.CSSearchableItemAttributeSet"
+              },
+              "valueKind": "KeyPath"
+            },
+            {
+              "label": "asyncGetter",
+              "type": "@Sendable (EntityProtocolsProbe.DeferredIndexedEntity) async throws -> Swift.Array<Swift.String>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.Array<Swift.String>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe015DeferredIndexedA0V08deferredE5Title0D8PropertyfMp_.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_deferredIndexedTitle",
+        "line": 1,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "value": {
+          "arguments": [
+            {
+              "label": "identifier",
+              "type": "Swift.String",
+              "value": "deferredIndexedTitle",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Deferred title",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "indexingKey",
+              "type": "Swift.PartialKeyPath<CoreSpotlight.CSSearchableItemAttributeSet>",
+              "value": {
+                "components": [
+                  {
+                    "label": "title",
+                    "type": "Swift.Optional<Swift.String>"
+                  }
+                ],
+                "path": "title",
+                "rootType": "CoreSpotlight.CSSearchableItemAttributeSet"
+              },
+              "valueKind": "KeyPath"
+            },
+            {
+              "label": "asyncGetter",
+              "type": "@Sendable (EntityProtocolsProbe.DeferredIndexedEntity) async throws -> Swift.String",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.EntityProperty<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 229,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Deferred",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "defaultQuery",
+        "line": 230,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "EntityProtocolsProbe.DeferredIndexedQuery",
+        "value": {
+          "arguments": [],
+          "type": "EntityProtocolsProbe.DeferredIndexedQuery"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe015DeferredIndexedA0V08deferredE00D8PropertyfMp_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$deferredIndexed",
+        "line": 5,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.Array<Swift.String>>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "deferredIndexed",
+        "line": 232,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<Swift.String>",
+        "value": [],
+        "valueKind": "Array"
+      },
+      {
+        "file": "@__swiftmacro_20EntityProtocolsProbe015DeferredIndexedA0V08deferredE5Title0D8PropertyfMp_.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$deferredIndexedTitle",
+        "line": 5,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "deferredIndexedTitle",
+        "line": 233,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "displayRepresentation",
+        "line": 236,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.DisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ],
+          "type": "AppIntents.DisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "EntityProtocolsProbe.DeferredIndexedEntity"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.EntityQuery"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.DynamicOptionsProvider"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "20EntityProtocolsProbe015DeferredIndexedA0V",
+        "substitutedTypeName": "EntityProtocolsProbe.DeferredIndexedEntity",
+        "typeAliasName": "Entity"
+      },
+      {
+        "substitutedMangledTypeName": "Say20EntityProtocolsProbe015DeferredIndexedA0VG",
+        "substitutedTypeName": "Swift.Array<EntityProtocolsProbe.DeferredIndexedEntity>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "Say20EntityProtocolsProbe015DeferredIndexedA0VG",
+        "substitutedTypeName": "Swift.Array<EntityProtocolsProbe.DeferredIndexedEntity>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "20EntityProtocolsProbe015DeferredIndexedA0V",
+        "substitutedTypeName": "EntityProtocolsProbe.DeferredIndexedEntity",
+        "typeAliasName": "DefaultValue"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "27.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "EntityProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 240,
+    "mangledTypeName": "20EntityProtocolsProbe20DeferredIndexedQueryV",
+    "properties": [],
+    "typeName": "EntityProtocolsProbe.DeferredIndexedQuery"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "EntityProtocolsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20EntityProtocolsProbe21DeferredIndexedIntentV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy20EntityProtocolsProbe015DeferredIndexedC0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "availabilityAttributes": [
+      {
+        "introducedVersion": "27.0",
+        "isDeprecated": false,
+        "isUnavailable": false,
+        "platform": "iOS"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "file": "EntityProtocolsProbe.swift",
+    "kind": "struct",
+    "line": 245,
+    "mangledTypeName": "20EntityProtocolsProbe21DeferredIndexedIntentV",
+    "properties": [
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_item",
+        "line": 247,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<EntityProtocolsProbe.DeferredIndexedEntity>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Item",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntityProtocolsProbe.DeferredIndexedEntity>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<EntityProtocolsProbe.DeferredIndexedEntity>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 246,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Deferred indexed",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "item",
+        "line": 247,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Item",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "EntityProtocolsProbe.swift",
+            "line": 247,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "EntityProtocolsProbe.DeferredIndexedEntity",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Item",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntityProtocolsProbe.DeferredIndexedEntity>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<EntityProtocolsProbe.DeferredIndexedEntity>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "EntityProtocolsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$item",
+        "line": 247,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<EntityProtocolsProbe.DeferredIndexedEntity>",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "EntityProtocolsProbe.DeferredIndexedIntent"
   }
 ]

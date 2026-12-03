@@ -1,0 +1,255 @@
+{
+  "actions": {
+    "KitIntent": {
+      "assistantDefinedSchemaTraits": [],
+      "assistantDefinedSchemas": [],
+      "authenticationPolicy": 0,
+      "availabilityAnnotations": {
+        "LNPlatformNameWildcard": {
+          "introducedVersion": "*"
+        }
+      },
+      "effectiveBundleIdentifiers": [],
+      "fullyQualifiedTypeName": "Kit.KitIntent",
+      "identifier": "KitIntent",
+      "isAuthPolExplicit": false,
+      "isDiscoverable": true,
+      "mangledTypeName": "3Kit0A6IntentV",
+      "mangledTypeNameByBundleIdentifier": {},
+      "mangledTypeNameByBundleIdentifierV2": {},
+      "mangledTypeNameV2": "3Kit0A6IntentV",
+      "openAppWhenRun": false,
+      "outputFlags": 0,
+      "parameters": [
+        {
+          "capabilities": 0,
+          "dynamicOptionsSupport": 0,
+          "inputConnectionBehavior": 0,
+          "isInput": false,
+          "isOptional": false,
+          "name": "name",
+          "resolvableInputTypes": [
+            {
+              "kindValue": 0,
+              "valueType": {
+                "primitive": {
+                  "wrapper": {
+                    "typeIdentifier": 2
+                  }
+                }
+              }
+            },
+            {
+              "kindValue": 0,
+              "valueType": {
+                "primitive": {
+                  "wrapper": {
+                    "typeIdentifier": 0
+                  }
+                }
+              }
+            },
+            {
+              "kindValue": 0,
+              "valueType": {
+                "array": {
+                  "wrapper": {
+                    "capabilities": 3,
+                    "memberValueType": {
+                      "primitive": {
+                        "wrapper": {
+                          "typeIdentifier": 2
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "title": {
+            "alternatives": [],
+            "key": "Name"
+          },
+          "typeSpecificMetadata": [],
+          "valueType": {
+            "primitive": {
+              "wrapper": {
+                "typeIdentifier": 0
+              }
+            }
+          }
+        }
+      ],
+      "presentationStyle": 0,
+      "requiredCapabilities": [],
+      "supportedModes": 1,
+      "systemProtocolMetadata": [],
+      "systemProtocolMetadataV2": [],
+      "systemProtocols": [],
+      "title": {
+        "alternatives": [],
+        "key": "Kit intent"
+      },
+      "typeSpecificMetadata": [],
+      "visibilityMetadata": {
+        "assistantOnly": false,
+        "isDiscoverable": true
+      }
+    }
+  },
+  "assistantEntities": [],
+  "assistantIntentNegativePhrases": [],
+  "assistantIntents": [],
+  "autoShortcuts": [],
+  "entities": {
+    "KitItem": {
+      "assistantDefinedSchemas": [],
+      "availabilityAnnotations": {
+        "LNPlatformNameWildcard": {
+          "introducedVersion": "*"
+        }
+      },
+      "defaultQueryIdentifier": "Kit.KitItemQuery",
+      "displayTypeName": {
+        "alternatives": [],
+        "key": "Kit item"
+      },
+      "effectiveBundleIdentifiers": [],
+      "entitySyncMetadata": {
+        "entitySyncType": 0
+      },
+      "fullyQualifiedTypeName": "Kit.KitItem",
+      "mangledTypeName": "3Kit0A4ItemV",
+      "mangledTypeNameByBundleIdentifier": {},
+      "properties": [],
+      "requiredCapabilities": [],
+      "systemProtocolMetadata": [],
+      "systemProtocolMetadataV2": [],
+      "transient": false,
+      "typeName": "KitItem",
+      "typeSpecificMetadata": [],
+      "visibilityMetadata": {
+        "assistantOnly": false,
+        "isDiscoverable": true
+      }
+    }
+  },
+  "enums": [
+    {
+      "assistantDefinedSchemas": [],
+      "availabilityAnnotations": {
+        "LNPlatformNameWildcard": {
+          "introducedVersion": "*"
+        }
+      },
+      "cases": [
+        {
+          "displayRepresentation": {
+            "title": {
+              "alternatives": [],
+              "key": "A"
+            }
+          },
+          "identifier": "a"
+        }
+      ],
+      "displayTypeName": {
+        "alternatives": [],
+        "key": "First"
+      },
+      "effectiveBundleIdentifiers": [],
+      "fullyQualifiedTypeName": "Kit.AAKitFirst",
+      "identifier": "AAKitFirst",
+      "isSystem": false,
+      "mangledTypeName": "3Kit10AAKitFirstO",
+      "mangledTypeNameByBundleIdentifier": {},
+      "systemProtocolMetadata": [],
+      "visibilityMetadata": {
+        "assistantOnly": false,
+        "isDiscoverable": true
+      }
+    },
+    {
+      "assistantDefinedSchemas": [],
+      "availabilityAnnotations": {
+        "LNPlatformNameWildcard": {
+          "introducedVersion": "*"
+        }
+      },
+      "cases": [
+        {
+          "displayRepresentation": {
+            "title": {
+              "alternatives": [],
+              "key": "One"
+            }
+          },
+          "identifier": "one"
+        },
+        {
+          "displayRepresentation": {
+            "title": {
+              "alternatives": [],
+              "key": "Two"
+            }
+          },
+          "identifier": "two"
+        }
+      ],
+      "displayTypeName": {
+        "alternatives": [],
+        "key": "Kit choice"
+      },
+      "effectiveBundleIdentifiers": [],
+      "fullyQualifiedTypeName": "Kit.KitChoice",
+      "identifier": "KitChoice",
+      "isSystem": false,
+      "mangledTypeName": "3Kit0A6ChoiceO",
+      "mangledTypeNameByBundleIdentifier": {},
+      "systemProtocolMetadata": [],
+      "visibilityMetadata": {
+        "assistantOnly": false,
+        "isDiscoverable": true
+      }
+    }
+  ],
+  "generator": {
+    "name": "xcode-tools",
+    "version": "27B52"
+  },
+  "negativePhrases": [],
+  "queries": {
+    "KitItemQuery": {
+      "availabilityAnnotations": {
+        "LNPlatformNameWildcard": {
+          "introducedVersion": "*"
+        }
+      },
+      "capabilities": 66,
+      "defaultQueryForEntity": true,
+      "effectiveBundleIdentifiers": [],
+      "entityType": "KitItem",
+      "fullyQualifiedIdentifier": "Kit.KitItemQuery",
+      "identifier": "KitItemQuery",
+      "mangledTypeName": "3Kit0A9ItemQueryV",
+      "mangledTypeNameByBundleIdentifier": {},
+      "parameters": [],
+      "queryType": "KitItemQuery",
+      "resultValueType": {
+        "entity": {
+          "wrapper": {
+            "typeName": "KitItem"
+          }
+        }
+      },
+      "sortingOptions": [],
+      "visibilityMetadata": {
+        "assistantOnly": false,
+        "isDiscoverable": true
+      }
+    }
+  },
+  "shortcutTileColor": 14,
+  "version": 1
+}

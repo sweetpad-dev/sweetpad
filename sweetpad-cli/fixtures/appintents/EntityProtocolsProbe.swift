@@ -139,6 +139,44 @@ struct DatedProbeIntent: AppIntent {
     func perform() async throws -> some IntentResult { .result() }
 }
 
+// @ComputedProperty and @DeferredProperty store an EntityProperty next to @Property, which
+// Xcode registers in declaration order. An untitled property takes its title from its name.
+@available(iOS 26.0, *)
+struct PropertyMacrosEntity: IndexedEntity {
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Note"
+    static let defaultQuery = PropertyMacrosQuery()
+    var id: String
+    var body: String
+    @ComputedProperty var bare: Int { body.count }
+    @Property(title: "Title") var title: String
+    @ComputedProperty(title: "Length") var length: Int { body.count }
+    @ComputedProperty(indexingKey: \.contentDescription) var indexed: String { body }
+    @ComputedProperty(title: "Indexed title", indexingKey: \.displayName) var indexedTitle: String { body }
+    @ComputedProperty(customIndexingKey: CSCustomAttributeKey(keyName: "noteKey")!) var custom: String { body }
+    @ComputedProperty(title: "Custom title", customIndexingKey: CSCustomAttributeKey(keyName: "noteTitleKey")!)
+    var customTitle: String { body }
+    @DeferredProperty var deferredBare: String { get async throws { body } }
+    @DeferredProperty(title: "Summary") var summary: String { get async throws { body } }
+    @Property(title: "Tag") var tag: String?
+    @ComputedProperty(title: "Optional") var optional: Date? { nil }
+    @Property var _rawName: String
+    @Property var URLString: String
+    @ComputedProperty var caféBar: Int { body.count }
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(title)") }
+}
+
+@available(iOS 26.0, *)
+struct PropertyMacrosQuery: EntityQuery {
+    func entities(for identifiers: [String]) async throws -> [PropertyMacrosEntity] { [] }
+}
+
+@available(iOS 26.0, *)
+struct PropertyMacrosIntent: AppIntent {
+    static let title: LocalizedStringResource = "Property macros"
+    @Parameter(title: "Note") var note: PropertyMacrosEntity
+    func perform() async throws -> some IntentResult { .result() }
+}
+
 #if compiler(>=6.4)
 @available(iOS 27.0, *)
 struct SyncableProbeEntity: SyncableEntity {
@@ -183,6 +221,30 @@ struct EntityProtocols27Intent: AppIntent {
     static let title: LocalizedStringResource = "Use iOS 27 entities"
     @Parameter(title: "Synced") var synced: SyncableProbeEntity
     @Parameter(title: "Owned") var owned: OwnedProbeEntity
+    func perform() async throws -> some IntentResult { .result() }
+}
+// A deferred property with an indexing key needs iOS 27.
+@available(iOS 27.0, *)
+struct DeferredIndexedEntity: AppEntity {
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Deferred"
+    static let defaultQuery = DeferredIndexedQuery()
+    var id: String
+    @DeferredProperty(indexingKey: \.keywords) var deferredIndexed: [String] { get async throws { [] } }
+    @DeferredProperty(title: "Deferred title", indexingKey: \.title) var deferredIndexedTitle: String {
+        get async throws { id }
+    }
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(id)") }
+}
+
+@available(iOS 27.0, *)
+struct DeferredIndexedQuery: EntityQuery {
+    func entities(for identifiers: [String]) async throws -> [DeferredIndexedEntity] { [] }
+}
+
+@available(iOS 27.0, *)
+struct DeferredIndexedIntent: AppIntent {
+    static let title: LocalizedStringResource = "Deferred indexed"
+    @Parameter(title: "Item") var item: DeferredIndexedEntity
     func perform() async throws -> some IntentResult { .result() }
 }
 #endif

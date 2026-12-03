@@ -1,0 +1,1054 @@
+[
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.AppIntentsPackage"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [],
+    "conformances": [
+      "AppIntents.AppIntentsPackage",
+      "Swift.Sendable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "App.swift",
+    "kind": "struct",
+    "line": 7,
+    "mangledTypeName": "8MultiApp0B7PackageV",
+    "properties": [
+      {
+        "file": "App.swift",
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "includedPackages",
+        "line": 8,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<any AppIntents.AppIntentsPackage.Type>",
+        "value": [
+          {
+            "value": {
+              "mangledName": "3Kit0A7PackageV",
+              "type": "Kit.KitPackage"
+            },
+            "valueKind": "Type"
+          }
+        ],
+        "valueKind": "Array"
+      }
+    ],
+    "typeName": "MultiApp.AppPackage"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.SendableMetatype"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "8MultiApp0B14IntentUsingKitV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy05MultiA00aC8UsingKitV_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "file": "App.swift",
+    "kind": "struct",
+    "line": 11,
+    "mangledTypeName": "8MultiApp0B14IntentUsingKitV",
+    "properties": [
+      {
+        "file": "App.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_choice",
+        "line": 13,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Kit.KitChoice>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Choice",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Kit.KitChoice>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<Kit.KitChoice>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Kit.KitChoice>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 12,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Uses kit",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "choice",
+        "line": 13,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Choice",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "App.swift",
+            "line": 13,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Kit.KitChoice",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Choice",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Kit.KitChoice>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<Kit.KitChoice>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Kit.KitChoice>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$choice",
+        "line": 13,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Kit.KitChoice>",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "MultiApp.AppIntentUsingKit"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "8MultiApp0B4MoodO",
+        "substitutedTypeName": "MultiApp.AppMood",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "8MultiApp0B4MoodO",
+        "substitutedTypeName": "MultiApp.AppMood",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy05MultiA00A4MoodO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say8MultiApp0B4MoodOG",
+        "substitutedTypeName": "Swift.Array<MultiApp.AppMood>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "up",
+        "rawValue": "up"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "App.swift",
+    "kind": "enum",
+    "line": 17,
+    "mangledTypeName": "8MultiApp0B4MoodO",
+    "properties": [
+      {
+        "file": "App.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 19,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Mood",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 20,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<MultiApp.AppMood, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "up"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "Up",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<MultiApp.AppMood>",
+        "value": [
+          {
+            "value": {
+              "name": "up"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "MultiApp.AppMood"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "8MultiApp9ZZAppLastO",
+        "substitutedTypeName": "MultiApp.ZZAppLast",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "8MultiApp9ZZAppLastO",
+        "substitutedTypeName": "MultiApp.ZZAppLast",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy05MultiA09ZZAppLastO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say8MultiApp9ZZAppLastOG",
+        "substitutedTypeName": "Swift.Array<MultiApp.ZZAppLast>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "z",
+        "rawValue": "z"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "App.swift",
+    "kind": "enum",
+    "line": 23,
+    "mangledTypeName": "8MultiApp9ZZAppLastO",
+    "properties": [
+      {
+        "file": "App.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 25,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Last",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 26,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<MultiApp.ZZAppLast, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "z"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "Z",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<MultiApp.ZZAppLast>",
+        "value": [
+          {
+            "value": {
+              "name": "z"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "MultiApp.ZZAppLast"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "MultiApp",
+        "protocolName": "Swift.SendableMetatype"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "8MultiApp8UsesItemV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy05MultiA08UsesItemV_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "file": "App.swift",
+    "kind": "struct",
+    "line": 29,
+    "mangledTypeName": "8MultiApp8UsesItemV",
+    "properties": [
+      {
+        "file": "App.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_item",
+        "line": 31,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Kit.KitItem>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Item",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Kit.KitItem>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Kit.KitItem>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_mood",
+        "line": 32,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<MultiApp.AppMood>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Mood",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<MultiApp.AppMood>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<MultiApp.AppMood>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<MultiApp.AppMood>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_last",
+        "line": 33,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<MultiApp.ZZAppLast>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Last",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<MultiApp.ZZAppLast>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<MultiApp.ZZAppLast>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<MultiApp.ZZAppLast>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 30,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Uses item",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "item",
+        "line": 31,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Item",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "App.swift",
+            "line": 31,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Kit.KitItem",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Item",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Kit.KitItem>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Kit.KitItem>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$item",
+        "line": 31,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Kit.KitItem>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "mood",
+        "line": 32,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Mood",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "App.swift",
+            "line": 32,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "MultiApp.AppMood",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Mood",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<MultiApp.AppMood>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<MultiApp.AppMood>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<MultiApp.AppMood>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$mood",
+        "line": 32,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<MultiApp.AppMood>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "last",
+        "line": 33,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Last",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "App.swift",
+            "line": 33,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "MultiApp.ZZAppLast",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Last",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<MultiApp.ZZAppLast>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<MultiApp.ZZAppLast>",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<MultiApp.ZZAppLast>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "App.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$last",
+        "line": 33,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<MultiApp.ZZAppLast>",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "MultiApp.UsesItem"
+  }
+]

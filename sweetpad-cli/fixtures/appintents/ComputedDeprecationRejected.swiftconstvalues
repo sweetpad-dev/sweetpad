@@ -1,0 +1,219 @@
+[
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "AppIntents.DeprecatedAppIntent"
+      },
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "s5NeverO",
+        "substitutedTypeName": "Swift.Never",
+        "typeAliasName": "ReplacementIntent"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "27ComputedDeprecationRejected18MemberMessageProbeV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy27ComputedDeprecationRejected18MemberMessageProbeV_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.DeprecatedAppIntent",
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ComputedDeprecationRejected.swift",
+    "kind": "struct",
+    "line": 9,
+    "mangledTypeName": "27ComputedDeprecationRejected18MemberMessageProbeV",
+    "properties": [
+      {
+        "file": "ComputedDeprecationRejected.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 10,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Member message",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ComputedDeprecationRejected.swift",
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "deprecation",
+        "line": 11,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentDeprecation<Swift.Never>",
+        "value": {
+          "arguments": [
+            {
+              "label": "message",
+              "type": "Foundation.LocalizedStringResource",
+              "value": {
+                "baseType": "ComputedDeprecationRejected.DeprecationMessages",
+                "memberLabel": "replacement"
+              },
+              "valueKind": "MemberReference"
+            }
+          ],
+          "type": "AppIntents.IntentDeprecation<Swift.Never>"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "ComputedDeprecationRejected.MemberMessageProbe"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "AppIntents.DeprecatedAppIntent"
+      },
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ComputedDeprecationRejected",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "s5NeverO",
+        "substitutedTypeName": "Swift.Never",
+        "typeAliasName": "ReplacementIntent"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "27ComputedDeprecationRejected20FunctionMessageProbeV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy27ComputedDeprecationRejected20FunctionMessageProbeV_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.DeprecatedAppIntent",
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ComputedDeprecationRejected.swift",
+    "kind": "struct",
+    "line": 17,
+    "mangledTypeName": "27ComputedDeprecationRejected20FunctionMessageProbeV",
+    "properties": [
+      {
+        "file": "ComputedDeprecationRejected.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 18,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Function message",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ComputedDeprecationRejected.swift",
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "deprecation",
+        "line": 19,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentDeprecation<Swift.Never>",
+        "value": {
+          "arguments": [
+            {
+              "label": "message",
+              "type": "Foundation.LocalizedStringResource",
+              "value": {
+                "arguments": [],
+                "memberLabel": "message",
+                "type": "Foundation.LocalizedStringResource"
+              },
+              "valueKind": "StaticFunctionCall"
+            }
+          ],
+          "type": "AppIntents.IntentDeprecation<Swift.Never>"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "ComputedDeprecationRejected.FunctionMessageProbe"
+  }
+]

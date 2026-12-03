@@ -1,0 +1,1641 @@
+[
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.AppEntity"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.DisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.Identifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.InstanceDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "20ShortcutOptionsProbe9NoteQueryV",
+        "substitutedTypeName": "ShortcutOptionsProbe.NoteQuery",
+        "typeAliasName": "DefaultQuery"
+      },
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "ID"
+      },
+      {
+        "substitutedMangledTypeName": "20ShortcutOptionsProbe4NoteV",
+        "substitutedTypeName": "ShortcutOptionsProbe.Note",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "20ShortcutOptionsProbe4NoteV",
+        "substitutedTypeName": "ShortcutOptionsProbe.Note",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy20ShortcutOptionsProbe4NoteVG",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<ShortcutOptionsProbe.Note>",
+        "typeAliasName": "Specification"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "file": "ShortcutOptionsProbe.swift",
+    "kind": "struct",
+    "line": 3,
+    "mangledTypeName": "20ShortcutOptionsProbe4NoteV",
+    "properties": [
+      {
+        "file": "ShortcutOptionsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "id",
+        "line": 6,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ShortcutOptionsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 4,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Note",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ShortcutOptionsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "defaultQuery",
+        "line": 5,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "ShortcutOptionsProbe.NoteQuery",
+        "value": {
+          "arguments": [],
+          "type": "ShortcutOptionsProbe.NoteQuery"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutOptionsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "displayRepresentation",
+        "line": 7,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.DisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ],
+          "type": "AppIntents.DisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "ShortcutOptionsProbe.Note"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.EntityQuery"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.DynamicOptionsProvider"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "20ShortcutOptionsProbe4NoteV",
+        "substitutedTypeName": "ShortcutOptionsProbe.Note",
+        "typeAliasName": "Entity"
+      },
+      {
+        "substitutedMangledTypeName": "Say20ShortcutOptionsProbe4NoteVG",
+        "substitutedTypeName": "Swift.Array<ShortcutOptionsProbe.Note>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "Say20ShortcutOptionsProbe4NoteVG",
+        "substitutedTypeName": "Swift.Array<ShortcutOptionsProbe.Note>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "20ShortcutOptionsProbe4NoteV",
+        "substitutedTypeName": "ShortcutOptionsProbe.Note",
+        "typeAliasName": "DefaultValue"
+      }
+    ],
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutOptionsProbe.swift",
+    "kind": "struct",
+    "line": 10,
+    "mangledTypeName": "20ShortcutOptionsProbe9NoteQueryV",
+    "properties": [],
+    "typeName": "ShortcutOptionsProbe.NoteQuery"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20ShortcutOptionsProbe14OpenNoteIntentV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy20ShortcutOptionsProbe08OpenNoteC0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "file": "ShortcutOptionsProbe.swift",
+    "kind": "struct",
+    "line": 15,
+    "mangledTypeName": "20ShortcutOptionsProbe14OpenNoteIntentV",
+    "properties": [
+      {
+        "file": "ShortcutOptionsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_note",
+        "line": 17,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Note",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutOptionsProbe.Note>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutOptionsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 16,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Open note",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ShortcutOptionsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "note",
+        "line": 17,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Note",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ShortcutOptionsProbe.swift",
+            "line": 17,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ShortcutOptionsProbe.Note",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Note",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ShortcutOptionsProbe.Note>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ShortcutOptionsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$note",
+        "line": 17,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ShortcutOptionsProbe.OpenNoteIntent"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "20ShortcutOptionsProbe11PlainIntentV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy20ShortcutOptionsProbe05PlainC0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutOptionsProbe.swift",
+    "kind": "struct",
+    "line": 21,
+    "mangledTypeName": "20ShortcutOptionsProbe11PlainIntentV",
+    "properties": [
+      {
+        "file": "ShortcutOptionsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 22,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Plain",
+        "valueKind": "RawLiteral"
+      }
+    ],
+    "typeName": "ShortcutOptionsProbe.PlainIntent"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "AppIntents.AppShortcutsProvider"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ShortcutOptionsProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [],
+    "conformances": [
+      "AppIntents.AppShortcutsProvider",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ShortcutOptionsProbe.swift",
+    "kind": "struct",
+    "line": 26,
+    "mangledTypeName": "20ShortcutOptionsProbe9ShortcutsV",
+    "properties": [
+      {
+        "file": "ShortcutOptionsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "appShortcuts",
+        "line": 27,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<AppIntents.AppShortcut>",
+        "value": {
+          "members": [
+            {
+              "element": {
+                "value": {
+                  "arguments": [
+                    {
+                      "label": "intent",
+                      "type": "ShortcutOptionsProbe.OpenNoteIntent",
+                      "value": {
+                        "arguments": [],
+                        "type": "ShortcutOptionsProbe.OpenNoteIntent"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    {
+                      "label": "phrases",
+                      "type": "Swift.Array<AppIntents.AppShortcutPhrase<ShortcutOptionsProbe.OpenNoteIntent>>",
+                      "value": [
+                        {
+                          "value": {
+                            "segments": [
+                              {
+                                "value": "Open ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "components": [
+                                    {
+                                      "label": "$note",
+                                      "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>"
+                                    }
+                                  ],
+                                  "path": "$note",
+                                  "rootType": "ShortcutOptionsProbe.OpenNoteIntent"
+                                },
+                                "valueKind": "KeyPath"
+                              },
+                              {
+                                "value": " in ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "name": "applicationName"
+                                },
+                                "valueKind": "Enum"
+                              },
+                              {
+                                "value": "",
+                                "valueKind": "RawLiteral"
+                              }
+                            ]
+                          },
+                          "valueKind": "InterpolatedStringLiteral"
+                        }
+                      ],
+                      "valueKind": "Array"
+                    },
+                    {
+                      "label": "shortTitle",
+                      "type": "Foundation.LocalizedStringResource",
+                      "value": "Open",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "systemImageName",
+                      "type": "Swift.String",
+                      "value": "doc",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "parameterPresentation",
+                      "type": "AppIntents.AppShortcutParameterPresentation<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>",
+                      "value": {
+                        "arguments": [
+                          {
+                            "label": "for",
+                            "type": "Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>",
+                            "value": {
+                              "components": [
+                                {
+                                  "label": "$note",
+                                  "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>"
+                                }
+                              ],
+                              "path": "$note",
+                              "rootType": "ShortcutOptionsProbe.OpenNoteIntent"
+                            },
+                            "valueKind": "KeyPath"
+                          },
+                          {
+                            "label": "summary",
+                            "type": "AppIntents.AppShortcutParameterPresentationSummary<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>",
+                            "value": {
+                              "arguments": [
+                                {
+                                  "label": "",
+                                  "type": "AppIntents.AppShortcutParameterPresentationSummaryString<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>",
+                                  "value": {
+                                    "segments": [
+                                      {
+                                        "value": "Open ",
+                                        "valueKind": "RawLiteral"
+                                      },
+                                      {
+                                        "value": {
+                                          "components": [
+                                            {
+                                              "label": "$note",
+                                              "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>"
+                                            }
+                                          ],
+                                          "path": "$note",
+                                          "rootType": "ShortcutOptionsProbe.OpenNoteIntent"
+                                        },
+                                        "valueKind": "KeyPath"
+                                      },
+                                      {
+                                        "value": "",
+                                        "valueKind": "RawLiteral"
+                                      }
+                                    ]
+                                  },
+                                  "valueKind": "InterpolatedStringLiteral"
+                                },
+                                {
+                                  "label": "table",
+                                  "type": "Swift.Optional<Swift.StaticString>",
+                                  "valueKind": "NilLiteral"
+                                }
+                              ],
+                              "type": "AppIntents.AppShortcutParameterPresentationSummary<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>"
+                            },
+                            "valueKind": "InitCall"
+                          },
+                          {
+                            "label": "optionsCollections",
+                            "type": "() -> some AppIntents.AppShortcutOptionsCollectionSpecification<ShortcutOptionsProbe.Note>",
+                            "value": {
+                              "members": [
+                                {
+                                  "element": {
+                                    "value": {
+                                      "arguments": [
+                                        {
+                                          "label": "",
+                                          "type": "ShortcutOptionsProbe.NoteQuery",
+                                          "value": {
+                                            "arguments": [],
+                                            "type": "ShortcutOptionsProbe.NoteQuery"
+                                          },
+                                          "valueKind": "InitCall"
+                                        },
+                                        {
+                                          "label": "title",
+                                          "type": "Foundation.LocalizedStringResource",
+                                          "value": "Recent",
+                                          "valueKind": "RawLiteral"
+                                        },
+                                        {
+                                          "label": "systemImageName",
+                                          "type": "Swift.Optional<Swift.String>",
+                                          "value": "clock",
+                                          "valueKind": "RawLiteral"
+                                        }
+                                      ],
+                                      "type": "AppIntents.AppShortcutOptionsCollection<ShortcutOptionsProbe.NoteQuery>"
+                                    },
+                                    "valueKind": "InitCall"
+                                  },
+                                  "kind": "buildExpression"
+                                }
+                              ],
+                              "type": ""
+                            },
+                            "valueKind": "Builder"
+                          }
+                        ],
+                        "type": "AppIntents.AppShortcutParameterPresentation<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>"
+                      },
+                      "valueKind": "InitCall"
+                    }
+                  ],
+                  "type": "AppIntents.AppShortcut"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [
+                    {
+                      "label": "intent",
+                      "type": "ShortcutOptionsProbe.PlainIntent",
+                      "value": {
+                        "arguments": [],
+                        "type": "ShortcutOptionsProbe.PlainIntent"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    {
+                      "label": "phrases",
+                      "type": "Swift.Array<AppIntents.AppShortcutPhrase<ShortcutOptionsProbe.PlainIntent>>",
+                      "value": [
+                        {
+                          "value": {
+                            "segments": [
+                              {
+                                "value": "Plain in ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "name": "applicationName"
+                                },
+                                "valueKind": "Enum"
+                              },
+                              {
+                                "value": "",
+                                "valueKind": "RawLiteral"
+                              }
+                            ]
+                          },
+                          "valueKind": "InterpolatedStringLiteral"
+                        }
+                      ],
+                      "valueKind": "Array"
+                    },
+                    {
+                      "label": "shortTitle",
+                      "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+                      "valueKind": "NilLiteral"
+                    },
+                    {
+                      "label": "systemImageName",
+                      "type": "Swift.Optional<Swift.String>",
+                      "valueKind": "NilLiteral"
+                    }
+                  ],
+                  "type": "AppIntents.AppShortcut"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [
+                    {
+                      "label": "intent",
+                      "type": "ShortcutOptionsProbe.OpenNoteIntent",
+                      "value": {
+                        "arguments": [],
+                        "type": "ShortcutOptionsProbe.OpenNoteIntent"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    {
+                      "label": "phrases",
+                      "type": "Swift.Array<AppIntents.AppShortcutPhrase<ShortcutOptionsProbe.OpenNoteIntent>>",
+                      "value": [
+                        {
+                          "value": {
+                            "segments": [
+                              {
+                                "value": "Show ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "components": [
+                                    {
+                                      "label": "$note",
+                                      "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>"
+                                    }
+                                  ],
+                                  "path": "$note",
+                                  "rootType": "ShortcutOptionsProbe.OpenNoteIntent"
+                                },
+                                "valueKind": "KeyPath"
+                              },
+                              {
+                                "value": " in ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "name": "applicationName"
+                                },
+                                "valueKind": "Enum"
+                              },
+                              {
+                                "value": "",
+                                "valueKind": "RawLiteral"
+                              }
+                            ]
+                          },
+                          "valueKind": "InterpolatedStringLiteral"
+                        }
+                      ],
+                      "valueKind": "Array"
+                    },
+                    {
+                      "label": "shortTitle",
+                      "type": "Foundation.LocalizedStringResource",
+                      "value": "A",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "systemImageName",
+                      "type": "Swift.String",
+                      "value": "a",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "parameterPresentation",
+                      "type": "AppIntents.AppShortcutParameterPresentation<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>",
+                      "value": {
+                        "arguments": [
+                          {
+                            "label": "for",
+                            "type": "Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>",
+                            "value": {
+                              "components": [
+                                {
+                                  "label": "$note",
+                                  "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>"
+                                }
+                              ],
+                              "path": "$note",
+                              "rootType": "ShortcutOptionsProbe.OpenNoteIntent"
+                            },
+                            "valueKind": "KeyPath"
+                          },
+                          {
+                            "label": "summary",
+                            "type": "AppIntents.AppShortcutParameterPresentationSummary<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>",
+                            "value": {
+                              "arguments": [
+                                {
+                                  "label": "",
+                                  "type": "AppIntents.AppShortcutParameterPresentationSummaryString<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>",
+                                  "value": {
+                                    "segments": [
+                                      {
+                                        "value": "Show ",
+                                        "valueKind": "RawLiteral"
+                                      },
+                                      {
+                                        "value": {
+                                          "components": [
+                                            {
+                                              "label": "$note",
+                                              "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>"
+                                            }
+                                          ],
+                                          "path": "$note",
+                                          "rootType": "ShortcutOptionsProbe.OpenNoteIntent"
+                                        },
+                                        "valueKind": "KeyPath"
+                                      },
+                                      {
+                                        "value": "",
+                                        "valueKind": "RawLiteral"
+                                      }
+                                    ]
+                                  },
+                                  "valueKind": "InterpolatedStringLiteral"
+                                },
+                                {
+                                  "label": "table",
+                                  "type": "Swift.Optional<Swift.StaticString>",
+                                  "value": "Presentations",
+                                  "valueKind": "RawLiteral"
+                                }
+                              ],
+                              "type": "AppIntents.AppShortcutParameterPresentationSummary<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>"
+                            },
+                            "valueKind": "InitCall"
+                          },
+                          {
+                            "label": "optionsCollections",
+                            "type": "() -> some AppIntents.AppShortcutOptionsCollectionSpecification<ShortcutOptionsProbe.Note>",
+                            "value": {
+                              "members": [
+                                {
+                                  "element": {
+                                    "value": {
+                                      "arguments": [
+                                        {
+                                          "label": "",
+                                          "type": "ShortcutOptionsProbe.NoteQuery",
+                                          "value": {
+                                            "arguments": [],
+                                            "type": "ShortcutOptionsProbe.NoteQuery"
+                                          },
+                                          "valueKind": "InitCall"
+                                        },
+                                        {
+                                          "label": "title",
+                                          "type": "Foundation.LocalizedStringResource",
+                                          "value": "Pinned",
+                                          "valueKind": "RawLiteral"
+                                        },
+                                        {
+                                          "label": "systemImageName",
+                                          "type": "Swift.Optional<Swift.String>",
+                                          "value": "pin",
+                                          "valueKind": "RawLiteral"
+                                        }
+                                      ],
+                                      "type": "AppIntents.AppShortcutOptionsCollection<ShortcutOptionsProbe.NoteQuery>"
+                                    },
+                                    "valueKind": "InitCall"
+                                  },
+                                  "kind": "buildExpression"
+                                }
+                              ],
+                              "type": ""
+                            },
+                            "valueKind": "Builder"
+                          }
+                        ],
+                        "type": "AppIntents.AppShortcutParameterPresentation<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>"
+                      },
+                      "valueKind": "InitCall"
+                    }
+                  ],
+                  "type": "AppIntents.AppShortcut"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [
+                    {
+                      "label": "intent",
+                      "type": "ShortcutOptionsProbe.OpenNoteIntent",
+                      "value": {
+                        "arguments": [],
+                        "type": "ShortcutOptionsProbe.OpenNoteIntent"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    {
+                      "label": "phrases",
+                      "type": "Swift.Array<AppIntents.AppShortcutPhrase<ShortcutOptionsProbe.OpenNoteIntent>>",
+                      "value": [
+                        {
+                          "value": {
+                            "segments": [
+                              {
+                                "value": "See ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "components": [
+                                    {
+                                      "label": "$note",
+                                      "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>"
+                                    }
+                                  ],
+                                  "path": "$note",
+                                  "rootType": "ShortcutOptionsProbe.OpenNoteIntent"
+                                },
+                                "valueKind": "KeyPath"
+                              },
+                              {
+                                "value": " in ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "name": "applicationName"
+                                },
+                                "valueKind": "Enum"
+                              },
+                              {
+                                "value": "",
+                                "valueKind": "RawLiteral"
+                              }
+                            ]
+                          },
+                          "valueKind": "InterpolatedStringLiteral"
+                        }
+                      ],
+                      "valueKind": "Array"
+                    },
+                    {
+                      "label": "shortTitle",
+                      "type": "Foundation.LocalizedStringResource",
+                      "value": "B",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "systemImageName",
+                      "type": "Swift.String",
+                      "value": "b",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "parameterPresentation",
+                      "type": "AppIntents.AppShortcutParameterPresentation<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>",
+                      "value": {
+                        "arguments": [
+                          {
+                            "label": "for",
+                            "type": "Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>",
+                            "value": {
+                              "components": [
+                                {
+                                  "label": "$note",
+                                  "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>"
+                                }
+                              ],
+                              "path": "$note",
+                              "rootType": "ShortcutOptionsProbe.OpenNoteIntent"
+                            },
+                            "valueKind": "KeyPath"
+                          },
+                          {
+                            "label": "summary",
+                            "type": "AppIntents.AppShortcutParameterPresentationSummary<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>",
+                            "value": {
+                              "arguments": [
+                                {
+                                  "label": "",
+                                  "type": "AppIntents.AppShortcutParameterPresentationSummaryString<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>",
+                                  "value": "Show notes",
+                                  "valueKind": "RawLiteral"
+                                },
+                                {
+                                  "label": "table",
+                                  "type": "Swift.Optional<Swift.StaticString>",
+                                  "valueKind": "NilLiteral"
+                                }
+                              ],
+                              "type": "AppIntents.AppShortcutParameterPresentationSummary<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>"
+                            },
+                            "valueKind": "InitCall"
+                          },
+                          {
+                            "label": "optionsCollections",
+                            "type": "() -> some AppIntents.AppShortcutOptionsCollectionSpecification<ShortcutOptionsProbe.Note>",
+                            "value": {
+                              "members": [
+                                {
+                                  "element": {
+                                    "value": {
+                                      "arguments": [
+                                        {
+                                          "label": "",
+                                          "type": "ShortcutOptionsProbe.NoteQuery",
+                                          "value": {
+                                            "arguments": [],
+                                            "type": "ShortcutOptionsProbe.NoteQuery"
+                                          },
+                                          "valueKind": "InitCall"
+                                        },
+                                        {
+                                          "label": "title",
+                                          "type": "Foundation.LocalizedStringResource",
+                                          "value": "Pinned",
+                                          "valueKind": "RawLiteral"
+                                        },
+                                        {
+                                          "label": "systemImageName",
+                                          "type": "Swift.Optional<Swift.String>",
+                                          "value": "pin",
+                                          "valueKind": "RawLiteral"
+                                        }
+                                      ],
+                                      "type": "AppIntents.AppShortcutOptionsCollection<ShortcutOptionsProbe.NoteQuery>"
+                                    },
+                                    "valueKind": "InitCall"
+                                  },
+                                  "kind": "buildExpression"
+                                }
+                              ],
+                              "type": ""
+                            },
+                            "valueKind": "Builder"
+                          }
+                        ],
+                        "type": "AppIntents.AppShortcutParameterPresentation<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>"
+                      },
+                      "valueKind": "InitCall"
+                    }
+                  ],
+                  "type": "AppIntents.AppShortcut"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [
+                    {
+                      "label": "intent",
+                      "type": "ShortcutOptionsProbe.OpenNoteIntent",
+                      "value": {
+                        "arguments": [],
+                        "type": "ShortcutOptionsProbe.OpenNoteIntent"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    {
+                      "label": "phrases",
+                      "type": "Swift.Array<AppIntents.AppShortcutPhrase<ShortcutOptionsProbe.OpenNoteIntent>>",
+                      "value": [
+                        {
+                          "value": {
+                            "segments": [
+                              {
+                                "value": "View ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "components": [
+                                    {
+                                      "label": "$note",
+                                      "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>"
+                                    }
+                                  ],
+                                  "path": "$note",
+                                  "rootType": "ShortcutOptionsProbe.OpenNoteIntent"
+                                },
+                                "valueKind": "KeyPath"
+                              },
+                              {
+                                "value": " in ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "name": "applicationName"
+                                },
+                                "valueKind": "Enum"
+                              },
+                              {
+                                "value": "",
+                                "valueKind": "RawLiteral"
+                              }
+                            ]
+                          },
+                          "valueKind": "InterpolatedStringLiteral"
+                        }
+                      ],
+                      "valueKind": "Array"
+                    },
+                    {
+                      "label": "shortTitle",
+                      "type": "Foundation.LocalizedStringResource",
+                      "value": "C",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "systemImageName",
+                      "type": "Swift.String",
+                      "value": "c",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "parameterPresentation",
+                      "type": "AppIntents.AppShortcutParameterPresentation<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>",
+                      "value": {
+                        "arguments": [
+                          {
+                            "label": "for",
+                            "type": "Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>",
+                            "value": {
+                              "components": [
+                                {
+                                  "label": "$note",
+                                  "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>"
+                                }
+                              ],
+                              "path": "$note",
+                              "rootType": "ShortcutOptionsProbe.OpenNoteIntent"
+                            },
+                            "valueKind": "KeyPath"
+                          },
+                          {
+                            "label": "summary",
+                            "type": "AppIntents.AppShortcutParameterPresentationSummary<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>",
+                            "value": {
+                              "arguments": [
+                                {
+                                  "label": "",
+                                  "type": "AppIntents.AppShortcutParameterPresentationSummaryString<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>",
+                                  "value": {
+                                    "segments": [
+                                      {
+                                        "value": "View ",
+                                        "valueKind": "RawLiteral"
+                                      },
+                                      {
+                                        "value": {
+                                          "components": [
+                                            {
+                                              "label": "$note",
+                                              "type": "AppIntents.IntentParameter<ShortcutOptionsProbe.Note>"
+                                            }
+                                          ],
+                                          "path": "$note",
+                                          "rootType": "ShortcutOptionsProbe.OpenNoteIntent"
+                                        },
+                                        "valueKind": "KeyPath"
+                                      },
+                                      {
+                                        "value": "",
+                                        "valueKind": "RawLiteral"
+                                      }
+                                    ]
+                                  },
+                                  "valueKind": "InterpolatedStringLiteral"
+                                },
+                                {
+                                  "label": "table",
+                                  "type": "Swift.Optional<Swift.StaticString>",
+                                  "valueKind": "NilLiteral"
+                                }
+                              ],
+                              "type": "AppIntents.AppShortcutParameterPresentationSummary<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>"
+                            },
+                            "valueKind": "InitCall"
+                          },
+                          {
+                            "label": "optionsCollections",
+                            "type": "() -> some AppIntents.AppShortcutOptionsCollectionSpecification<ShortcutOptionsProbe.Note>",
+                            "value": {
+                              "members": [
+                                {
+                                  "element": {
+                                    "value": {
+                                      "arguments": [
+                                        {
+                                          "label": "",
+                                          "type": "ShortcutOptionsProbe.NoteQuery",
+                                          "value": {
+                                            "arguments": [],
+                                            "type": "ShortcutOptionsProbe.NoteQuery"
+                                          },
+                                          "valueKind": "InitCall"
+                                        },
+                                        {
+                                          "label": "title",
+                                          "type": "Foundation.LocalizedStringResource",
+                                          "value": "All",
+                                          "valueKind": "RawLiteral"
+                                        },
+                                        {
+                                          "label": "systemImageName",
+                                          "type": "Swift.Optional<Swift.String>",
+                                          "valueKind": "NilLiteral"
+                                        }
+                                      ],
+                                      "type": "AppIntents.AppShortcutOptionsCollection<ShortcutOptionsProbe.NoteQuery>"
+                                    },
+                                    "valueKind": "InitCall"
+                                  },
+                                  "kind": "buildExpression"
+                                },
+                                {
+                                  "element": {
+                                    "value": {
+                                      "arguments": [
+                                        {
+                                          "label": "",
+                                          "type": "ShortcutOptionsProbe.NoteQuery",
+                                          "value": {
+                                            "arguments": [],
+                                            "type": "ShortcutOptionsProbe.NoteQuery"
+                                          },
+                                          "valueKind": "InitCall"
+                                        },
+                                        {
+                                          "label": "title",
+                                          "type": "Foundation.LocalizedStringResource",
+                                          "value": "Pinned",
+                                          "valueKind": "RawLiteral"
+                                        },
+                                        {
+                                          "label": "systemImageName",
+                                          "type": "Swift.Optional<Swift.String>",
+                                          "value": "pin",
+                                          "valueKind": "RawLiteral"
+                                        }
+                                      ],
+                                      "type": "AppIntents.AppShortcutOptionsCollection<ShortcutOptionsProbe.NoteQuery>"
+                                    },
+                                    "valueKind": "InitCall"
+                                  },
+                                  "kind": "buildExpression"
+                                }
+                              ],
+                              "type": ""
+                            },
+                            "valueKind": "Builder"
+                          }
+                        ],
+                        "type": "AppIntents.AppShortcutParameterPresentation<ShortcutOptionsProbe.OpenNoteIntent, ShortcutOptionsProbe.Note, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>, Swift.KeyPath<ShortcutOptionsProbe.OpenNoteIntent, AppIntents.IntentParameter<ShortcutOptionsProbe.Note>>>"
+                      },
+                      "valueKind": "InitCall"
+                    }
+                  ],
+                  "type": "AppIntents.AppShortcut"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [
+                    {
+                      "label": "intent",
+                      "type": "ShortcutOptionsProbe.PlainIntent",
+                      "value": {
+                        "arguments": [],
+                        "type": "ShortcutOptionsProbe.PlainIntent"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    {
+                      "label": "phrases",
+                      "type": "Swift.Array<AppIntents.AppShortcutPhrase<ShortcutOptionsProbe.PlainIntent>>",
+                      "value": [
+                        {
+                          "value": {
+                            "segments": [
+                              {
+                                "value": "Plain short in ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "name": "applicationName"
+                                },
+                                "valueKind": "Enum"
+                              },
+                              {
+                                "value": "",
+                                "valueKind": "RawLiteral"
+                              }
+                            ]
+                          },
+                          "valueKind": "InterpolatedStringLiteral"
+                        }
+                      ],
+                      "valueKind": "Array"
+                    },
+                    {
+                      "label": "shortTitle",
+                      "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+                      "value": "Short",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "systemImageName",
+                      "type": "Swift.Optional<Swift.String>",
+                      "valueKind": "NilLiteral"
+                    }
+                  ],
+                  "type": "AppIntents.AppShortcut"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            },
+            {
+              "availabilityAttributes": [
+                {
+                  "minVersion": "26.1",
+                  "platform": "iOS"
+                },
+                {
+                  "minVersion": "26.0",
+                  "platform": "macOS"
+                },
+                {
+                  "minVersion": "26.0",
+                  "platform": "macCatalyst"
+                }
+              ],
+              "elseElements": [],
+              "ifElements": [
+                {
+                  "element": {
+                    "value": {
+                      "arguments": [
+                        {
+                          "label": "intent",
+                          "type": "ShortcutOptionsProbe.PlainIntent",
+                          "value": {
+                            "arguments": [],
+                            "type": "ShortcutOptionsProbe.PlainIntent"
+                          },
+                          "valueKind": "InitCall"
+                        },
+                        {
+                          "label": "phrases",
+                          "type": "Swift.Array<AppIntents.AppShortcutPhrase<ShortcutOptionsProbe.PlainIntent>>",
+                          "value": [
+                            {
+                              "value": {
+                                "segments": [
+                                  {
+                                    "value": "Plain later in ",
+                                    "valueKind": "RawLiteral"
+                                  },
+                                  {
+                                    "value": {
+                                      "name": "applicationName"
+                                    },
+                                    "valueKind": "Enum"
+                                  },
+                                  {
+                                    "value": "",
+                                    "valueKind": "RawLiteral"
+                                  }
+                                ]
+                              },
+                              "valueKind": "InterpolatedStringLiteral"
+                            }
+                          ],
+                          "valueKind": "Array"
+                        },
+                        {
+                          "label": "shortTitle",
+                          "type": "Foundation.LocalizedStringResource",
+                          "value": "Later",
+                          "valueKind": "RawLiteral"
+                        },
+                        {
+                          "label": "systemImageName",
+                          "type": "Swift.String",
+                          "value": "clock",
+                          "valueKind": "RawLiteral"
+                        }
+                      ],
+                      "type": "AppIntents.AppShortcut"
+                    },
+                    "valueKind": "InitCall"
+                  }
+                },
+                {
+                  "element": {}
+                },
+                {
+                  "element": {}
+                }
+              ],
+              "kind": "buildLimitedAvailability"
+            },
+            {
+              "element": {
+                "value": {
+                  "arguments": [
+                    {
+                      "label": "intent",
+                      "type": "ShortcutOptionsProbe.PlainIntent",
+                      "value": {
+                        "arguments": [],
+                        "type": "ShortcutOptionsProbe.PlainIntent"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    {
+                      "label": "phrases",
+                      "type": "Swift.Array<AppIntents.AppShortcutPhrase<ShortcutOptionsProbe.PlainIntent>>",
+                      "value": [
+                        {
+                          "value": {
+                            "segments": [
+                              {
+                                "value": "Plain after in ",
+                                "valueKind": "RawLiteral"
+                              },
+                              {
+                                "value": {
+                                  "name": "applicationName"
+                                },
+                                "valueKind": "Enum"
+                              },
+                              {
+                                "value": "",
+                                "valueKind": "RawLiteral"
+                              }
+                            ]
+                          },
+                          "valueKind": "InterpolatedStringLiteral"
+                        }
+                      ],
+                      "valueKind": "Array"
+                    },
+                    {
+                      "label": "shortTitle",
+                      "type": "Foundation.LocalizedStringResource",
+                      "value": "After",
+                      "valueKind": "RawLiteral"
+                    },
+                    {
+                      "label": "systemImageName",
+                      "type": "Swift.String",
+                      "value": "a",
+                      "valueKind": "RawLiteral"
+                    }
+                  ],
+                  "type": "AppIntents.AppShortcut"
+                },
+                "valueKind": "InitCall"
+              },
+              "kind": "buildExpression"
+            }
+          ],
+          "type": "AppIntents.AppShortcutsBuilder"
+        },
+        "valueKind": "Builder"
+      },
+      {
+        "file": "ShortcutOptionsProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "shortcutTileColor",
+        "line": 51,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.ShortcutTileColor",
+        "value": {
+          "name": "orange"
+        },
+        "valueKind": "Enum"
+      },
+      {
+        "file": "ShortcutOptionsProbe.swift",
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "negativePhrases",
+        "line": 52,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.NegativeAppShortcutPhrases",
+        "value": {
+          "arguments": [
+            {
+              "label": "phrases",
+              "type": "Swift.Array<AppIntents.NegativeAppShortcutPhrase>",
+              "value": [
+                {
+                  "value": {
+                    "segments": [
+                      {
+                        "value": "Do not open ",
+                        "valueKind": "RawLiteral"
+                      },
+                      {
+                        "value": {
+                          "name": "applicationName"
+                        },
+                        "valueKind": "Enum"
+                      },
+                      {
+                        "value": "",
+                        "valueKind": "RawLiteral"
+                      }
+                    ]
+                  },
+                  "valueKind": "InterpolatedStringLiteral"
+                },
+                {
+                  "value": "Never mind",
+                  "valueKind": "RawLiteral"
+                }
+              ],
+              "valueKind": "Array"
+            }
+          ],
+          "type": "AppIntents.NegativeAppShortcutPhrases"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "ShortcutOptionsProbe.Shortcuts"
+  }
+]
