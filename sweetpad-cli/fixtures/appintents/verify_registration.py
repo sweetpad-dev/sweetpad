@@ -97,13 +97,25 @@ def verify_diagnostics(captures, work, binary):
     return len(options)
 
 
+# Probes whose registration depends on the build Mac's macOS as well as Xcode. Xcode numbers file
+# content types from the host's UTType table, which macOS 27 adds .markdown to, and reads schema
+# names, versions and Spotlight keys from the host's App Intents schema catalog. The extractor
+# matches Xcode 26 on macOS 26 and Xcode 27 on macOS 27.
+HOST_DEPENDENT = ("ContentTypesProbe", "SchemasProbe", "AssistantSchemasProbe")
+
+
+def xcode26(build):
+    """Whether an Xcode build number is Xcode 26's, by the extractor's own rule."""
+    return re.match(r"17[A-Z]", build) is not None
+
+
 def verify_rejected_content_types(captures, work, binary):
     """Xcode names exactly the listed UTType constants the extractor rejects, and the extractor stops on each."""
     source = "ContentTypesRejected"
     types = read(captures / source / f"{source}.swiftconstvalues")
     native = read(captures / source / "rejected.json")
     version = read(captures / "ContentTypesProbe/version.json")["toolsVersion"]
-    column = 2 if re.match(r"17[A-Z]", version) else 3
+    column = 2 if xcode26(version) else 3
     rows = content_types(CONTENT_TYPES.read_text())
 
     def listing(declarations):
@@ -169,16 +181,14 @@ def verify(captures, binary, update=False):
         work = Path(tmp)
         total = 0
         failures = []
-        # Xcode numbers file content types from the build Mac's UTType table, and macOS 27 adds
-        # .markdown to it. The extractor matches Xcode 26 on macOS 26 and Xcode 27 on macOS 27.
         host = toolchain.get("macos", "an unrecorded version")
-        wanted = "26" if re.match(r"17[A-Z]", build) else "27"
+        wanted = "26" if xcode26(build) else "27"
         wrong_host = host.split(".")[0] != wanted
         if wrong_host:
-            failures.append(f"ContentTypesProbe was captured on macOS {host}. Its constantIndex values "
-                            f"depend on the build Mac, so capture it with this Xcode on macOS {wanted}.")
+            failures.append(f"{', '.join(HOST_DEPENDENT)} were captured on macOS {host}. Their registration "
+                            f"depends on the build Mac, so capture them with this Xcode on macOS {wanted}.")
         for source, (module, expected) in PROBES.items():
-            if expected is None or (source == "ContentTypesProbe" and wrong_host):
+            if expected is None or (source in HOST_DEPENDENT and wrong_host):
                 continue
             if compare_baseline:
                 native = read(captures / source / "extract.actionsdata")
