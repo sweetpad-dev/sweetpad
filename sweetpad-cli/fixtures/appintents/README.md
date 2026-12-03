@@ -16,12 +16,11 @@ and the order of `typeSpecificMetadata`, `systemProtocols`, and
 `systemProtocolMetadata` (`V2`) entries, which Xcode writes in hash order.
 The language-model test compares decoded phrases and negative examples.
 It ignores native phrase order and generation timestamps.
-`AppNames/` is an Xcode 27.2 build of an app that lists `INAlternativeAppNames`
-and translates its name into French. English trains every alternative name after
-the app's name, and French trains its translated name alone; Xcode 26.6 trains the
-same names. To rebuild it, run `xcodegen` and `xcodebuild` on `AppNames/project.yml`,
-then copy the app's `Metadata.appintents` files and each locale's `nlu.lzfse` into
-`AppNames/Xcode/`.
+`AppNamesProbe` takes its `Info.plist` and string tables from `AppNamesProbe/`: it
+lists `INAlternativeAppNames` and translates its name into French. English trains
+every alternative name after the app's name, repeats included, and French trains its
+translated name alone. Its `root.ssu.yaml` and each locale's model are checked in
+beside its registration.
 Xcode's phrase validator checks only plain String Catalog entries. It skips any
 localization with variations, and the training processor reads no compiled
 `AppShortcuts.stringsdict`. The validator reads only the last catalog it recognizes by
@@ -126,11 +125,22 @@ between its macOS and Linux jobs.
 python3 -B -I sweetpad-cli/fixtures/appintents/verify_registration.py .build/intent-captures
 ```
 
+The capture also keeps each App Shortcuts probe's app as Xcode built it: its
+`Info.plist`, string tables, `root.ssu.yaml` and phrase models. A Rust test trains
+each again and compares the result with Xcode's. It sorts locales and variables,
+which Xcode writes in hash order, and compares English models in full. Another
+language trains without the prefixes and negative examples a Mac's SDK export
+supplies, so its phrases must be a subset of Xcode's:
+
+```sh
+SWEETPAD_TRAINING_CAPTURES=.build/intent-captures cargo test -p sweetpad-cli training_matches_xcode_captures -- --ignored
+```
+
 The replay compares every field in `extract.actionsdata` and `version.json`
 for each supported probe. It checks the two generator identities separately
 and preserves the pairing of keys and values in unordered metadata. It also
 checks native controls and the named diagnostics for unsupported declarations.
-The SDK-specific fingerprints cover both documents for all eighteen native probes,
+The SDK-specific fingerprints cover both documents for all twenty-two native probes,
 including the negative cases. Xcode must fail to build `ContentTypesRejected`, and
 the replay checks that Xcode names the same `UTType` constants the extractor rejects.
 Xcode must also fail to build `ComputedDeprecationRejected`, and the extractor must

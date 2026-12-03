@@ -143,4 +143,9 @@ jobs:
           path: ${{ runner.temp }}/registrations
       - run: cargo build --locked -p sweetpad-cli --bin sweetpad
       - run: python3 -B -I sweetpad-cli/fixtures/appintents/verify_registration.py "$RUNNER_TEMP/registrations"
+      - name: Compare App Shortcuts training with Xcode
+        if: ${{ !cancelled() }}
+        run: cargo test --locked -p sweetpad-cli training_matches_xcode_captures -- --ignored
+        env:
+          SWEETPAD_TRAINING_CAPTURES: ${{ runner.temp }}/registrations
       - run: python3 -B -m unittest discover -s sweetpad-cli/fixtures/appintents -p 'test_*.py'

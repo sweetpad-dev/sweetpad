@@ -58,9 +58,12 @@ Use an empty directory for each Xcode.
 ```sh
 python3 -B -I sweetpad-cli/fixtures/appintents/regen.py --export-registration .build/intent-captures-<build>
 python3 -B -I sweetpad-cli/fixtures/appintents/verify_registration.py .build/intent-captures-<build>
+SWEETPAD_TRAINING_CAPTURES=.build/intent-captures-<build> cargo test -p sweetpad-cli training_matches_xcode_captures -- --ignored
 ```
 
-Fix each difference in the extractor, never in the comparison. When the replay
+The last command trains each App Shortcuts probe again and compares its phrase
+models and `root.ssu.yaml` with Xcode's. Fix each difference in the extractor or
+the trainer, never in the comparison. When the replay
 is clean, run `verify_registration.py` again with `--update-registrations` to
 write `sdk-<version>-registration.json`. If the new Xcode is the newest one,
 also run `regen.py` without `--export-registration` to refresh the checked-in
