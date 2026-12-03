@@ -806,7 +806,7 @@ mod tests {
     #[test]
     fn selection_honors_skipped_targets_launch_environment_and_test_filters() {
         let scheme = sweetpad_lib::xcscheme::parse(r#"<Scheme><TestAction shouldUseLaunchSchemeArgsEnv="YES"><Testables><TestableReference skipped="YES"><BuildableReference BlueprintName="Other"/></TestableReference><TestableReference><BuildableReference BlueprintName="Tests"/><SkippedTests><Test Identifier="Tests/slow"/></SkippedTests><SelectedTests><Test Identifier="Tests/fast"/></SelectedTests></TestableReference></Testables></TestAction><LaunchAction><EnvironmentVariables><EnvironmentVariable key="ON" value="yes"/><EnvironmentVariable key="OFF" value="no" isEnabled="NO"/></EnvironmentVariables><CommandLineArguments><CommandLineArgument argument="--name &quot;two words&quot;"/></CommandLineArguments></LaunchAction></Scheme>"#).unwrap();
-        let selected = selection::scheme(&scheme).unwrap();
+        let selected = selection::scheme(&scheme, Path::new("Demo.xcscheme")).unwrap();
         assert_eq!(selected.names, ["Tests"]);
         assert_eq!(
             selected.environment,

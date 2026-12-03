@@ -175,7 +175,8 @@ impl BuildEntry {
 /// build entries, testables, launch / profile macro expansions.
 #[derive(Debug, Clone)]
 pub struct BuildableRef {
-    /// Target name, e.g. `Foo`. Matches `project::Target.name`.
+    /// Target name, e.g. `Foo`. Matches `project::Target.name`. Empty when
+    /// the reference has no `BlueprintName` and its ID names no target.
     pub blueprint_name: String,
     /// Target's pbxproj UUID (24 hex chars). Useful when blueprint names
     /// collide across containers in a workspace.
@@ -430,6 +431,17 @@ fn rebind(reference: &mut BuildableRef, base: &Path) {
     {
         reference.blueprint_name = name;
     }
+}
+
+/// The target a `<BuildableReference>` in the scheme file `scheme_file`
+/// names, the way Xcode resolves it ([`rebind`]). `None` when it names none.
+#[must_use]
+pub fn buildable_target(reference: &Element, scheme_file: &Path) -> Option<String> {
+    let mut reference = parse_buildable(reference)?;
+    if let Some(base) = reference_base(scheme_file) {
+        rebind(&mut reference, base);
+    }
+    Some(reference.blueprint_name).filter(|name| !name.is_empty())
 }
 
 /// The login user whose `xcuserdata` Xcode would consult: the account's
@@ -900,12 +912,24 @@ fn parse_build_entry(entry: &Element) -> Option<BuildEntry> {
     })
 }
 
+/// A `<BuildableReference>`. Xcode 27 can save one without its
+/// `BlueprintName` (issue #387), and xcodebuild names the target from its
+/// `BlueprintIdentifier` anyway: a package target's ID is its name, and
+/// [`rebind`] looks up a project target's.
 fn parse_buildable(b: &Element) -> Option<BuildableRef> {
+    let identifier = b.attr("BlueprintIdentifier").unwrap_or("");
+    let container = b.attr("ReferencedContainer").unwrap_or("");
+    let name = match b.attr("BlueprintName") {
+        Some(name) => name,
+        None if identifier.is_empty() => return None,
+        None if container == "container:" => identifier,
+        None => "",
+    };
     Some(BuildableRef {
-        blueprint_name: b.attr("BlueprintName")?.to_string(),
-        blueprint_identifier: b.attr("BlueprintIdentifier").unwrap_or("").to_string(),
+        blueprint_name: name.to_string(),
+        blueprint_identifier: identifier.to_string(),
         buildable_name: b.attr("BuildableName").unwrap_or("").to_string(),
-        container: b.attr("ReferencedContainer").unwrap_or("").to_string(),
+        container: container.to_string(),
     })
 }
 
@@ -2096,6 +2120,66 @@ mod tests {
         let references = SchemeReferences::of(&dir);
         assert!(references.cover(Some(&dir), "Scratch", true));
         assert!(!references.cover(Some(&dir), "OldName", true));
+    }
+
+    /// Xcode 27 can save a scheme whose references have no `BlueprintName`
+    /// (issue #387). xcodebuild names the target from the ID: a project's by
+    /// looking it up, a package's ID being the target's name. A reference
+    /// whose ID names no target names none.
+    #[test]
+    fn buildables_without_a_name_name_the_target_of_their_identifier() {
+        let root = TempDir::new("sweetpad-scheme-no-name");
+        let dir = root.join("Scratch.xcodeproj");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::copy(
+            fixtures_root().join(
+                "_synthetic-xcconfigs/xcode-26.5.0/project/Scratch.xcodeproj/project.pbxproj",
+            ),
+            dir.join("project.pbxproj"),
+        )
+        .unwrap();
+        let path = dir.join("xcshareddata/xcschemes/Scratch.xcscheme");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let xml = STALE_NAME_SCHEME
+            .replace(r#" BlueprintName = "OldName""#, "")
+            .replace(r#" BlueprintName = "Gone""#, "");
+        assert!(!xml.contains("BlueprintName"));
+        std::fs::write(&path, &xml).unwrap();
+
+        let scheme = parse_file(&path).unwrap();
+        let built: Vec<&str> = scheme
+            .build_entries
+            .iter()
+            .map(|e| e.buildable.blueprint_name.as_str())
+            .collect();
+        assert_eq!(built, ["Scratch", ""]);
+        let tested = &scheme.test_action.as_ref().unwrap().testables[0];
+        assert_eq!(tested.buildable.blueprint_name, "Scratch");
+        assert_eq!(
+            scheme.launch_target.map(|b| b.blueprint_name).as_deref(),
+            Some("Scratch")
+        );
+        assert!(SchemeReferences::of(&dir).cover(Some(&dir), "Scratch", true));
+
+        let element = xcscheme::parse_file(&path).unwrap();
+        let references: Vec<&Element> = element
+            .child("BuildAction")
+            .and_then(|b| b.child("BuildActionEntries"))
+            .unwrap()
+            .children_named("BuildActionEntry")
+            .filter_map(|e| e.child("BuildableReference"))
+            .collect();
+        assert_eq!(
+            buildable_target(references[0], &path).as_deref(),
+            Some("Scratch")
+        );
+        assert_eq!(buildable_target(references[1], &path), None);
+
+        let package = xcscheme::parse(
+            r#"<BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "Kit" BuildableName = "Kit" ReferencedContainer = "container:"/>"#,
+        )
+        .unwrap();
+        assert_eq!(parse_buildable(&package).unwrap().blueprint_name, "Kit");
     }
 
     /// A scheme whose Run action launches `App` (ID `A1`), with `entries` as
