@@ -792,6 +792,36 @@ fn workspace_user_scheme_running_what_its_build_action_leaves_out_resolves() {
     assert_eq!(s.get("TARGET_NAME").map(String::as_str), Some("Scratch"));
 }
 
+#[test]
+fn a_scheme_whose_unnamed_reference_names_no_target_says_so() {
+    // Issue #387: Xcode 27 can save a reference without its BlueprintName.
+    // When its ID names no target either, xcodebuild refuses the scheme, and
+    // the error names the ID rather than a generic "no target matched".
+    let (_root, proj) = scratch_copy("unnamed-dangling");
+    let dir = proj.join("xcshareddata/xcschemes");
+    std::fs::create_dir_all(&dir).unwrap();
+    let scheme = SCRATCH_SCHEME_XML
+        .replace(
+            "BlueprintIdentifier=\"14A71A1C6762522AADB33EF1\"",
+            "BlueprintIdentifier=\"000000000000000000000000\"",
+        )
+        .replace("BlueprintName=\"Scratch\"", "");
+    std::fs::write(dir.join("Dangling.xcscheme"), scheme).unwrap();
+    let opts = BuildSettingsOptions {
+        project: Some(proj),
+        scheme: Some("Dangling".to_string()),
+        configuration: "Debug".to_string(),
+        sdk: "macosx".to_string(),
+        arch: "arm64".to_string(),
+        ..Default::default()
+    };
+    let err = resolve_build_settings(opts).unwrap_err();
+    assert_eq!(
+        err,
+        "scheme Dangling references target ID 000000000000000000000000, which isn't in Scratch.xcodeproj"
+    );
+}
+
 /// Resolve `scheme_xml`, saved as the current user's `Private` scheme in a
 /// workspace whose single member is a copy of the Scratch project.
 fn resolve_private_workspace_scheme(tag: &str, scheme_xml: &str) -> BTreeMap<String, String> {

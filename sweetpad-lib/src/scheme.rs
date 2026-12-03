@@ -912,17 +912,17 @@ fn parse_build_entry(entry: &Element) -> Option<BuildEntry> {
     })
 }
 
-/// A `<BuildableReference>`. Xcode 27 can save one without its
-/// `BlueprintName` (issue #387), and xcodebuild names the target from its
-/// `BlueprintIdentifier` anyway: a package target's ID is its name, and
-/// [`rebind`] looks up a project target's.
+/// A `<BuildableReference>`. xcodebuild names the target from its
+/// `BlueprintIdentifier`, whatever the `BlueprintName` beside it says, and
+/// Xcode 27 can save a reference without the name (issue #387). A package
+/// target's ID is its name, and [`rebind`] looks up a project target's.
 fn parse_buildable(b: &Element) -> Option<BuildableRef> {
     let identifier = b.attr("BlueprintIdentifier").unwrap_or("");
     let container = b.attr("ReferencedContainer").unwrap_or("");
     let name = match b.attr("BlueprintName") {
+        _ if container == "container:" && !identifier.is_empty() => identifier,
         Some(name) => name,
         None if identifier.is_empty() => return None,
-        None if container == "container:" => identifier,
         None => "",
     };
     Some(BuildableRef {
@@ -2180,6 +2180,18 @@ mod tests {
         )
         .unwrap();
         assert_eq!(parse_buildable(&package).unwrap().blueprint_name, "Kit");
+    }
+
+    /// xcodebuild builds the package target a reference's ID names, not the
+    /// one its `BlueprintName` names: with ID `Foo` and name `Bar`, a clean
+    /// build of the scheme compiles only `Foo`.
+    #[test]
+    fn a_package_reference_names_the_target_of_its_identifier() {
+        let package = xcscheme::parse(
+            r#"<BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "Foo" BuildableName = "Foo" BlueprintName = "Bar" ReferencedContainer = "container:"/>"#,
+        )
+        .unwrap();
+        assert_eq!(parse_buildable(&package).unwrap().blueprint_name, "Foo");
     }
 
     /// A scheme whose Run action launches `App` (ID `A1`), with `entries` as
