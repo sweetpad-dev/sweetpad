@@ -171,8 +171,8 @@ fn show(
         None => None,
     };
     let destination = on_specifier
+        .or_else(|| resolved.destination.clone().map(resolve::with_platform))
         .as_deref()
-        .or(resolved.destination.as_deref())
         .and_then(sweetpad_lib::destination::parse_destination_arg);
     let command_line = xcodebuild::command_line_settings(&passthrough, &resolved.container);
 
