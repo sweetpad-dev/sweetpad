@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 
@@ -43,9 +44,14 @@ PROBES = {
     "DefaultsProbe": ("DefaultsProbe", "DefaultsProbe.actionsdata"),
     "ShortcutsProbe": ("ShortcutsProbe", "ShortcutsProbe.actionsdata"),
     "ShortcutOptionsProbe": ("ShortcutOptionsProbe", "ShortcutOptionsProbe.actionsdata"),
+    "AppNamesProbe": ("AppNamesProbe", "AppNamesProbe.actionsdata"),
 }
 # App Shortcuts probes whose strings data and compressed phrase model are checked in too.
 SHORTCUTS = {"ShortcutsProbe", "ShortcutOptionsProbe"}
+# Probes with an Info.plist and localized string tables in a folder named after them.
+RESOURCES = {"AppNamesProbe"}
+# App Shortcuts probes whose training the Linux replay compares with Xcode's.
+TRAINED = SHORTCUTS | RESOURCES | {"DataApp"}
 # Probes that build for a device, whose SDK has frameworks the simulator's lacks.
 DEVICE = {"SchemasProbe", "AssistantSchemasProbe"}
 # Probes Xcode must refuse to build, each with the error it must report. The capture records
@@ -89,6 +95,21 @@ def decompress(path):
     return output.raw[:count]
 
 
+def export_training(product, dest):
+    """The product's App Shortcuts training inputs and Xcode's training outputs, for the replay."""
+    dest.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(product / "Info.plist", dest / "Info.plist")
+    # Each language's string tables, and the model Xcode trained for a localized app.
+    for folder in sorted(product.glob("*.lproj")):
+        shutil.copytree(folder, dest / folder.name)
+    metadata = product / "Metadata.appintents"
+    (dest / "Metadata.appintents").mkdir()
+    for name in ("extract.actionsdata", "version.json", "root.ssu.yaml"):
+        shutil.copy2(metadata / name, dest / "Metadata.appintents" / name)
+    if (metadata / "nlu").is_dir():
+        shutil.copytree(metadata / "nlu", dest / "Metadata.appintents/nlu")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", choices=[*PROBES, *REJECTED])
@@ -116,6 +137,10 @@ def main():
                 "sources": [{"path": str(HERE / f"{source}.swift")}, {"path": "Host.swift"}],
                 "settings": {"base": {"GENERATE_INFOPLIST_FILE": "YES", "SWIFT_VERSION": "6.0", "SWIFT_EMIT_LOC_STRINGS": "YES",
                     "PRODUCT_BUNDLE_IDENTIFIER": f"dev.sweetpad.{module}"}}}
+            if source in RESOURCES:
+                # Xcode merges this Info.plist into the one it generates.
+                spec["targets"][module]["sources"].append({"path": str(HERE / source), "excludes": ["Info.plist"]})
+                spec["targets"][module]["settings"]["base"]["INFOPLIST_FILE"] = str(HERE / source / "Info.plist")
         save_json(work / "project.json", spec)
         subprocess.run(["xcodegen", "generate", "--spec", str(work / "project.json"), "--project", str(work)], check=True)
         derived = work / "DerivedData"
@@ -169,6 +194,8 @@ def main():
                 for name in ("extract.actionsdata", "version.json", "extract.packagedata"):
                     if (metadata / name).exists():
                         save_json(dest / name, json.loads((metadata / name).read_text()))
+                if source in TRAINED:
+                    export_training(Path(report["data"]["productPath"]), dest / "product")
                 continue
             values = json.loads(constants.read_text())
             normalize_paths(values)
@@ -190,6 +217,10 @@ def main():
                 outputs[f"{source}.stringsdata"] = json.dumps(strings, indent=2, sort_keys=True).encode() + b"\n"
                 outputs[f"{source}.nlu"] = (metadata / "nlu/nlu.lzfse").read_bytes()
                 outputs[f"{source}.ssu.yaml"] = (metadata / "root.ssu.yaml").read_bytes()
+            if source in RESOURCES:
+                outputs[f"{source}.ssu.yaml"] = (metadata / "root.ssu.yaml").read_bytes()
+                for model in sorted(Path(report["data"]["productPath"]).glob("*.lproj/nlu.appintents/nlu.lzfse")):
+                    outputs[f"{source}.{model.parent.parent.stem}.nlu"] = model.read_bytes()
             if source == "DataApp":
                 strings = json.loads((objects / "ExtractedAppShortcutsMetadata.stringsdata").read_text())
                 normalize_paths(strings)
