@@ -100,8 +100,8 @@ fn train(args: &Args, resources: &Path) -> Result<(), String> {
         Ok(data) => super::built_by_xcode26(&version, &data)?,
         Err(_) => false,
     };
-    let values = strings(&args.plist)?;
-    let value = |name: &str| values.get(name).map(String::as_str);
+    let info = info_plist(&args.plist)?;
+    let value = |name: &str| crate::cli::property_list::string(&info, name);
     let bundle = if args.bundle.is_empty() {
         value("CFBundleIdentifier").unwrap_or("")
     } else {
@@ -136,7 +136,7 @@ fn train(args: &Args, resources: &Path) -> Result<(), String> {
         if bundle.is_empty() {
             return Err("App Shortcuts require a bundle identifier".into());
         }
-        let alternatives = alternative_app_names(&args.plist)?;
+        let alternatives = alternative_app_names(&info)?;
         let resources: Option<Resources> = if resources.is_file() {
             let parsed: Resources =
                 serde_json::from_slice(&std::fs::read(resources).map_err(|e| e.to_string())?)
@@ -284,16 +284,21 @@ fn app_names(folder: &Path, app: &str, alternatives: &[String]) -> Result<Vec<St
     )
 }
 
-/// The base `Info.plist`'s `INAlternativeAppNames`, in order. Xcode trains each App Shortcut
-/// phrase with every one of them after the app's name, repeats included.
-fn alternative_app_names(path: &Path) -> Result<Vec<String>, String> {
+/// The product's `Info.plist`, XML or binary; empty when the product has none.
+fn info_plist(path: &Path) -> Result<crate::cli::property_list::Plist, String> {
     use crate::cli::property_list::{self, Plist};
     if !path.is_file() {
-        return Ok(Vec::new());
+        return Ok(Plist::Dict(Vec::new()));
     }
     let data = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let info = property_list::read_info(&data).map_err(|e| format!("{}: {e}", path.display()))?;
-    match property_list::get(&info, "INAlternativeAppNames") {
+    property_list::read_info(&data).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// The base `Info.plist`'s `INAlternativeAppNames`, in order. Xcode trains each App Shortcut
+/// phrase with every one of them after the app's name, repeats included.
+fn alternative_app_names(info: &crate::cli::property_list::Plist) -> Result<Vec<String>, String> {
+    use crate::cli::property_list::{self, Plist};
+    match property_list::get(info, "INAlternativeAppNames") {
         None => Ok(Vec::new()),
         Some(Plist::Array(entries)) => entries
             .iter()
@@ -644,7 +649,7 @@ mod tests {
         let plist = dir.join("Info.plist");
         let names = |body: &str| {
             std::fs::write(&plist, crate::cli::xml_plist::document(body)).unwrap();
-            alternative_app_names(&plist)
+            alternative_app_names(&info_plist(&plist).unwrap())
         };
         assert_eq!(
             names("<dict><key>INAlternativeAppNames</key><array><dict><key>INAlternativeAppName</key><string>Seven</string></dict><dict><key>INAlternativeAppName</key><string>Sev</string></dict></array></dict>").unwrap(),
