@@ -38,7 +38,7 @@ pub(super) fn document(bundle: &str, languages: &[LanguageModel]) -> String {
         "+applicationName",
         "ssu/expansion",
         languages,
-        |l| Synonyms::List(vec![l.app.clone()]),
+        |l| Synonyms::List(l.apps.clone()),
     );
     let mut kinds: Vec<&str> = Vec::new();
     for language in languages {
@@ -573,7 +573,7 @@ mod tests {
         let metadata: Value = serde_json::from_str(metadata).unwrap();
         let language = LanguageModel::new(
             "en",
-            app,
+            &[app.to_owned()],
             &metadata,
             &std::collections::BTreeMap::new(),
             &Expansions::english().unwrap(),

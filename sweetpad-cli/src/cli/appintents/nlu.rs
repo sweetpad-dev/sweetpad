@@ -45,7 +45,9 @@ pub(super) struct LanguageModel {
     pub intents: Vec<Intent>,
     negatives: Vec<String>,
     pub negative_templates: Vec<String>,
-    pub app: String,
+    /// The names `+applicationName` says: the app's name, then the `INAlternativeAppNames` when
+    /// the locale keeps the base name.
+    pub apps: Vec<String>,
     /// Each entity or enum parameter type of a shortcut's action, with its titles.
     pub parameters: Vec<(String, Vec<String>)>,
 }
@@ -56,7 +58,7 @@ impl LanguageModel {
     /// from their templates, and the app name and titles are templates too.
     pub fn new(
         locale: &str,
-        app: &str,
+        apps: &[String],
         metadata: &Value,
         titles: &std::collections::BTreeMap<String, String>,
         expansions: &Expansions,
@@ -64,7 +66,7 @@ impl LanguageModel {
     ) -> Result<Self, String> {
         let parameters = parameters(metadata, titles, xcode26);
         let mut variables = std::collections::BTreeMap::new();
-        variables.insert("+applicationName".to_owned(), synonyms(&[app.to_owned()]));
+        variables.insert("+applicationName".to_owned(), synonyms(apps));
         variables.insert("+prefix".to_owned(), Some(prefixes(&expansions.prefixes)?));
         for (kind, said) in &parameters {
             variables.insert(kind.clone(), synonyms(said));
@@ -148,7 +150,7 @@ impl LanguageModel {
             intents,
             negatives,
             negative_templates,
-            app: app.into(),
+            apps: apps.to_vec(),
             parameters,
         })
     }
@@ -534,7 +536,7 @@ mod tests {
         .unwrap();
         let language = LanguageModel::new(
             "en",
-            "DataApp",
+            &["DataApp".into()],
             &metadata,
             &std::collections::BTreeMap::new(),
             &Expansions::english().unwrap(),
@@ -551,7 +553,7 @@ mod tests {
         .unwrap();
         let language = LanguageModel::new(
             "en",
-            "ShortcutsProbe",
+            &["ShortcutsProbe".into()],
             &metadata,
             &std::collections::BTreeMap::new(),
             &Expansions::english().unwrap(),
@@ -569,7 +571,7 @@ mod tests {
         .unwrap();
         let language = LanguageModel::new(
             "en",
-            "ShortcutOptionsProbe",
+            &["ShortcutOptionsProbe".into()],
             &metadata,
             &std::collections::BTreeMap::new(),
             &Expansions::english().unwrap(),

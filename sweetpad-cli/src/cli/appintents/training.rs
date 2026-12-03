@@ -136,6 +136,7 @@ fn train(args: &Args, resources: &Path) -> Result<(), String> {
         if bundle.is_empty() {
             return Err("App Shortcuts require a bundle identifier".into());
         }
+        let alternatives = alternative_app_names(&args.plist)?;
         let resources: Option<Resources> = if resources.is_file() {
             let parsed: Resources =
                 serde_json::from_slice(&std::fs::read(resources).map_err(|e| e.to_string())?)
@@ -149,11 +150,7 @@ fn train(args: &Args, resources: &Path) -> Result<(), String> {
         };
         for locale in &locales {
             let folder = args.product.join(format!("{locale}.lproj"));
-            let info = strings(&folder.join("InfoPlist.strings"))?;
-            let app = info
-                .get("CFBundleDisplayName")
-                .or_else(|| info.get("CFBundleName"))
-                .map_or(app, String::as_str);
+            let apps = app_names(&folder, app, &alternatives)?;
             let table = folder.join("AppShortcuts.strings");
             if std::fs::metadata(&table).is_ok_and(|m| m.len() == 0) {
                 return Err("Malformed AppShortcuts.strings file".into());
@@ -171,7 +168,7 @@ fn train(args: &Args, resources: &Path) -> Result<(), String> {
             let titles = strings(&folder.join("Localizable.strings"))?;
             languages.push(LanguageModel::new(
                 locale,
-                app,
+                &apps,
                 &translated,
                 &titles,
                 &expansions,
@@ -262,6 +259,69 @@ fn localize(metadata: &mut Value, strings: &BTreeMap<String, String>) {
     if let Some(negatives) = metadata["negativePhrases"].as_array_mut() {
         translate(negatives, |p| &mut p["phrase"]["key"]);
     }
+}
+
+/// The names a locale trains `${applicationName}` with. Xcode trains a locale that translates
+/// the app's name with that name alone, and a locale that keeps the base name with the base
+/// `INAlternativeAppNames` after it.
+fn app_names(folder: &Path, app: &str, alternatives: &[String]) -> Result<Vec<String>, String> {
+    let info_strings = folder.join("InfoPlist.strings");
+    if translates_alternative_names(&info_strings)? {
+        // Xcode's training processor fails the build here, naming the wrong file.
+        return Err("Malformed AppShortcuts.strings file".into());
+    }
+    let info = strings(&info_strings)?;
+    Ok(
+        match info
+            .get("CFBundleDisplayName")
+            .or_else(|| info.get("CFBundleName"))
+        {
+            Some(translated) => vec![translated.clone()],
+            None => std::iter::once(app.to_owned())
+                .chain(alternatives.iter().cloned())
+                .collect(),
+        },
+    )
+}
+
+/// The base `Info.plist`'s `INAlternativeAppNames`, in order. Xcode trains each App Shortcut
+/// phrase with every one of them after the app's name, repeats included.
+fn alternative_app_names(path: &Path) -> Result<Vec<String>, String> {
+    use crate::cli::property_list::{self, Plist};
+    if !path.is_file() {
+        return Ok(Vec::new());
+    }
+    let data = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let info = property_list::read_info(&data).map_err(|e| format!("{}: {e}", path.display()))?;
+    match property_list::get(&info, "INAlternativeAppNames") {
+        None => Ok(Vec::new()),
+        Some(Plist::Array(entries)) => entries
+            .iter()
+            .map(|entry| {
+                property_list::string(entry, "INAlternativeAppName")
+                    .map(str::to_owned)
+                    .ok_or_else(|| {
+                        "every INAlternativeAppNames entry in Info.plist needs an INAlternativeAppName string".to_owned()
+                    })
+            })
+            .collect(),
+        Some(_) => Err("INAlternativeAppNames in Info.plist must be an array".into()),
+    }
+}
+
+/// Whether a locale's `InfoPlist.strings` translates `INAlternativeAppNames`. A text string
+/// table can't hold the array, and `strings` rejects one, so only a compiled table can.
+fn translates_alternative_names(path: &Path) -> Result<bool, String> {
+    use crate::cli::property_list;
+    if !path.is_file() {
+        return Ok(false);
+    }
+    let data = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    if !(data.starts_with(b"bplist00") || data.starts_with(b"<?xml")) {
+        return Ok(false);
+    }
+    let table = property_list::read_info(&data).map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok(property_list::get(&table, "INAlternativeAppNames").is_some())
 }
 
 pub(super) fn strings(path: &Path) -> Result<BTreeMap<String, String>, String> {
@@ -428,5 +488,172 @@ mod tests {
         train(&args, &resources).unwrap();
         assert!(!model.exists());
         assert!(dir.join("temp/ssu/root.ssu.yaml").is_file());
+    }
+
+    /// The fixture's `root.ssu.yaml` with each list of locales sorted: Xcode writes them in
+    /// hash order.
+    fn sorted_locales(yaml: &str) -> String {
+        let entry = |line: &str| {
+            let trimmed = line.trim_start();
+            trimmed
+                .starts_with("- locale:")
+                .then(|| line.len() - trimmed.len())
+        };
+        let lines: Vec<&str> = yaml.lines().collect();
+        let mut out = Vec::new();
+        let mut i = 0;
+        while i < lines.len() {
+            let Some(indent) = entry(lines[i]) else {
+                out.push(lines[i]);
+                i += 1;
+                continue;
+            };
+            let mut entries = Vec::new();
+            while i < lines.len() && entry(lines[i]) == Some(indent) {
+                let mut lines_of_entry = vec![lines[i]];
+                i += 1;
+                while i < lines.len() && lines[i].len() - lines[i].trim_start().len() > indent {
+                    lines_of_entry.push(lines[i]);
+                    i += 1;
+                }
+                entries.push(lines_of_entry);
+            }
+            entries.sort();
+            out.extend(entries.into_iter().flatten());
+        }
+        out.join("\n")
+    }
+
+    #[test]
+    fn app_name_synonyms_train_as_xcode_trains_them() {
+        // Xcode 27.2 (27B52) built AppNames/project.yml; Xcode 26.6 trains the same names.
+        // English keeps the base name, so it also trains INAlternativeAppNames, repeats
+        // included. French translates the name in InfoPlist.strings and trains it alone.
+        let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/appintents/AppNames");
+        let dir = TempDir::new("app-name-synonyms");
+        let product = dir.join("Alt.app");
+        let metadata = product.join("Metadata.appintents");
+        std::fs::create_dir_all(&metadata).unwrap();
+        for name in ["extract.actionsdata", "version.json"] {
+            std::fs::copy(fixture.join("Xcode").join(name), metadata.join(name)).unwrap();
+        }
+        for file in [
+            "Info.plist",
+            "en.lproj/AppShortcuts.strings",
+            "fr.lproj/AppShortcuts.strings",
+            "fr.lproj/InfoPlist.strings",
+        ] {
+            std::fs::create_dir_all(product.join(file).parent().unwrap()).unwrap();
+            std::fs::copy(fixture.join("App").join(file), product.join(file)).unwrap();
+        }
+        let english = Expansions::english().unwrap();
+        let resources = dir.join("phrases.json");
+        let locales = json!({
+            "en": {"prefixes": english.prefixes, "negatives": english.negatives},
+            "fr": {"prefixes": [""], "negatives": []},
+        });
+        std::fs::write(
+            &resources,
+            serde_json::to_vec(&json!({"version": 1, "locales": locales})).unwrap(),
+        )
+        .unwrap();
+        let args = Args {
+            product: product.clone(),
+            plist: product.join("Info.plist"),
+            bundle: "dev.sweetpad.alt".into(),
+            temporary: Some(dir.join("temp/ssu")),
+            ..Args::default()
+        };
+        train(&args, &resources).unwrap();
+        let xcode = |name: &str| std::fs::read(fixture.join("Xcode").join(name)).unwrap();
+        let trained = |locale: &str| {
+            let model = product.join(format!("{locale}.lproj/nlu.appintents/nlu.lzfse"));
+            nlu::read(&std::fs::read(model).unwrap()).unwrap()
+        };
+        let ssu = std::fs::read_to_string(dir.join("temp/ssu/root.ssu.yaml")).unwrap();
+        assert_eq!(
+            sorted_locales(&ssu),
+            sorted_locales(&String::from_utf8(xcode("root.ssu.yaml")).unwrap())
+        );
+        // English trains from the built-in tables Xcode uses, so the whole model matches.
+        assert_eq!(trained("en"), nlu::read(&xcode("en.nlu")).unwrap());
+        // French's prefixes come from the SDK export, so compare its unprefixed phrases.
+        let french = nlu::read(&xcode("fr.nlu")).unwrap();
+        for (intent, phrases) in trained("fr").intents {
+            assert_eq!(phrases, ["Dicter à Sept"]);
+            assert!(french.intents[&intent].contains(&phrases[0]));
+        }
+        assert!(
+            french
+                .intents
+                .values()
+                .flatten()
+                .all(|p| p.ends_with("Sept"))
+        );
+    }
+
+    #[test]
+    fn a_translated_info_plist_cannot_list_alternative_app_names() {
+        // Xcode's training processor fails on these, blaming AppShortcuts.strings.
+        let dir = TempDir::new("translated-alternative-names");
+        let product = dir.join("App.app");
+        let metadata = product.join("Metadata.appintents");
+        std::fs::create_dir_all(product.join("fr.lproj")).unwrap();
+        std::fs::create_dir_all(&metadata).unwrap();
+        std::fs::write(
+            metadata.join("extract.actionsdata"),
+            include_bytes!("../../../fixtures/appintents/extract.actionsdata"),
+        )
+        .unwrap();
+        let plist = product.join("Info.plist");
+        std::fs::write(
+            &plist,
+            crate::cli::xml_plist::document(
+                "<dict><key>CFBundleName</key><string>Probe</string></dict>",
+            ),
+        )
+        .unwrap();
+        std::fs::write(
+            product.join("fr.lproj/AppShortcuts.strings"),
+            b"\"Greet in ${applicationName}\" = \"Saluer dans ${applicationName}\";",
+        )
+        .unwrap();
+        let compiled = crate::cli::xml_plist::document(
+            "<dict><key>INAlternativeAppNames</key><array><dict>\
+             <key>INAlternativeAppName</key><string>Probie</string></dict></array></dict>",
+        );
+        let text = "\"INAlternativeAppNames\" = ( { \"INAlternativeAppName\" = \"Probie\"; } );";
+        for table in [compiled.as_bytes(), text.as_bytes()] {
+            std::fs::write(product.join("fr.lproj/InfoPlist.strings"), table).unwrap();
+            assert!(run(&product, &plist, "dev.probe").is_err());
+        }
+        std::fs::write(
+            product.join("fr.lproj/InfoPlist.strings"),
+            compiled.as_bytes(),
+        )
+        .unwrap();
+        assert_eq!(
+            run(&product, &plist, "dev.probe").unwrap_err(),
+            "Malformed AppShortcuts.strings file"
+        );
+    }
+
+    #[test]
+    fn alternative_app_names_must_name_an_app() {
+        let dir = TempDir::new("alternative-names-shape");
+        let plist = dir.join("Info.plist");
+        let names = |body: &str| {
+            std::fs::write(&plist, crate::cli::xml_plist::document(body)).unwrap();
+            alternative_app_names(&plist)
+        };
+        assert_eq!(
+            names("<dict><key>INAlternativeAppNames</key><array><dict><key>INAlternativeAppName</key><string>Seven</string></dict><dict><key>INAlternativeAppName</key><string>Sev</string></dict></array></dict>").unwrap(),
+            ["Seven", "Sev"]
+        );
+        assert!(names("<dict><key>INAlternativeAppNames</key><array><dict><key>INAlternativeAppNamePronunciationHint</key><string>sev</string></dict></array></dict>").is_err());
+        assert!(
+            names("<dict><key>INAlternativeAppNames</key><string>Seven</string></dict>").is_err()
+        );
+        assert!(names("<dict></dict>").unwrap().is_empty());
     }
 }

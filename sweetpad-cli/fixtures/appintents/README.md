@@ -16,6 +16,12 @@ and the order of `typeSpecificMetadata`, `systemProtocols`, and
 `systemProtocolMetadata` (`V2`) entries, which Xcode writes in hash order.
 The language-model test compares decoded phrases and negative examples.
 It ignores native phrase order and generation timestamps.
+`AppNames/` is an Xcode 27.2 build of an app that lists `INAlternativeAppNames`
+and translates its name into French. English trains every alternative name after
+the app's name, and French trains its translated name alone; Xcode 26.6 trains the
+same names. To rebuild it, run `xcodegen` and `xcodebuild` on `AppNames/project.yml`,
+then copy the app's `Metadata.appintents` files and each locale's `nlu.lzfse` into
+`AppNames/Xcode/`.
 Xcode's phrase validator checks only plain String Catalog entries. It skips any
 localization with variations, and the training processor reads no compiled
 `AppShortcuts.stringsdict`. The validator reads only the last catalog it recognizes by

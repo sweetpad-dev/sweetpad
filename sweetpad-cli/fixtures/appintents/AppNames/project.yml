@@ -1,0 +1,8 @@
+name: Alt
+options: {deploymentTarget: {iOS: "18.0"}, developmentLanguage: en}
+targets:
+  Alt:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings: {base: {GENERATE_INFOPLIST_FILE: "YES", INFOPLIST_FILE: App/Info.plist, SWIFT_VERSION: "6.0", PRODUCT_BUNDLE_IDENTIFIER: dev.sweetpad.alt}}

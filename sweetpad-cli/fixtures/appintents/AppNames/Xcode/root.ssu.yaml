@@ -1,0 +1,56 @@
+apiVersion: ssu/v1
+nlu:
+  shortcuts:
+    bundleIdentifier: dev.sweetpad.alt
+    intents:
+    - metadata:
+        name: DictateIntent_0
+        title: Dictate
+      corpuses:
+        training:
+        - locale: fr
+          utterances:
+          - '{${+prefix} }Dicter à ${+applicationName}'
+        - locale: en
+          utterances:
+          - '{${+prefix} }Dictate to ${+applicationName}'
+    - metadata:
+        name: +negative
+      corpuses:
+        training:
+        - locale: fr
+          utterances:
+          - '{${+prefix} }${+standardAppShortcutNegatives}'
+        - locale: en
+          utterances:
+          - '{${+prefix} }${+standardAppShortcutNegatives}'
+variables:
+- name: +applicationName
+  type: ssu/expansion
+  definitions:
+  - locale: fr
+    synomyms:
+    - Sept
+  - locale: en
+    synomyms:
+    - Sev
+    - Seven
+    - Sev
+- name: +prefix
+  type: ssu/expansion
+  definitions:
+  - locale: en
+    synomyms:
+      $ref: ssu://Resources/prefix/en.yaml
+  - locale: fr
+    synomyms:
+      $ref: ssu://Resources/prefix/fr.yaml
+- name: +standardAppShortcutNegatives
+  type: ssu/expansion
+  definitions:
+  - locale: en
+    synomyms:
+      $ref: ssu://Resources/standardAppShortcutNegatives/en.yaml
+  - locale: fr
+    synomyms:
+      $ref: ssu://Resources/standardAppShortcutNegatives/fr.yaml
