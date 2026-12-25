@@ -708,13 +708,13 @@ impl<'a> Emitter<'a> {
             out.push(entry);
         }
         // Products follow the order the Frameworks phases link them in, then
-        // the ones nothing links.
+        // the ones nothing links. An older project links a product without
+        // listing it in `packageProductDependencies`.
         let mut products: Vec<&str> = ids(target, "buildPhases")
             .filter_map(|id| self.get(id))
             .filter(|p| isa_of(p) == "PBXFrameworksBuildPhase")
             .flat_map(|p| ids_in(p, "files"))
             .filter_map(|f| self.get(f)?.get("productRef")?.as_str())
-            .filter(|p| ids(target, "packageProductDependencies").any(|d| d == *p))
             .collect();
         for dep_id in ids(target, "packageProductDependencies") {
             if !products.contains(&dep_id) {

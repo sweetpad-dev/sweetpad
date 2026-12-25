@@ -584,6 +584,43 @@ fn a_build_tool_plugin_is_a_dependency_of_the_target_that_runs_it() {
     );
 }
 
+/// A project from before `packageProductDependencies` links a product in its
+/// Frameworks phase alone, which Xcode builds before the target all the same.
+#[test]
+fn a_product_only_the_frameworks_phase_links_is_a_dependency() {
+    let project = |listed: &str| {
+        format!(
+            r#"// !$*UTF8*$!
+{{ archiveVersion = 1; classes = {{}}; objectVersion = 60; rootObject = P; objects = {{
+P = {{isa = PBXProject; mainGroup = G; projectDirPath = ""; projectRoot = ""; targets = (T); packageReferences = (R); buildConfigurationList = CL; }};
+G = {{isa = PBXGroup; children = (A); sourceTree = "<group>"; }};
+A = {{isa = PBXFileReference; explicitFileType = wrapper.application; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; }};
+R = {{isa = XCRemoteSwiftPackageReference; repositoryURL = "https://example.com/a/kit"; requirement = {{kind = upToNextMajorVersion; minimumVersion = 1.0.0; }}; }};
+D = {{isa = XCSwiftPackageProductDependency; package = R; productName = Kit; }};
+B = {{isa = PBXBuildFile; productRef = D; }};
+F = {{isa = PBXFrameworksBuildPhase; files = (B); }};
+T = {{isa = PBXNativeTarget; name = App; buildConfigurationList = CL; buildPhases = (F); dependencies = (); packageProductDependencies = ({listed}); productReference = A; productType = "com.apple.product-type.application"; }};
+CL = {{isa = XCConfigurationList; buildConfigurations = (C); defaultConfigurationName = Debug; }};
+C = {{isa = XCBuildConfiguration; name = Debug; buildSettings = {{}}; }};
+}}; }}"#
+        )
+    };
+    let dir = std::env::temp_dir().join(format!("sweetpad-linked-product-{}", std::process::id()));
+    let path = dir.join("App.xcodeproj");
+    std::fs::create_dir_all(&path).unwrap();
+    for listed in ["D", ""] {
+        std::fs::write(path.join("project.pbxproj"), project(listed)).unwrap();
+        let emitted = pif(&path).unwrap();
+        let app = emitted.iter().find(|o| o["type"] == "target").unwrap();
+        assert_eq!(
+            app["contents"]["dependencies"],
+            serde_json::json!([{"guid": "PACKAGE-PRODUCT:kit_Kit.Kit", "name": "Kit"}]),
+            "listed: {listed:?}"
+        );
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 /// Two projects of a workspace each have a framework named `Core`; a
 /// scheme's `BlueprintIdentifier` and container pick out which one it means.
 #[test]
