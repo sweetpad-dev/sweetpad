@@ -154,16 +154,13 @@ impl Encoder<'_> {
                         })
                         .ok_or("a runtime number has no value")?,
                 ),
-                Some("image") => {
-                    let name = attribute
+                Some("image") => self.image(
+                    attribute
                         .attr("value")
-                        .ok_or("a runtime image has no value")?;
-                    let catalog = attribute
-                        .attr("catalog")
-                        .map(str::to_string)
-                        .or_else(|| self.image_catalog(name));
-                    self.image(name, catalog.as_deref(), None)?
-                }
+                        .ok_or("a runtime image has no value")?,
+                    attribute.attr("catalog"),
+                    None,
+                )?,
                 Some("color") => self.color(
                     attribute
                         .child("color")

@@ -29,6 +29,7 @@ mod lists;
 mod more_views;
 mod navigation;
 mod prototype;
+mod system_colors;
 pub(super) use prototype::prepare as prepare_cell;
 mod traits;
 
@@ -51,6 +52,8 @@ pub(super) struct Encoder<'a> {
     elements: HashMap<*const Element, Id>,
     /// The view each safe area layout guide belongs to, by the guide's id.
     guide_owners: HashMap<String, String>,
+    /// The view each keyboard layout guide belongs to.
+    keyboard_guide_owners: HashMap<String, String>,
     /// The `UIViewSafeAreaLayoutGuide` of each view a constraint pins to
     /// its safe area, by the view's id.
     safe_areas: HashMap<String, Id>,
@@ -428,6 +431,7 @@ impl<'a> Encoder<'a> {
             ids: HashMap::new(),
             elements: HashMap::new(),
             guide_owners: HashMap::new(),
+            keyboard_guide_owners: HashMap::new(),
             safe_areas: HashMap::new(),
             scroll_guide_owners: HashMap::new(),
             legacy_guide_definitions: HashMap::new(),
@@ -490,6 +494,9 @@ impl<'a> Encoder<'a> {
         for guide in element.children_named("viewLayoutGuide") {
             if guide.attr("key") == Some("safeArea") {
                 self.guide_owners
+                    .insert(id_of(guide)?.to_string(), id.clone());
+            } else if guide.attr("key") == Some("keyboard") {
+                self.keyboard_guide_owners
                     .insert(id_of(guide)?.to_string(), id.clone());
             } else if matches!(
                 guide.attr("key"),
@@ -580,7 +587,8 @@ impl<'a> Encoder<'a> {
                 | "variation"
                 | "segments"
                 | "items"
-                | "wkWebViewConfiguration" => {}
+                | "wkWebViewConfiguration"
+                | "scopeButtonTitles" => {}
                 name if IGNORED.contains(&name) => {}
                 name => {
                     return Err(format!(
@@ -748,26 +756,21 @@ impl<'a> Encoder<'a> {
     fn view_geometry(&mut self, element: &Element, object: Id) -> Result<[f64; 4], String> {
         let id = element.attr("id").unwrap_or("<anonymous>");
         for guide in element.children_named("viewLayoutGuide") {
+            let keyboard = guide.attr("key") == Some("keyboard");
             if !matches!(
                 guide.attr("key"),
-                Some("safeArea" | "contentLayoutGuide" | "frameLayoutGuide")
+                Some("safeArea" | "contentLayoutGuide" | "frameLayoutGuide" | "keyboard")
             ) {
-                // Interface Builder writes the keyboard guide for a view that
-                // turns it on. With nothing constrained to it, there is
-                // nothing to archive: UIKit makes the guide when asked for it.
-                if guide.attr("key") == Some("keyboard")
-                    && guide
-                        .attr("id")
-                        .is_none_or(|id| !self.constrained.contains(id))
-                {
-                    continue;
-                }
                 return Err(format!(
                     "the {} layout guide of {id} isn't something SweetPad's ibtool compiles yet",
                     guide.attr("key").unwrap_or("unnamed")
                 ));
             }
-            let placeholder = self.graph.object("UILayoutGuide");
+            let placeholder = self.graph.object(if keyboard {
+                "UIKeyboardLayoutGuide"
+            } else {
+                "UILayoutGuide"
+            });
             self.graph
                 .set(placeholder, "UILayoutGuideOwningView", Value::Nil);
             let empty = self.graph.string("");
@@ -779,6 +782,10 @@ impl<'a> Encoder<'a> {
                 .set(placeholder, "UILayoutGuideShouldBeArchived", false);
             self.graph
                 .set(placeholder, "UILayoutGuideAllowsNegativeDimensions", false);
+            if keyboard {
+                self.graph
+                    .set(placeholder, "UIKeyboardLayoutGuideFollowsUndocked", false);
+            }
             self.objects.push(placeholder);
         }
 
@@ -1140,6 +1147,9 @@ impl<'a> Encoder<'a> {
         if let Some(&object) = self.ids.get(ib_id) {
             return Ok(object);
         }
+        if let Some(owner) = self.keyboard_guide_owners.get(ib_id).cloned() {
+            return Ok(self.keyboard_layout_guide(ib_id, &owner));
+        }
         if let Some((owner, content)) = self.scroll_guide_owners.get(ib_id).cloned() {
             return Ok(self.scroll_layout_guide(ib_id, &owner, content));
         }
@@ -1390,20 +1400,13 @@ impl<'a> Encoder<'a> {
             .attr("systemColor")
             .or(element.attr("xcode11CocoaTouchSystemColor"))
         {
-            let fallback = match self.system_colors.get(name) {
-                _ if name == "separatorColor" => Fallback::Rgb(
-                    0.235_294_117_647_058_82,
-                    0.235_294_117_647_058_82,
-                    0.262_745_098_039_215_7,
-                    0.12,
-                ),
-                _ if name == "systemBackgroundColor" => Fallback::White(1.0, 1.0),
-                _ if name == "labelColor" => Fallback::White(0.0, 1.0),
-                Some(color) => components(color)?,
-                None if element.attr("xcode11CocoaTouchSystemColor").is_some() => {
+            let fallback = match (system_colors::light(name), self.system_colors.get(name)) {
+                (Some(color), _) => color,
+                (None, Some(color)) => components(color)?,
+                (None, None) if element.attr("xcode11CocoaTouchSystemColor").is_some() => {
                     legacy_system_color(element.attr("cocoaTouchSystemColor"))?
                 }
-                None => {
+                (None, None) => {
                     return Err(format!(
                         "the system color {name} has no fallback in the document"
                     ));
@@ -1537,6 +1540,8 @@ fn components(element: &Element) -> Result<Fallback, String> {
                 number(element, "green")?.unwrap_or(0.0),
                 number(element, "blue")?.unwrap_or(0.0),
             ]);
+            // UIKit converts in single precision.
+            let [r, g, b] = [r, g, b].map(|c| f64::from(single(c)));
             Ok(Fallback::Rgb(r, g, b, alpha))
         }
         other => Err(format!(

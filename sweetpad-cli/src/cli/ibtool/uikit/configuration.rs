@@ -1,6 +1,8 @@
 //! Modern button configuration archives, including their background defaults.
 
-use super::{Element, Encoder, Fallback, Id, Value, color_values_precision, components, keyed};
+use super::{
+    Element, Encoder, Fallback, Id, Value, color_values_precision, components, keyed, system_colors,
+};
 
 impl Encoder<'_> {
     pub(super) fn button_configuration(
@@ -117,43 +119,26 @@ impl Encoder<'_> {
         configuration: &Element,
         button: &Element,
     ) -> Result<Id, String> {
-        let clear = self.system_color("clearColor", Fallback::White(0.0, 0.0));
-        let background = match style {
-            0 => clear,
-            1 => self.graph.object_with_values(
-                "UIColor",
-                color_values_precision(
-                    Fallback::Rgb(120.0 / 255.0, 120.0 / 255.0, 128.0 / 255.0, 0.16),
-                    false,
-                ),
-            ),
-            _ => {
-                let tint = keyed(button, "color", "tintColor");
-                let named = tint
-                    .and_then(|c| c.attr("name"))
-                    .and_then(|name| self.named_colors.get(name));
-                let system = tint
-                    .and_then(|c| c.attr("systemColor"))
-                    .and_then(|name| self.system_colors.get(name));
-                let tint = named.or(system).copied().or(tint);
-                let tint = tint.map(components).transpose()?.unwrap_or(Fallback::Rgb(
-                    0.0,
-                    0.533_333_333_333_333_3,
-                    1.0,
-                    1.0,
-                ));
-                let tint = match tint {
-                    Fallback::Rgb(r, g, b, _) => {
-                        Fallback::Rgb(r, g, b, if style == 2 { 0.18 } else { 1.0 })
-                    }
-                    Fallback::White(w, _) => {
-                        Fallback::White(w, if style == 2 { 0.18 } else { 1.0 })
-                    }
-                };
-                // This is a resolved configuration color, rather than an IB color literal.
-                self.graph
-                    .object_with_values("UIColor", color_values_precision(tint, false))
-            }
+        // UIKit draws every style's background from the button's tint, once it
+        // has one.
+        let background = if let Some((tint, round)) = self.button_tint(button)? {
+            let tint = match tint {
+                Fallback::Rgb(red, green, blue, _) => Fallback::Rgb(red, green, blue, 0.18),
+                Fallback::White(white, _) => Fallback::White(white, 0.18),
+            };
+            self.graph
+                .object_with_values("UIColor", color_values_precision(tint, round))
+        } else if style == 0 {
+            self.system_color("clearColor", Fallback::White(0.0, 0.0))
+        } else {
+            let color = match style {
+                1 => Fallback::Rgb(120.0 / 255.0, 120.0 / 255.0, 128.0 / 255.0, 0.16),
+                2 => Fallback::Rgb(0.0, 136.0 / 255.0, 1.0, 0.18),
+                _ => Fallback::Rgb(0.0, 136.0 / 255.0, 1.0, 1.0),
+            };
+            // This is a resolved configuration color, rather than an IB color literal.
+            self.graph
+                .object_with_values("UIColor", color_values_precision(color, false))
         };
         Ok(self.background_configuration(
             background,
@@ -164,6 +149,30 @@ impl Encoder<'_> {
             },
             true,
         ))
+    }
+
+    /// The color a button's `tintColor` resolves to, and whether it is archived
+    /// to ten digits, as a system color is.
+    fn button_tint(&self, button: &Element) -> Result<Option<(Fallback, bool)>, String> {
+        let Some(tint) = keyed(button, "color", "tintColor") else {
+            return Ok(None);
+        };
+        if let Some(name) = tint.attr("systemColor") {
+            let color = match (system_colors::light(name), self.system_colors.get(name)) {
+                (Some(color), _) => color,
+                (None, Some(color)) => components(color)?,
+                (None, None) => {
+                    return Err(format!(
+                        "the system color {name} has no fallback in the document"
+                    ));
+                }
+            };
+            return Ok(Some((color, true)));
+        }
+        let named = tint
+            .attr("name")
+            .and_then(|name| self.named_colors.get(name).copied());
+        Ok(Some((components(named.unwrap_or(tint))?, false)))
     }
 
     pub(super) fn background_configuration(

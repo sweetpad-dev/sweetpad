@@ -72,6 +72,26 @@ impl Encoder<'_> {
             .insert(owner_id.to_string(), (guides, constraints));
     }
 
+    /// The guide a constraint to the keyboard names. UIKit finds the view's own
+    /// by its identifier.
+    pub(super) fn keyboard_layout_guide(&mut self, name: &str, owner: &str) -> Id {
+        let view = self.ids[owner];
+        let guide = self.graph.object("UILayoutGuide");
+        self.bind(name, guide);
+        let identifier = self.graph.string("UIViewKeyboardLayoutGuide");
+        self.graph.set(guide, "UILayoutGuideIdentifier", identifier);
+        self.graph.set(guide, "UILayoutGuideOwningView", view);
+        self.graph
+            .set(guide, "UILayoutGuideOwningViewIsLocked", true);
+        self.graph
+            .set(guide, "UILayoutGuideShouldBeArchived", false);
+        self.graph
+            .set(guide, "UILayoutGuideAllowsNegativeDimensions", false);
+        self.graph
+            .set(guide, "UILayoutGuideSystemConstraints", Value::Nil);
+        guide
+    }
+
     pub(super) fn scroll_layout_guide(&mut self, name: &str, owner: &str, content: bool) -> Id {
         let view = self.ids[owner];
         let guide = self.graph.object(if content {

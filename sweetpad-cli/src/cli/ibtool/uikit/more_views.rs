@@ -139,6 +139,20 @@ impl Encoder<'_> {
             let text = self.text(element, "placeholder", placeholder);
             self.graph.set(object, "UIPlaceholder", text);
         }
+        if yes(element, "showsScopeBar") {
+            self.graph.set(object, "UIShowsScopeBar", true);
+        }
+        if let Some(list) = element.child("scopeButtonTitles") {
+            let titles: Vec<Id> = list
+                .children_named("string")
+                .enumerate()
+                .map(|(index, title)| {
+                    self.text(element, &format!("scopeButtonTitles[{index}]"), &title.text)
+                })
+                .collect();
+            let titles = self.graph.array("NSArray", &titles);
+            self.graph.set(object, "UIScopeButtonTitles", titles);
+        }
         if let Some(traits) = element.child("textInputTraits") {
             self.text_traits(traits, object)?;
         }

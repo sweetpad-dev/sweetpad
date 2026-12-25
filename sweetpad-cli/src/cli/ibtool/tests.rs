@@ -10,7 +10,6 @@ use super::*;
 use crate::cli::keyed_archive::{self, Plist};
 use crate::cli::testdir::TempDir;
 mod comaps;
-mod features;
 mod normalize;
 mod operations;
 
@@ -364,16 +363,19 @@ fn each_document_compiles_as_xcode_compiles_it() {
                 continue;
             }
             let empty = BTreeMap::new();
+            let converts_colors = ["Calibrated", "DisplayP3"]
+                .iter()
+                .any(|prefix| name.starts_with(prefix));
             let (got, want) = (
                 canonical_with_color_precision(
                     data,
                     ours_names.get(file).unwrap_or(&empty),
-                    name.starts_with("Calibrated"),
+                    converts_colors,
                 ),
                 canonical_with_color_precision(
                     &xcode[file],
                     xcode_names.get(file).unwrap_or(&empty),
-                    name.starts_with("Calibrated"),
+                    converts_colors,
                 ),
             );
             if let Some(dump) = std::env::var_os("IBTOOL_DUMP") {
