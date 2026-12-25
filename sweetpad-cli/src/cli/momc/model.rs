@@ -29,14 +29,22 @@ pub(super) enum Codegen {
     Category,
 }
 
+/// The module of an entity's class.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) enum ClassModule {
+    /// The one the model compiles into, which the editor calls "Current
+    /// Product Module" and saves as a leading `.`.
+    Product,
+    Named(String),
+}
+
 #[derive(Debug)]
 pub(super) struct Entity {
     pub name: String,
     /// The class, without the module a Swift model names it with.
     pub class_name: Option<String>,
-    /// Whether the class is in the module the model compiles into, which
-    /// the editor calls "Current Product Module" and saves as a leading `.`.
-    pub in_product_module: bool,
+    /// The module the model names the class in, if it names one.
+    pub module: Option<ClassModule>,
     pub parent: Option<String>,
     pub is_abstract: bool,
     pub version_hash_modifier: Option<String>,
@@ -288,10 +296,17 @@ fn entity(element: &Element) -> Result<Entity, String> {
         elements: vec![(a.property.name.clone(), 0, true)],
     }));
     let class = text(element, "representedClassName");
-    let unqualified = class.as_deref().and_then(|c| c.strip_prefix('.'));
+    let (module, class_name) = match class.as_deref().and_then(|c| c.rsplit_once('.')) {
+        Some(("", class)) => (Some(ClassModule::Product), Some(class.to_string())),
+        Some((module, class)) => (
+            Some(ClassModule::Named(module.to_string())),
+            Some(class.to_string()),
+        ),
+        None => (None, class),
+    };
     Ok(Entity {
-        in_product_module: unqualified.is_some(),
-        class_name: unqualified.map(str::to_string).or(class),
+        module,
+        class_name,
         parent: text(element, "parentEntity"),
         is_abstract: yes(element, "isAbstract"),
         version_hash_modifier: text(element, "versionHashModifier"),

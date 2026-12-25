@@ -3,10 +3,12 @@
 //! Objective-C as the model's language says, file for file as momc
 //! writes them.
 
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
 use super::model::{
-    Attribute, AttributeType, Codegen, Entity, Language, Model, Relationship, capitalized,
+    Attribute, AttributeType, ClassModule, Codegen, Entity, Language, Model, Relationship,
+    capitalized,
 };
 
 /// The files momc generates for `model`, named `name` (the model file's
@@ -151,15 +153,16 @@ fn has_subentities(model: &Model, entity: &Entity) -> bool {
 fn swift_class(model: &Model, entity: &Entity) -> String {
     let class = class_name(entity);
     // `@objc(Name)` would take the module out of the name Core Data looks up.
-    let objc = if entity.in_product_module {
+    // momc leaves its line empty.
+    let objc = if entity.module.is_some() {
         String::new()
     } else {
-        format!("@objc({class})\n")
+        format!("@objc({class})")
     };
     format!(
         "public import Foundation\npublic import CoreData\n\n\
          public typealias {class}CoreDataClassSet = NSSet\n\n\
-         {objc}public class {class}: {} {{\n\n}}\n",
+         {objc}\npublic class {class}: {} {{\n\n}}\n",
         parent_class(model, entity)
     )
 }
@@ -209,10 +212,29 @@ fn swift_relationship_type(model: &Model, relationship: &Relationship) -> String
     }
 }
 
+/// The import of each module the model names for the classes `entity`'s
+/// relationships lead to, a line each.
+fn relationship_imports(model: &Model, entity: &Entity) -> String {
+    entity
+        .relationships
+        .iter()
+        .filter_map(|r| model.entity(r.destination.as_deref()?))
+        .filter_map(|destination| match &destination.module {
+            Some(ClassModule::Named(name)) => Some(name.as_str()),
+            _ => None,
+        })
+        .collect::<BTreeSet<_>>()
+        .iter()
+        .map(|module| format!("import {module}"))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 fn swift_properties(model: &Model, entity: &Entity) -> String {
     let class = class_name(entity);
+    let imports = relationship_imports(model, entity);
     let mut out = format!(
-        "public import Foundation\npublic import CoreData\n\n\n\
+        "public import Foundation\npublic import CoreData\n{imports}\n\n\
          public typealias {class}CoreDataPropertiesSet = NSSet\n\n\
          extension {class} {{\n\n    \
          @nonobjc public class func fetchRequest() -> NSFetchRequest<{class}> {{\n        \

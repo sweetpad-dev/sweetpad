@@ -4,7 +4,7 @@
 
 use sweetpad_lib::xcode_hash::sha256;
 
-use super::model::{Attribute, AttributeType, Entity, Model, Property, Relationship};
+use super::model::{Attribute, AttributeType, ClassModule, Entity, Model, Property, Relationship};
 use crate::cli::keyed_archive::{Archiver, Class, MUTABLE_ARRAY, NULL, Plist, SET};
 
 const MODEL: Class = &["NSManagedObjectModel", "NSObject"];
@@ -162,13 +162,15 @@ pub(super) fn check(model: &Model, quiet: Quiet) -> Vec<Diagnostic> {
 }
 
 /// The name Core Data looks an entity's class up by: qualified with `module`
-/// for a class in the product's module.
+/// for a class in the product's module, or with the module the model names.
 fn runtime_class(entity: &Entity, module: Option<&str>) -> Option<String> {
     let class = entity.class_name.as_deref()?;
-    Some(match module.filter(|_| entity.in_product_module) {
-        Some(module) => format!("{module}.{class}"),
-        None => class.to_string(),
-    })
+    let module = match &entity.module {
+        Some(ClassModule::Product) => module,
+        Some(ClassModule::Named(name)) => Some(name.as_str()),
+        None => None,
+    };
+    Some(module.map_or_else(|| class.to_string(), |module| format!("{module}.{class}")))
 }
 
 /// The model as a `.mom` file.
