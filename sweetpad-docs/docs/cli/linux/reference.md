@@ -50,7 +50,15 @@ These don't:
 Linux file names are case-sensitive and a Mac's usually aren't.
 A project that refers to `Core.swift` for a file saved as `core.swift` builds on a Mac and fails on Linux, and the error names the file as it is on disk.
 
-SwiftPM evaluates package manifests on the Linux host. A manifest that uses `#if os(macOS)` to add a dependency can therefore omit it from an iOS cross-build. Use target-platform conditions for dependencies that the Apple product needs.
+SwiftPM evaluates package manifests on the Linux host, including the manifests of dependencies. There, `#if os(macOS)`, `#if canImport(Darwin)`, and `#if canImport(ObjectiveC)` are false and `#if os(Linux)` is true, even when the build is for iOS. A product, target, or dependency that a manifest declares only for an Apple host is missing, and resolution can fail with `product '…' required by package '…' not found`.
+
+In a manifest you control, declare it unconditionally and use target-platform conditions, such as `.when(platforms: [.iOS])`, for what only an Apple product needs. Where the manifest itself has to choose, SweetPad sets `SWEETPAD_APPLE_TARGET=1` while it evaluates packages for an Apple destination:
+
+```swift
+let isAppleTarget = Context.environment["SWEETPAD_APPLE_TARGET"] == "1"
+```
+
+For a dependency you don't control, use a fork or a local copy with its conditions changed.
 
 ## Run scripts and scheme actions
 
