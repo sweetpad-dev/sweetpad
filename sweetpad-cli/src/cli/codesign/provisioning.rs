@@ -108,7 +108,7 @@ pub(super) fn answer(
     };
     let name = text("signingCertificateIdentifier");
     let bundle = text("bundleIdentifier");
-    let destination = text("entitlementsDestination");
+    let destination = destination(request);
     // A device build also resolves host macro targets. A command-line Apple
     // identity must not give their ELF executables an expanded signing identity:
     // Swift Build would then pass Darwin's -no_adhoc_codesign to the host linker.
@@ -290,7 +290,7 @@ pub(super) fn archive_ad_hoc(request: &Plist, why: &str) -> Plist {
     } else {
         warning.push_str("; set DEVELOPMENT_TEAM so its entitlements name the team");
     }
-    let (signed, simulated) = split(entitlements, text("entitlementsDestination"));
+    let (signed, simulated) = split(entitlements, destination(request));
     let mut inputs = vec![
         ("identityHash".to_string(), Plist::String("-".to_string())),
         ("identityName".to_string(), Plist::String("-".to_string())),
@@ -539,6 +539,22 @@ fn allows(granted: &Plist, wanted: &Plist) -> bool {
         (Plist::Bool(g), Plist::Bool(w)) => *g || !*w,
         _ => true,
     }
+}
+
+/// Where the target's entitlements go, or nowhere for a device framework,
+/// library or bundle, which Xcode signs without any: it runs no process and
+/// takes no profile, and App Store Connect refuses one that names an
+/// application (ITMS-90164).
+fn destination(request: &Plist) -> &str {
+    let sdk_root = plist::string(request, "sdkRoot").unwrap_or_default();
+    if platform(sdk_root) != "OSX"
+        && !sdk_root.contains("simulator")
+        && plist::get(request, "supportsEntitlements") == Some(&Plist::Bool(false))
+        && plist::string(request, "provisioningProfileSupport") == Some("unsupported")
+    {
+        return "";
+    }
+    plist::string(request, "entitlementsDestination").unwrap_or_default()
 }
 
 /// `entitlements` where the target's destination puts them: signed into the

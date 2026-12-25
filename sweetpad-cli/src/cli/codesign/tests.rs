@@ -1551,6 +1551,60 @@ fn an_archive_target_the_identities_cant_sign_is_signed_ad_hoc_with_its_entitlem
     );
 }
 
+/// Swift Build asks for a framework's inputs too. Xcode signs it with the
+/// app's identity and no entitlements, whether the identity is found, the
+/// archive falls back to ad hoc, or the target asks for ad hoc.
+#[test]
+fn a_device_framework_is_signed_without_entitlements() {
+    let framework = |extra: &[(&str, Plist)]| {
+        let mut entries = vec![
+            (
+                "provisioningProfileSupport",
+                Plist::String("unsupported".into()),
+            ),
+            ("supportsEntitlements", Plist::Bool(false)),
+            // Set on the whole project, for the app.
+            (
+                "projectEntitlements",
+                Plist::Dict(vec![(
+                    "com.apple.security.network.client".into(),
+                    Plist::Bool(true),
+                )]),
+            ),
+        ];
+        entries.extend_from_slice(extra);
+        request(&entries)
+    };
+    let none = Some(&Plist::Dict(Vec::new()));
+    let signed = provision(&framework(&[])).unwrap();
+    assert_eq!(
+        plist::string(&signed, "identityHash"),
+        Some(fixture_identity().certificate.sha1_hex().as_str())
+    );
+    assert_eq!(plist::string(&signed, "profileName"), None);
+    let archived = provisioning::archive_ad_hoc(&framework(&[]), "why");
+    let ad_hoc = provision(&framework(&[(
+        "signingCertificateIdentifier",
+        Plist::String("-".into()),
+    )]))
+    .unwrap();
+    for inputs in [&signed, &archived, &ad_hoc] {
+        assert_eq!(plist::get(inputs, "signedEntitlements"), none);
+        assert_eq!(plist::get(inputs, "simulatedEntitlements"), none);
+    }
+    // A test bundle takes a profile, and an executable its entitlements.
+    for (key, value) in [
+        (
+            "provisioningProfileSupport",
+            Plist::String("optional".into()),
+        ),
+        ("supportsEntitlements", Plist::Bool(true)),
+    ] {
+        let inputs = provision(&framework(&[(key, value)])).unwrap();
+        assert_ne!(plist::get(&inputs, "signedEntitlements"), none, "{key}");
+    }
+}
+
 fn request_without_team() -> Plist {
     request(&[("teamID", Plist::String(String::new()))])
 }
