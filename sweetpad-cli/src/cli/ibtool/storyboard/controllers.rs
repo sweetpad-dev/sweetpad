@@ -264,7 +264,10 @@ pub(super) fn compile(document: &Element, options: &Options<'_>) -> Result<Compi
                 controllers.insert(id(element)?, element);
                 order.push(element);
             } else if !matches!(element.name.as_str(), "placeholder" | "exit")
-                && !matches!(element.name.as_str(), "view" | "imageView" | "label")
+                && !matches!(
+                    element.name.as_str(),
+                    "view" | "imageView" | "label" | "tabBarItem"
+                )
                 && super::super::uikit::gestures::class(&element.name).is_none()
             {
                 return Err(format!("unsupported scene object <{}>", element.name));
@@ -798,7 +801,11 @@ fn templates_and_extras(
     for controller in group {
         let mut views = Vec::new();
         for extra in extras(document, controller) {
-            views.push(encoder.root_view(extra)?);
+            views.push(if extra.name == "tabBarItem" {
+                encoder.tab_item(extra)?
+            } else {
+                encoder.root_view(extra)?
+            });
         }
         if !views.is_empty() {
             top.extend(views.iter().copied());

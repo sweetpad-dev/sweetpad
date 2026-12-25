@@ -10,6 +10,7 @@ use super::*;
 use crate::cli::keyed_archive::{self, Plist};
 use crate::cli::testdir::TempDir;
 mod comaps;
+mod features;
 mod normalize;
 mod operations;
 

@@ -752,6 +752,16 @@ impl<'a> Encoder<'a> {
                 guide.attr("key"),
                 Some("safeArea" | "contentLayoutGuide" | "frameLayoutGuide")
             ) {
+                // Interface Builder writes the keyboard guide for a view that
+                // turns it on. With nothing constrained to it, there is
+                // nothing to archive: UIKit makes the guide when asked for it.
+                if guide.attr("key") == Some("keyboard")
+                    && guide
+                        .attr("id")
+                        .is_none_or(|id| !self.constrained.contains(id))
+                {
+                    continue;
+                }
                 return Err(format!(
                     "the {} layout guide of {id} isn't something SweetPad's ibtool compiles yet",
                     guide.attr("key").unwrap_or("unnamed")

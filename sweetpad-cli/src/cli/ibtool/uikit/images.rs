@@ -18,6 +18,17 @@ impl Encoder<'_> {
         Ok(())
     }
 
+    /// The catalog the document's resources give an image. A runtime
+    /// attribute names only the image, so this is what makes it an SF Symbol.
+    pub(super) fn image_catalog(&self, name: &str) -> Option<String> {
+        self.document
+            .children_named("resources")
+            .flat_map(|resources| resources.children_named("image"))
+            .find(|image| image.attr("name") == Some(name))
+            .and_then(|image| image.attr("catalog"))
+            .map(str::to_string)
+    }
+
     pub(super) fn image(
         &mut self,
         name: &str,

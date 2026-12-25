@@ -77,10 +77,17 @@ impl Encoder<'_> {
             ("title", "UIButtonConfigurationTitle"),
             ("subtitle", "UIButtonConfigurationSubtitle"),
         ] {
-            let text = element.attr(key).unwrap_or("");
-            let text = self.text(button, &format!("configuration.{key}"), text);
-            let attributed =
-                self.attributed_string(text, element.attr(key).is_some_and(|t| !t.is_empty()));
+            let styled = match key {
+                "title" => "attributedTitle",
+                _ => "attributedSubtitle",
+            };
+            let attributed = if let Some(styled) = keyed(element, "attributedString", styled) {
+                self.attributed_text(styled, None)?.archive
+            } else {
+                let text = element.attr(key).unwrap_or("");
+                let text = self.text(button, &format!("configuration.{key}"), text);
+                self.attributed_string(text, element.attr(key).is_some_and(|t| !t.is_empty()))
+            };
             self.graph.set(object, archive, attributed);
         }
         self.graph
@@ -122,10 +129,13 @@ impl Encoder<'_> {
             ),
             _ => {
                 let tint = keyed(button, "color", "tintColor");
-                let tint = tint
+                let named = tint
                     .and_then(|c| c.attr("name"))
-                    .and_then(|name| self.named_colors.get(name).copied())
-                    .or(tint);
+                    .and_then(|name| self.named_colors.get(name));
+                let system = tint
+                    .and_then(|c| c.attr("systemColor"))
+                    .and_then(|name| self.system_colors.get(name));
+                let tint = named.or(system).copied().or(tint);
                 let tint = tint.map(components).transpose()?.unwrap_or(Fallback::Rgb(
                     0.0,
                     0.533_333_333_333_333_3,
