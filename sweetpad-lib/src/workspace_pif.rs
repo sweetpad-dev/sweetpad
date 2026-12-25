@@ -33,7 +33,8 @@ use crate::xcspec;
 mod packages;
 pub mod project_plugins;
 pub use packages::{
-    Package, add_package_root, add_packages, manifest, packages, retarget_plugin_tools,
+    Package, add_package_root, add_packages, manifest, package_products, packages,
+    retarget_plugin_tools, share_artifacts,
 };
 pub use project_plugins::project_target_plugins;
 

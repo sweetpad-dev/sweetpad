@@ -767,15 +767,19 @@ impl Invocation {
         // A package promoted to a root has a different dependency graph.
         // Reusing the app's scratch directory removes the root package from
         // its workspace-state.json and makes its remote schemes disappear.
-        let scratch = if root == self.packages {
-            self.locations.folder.join("SourcePackages")
-        } else {
-            self.locations
-                .intermediates
-                .join("SweetPad/PackageRoots")
-                .join(sweetpad_lib::derived_data::container_hash(root))
-        };
-        self.dump_pif_in(root, &scratch, out)
+        let shared = self.locations.folder.join("SourcePackages");
+        if root == self.packages {
+            return self.dump_pif_in(root, &shared, out);
+        }
+        let scratch = self
+            .locations
+            .intermediates
+            .join("SweetPad/PackageRoots")
+            .join(sweetpad_lib::derived_data::container_hash(root));
+        let mut dumped = self.dump_pif_in(root, &scratch, out)?;
+        sweetpad_lib::workspace_pif::package_products(&mut dumped);
+        sweetpad_lib::workspace_pif::share_artifacts(&mut dumped, &scratch, &shared);
+        Ok(dumped)
     }
 
     fn dump_pif_in(

@@ -1,0 +1,283 @@
+[
+ {
+  "contents": {
+   "approvedByUser": "true",
+   "buildConfigurations": [
+    {
+     "buildSettings": {
+      "EXECUTABLE_PREFIX": "lib",
+      "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]": "",
+      "PRODUCT_NAME": "Kit",
+      "SDKROOT": "auto",
+      "SDK_VARIANT": "auto",
+      "TARGET_NAME": "Kit-product",
+      "TARGET_TEMP_DIR_SUFFIX": "-p",
+      "USES_SWIFTPM_UNSAFE_FLAGS": "NO"
+     },
+     "guid": "PACKAGE-PRODUCT:kit_Kit.Kit::BUILDCONFIG_0",
+     "impartedBuildProperties": {
+      "buildSettings": {}
+     },
+     "name": "Debug"
+    },
+    {
+     "buildSettings": {
+      "EXECUTABLE_PREFIX": "lib",
+      "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]": "",
+      "PRODUCT_NAME": "Kit",
+      "SDKROOT": "auto",
+      "SDK_VARIANT": "auto",
+      "TARGET_NAME": "Kit-product",
+      "TARGET_TEMP_DIR_SUFFIX": "-p",
+      "USES_SWIFTPM_UNSAFE_FLAGS": "NO"
+     },
+     "guid": "PACKAGE-PRODUCT:kit_Kit.Kit::BUILDCONFIG_1",
+     "impartedBuildProperties": {
+      "buildSettings": {}
+     },
+     "name": "Release"
+    }
+   ],
+   "buildPhases": [
+    {
+     "buildFiles": [
+      {
+       "guid": "PACKAGE-PRODUCT:kit_Kit.Kit::BUILDPHASE_0::0",
+       "platformFilters": [],
+       "targetReference": "PACKAGE-TARGET:Kit"
+      },
+      {
+       "guid": "PACKAGE-PRODUCT:kit_Kit.Kit::BUILDPHASE_0::1",
+       "platformFilters": [],
+       "targetReference": "PACKAGE-TARGET:Deep"
+      }
+     ],
+     "guid": "PACKAGE-PRODUCT:kit_Kit.Kit::BUILDPHASE_0",
+     "type": "com.apple.buildphase.frameworks"
+    },
+    {
+     "buildFiles": [],
+     "guid": "PACKAGE-PRODUCT:kit_Kit.Kit::BUILDPHASE_1",
+     "type": "com.apple.buildphase.sources"
+    }
+   ],
+   "buildRules": [],
+   "customTasks": [],
+   "dependencies": [
+    {
+     "guid": "PACKAGE-TARGET:Kit",
+     "platformFilters": []
+    },
+    {
+     "guid": "PACKAGE-RESOURCE:Kit",
+     "platformFilters": []
+    },
+    {
+     "guid": "PACKAGE-TARGET:Deep",
+     "platformFilters": []
+    }
+   ],
+   "dynamicTargetVariantGuid": "PACKAGE-PRODUCT:kit_Kit.Kit-1DFD5283-dynamic",
+   "guid": "PACKAGE-PRODUCT:kit_Kit.Kit",
+   "name": "Kit-product",
+   "productReference": {
+    "guid": "PRODUCTREF-PACKAGE-PRODUCT:kit_Kit.Kit",
+    "name": "$(EXECUTABLE_NAME)",
+    "type": "file"
+   },
+   "productTypeIdentifier": "com.apple.product-type.library.static",
+   "type": "standard"
+  },
+  "type": "target"
+ },
+ {
+  "contents": {
+   "approvedByUser": "true",
+   "buildConfigurations": [
+    {
+     "buildSettings": {
+      "EXECUTABLE_PREFIX": "lib",
+      "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]": "",
+      "PRODUCT_NAME": "KitStatic",
+      "SDKROOT": "auto",
+      "SDK_VARIANT": "auto",
+      "TARGET_NAME": "KitStatic-product",
+      "TARGET_TEMP_DIR_SUFFIX": "-p",
+      "USES_SWIFTPM_UNSAFE_FLAGS": "NO"
+     },
+     "guid": "PACKAGE-PRODUCT:kit_KitStatic.KitStatic::BUILDCONFIG_0",
+     "impartedBuildProperties": {
+      "buildSettings": {}
+     },
+     "name": "Debug"
+    },
+    {
+     "buildSettings": {
+      "EXECUTABLE_PREFIX": "lib",
+      "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]": "",
+      "PRODUCT_NAME": "KitStatic",
+      "SDKROOT": "auto",
+      "SDK_VARIANT": "auto",
+      "TARGET_NAME": "KitStatic-product",
+      "TARGET_TEMP_DIR_SUFFIX": "-p",
+      "USES_SWIFTPM_UNSAFE_FLAGS": "NO"
+     },
+     "guid": "PACKAGE-PRODUCT:kit_KitStatic.KitStatic::BUILDCONFIG_1",
+     "impartedBuildProperties": {
+      "buildSettings": {}
+     },
+     "name": "Release"
+    }
+   ],
+   "buildPhases": [
+    {
+     "buildFiles": [
+      {
+       "guid": "PACKAGE-PRODUCT:kit_KitStatic.KitStatic::BUILDPHASE_0::0",
+       "platformFilters": [],
+       "targetReference": "PACKAGE-TARGET:Kit"
+      },
+      {
+       "guid": "PACKAGE-PRODUCT:kit_KitStatic.KitStatic::BUILDPHASE_0::1",
+       "platformFilters": [],
+       "targetReference": "PACKAGE-TARGET:Deep"
+      }
+     ],
+     "guid": "PACKAGE-PRODUCT:kit_KitStatic.KitStatic::BUILDPHASE_0",
+     "type": "com.apple.buildphase.frameworks"
+    },
+    {
+     "buildFiles": [],
+     "guid": "PACKAGE-PRODUCT:kit_KitStatic.KitStatic::BUILDPHASE_1",
+     "type": "com.apple.buildphase.sources"
+    }
+   ],
+   "buildRules": [],
+   "customTasks": [],
+   "dependencies": [
+    {
+     "guid": "PACKAGE-TARGET:Kit",
+     "platformFilters": []
+    },
+    {
+     "guid": "PACKAGE-RESOURCE:Kit",
+     "platformFilters": []
+    },
+    {
+     "guid": "PACKAGE-TARGET:Deep",
+     "platformFilters": []
+    }
+   ],
+   "guid": "PACKAGE-PRODUCT:kit_KitStatic.KitStatic",
+   "name": "KitStatic-product",
+   "productReference": {
+    "guid": "PRODUCTREF-PACKAGE-PRODUCT:kit_KitStatic.KitStatic",
+    "name": "$(EXECUTABLE_NAME)",
+    "type": "file"
+   },
+   "productTypeIdentifier": "com.apple.product-type.library.static",
+   "type": "standard"
+  },
+  "type": "target"
+ },
+ {
+  "contents": {
+   "approvedByUser": "true",
+   "buildConfigurations": [
+    {
+     "buildSettings": {
+      "CURRENT_PROJECT_VERSION": "1",
+      "GENERATE_INFOPLIST_FILE": "YES",
+      "MARKETING_VERSION": "1.0",
+      "PRODUCT_BUNDLE_IDENTIFIER": "kit.KitDyn",
+      "PRODUCT_MODULE_NAME": "KitDyn",
+      "PRODUCT_NAME": "KitDyn",
+      "SDKROOT": "auto",
+      "SDK_VARIANT": "auto",
+      "SWIFT_PACKAGE_NAME": "kit",
+      "TARGET_BUILD_DIR": "$(TARGET_BUILD_DIR)/PackageFrameworks",
+      "TARGET_NAME": "KitDyn-product",
+      "TARGET_TEMP_DIR_SUFFIX": "-t",
+      "USES_SWIFTPM_UNSAFE_FLAGS": "NO"
+     },
+     "guid": "PACKAGE-PRODUCT:kit_KitDyn.KitDyn::BUILDCONFIG_0",
+     "impartedBuildProperties": {
+      "buildSettings": {}
+     },
+     "name": "Debug"
+    },
+    {
+     "buildSettings": {
+      "CURRENT_PROJECT_VERSION": "1",
+      "GENERATE_INFOPLIST_FILE": "YES",
+      "MARKETING_VERSION": "1.0",
+      "PRODUCT_BUNDLE_IDENTIFIER": "kit.KitDyn",
+      "PRODUCT_MODULE_NAME": "KitDyn",
+      "PRODUCT_NAME": "KitDyn",
+      "SDKROOT": "auto",
+      "SDK_VARIANT": "auto",
+      "SWIFT_PACKAGE_NAME": "kit",
+      "TARGET_BUILD_DIR": "$(TARGET_BUILD_DIR)/PackageFrameworks",
+      "TARGET_NAME": "KitDyn-product",
+      "TARGET_TEMP_DIR_SUFFIX": "-t",
+      "USES_SWIFTPM_UNSAFE_FLAGS": "NO"
+     },
+     "guid": "PACKAGE-PRODUCT:kit_KitDyn.KitDyn::BUILDCONFIG_1",
+     "impartedBuildProperties": {
+      "buildSettings": {}
+     },
+     "name": "Release"
+    }
+   ],
+   "buildPhases": [
+    {
+     "buildFiles": [
+      {
+       "guid": "PACKAGE-PRODUCT:kit_KitDyn.KitDyn::BUILDPHASE_0::0",
+       "platformFilters": [],
+       "targetReference": "PACKAGE-TARGET:Kit"
+      },
+      {
+       "guid": "PACKAGE-PRODUCT:kit_KitDyn.KitDyn::BUILDPHASE_0::1",
+       "platformFilters": [],
+       "targetReference": "PACKAGE-TARGET:Deep"
+      }
+     ],
+     "guid": "PACKAGE-PRODUCT:kit_KitDyn.KitDyn::BUILDPHASE_0",
+     "type": "com.apple.buildphase.frameworks"
+    },
+    {
+     "buildFiles": [],
+     "guid": "PACKAGE-PRODUCT:kit_KitDyn.KitDyn::BUILDPHASE_1",
+     "type": "com.apple.buildphase.sources"
+    }
+   ],
+   "buildRules": [],
+   "customTasks": [],
+   "dependencies": [
+    {
+     "guid": "PACKAGE-TARGET:Kit",
+     "platformFilters": []
+    },
+    {
+     "guid": "PACKAGE-RESOURCE:Kit",
+     "platformFilters": []
+    },
+    {
+     "guid": "PACKAGE-TARGET:Deep",
+     "platformFilters": []
+    }
+   ],
+   "guid": "PACKAGE-PRODUCT:kit_KitDyn.KitDyn",
+   "name": "KitDyn-product",
+   "productReference": {
+    "guid": "PRODUCTREF-PACKAGE-PRODUCT:kit_KitDyn.KitDyn",
+    "name": "$(WRAPPER_NAME)",
+    "type": "file"
+   },
+   "productTypeIdentifier": "com.apple.product-type.framework",
+   "type": "standard"
+  },
+  "type": "target"
+ }
+]

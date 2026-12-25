@@ -298,8 +298,165 @@ fn remap_missing_products(pif: &mut [Json]) {
     }
 }
 
+/// The signatures of a PIF project's targets.
+fn target_signatures(project: &Json) -> impl Iterator<Item = &str> {
+    project["contents"]["targets"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Json::as_str)
+}
+
+/// The projects in `dumped` that `root`'s targets reach and the workspace's
+/// `pif` lacks. SwiftPM resolves the dependencies only a package's tests use
+/// when the package is the root, so the workspace, which has it as a
+/// dependency, doesn't.
+fn packages_only_the_root_uses<'a>(
+    pif: &[Json],
+    dumped: &'a [Json],
+    root: &'a Json,
+) -> Vec<&'a Json> {
+    fn package_guids<'a>(value: &'a Json, out: &mut Vec<&'a str>) {
+        match value {
+            Json::String(text) if text.starts_with("PACKAGE-") => out.push(text),
+            Json::Object(fields) => fields.values().for_each(|v| package_guids(v, out)),
+            Json::Array(values) => values.iter().for_each(|v| package_guids(v, out)),
+            _ => {}
+        }
+    }
+    let resolved: HashSet<&str> = pif
+        .iter()
+        .filter(|o| o["type"] == "project")
+        .filter_map(|o| o["contents"]["guid"].as_str())
+        .collect();
+    let targets: HashMap<&str, &Json> = dumped
+        .iter()
+        .filter(|o| o["type"] == "target")
+        .filter_map(|o| Some((o["signature"].as_str()?, o)))
+        .collect();
+    let mut owners: HashMap<&str, &Json> = HashMap::new();
+    for project in dumped.iter().filter(|o| o["type"] == "project") {
+        for target in target_signatures(project).filter_map(|s| targets.get(s)) {
+            if let Some(guid) = target["contents"]["guid"].as_str() {
+                owners.insert(guid, project);
+            }
+        }
+    }
+    let mut seen: HashSet<&str> = root["contents"]["guid"].as_str().into_iter().collect();
+    let mut found = Vec::new();
+    let mut queue = vec![root];
+    while let Some(project) = queue.pop() {
+        let mut references = Vec::new();
+        for target in target_signatures(project).filter_map(|s| targets.get(s)) {
+            package_guids(&target["contents"], &mut references);
+        }
+        for owner in references.iter().filter_map(|guid| owners.get(guid)) {
+            let guid = owner["contents"]["guid"].as_str().unwrap_or_default();
+            if guid.starts_with("PACKAGE:") && !resolved.contains(guid) && seen.insert(guid) {
+                found.push(*owner);
+                queue.push(owner);
+            }
+        }
+    }
+    found
+}
+
+/// Point the binary targets of a root package's PIF at the copies the
+/// workspace has. SwiftPM unpacks a package's artifacts in the scratch folder
+/// it resolves with, so a promoted root names its own copy of an XCFramework
+/// (`<scratch>/artifacts/…`) that the workspace also has in `shared`. Swift
+/// Build tells XCFrameworks apart by path, and with two would make two tasks
+/// that write one framework. An artifact only the root has stays.
+pub fn share_artifacts(dumped: &mut [Json], scratch: &Path, shared: &Path) {
+    fn visit(value: &mut Json, own: &[PathBuf], shared: &Path) {
+        match value {
+            Json::String(text) => {
+                if let Some(copy) = own
+                    .iter()
+                    .find_map(|own| Path::new(text.as_str()).strip_prefix(own).ok())
+                    .map(|rest| shared.join(rest))
+                    .filter(|copy| copy.exists())
+                {
+                    *text = copy.to_string_lossy().into_owned();
+                }
+            }
+            Json::Object(fields) => fields.values_mut().for_each(|v| visit(v, own, shared)),
+            Json::Array(values) => values.iter_mut().for_each(|v| visit(v, own, shared)),
+            _ => {}
+        }
+    }
+    let own = scratch.join("artifacts");
+    let shared = shared.join("artifacts");
+    let mut spellings = vec![own.clone()];
+    // SwiftPM may print the path with its symbolic links resolved.
+    spellings.extend(own.canonicalize().ok().filter(|real| *real != own));
+    for object in dumped {
+        visit(&mut object["contents"], &spellings, &shared);
+    }
+}
+
+/// Turn the archives in a root package's PIF back into package products.
+/// SwiftPM builds a library product of the one root package as `lib<name>.a`
+/// for the command line. Xcode's integration has it as a `packageProduct`, as
+/// SwiftPM does for a dependency: the group of targets a client links whole,
+/// gets the resource bundles of, and embeds when it's built dynamically. An
+/// archive gives a client only the members it references.
+pub fn package_products(dumped: &mut [Json]) {
+    // What SwiftPM sets on the archive alone.
+    const ARCHIVE_SETTINGS: [&str; 5] = [
+        "EXECUTABLE_PREFIX",
+        "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]",
+        "PRODUCT_NAME",
+        "TARGET_NAME",
+        "TARGET_TEMP_DIR_SUFFIX",
+    ];
+    for target in dumped
+        .iter_mut()
+        .filter(|o| o["type"] == "target")
+        .filter_map(|o| o["contents"].as_object_mut())
+    {
+        let is = |key: &str, value: &str| target.get(key).is_some_and(|v| v == value);
+        if !is("type", "standard")
+            || !is(
+                "productTypeIdentifier",
+                "com.apple.product-type.library.static",
+            )
+            || !target["guid"]
+                .as_str()
+                .is_some_and(|g| g.starts_with("PACKAGE-PRODUCT:"))
+        {
+            continue;
+        }
+        let phases = target.remove("buildPhases");
+        let frameworks = phases
+            .as_ref()
+            .and_then(Json::as_array)
+            .into_iter()
+            .flatten()
+            .find(|p| p["type"] == "com.apple.buildphase.frameworks");
+        if let Some(phase) = frameworks {
+            target.insert("frameworksBuildPhase".to_string(), phase.clone());
+        }
+        for key in ["buildRules", "productReference", "productTypeIdentifier"] {
+            target.remove(key);
+        }
+        target.insert("type".to_string(), json!("packageProduct"));
+        for configuration in target
+            .get_mut("buildConfigurations")
+            .and_then(Json::as_array_mut)
+            .into_iter()
+            .flatten()
+        {
+            if let Some(settings) = configuration["buildSettings"].as_object_mut() {
+                settings.retain(|key, _| !ARCHIVE_SETTINGS.contains(&key.as_str()));
+            }
+        }
+    }
+}
+
 /// Replace a dependency package with its root-package PIF, which includes
-/// individual test products. Other packages keep the workspace's resolution.
+/// individual test products, and add the packages only it uses. Packages the
+/// workspace has keep its resolution.
 pub fn add_package_root(pif: &mut Vec<Json>, dumped: &[Json], root: &Path) {
     let guid = format!(
         "PACKAGE:{}",
@@ -311,18 +468,25 @@ pub fn add_package_root(pif: &mut Vec<Json>, dumped: &[Json], root: &Path) {
     else {
         return;
     };
-    let signatures: HashSet<&str> = project["contents"]["targets"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(Json::as_str)
+    let mut projects = vec![project];
+    projects.extend(packages_only_the_root_uses(pif, dumped, project));
+    let guids: HashSet<&str> = projects
+        .iter()
+        .filter_map(|p| p["contents"]["guid"].as_str())
+        .collect();
+    let signatures: HashSet<&str> = projects
+        .iter()
+        .copied()
+        .flat_map(target_signatures)
         .collect();
     let mut selected = vec![json!({"type":"workspace", "contents":{"projects":[]}})];
     selected.extend(
         dumped
             .iter()
             .filter(|o| {
-                o["contents"]["guid"] == guid
+                o["contents"]["guid"]
+                    .as_str()
+                    .is_some_and(|g| guids.contains(g))
                     || o["signature"]
                         .as_str()
                         .is_some_and(|s| signatures.contains(s))
@@ -475,6 +639,106 @@ mod tests {
         assert_eq!(pif.len(), 4);
         assert_eq!(pif[1]["contents"]["targets"], json!(["MODULE", "TEST"]));
         assert_eq!(pif[3]["signature"], "TEST");
+    }
+
+    #[test]
+    fn a_root_brings_the_packages_only_its_tests_use() {
+        let project = |signature: &str, name: &str, targets: Json| json!({"type":"project","signature":signature,"contents":{"guid":format!("PACKAGE:{name}"),"targets":targets}});
+        let target = |signature: &str, guid: &str, uses: &[&str]| json!({"type":"target","signature":signature,"contents":{"guid":guid,"dependencies":uses.iter().map(|g| json!({"guid":g})).collect::<Vec<_>>()}});
+        let mut pif = vec![
+            json!({"type":"workspace","contents":{"projects":["KIT-0", "SHARED-0"]}}),
+            project("KIT-0", "kit", json!([])),
+            project("SHARED-0", "shared", json!([])),
+        ];
+        let dumped = vec![
+            project("KIT", "kit", json!(["TESTS"])),
+            target(
+                "TESTS",
+                "PACKAGE-PRODUCT:kit_KitTests.KitTests",
+                &[
+                    "PACKAGE-PRODUCT:inspector_Inspector.Inspector",
+                    "PACKAGE-PRODUCT:shared_Shared.Shared",
+                ],
+            ),
+            project("INSPECTOR", "inspector", json!(["INSPECTOR-P"])),
+            target(
+                "INSPECTOR-P",
+                "PACKAGE-PRODUCT:inspector_Inspector.Inspector",
+                &["PACKAGE-TARGET:Deep"],
+            ),
+            project("DEEP", "deep", json!(["DEEP-T"])),
+            target("DEEP-T", "PACKAGE-TARGET:Deep", &[]),
+            project("SHARED", "shared", json!(["SHARED-P"])),
+            target("SHARED-P", "PACKAGE-PRODUCT:shared_Shared.Shared", &[]),
+            project("UNUSED", "unused", json!(["UNUSED-T"])),
+            target("UNUSED-T", "PACKAGE-TARGET:Unused", &[]),
+        ];
+        add_package_root(&mut pif, &dumped, Path::new("/work/Kit"));
+        add_package_root(&mut pif, &dumped, Path::new("/work/Kit"));
+        assert_eq!(
+            pif[0]["contents"]["projects"],
+            json!(["KIT", "SHARED-0", "INSPECTOR", "DEEP"])
+        );
+        let mut signatures: Vec<&str> = pif[1..]
+            .iter()
+            .map(|o| o["signature"].as_str().unwrap())
+            .collect();
+        signatures.sort_unstable();
+        assert_eq!(
+            signatures,
+            [
+                "DEEP",
+                "DEEP-T",
+                "INSPECTOR",
+                "INSPECTOR-P",
+                "KIT",
+                "SHARED-0",
+                "TESTS"
+            ]
+        );
+    }
+
+    /// `fixtures/swiftpm-pif` holds the targets SwiftPM 6.4.2 prints for one
+    /// package as a root and as a dependency.
+    #[test]
+    fn a_root_packages_archive_products_are_package_products() {
+        let read = |name: &str| -> Vec<Json> {
+            let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("fixtures/swiftpm-pif")
+                .join(name);
+            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
+        };
+        let mut root = read("root.json");
+        assert_eq!(root[0]["contents"]["type"], "standard");
+        package_products(&mut root);
+        assert_eq!(root, read("dependency.json"));
+    }
+
+    #[test]
+    fn promoted_roots_share_the_workspace_artifacts() {
+        let dir = std::env::temp_dir().join(format!("sweetpad-artifacts-{}", std::process::id()));
+        let (own, shared) = (dir.join("PackageRoots/1"), dir.join("SourcePackages"));
+        std::fs::create_dir_all(shared.join("artifacts/kit/Kit/Kit.xcframework")).unwrap();
+        let path = |root: &Path, rest: &str| root.join(rest).display().to_string();
+        let mut dumped = vec![
+            json!({"type":"project","contents":{"groupTree":{"children":[
+                {"path": path(&own, "artifacts/kit/Kit/Kit.xcframework")},
+                {"path": path(&own, "artifacts/only/Only/Only.xcframework")},
+                {"path": path(&own, "checkouts/kit")},
+            ]}}}),
+        ];
+        share_artifacts(&mut dumped, &own, &shared);
+        std::fs::remove_dir_all(&dir).unwrap();
+        let children = &dumped[0]["contents"]["groupTree"]["children"];
+        assert_eq!(
+            children[0]["path"],
+            path(&shared, "artifacts/kit/Kit/Kit.xcframework")
+        );
+        assert_eq!(
+            children[1]["path"],
+            path(&own, "artifacts/only/Only/Only.xcframework")
+        );
+        assert_eq!(children[2]["path"], path(&own, "checkouts/kit"));
     }
 
     #[test]
