@@ -161,9 +161,19 @@ pub(super) fn check(model: &Model, quiet: Quiet) -> Vec<Diagnostic> {
     out
 }
 
+/// The name Core Data looks an entity's class up by: qualified with `module`
+/// for a class in the product's module.
+fn runtime_class(entity: &Entity, module: Option<&str>) -> Option<String> {
+    let class = entity.class_name.as_deref()?;
+    Some(match module.filter(|_| entity.in_product_module) {
+        Some(module) => format!("{module}.{class}"),
+        None => class.to_string(),
+    })
+}
+
 /// The model as a `.mom` file.
 #[allow(clippy::too_many_lines)]
-pub(super) fn archive(model: &Model) -> Vec<u8> {
+pub(super) fn archive(model: &Model, module: Option<&str>) -> Vec<u8> {
     let mut a = Archiver::new();
     let root = a.reserve();
     let entities: Vec<u64> = model.entities.iter().map(|_| a.reserve()).collect();
@@ -251,7 +261,7 @@ pub(super) fn archive(model: &Model) -> Vec<u8> {
         fields.extend([
             (
                 "NSClassNameForEntity",
-                a.optional_string(entity.class_name.as_deref()),
+                a.optional_string(runtime_class(entity, module).as_deref()),
             ),
             ("NSEntityName", a.string(&entity.name)),
             ("NSManagedObjectModel", Plist::Uid(root)),

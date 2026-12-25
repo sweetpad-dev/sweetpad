@@ -150,10 +150,16 @@ fn has_subentities(model: &Model, entity: &Entity) -> bool {
 
 fn swift_class(model: &Model, entity: &Entity) -> String {
     let class = class_name(entity);
+    // `@objc(Name)` would take the module out of the name Core Data looks up.
+    let objc = if entity.in_product_module {
+        String::new()
+    } else {
+        format!("@objc({class})\n")
+    };
     format!(
         "public import Foundation\npublic import CoreData\n\n\
          public typealias {class}CoreDataClassSet = NSSet\n\n\
-         @objc({class})\npublic class {class}: {} {{\n\n}}\n",
+         {objc}public class {class}: {} {{\n\n}}\n",
         parent_class(model, entity)
     )
 }

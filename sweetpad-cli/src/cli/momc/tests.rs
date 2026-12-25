@@ -219,6 +219,7 @@ fn args(model: &Path, destination: &Path, generate: bool, dry_run: bool) -> Args
         generate,
         dry_run,
         quiet: Quiet::default(),
+        module: Some("Fixture".to_string()),
         source: model.to_path_buf(),
         destination: destination.to_path_buf(),
     }
@@ -325,6 +326,7 @@ fn the_arguments_swift_build_passes_parse() {
     ])
     .unwrap();
     assert!(args.generate && args.dry_run && args.quiet.inverse && !args.quiet.all);
+    assert_eq!(args.module.as_deref(), Some("App"));
     assert_eq!(args.source, Path::new("Model.xcdatamodeld"));
     assert_eq!(args.destination, Path::new("/out"));
     assert!(parse_args(&["--frobnicate".to_string()]).is_err());
@@ -346,4 +348,47 @@ fn a_model_that_needs_predicates_is_refused_by_name() {
     .unwrap();
     let error = compile_model(&args(&model, &dir, false, false)).unwrap_err();
     assert!(error.contains("fetch request templates"), "{error}");
+}
+
+#[test]
+fn a_class_in_the_product_module_is_qualified_with_it() {
+    let dir = TempDir::new("sweetpad-momc-module");
+    let model = dir.join("Store.xcdatamodel");
+    std::fs::create_dir_all(&model).unwrap();
+    std::fs::write(
+        model.join("contents"),
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" sourceLanguage="Swift">
+    <entity name="Item" representedClassName=".MyItem" syncable="YES" codeGenerationType="class">
+        <relationship name="plain" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Plain"/>
+    </entity>
+    <entity name="Plain" representedClassName="Plain" syncable="YES" codeGenerationType="class">
+        <relationship name="item" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Item"/>
+    </entity>
+</model>"#,
+    )
+    .unwrap();
+    let compiled = dir.join("Store.mom");
+    let (ok, _) = compile_model(&args(&model, &compiled, false, false)).unwrap();
+    assert!(ok);
+    let dump = canonical(&std::fs::read(&compiled).unwrap());
+    assert!(dump.contains("Fixture.MyItem"), "{dump}");
+    assert!(!dump.contains("Fixture.Plain"), "{dump}");
+
+    let out = dir.join("generated");
+    let header = codegen::Header {
+        author: String::new(),
+        date: String::new(),
+    };
+    generate(&args(&model, &out, true, false), &header).unwrap();
+    let class = read_text(&out.join("MyItem+CoreDataClass.swift"));
+    assert!(class.contains("\npublic class MyItem: NSManagedObject {"));
+    assert!(!class.contains("@objc"), "{class}");
+    let properties = read_text(&out.join("MyItem+CoreDataProperties.swift"));
+    assert!(properties.contains("extension MyItem {"));
+    assert!(properties.contains("NSFetchRequest<MyItem>(entityName: \"Item\")"));
+    let plain = read_text(&out.join("Plain+CoreDataClass.swift"));
+    assert!(plain.contains("@objc(Plain)\npublic class Plain"));
+    let plain = read_text(&out.join("Plain+CoreDataProperties.swift"));
+    assert!(plain.contains("var item: MyItem?"));
 }

@@ -45,6 +45,8 @@ struct Args {
     generate: bool,
     dry_run: bool,
     quiet: Quiet,
+    /// The module the model's product compiles into.
+    module: Option<String>,
     source: PathBuf,
     destination: PathBuf,
 }
@@ -63,6 +65,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         generate: false,
         dry_run: false,
         quiet: Quiet::default(),
+        module: None,
         source: PathBuf::new(),
         destination: PathBuf::new(),
     };
@@ -85,12 +88,16 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
                     .cloned()
                     .ok_or_else(|| format!("'{flag}' takes a value"))?,
             };
-            if flag == "--action" {
-                parsed.generate = match value.as_str() {
-                    "compile" => false,
-                    "generate" => true,
-                    other => return Err(format!("unknown action '{other}'")),
-                };
+            match flag {
+                "--action" => {
+                    parsed.generate = match value.as_str() {
+                        "compile" => false,
+                        "generate" => true,
+                        other => return Err(format!("unknown action '{other}'")),
+                    };
+                }
+                "--module" => parsed.module = Some(value).filter(|m| !m.is_empty()),
+                _ => {}
             }
             continue;
         }
@@ -249,7 +256,10 @@ fn compile_model(args: &Args) -> Result<(bool, Vec<String>), String> {
     }
     if args.source.extension().is_none_or(|e| e != "xcdatamodeld") {
         let out = output_path(&args.destination, &args.source, "mom");
-        write(&out, &compile::archive(&models[0].1))?;
+        write(
+            &out,
+            &compile::archive(&models[0].1, args.module.as_deref()),
+        )?;
         return Ok((true, log));
     }
     let folder = output_path(&args.destination, &args.source, "momd");
@@ -259,7 +269,7 @@ fn compile_model(args: &Args) -> Result<(bool, Vec<String>), String> {
         let version = stem(path);
         write(
             &folder.join(format!("{version}.mom")),
-            &compile::archive(model),
+            &compile::archive(model, args.module.as_deref()),
         )?;
         let hashes = compile::version_hashes(model);
         notes.push(format!(
