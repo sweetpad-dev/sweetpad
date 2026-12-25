@@ -1975,6 +1975,13 @@ impl DarwinSdk {
             ),
             ("SDKROOT".to_string(), None),
             ("DEVELOPER_DIR".to_string(), None),
+            // A target gets the settings its dependencies impart, such as a
+            // package's resource bundles, also through a target it depends on
+            // without linking.
+            (
+                "UseTargetDependenciesForImpartedBuildSettings".to_string(),
+                Some("YES".to_string()),
+            ),
             (
                 "SWEETPAD_PROVISIONING".to_string(),
                 signs.then(|| {
