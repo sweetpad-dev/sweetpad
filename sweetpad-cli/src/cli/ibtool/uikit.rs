@@ -18,6 +18,7 @@ mod calibrated;
 mod configuration;
 mod controls;
 mod date_picker;
+mod display_p3;
 mod effects;
 mod fonts;
 mod framework_views;
@@ -1421,13 +1422,13 @@ impl<'a> Encoder<'a> {
         if matches!(fallback, Fallback::White(0.0, 0.0)) {
             return Ok(self.system_color("clearColor", fallback));
         }
-        let calibrated = element
-            .attr("colorSpace")
-            .is_some_and(|s| s.starts_with("calibrated"))
-            || element
-                .attr("customColorSpace")
-                .is_some_and(|s| s.starts_with("calibrated"));
-        let values = color_values_precision(fallback, !calibrated);
+        // A converted color keeps every digit the conversion gives it.
+        let converted = ["colorSpace", "customColorSpace"].iter().any(|key| {
+            element
+                .attr(key)
+                .is_some_and(|s| s.starts_with("calibrated") || s == "displayP3")
+        });
+        let values = color_values_precision(fallback, !converted);
         Ok(self.graph.shared("UIColor", values))
     }
 
@@ -1518,6 +1519,14 @@ fn components(element: &Element) -> Result<Fallback, String> {
                 number(element, "green")?.unwrap_or(0.0),
                 number(element, "blue")?.unwrap_or(0.0),
             ])?;
+            Ok(Fallback::Rgb(r, g, b, alpha))
+        }
+        "displayP3" => {
+            let [r, g, b] = display_p3::to_extended_srgb([
+                number(element, "red")?.unwrap_or(0.0),
+                number(element, "green")?.unwrap_or(0.0),
+                number(element, "blue")?.unwrap_or(0.0),
+            ]);
             Ok(Fallback::Rgb(r, g, b, alpha))
         }
         other => Err(format!(
