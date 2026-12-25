@@ -1,7 +1,7 @@
 name: Embedded SwiftPM prototype
 on:
   push:
-    branches: [experiment/embedded-swiftpm-musl]
+    branches: [experiment/embedded-swiftpm-musl, claude/project-thread-28p4nb]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,15 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install the pinned Rust musl target
         run: rustup target add "$(uname -m)-unknown-linux-musl"
+      # 0.1.36 has the same plugin helper sources as this branch.
+      - name: Download the shipped CLI and helper
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/embedded/shipped"
+          arch=$([ "$(uname -m)" = x86_64 ] && echo x64 || echo arm64)
+          gh release download cli-v0.1.36 --pattern "sweetpad-cli-0.1.36-linux-$arch.tar.gz" --output - |
+            tar -xz -C "$RUNNER_TEMP/embedded/shipped"
       - name: Build and test with the pinned Swift toolchain
         run: |
           pins=sweetpad-lib/ci/linux-toolchain.json
@@ -48,6 +57,10 @@ jobs:
               strip -o "$binary" "/tmp/build/cargo/$(uname -m)-unknown-linux-musl/release/sweetpad"
               "$binary" internal swiftpm version
               python3 sweetpad-cli/plugin-host/Tests/check.py "$binary" internal swiftpm plan
+              helper=/out/shipped/libexec/sweetpad/sweetpad-plugin-host
+              python3 sweetpad-cli/plugin-host/Tests/check.py "$helper"
+              python3 sweetpad-cli/plugin-host/Tests/compare.py "$helper" "$binary" /out/shipped/sweetpad
+              nm -S --size-sort "/tmp/build/cargo/$(uname -m)-unknown-linux-musl/release/sweetpad" | tail -5
             '
       - uses: actions/upload-artifact@v7
         with:

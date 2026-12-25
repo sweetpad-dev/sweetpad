@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 GEN = HERE.parents[2] / "sweetpad-lib/ci/fixture-build-tool-plugin/Gen"
 
 
-def check(host, root):
+def fixture(root):
     workspace = root / "Workspace"
     workspace.mkdir()
     (workspace / "Package.swift").write_text(
@@ -35,6 +35,13 @@ def check(host, root):
                    hostProducts=root / f"Products/Debug-linux-{platform.machine()}",
                    configuration="Debug", platform="iOS", toolchainBin=Path(shutil.which("swiftc")).resolve().parent,
                    targets=[target])
+    return request
+
+
+def check(host, root):
+    request = fixture(root)
+    target, = request["targets"]
+    project, plugins, members = target["directory"], target["plugins"], target["sources"]
 
     def plan():
         return subprocess.run(host, input=json.dumps(request, default=str), capture_output=True, text=True, timeout=120)

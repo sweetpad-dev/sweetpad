@@ -59,6 +59,7 @@ pub fn version() -> Result<String, String> {
 }
 
 /// Private subprocess entry point. The build planner removes signing credentials before spawning it.
+#[must_use]
 pub fn run(operation: &str) -> ExitCode {
     let result = match operation {
         "version" => version().map(|version| format!("{version}\n").into_bytes()),
