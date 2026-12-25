@@ -1,0 +1,6 @@
+MyBase+CoreDataClass.swift
+MyBase+CoreDataProperties.swift
+MyChild+CoreDataClass.swift
+MyChild+CoreDataProperties.swift
+MyEntity+CoreDataProperties.swift
+ProductModule+CoreDataModel.swift

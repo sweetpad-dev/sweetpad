@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="1" systemVersion="1" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
+    <entity name="Base" representedClassName=".MyBase" isAbstract="YES" syncable="YES" codeGenerationType="class">
+        <attribute name="title" optional="YES" attributeType="String"/>
+    </entity>
+    <entity name="Child" representedClassName=".MyChild" parentEntity="Base" syncable="YES" codeGenerationType="class">
+        <relationship name="owner" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Entity" inverseName="children" inverseEntity="Entity"/>
+    </entity>
+    <entity name="Entity" representedClassName=".MyEntity" syncable="YES" codeGenerationType="category">
+        <attribute name="count" optional="YES" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <relationship name="children" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Child" inverseName="owner" inverseEntity="Child"/>
+    </entity>
+</model>
