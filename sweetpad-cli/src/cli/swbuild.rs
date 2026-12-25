@@ -2061,6 +2061,13 @@ fn xcode_version_settings(version_plist: &[(String, String)]) -> Vec<(&'static s
     let (Some(version), Some(build)) = (
         key("CFBundleShortVersionString"),
         key("ProductBuildVersion"),
+            // As Xcode runs Swift Build: a target gets the settings its
+            // dependencies impart, such as a package's resource bundles, also
+            // through a target it depends on without linking.
+            (
+                "UseTargetDependenciesForImpartedBuildSettings".to_string(),
+                Some("YES".to_string()),
+            ),
     ) else {
         return Vec::new();
     };
