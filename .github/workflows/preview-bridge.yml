@@ -7,17 +7,19 @@ name: PreviewBridge regression
 
 on:
   push:
-    branches: [main, claude/serve-sim-vscode-cli-ofonig]
+    branches: [main]
     paths: &paths
       - ".github/workflows/preview-bridge.yml"
       - "sweetpad-vscode/examples/preview-bridge/**"
       - "sweetpad-vscode/src/previews/host-bootstrap.ts"
       - "sweetpad-vscode/scripts/emit-preview-host.mjs"
-  pull_request:
-    paths: *paths
   schedule:
     - cron: "0 6 * * 1" # Mondays — catch Xcode runner-image updates
   workflow_dispatch:
+
+concurrency:
+  group: preview-bridge-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   preview-bridge:

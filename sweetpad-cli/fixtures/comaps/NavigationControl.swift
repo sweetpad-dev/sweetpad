@@ -35,36 +35,6 @@ private final class NavigationControl: UIView {
           let width = speed.constraints.first(where: { $0.firstAttribute == .width && $0.secondItem == nil }) else {
         fatalError("Missing CoMaps speed panel or width constraint in \(nib)")
     }
-    precondition(width.priority == .defaultHigh && width.isActive)
     precondition(view.extendButton?.image(for: .normal) != nil, "Missing CoMaps menu icon in \(nib)")
-    let host = UIViewController()
-    parent.addChild(host)
-    host.view.frame = CGRect(x: 0, y: 0, width: 768, height: 200)
-    parent.view.addSubview(host.view)
-    host.didMove(toParent: parent)
-    defer {
-        host.willMove(toParent: nil)
-        host.view.removeFromSuperview()
-        host.removeFromParent()
-    }
-    host.view.addSubview(view)
-    NSLayoutConstraint.activate([
-        view.leadingAnchor.constraint(equalTo: host.view.leadingAnchor),
-        view.trailingAnchor.constraint(equalTo: host.view.trailingAnchor),
-        view.topAnchor.constraint(equalTo: host.view.topAnchor),
-    ])
-    func check(_ horizontal: UIUserInterfaceSizeClass, _ vertical: UIUserInterfaceSizeClass, _ points: CGFloat) {
-        host.traitOverrides.horizontalSizeClass = horizontal
-        host.traitOverrides.verticalSizeClass = vertical
-        speed.updateTraitsIfNeeded()
-        host.view.layoutIfNeeded()
-        precondition(speed.traitCollection.horizontalSizeClass == horizontal && speed.traitCollection.verticalSizeClass == vertical)
-        precondition(width.constant == points && speed.bounds.width == points,
-                     "\(nib) \(horizontal.rawValue)/\(vertical.rawValue): expected \(points), got constant \(width.constant), width \(speed.bounds.width)")
-    }
-    check(.regular, .compact, 128)
-    check(.compact, .compact, 72)
-    check(.compact, .regular, 88)
-    check(.regular, .regular, 88)
-    check(.regular, .compact, 128)
+    checkWidthVariants(width, of: speed, in: view, on: parent, nib: nib)
 }

@@ -15,6 +15,11 @@ HERE = Path(__file__).resolve().parent
 BASELINE = "27.2"
 CHECKLIST = HERE / f"sdk-{BASELINE}.md"
 EXAMPLES = {"result.OpensIntent+ProvidesDialog", "result.OpensIntent+ShowsSnippetView", "summary.table"}
+# Source forms of classified declarations whose registration depends on a value the compiler
+# capture does not hold as a constant.
+FORMS = {"form.computedDeprecationMessage", "form.computedIntentClassName"}
+SCHEMA_KIND = re.compile(r"(\w+?)(Intent|Entity|Enum)")
+CONTENT_TYPES = HERE.parents[1] / "src/cli/appintents/metadata/content_types.rs"
 
 
 def checklist():
@@ -54,8 +59,27 @@ def inventory(graphs):
     result_types = descendants("IntentResult")
     summaries = descendants("ParameterSummary") - {roots["ParameterSummary"]}
     aliases = {}
-    keys = set(EXAMPLES)
+    keys = EXAMPLES | FORMS
     declarations = defaultdict(set)
+    # A protocol refining a registered kind can change what Xcode writes for an adopting type,
+    # so a new one has to be classified before the extractor ships against its SDK.
+    for root in ("AppIntent", "AppEntity", "AppEnum", "EntityQuery"):
+        for uid in descendants(root) - {roots[root]}:
+            # Types from other modules, such as Never, appear only as relationship endpoints.
+            s = symbols.get(uid)
+            if s and s["kind"]["identifier"] == "swift.protocol" and not s["pathComponents"][-1].startswith("_"):
+                keys.add("protocol." + ".".join(s["pathComponents"]))
+
+    for s in symbols.values():
+        p, kind = s["pathComponents"], s["kind"]["identifier"]
+        # Each Apple Intelligence schema is a member of a per-domain kind. AssistantSchemas is the
+        # older family; it spells every schema the same way AppSchema does.
+        domain = len(p) == 3 and p[0] in ("AppSchema", "AssistantSchemas") and SCHEMA_KIND.fullmatch(p[1])
+        if domain and kind == "swift.property":
+            name, schema_kind = domain.groups()
+            keys.add(f"schema.{schema_kind.lower()}.{name[0].lower()}{name[1:]}.{p[2]}")
+        elif len(p) == 1 and kind == "swift.macro":
+            keys.add("macro." + p[0])
 
     def record(s):
         path = ".".join(s["pathComponents"])
@@ -110,6 +134,13 @@ def reviewed_baseline(version, suffix, directory):
     return versions[max(candidates)]
 
 
+def content_type_forms(graphs):
+    """UTType's initializers, the forms a file entity can list besides its constants."""
+    return {"contentType." + s["pathComponents"][1] for graph in graphs for s in graph["symbols"]
+            if s["pathComponents"][0] == "UTType" and len(s["pathComponents"]) == 2
+            and s["kind"]["identifier"] == "swift.init"}
+
+
 def check(keys, declarations, version, update=False, directory=HERE, export=None):
     rows = checklist()
     newer = version_number(version) >= version_number(BASELINE)
@@ -135,7 +166,47 @@ def check(keys, declarations, version, update=False, directory=HERE, export=None
         if previous != lines:
             diff = difflib.unified_diff(previous, lines, fromfile=baseline.name, tofile=f"iOS {version} SDK")
             raise ValueError("SDK overloads changed. Review the named declarations and their evidence.\n" + "".join(diff))
-    print(f"iOS {version}: {len(keys)} classified entries, {sum(map(len, declarations.values()))} declarations")
+    statuses = defaultdict(int)
+    for key in keys:
+        statuses[rows[key]] += 1
+    summary = ", ".join(f"{count} {status}" for status, count in sorted(statuses.items()))
+    print(f"iOS {version}: {len(keys)} classified entries ({summary}), {sum(map(len, declarations.values()))} declarations")
+
+
+CONTENT_TYPE_ROW = re.compile(r'\(\s*"(\w+)",\s*"([^"]+)",\s*(\d+),\s*(true|false),\s*(true|false),?\s*\)')
+
+
+def content_types(table):
+    """The extractor's UTType rows: member to (identifier, iOS major if newer than 26, Xcode 26 builds it, current Xcode builds it)."""
+    return {member: (uti, int(since), xcode26 == "true", current == "true")
+            for member, uti, since, xcode26, current in CONTENT_TYPE_ROW.findall(table)}
+
+
+def sdk_content_types(graphs):
+    """UTType's static members in the SDK, each with the iOS major that introduced it."""
+    members = {}
+    for graph in graphs:
+        for s in graph["symbols"]:
+            path = s["pathComponents"]
+            if len(path) == 2 and path[0] == "UTType" and s["kind"]["identifier"] == "swift.type.property":
+                members[path[1]] = next((a["introduced"]["major"] for a in s.get("availability", [])
+                                         if a.get("domain") == "iOS" and "introduced" in a), 0)
+    return members
+
+
+def check_content_types(members, table, version):
+    # Building ContentTypesProbe checks Xcode's own numbering. This check catches a constant an
+    # SDK adds, so it is mapped against Xcode before the extractor ships against that SDK.
+    rows = content_types(table)
+    major = version_number(version)[0]
+    expected = {m for m, (_, since, _, _) in rows.items() if since <= major}
+    errors = [f"UTType.{m} is not in the extractor's content type table" for m in sorted(members.keys() - expected)]
+    errors += [f"UTType.{m} is missing from the iOS {version} SDK" for m in sorted(expected - members.keys())]
+    errors += [f"UTType.{m} is iOS {members[m]} in the SDK; the table says {rows[m][1] or 'iOS 26 or earlier'}"
+               for m in sorted(expected & members.keys()) if (members[m] if members[m] > 26 else 0) != rows[m][1]]
+    if errors:
+        raise ValueError("UTType constants changed. Map them against Xcode with ContentTypesProbe.\n" + "\n".join(errors))
+    print(f"iOS {version}: {len(members)} UTType constants classified")
 
 
 def main():
@@ -147,12 +218,18 @@ def main():
     version = subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-version"], text=True).strip()
     with tempfile.TemporaryDirectory(prefix="sweetpad-intents-sdk-") as tmp:
         path = Path(tmp)
-        subprocess.run(["xcrun", "--sdk", "iphoneos", "swift-symbolgraph-extract", "-module-name", "AppIntents",
-                        "-target", f"arm64-apple-ios{version}", "-sdk", sdk, "-minimum-access-level", "public",
-                        "-output-dir", str(path)], check=True)
-        keys, declarations = inventory(json.loads(f.read_text()) for f in sorted(path.glob("*.symbols.json")))
-        check(keys, declarations, version, args.update_signatures, export=args.export_signatures)
+        for module in ("AppIntents", "UniformTypeIdentifiers"):
+            (path / module).mkdir()
+            subprocess.run(["xcrun", "--sdk", "iphoneos", "swift-symbolgraph-extract", "-module-name", module,
+                            "-target", f"arm64-apple-ios{version}", "-sdk", sdk, "-minimum-access-level", "public",
+                            "-output-dir", str(path / module)], check=True)
 
+        def graphs(module):
+            return [json.loads(f.read_text()) for f in sorted((path / module).glob("*.symbols.json"))]
+        keys, declarations = inventory(graphs("AppIntents"))
+        keys |= content_type_forms(graphs("UniformTypeIdentifiers"))
+        check(keys, declarations, version, args.update_signatures, export=args.export_signatures)
+        check_content_types(sdk_content_types(graphs("UniformTypeIdentifiers")), CONTENT_TYPES.read_text(), version)
 
 if __name__ == "__main__":
     main()

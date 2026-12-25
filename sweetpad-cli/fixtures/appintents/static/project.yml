@@ -1,0 +1,14 @@
+name: M
+options: {deploymentTarget: {iOS: "18.0"}}
+targets:
+  Kit:
+    type: framework.static
+    platform: iOS
+    sources: [Kit]
+    settings: {base: {GENERATE_INFOPLIST_FILE: "YES", SWIFT_VERSION: "6.0", PRODUCT_BUNDLE_IDENTIFIER: dev.sweetpad.Kit}}
+  MultiApp:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies: [{target: Kit}]
+    settings: {base: {GENERATE_INFOPLIST_FILE: "YES", SWIFT_VERSION: "6.0", PRODUCT_BUNDLE_IDENTIFIER: dev.sweetpad.MultiApp}}

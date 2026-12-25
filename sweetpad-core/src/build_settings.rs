@@ -102,6 +102,27 @@ impl Selection {
         }
     }
 
+    /// The error for a selection that matched no target. A scheme
+    /// reference with no `BlueprintName` whose ID its project lacks names no
+    /// target at all, and xcodebuild refuses the scheme for it, so the error
+    /// names the ID.
+    fn no_match(&self, scope: &str) -> String {
+        if let Selection::Scheme { name, parsed } = self
+            && let Some(reference) = parsed
+                .buildables_for(scheme::BuildFor::Running)
+                .into_iter()
+                .find(|b| b.blueprint_name.is_empty())
+        {
+            let container = &reference.container;
+            let project = container.strip_prefix("container:").unwrap_or(container);
+            return format!(
+                "scheme {name} references target ID {}, which isn't in {project}",
+                reference.blueprint_identifier
+            );
+        }
+        format!("no target matched {}{scope}", self.describe())
+    }
+
     /// Target-style queries stop at the first project that resolves them;
     /// scheme queries visit every member project (a workspace scheme can
     /// build targets across several).
@@ -198,7 +219,7 @@ pub fn resolve_build_settings(opts: &BuildSettingsOptions) -> Result<Vec<TargetS
         // branch does — an empty Ok would surface downstream as a misleading
         // "no app bundle"-style failure instead of naming the real cause.
         if out.is_empty() {
-            return Err(format!("no target matched {}", selection.describe()));
+            return Err(selection.no_match(""));
         }
         project_keys(&mut out, opts.keys.as_deref());
         Ok(out)
@@ -234,10 +255,7 @@ pub fn resolve_build_settings(opts: &BuildSettingsOptions) -> Result<Vec<TargetS
             }
         }
         if out.is_empty() {
-            return Err(format!(
-                "no target matched {} across the supplied workspace",
-                selection.describe()
-            ));
+            return Err(selection.no_match(" across the supplied workspace"));
         }
         project_keys(&mut out, opts.keys.as_deref());
         Ok(out)
@@ -339,7 +357,7 @@ pub fn resolve_compiler_arguments(
         }
     }
     if out.is_empty() {
-        return Err(format!("no target matched {}", selection.describe()));
+        return Err(selection.no_match(""));
     }
     Ok(out)
 }

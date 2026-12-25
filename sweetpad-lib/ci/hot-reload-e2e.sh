@@ -7,7 +7,7 @@
 # launches the fixture app with the InjectionNext client dylib injected, edits a
 # Swift file once, and asserts a `.injected` response — for *both* recompilers
 # (resolver default + build-log), on *both* targets (iOS Simulator + native
-# macOS). Run by .github/workflows/xcode-tests.yaml.
+# macOS). Run by .github/workflows/nightly.yaml and xcode-tests.yaml.
 #
 # Each save logs '[hot] » <file> recompiling…' when the watcher hands it over
 # and '[hot] » <file> recompiled in <n>s, loading…' when the recompile ends. A

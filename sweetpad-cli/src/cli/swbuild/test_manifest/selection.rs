@@ -4,15 +4,14 @@ use serde_json::Value;
 use std::path::{Path, PathBuf};
 use sweetpad_lib::xcscheme::Element;
 
-pub(super) fn scheme(scheme: &Element) -> Result<Selection, String> {
+pub(super) fn scheme(scheme: &Element, file: &Path) -> Result<Selection, String> {
     let test = child(scheme, "TestAction").ok_or("scheme has no TestAction")?;
     let mut result = Selection {
         language: test.attr("language").map(str::to_string),
         region: test.attr("region").map(str::to_string),
         expansion_target: child(test, "MacroExpansion")
             .and_then(|m| child(m, "BuildableReference"))
-            .and_then(|b| b.attr("BlueprintName"))
-            .map(str::to_string),
+            .and_then(|b| sweetpad_lib::scheme::buildable_target(b, file)),
         ..Selection::default()
     };
     if let Some(testables) = child(test, "Testables") {
@@ -23,10 +22,8 @@ pub(super) fn scheme(scheme: &Element) -> Result<Selection, String> {
         {
             let buildable = child(testable, "BuildableReference")
                 .ok_or("testable has no BuildableReference")?;
-            let name = buildable
-                .attr("BlueprintName")
-                .ok_or("testable has no BlueprintName")?
-                .to_string();
+            let name = sweetpad_lib::scheme::buildable_target(buildable, file)
+                .ok_or("a testable in the scheme names no target")?;
             for (tag, identifiers) in [
                 ("SkippedTests", &mut result.skipped),
                 ("SelectedTests", &mut result.only),
@@ -113,7 +110,7 @@ pub(super) fn configurations(
         })
         .collect::<Result<_, String>>()?;
     let Some(reference) = sweetpad_lib::scheme::select_test_plan(&plans, requested)? else {
-        return Ok(vec![scheme(scheme_xml)?]);
+        return Ok(vec![scheme(scheme_xml, file)?]);
     };
     let path: PathBuf = container_base(file).join(&reference.path);
     let value: Value = serde_json::from_slice(

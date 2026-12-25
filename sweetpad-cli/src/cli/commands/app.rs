@@ -1372,7 +1372,7 @@ fn plan(ctx: &mut Context, opts: &RunOpts) -> Result<RunPlan, CliError> {
                 &configuration,
                 true,
             )?
-            .unwrap_or(d),
+            .unwrap_or_else(|| resolve::with_platform(d)),
             None => resolve::pick_destination_for(ctx, &resolved, &scheme, &configuration, true)?,
         };
         let spec = DestinationSpec::parse(&destination);

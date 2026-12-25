@@ -56,3 +56,52 @@ struct LocalAuthenticationIntent: AppIntent {
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
     func perform() async throws -> some IntentResult { .result() }
 }
+
+#if compiler(>=6.4)
+// Xcode registers a union through its generated Cases enum, titled from the case names, and an
+// alternative value type. Union parameters need iOS 27 and the Xcode 27 SDK.
+@available(iOS 27.0, *)
+@UnionValue
+enum SampleUnion {
+    case item(SampleEntity)
+    case choice(SampleChoice)
+    case favoriteText(String)
+    case count(Int)
+    case albumV2(Bool)
+    case iOSApp(Double)
+    case snake_case(URL)
+    case track10Mix(Date)
+}
+
+@available(iOS 27.0, *)
+@UnionValue
+enum TitledUnion {
+    case item(SampleEntity)
+    case choice(SampleChoice)
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Titled"
+}
+
+@available(iOS 27.0, *)
+struct UnionHolder: AppEntity {
+    let id: String
+    @Property(title: "Value") var value: TitledUnion?
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Holder"
+    static let defaultQuery = UnionHolderQuery()
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "Holder") }
+}
+
+@available(iOS 27.0, *)
+struct UnionHolderQuery: EntityQuery {
+    func entities(for identifiers: [String]) async throws -> [UnionHolder] { [] }
+}
+
+@available(iOS 27.0, *)
+struct UnionIntent: AppIntent {
+    static let title: LocalizedStringResource = "Union"
+    @Parameter(title: "Value") var value: SampleUnion
+    @Parameter(title: "Titled") var titled: TitledUnion?
+    @Parameter(title: "List") var list: [TitledUnion]
+    @Parameter(title: "Holder") var holder: UnionHolder?
+    func perform() async throws -> some IntentResult & ReturnsValue<SampleUnion> { .result(value: .count(1)) }
+}
+#endif

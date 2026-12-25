@@ -1123,7 +1123,7 @@ pub fn build_target(
         // failing every plain build on xcodebuild's cryptic no-match error.
         match refresh_stale_destination(ctx, resolved, &key, &d, &scheme, &configuration, track)? {
             Some(fresh) => fresh,
-            None => d,
+            None => with_platform(d),
         }
     } else {
         pick_destination_for(ctx, resolved, &scheme, &configuration, track)?
@@ -1522,6 +1522,45 @@ fn recover_stale_scheme(
 /// ([`xcodebuild::device_tip`](crate::cli::xcodebuild::device_tip)).
 pub(crate) fn is_device_destination(spec: &str) -> bool {
     DestinationSpec::parse(spec).is_device()
+}
+
+/// `destination` with the platform of the simulator or device its `id=`
+/// names, when it names one by `id=` alone: xcodebuild finds the device from
+/// the UDID, and every later step needs the platform too, for the SDK the app
+/// is built under and for simctl versus devicectl. A UDID that names nothing
+/// attached stays as written, for xcodebuild to report.
+pub(crate) fn with_platform(destination: String) -> String {
+    let spec = DestinationSpec::parse(&destination);
+    if spec.platform_label.is_some() || spec.id.is_none() {
+        return destination;
+    }
+    let sims = crate::cli::simctl::list().unwrap_or_default();
+    platform_named(&destination, &sims, || {
+        crate::cli::devicectl::list().unwrap_or_default()
+    })
+}
+
+/// [`with_platform`] against the given simulators, listing devices only when
+/// no simulator has the UDID.
+fn platform_named(
+    destination: &str,
+    sims: &[crate::cli::simctl::Simulator],
+    devices: impl FnOnce() -> Vec<crate::cli::devicectl::Device>,
+) -> String {
+    let Some(udid) = DestinationSpec::parse(destination).id else {
+        return destination.to_string();
+    };
+    let label = match sims.iter().find(|s| s.udid.eq_ignore_ascii_case(&udid)) {
+        Some(sim) => Some(sim.platform_label()),
+        None => devices()
+            .iter()
+            .find(|d| d.udid.eq_ignore_ascii_case(&udid))
+            .map(|d| d.platform_label().to_string()),
+    };
+    label.map_or_else(
+        || destination.to_string(),
+        |label| format!("platform={label},{destination}"),
+    )
 }
 
 pub(crate) fn refresh_stale_destination(
@@ -2285,6 +2324,41 @@ mod tests {
         // Tests don't run under a TTY, so multiple candidates must error.
         let c = ctx();
         assert!(choose(&c, "scheme", None, &["a".into(), "b".into()]).is_err());
+    }
+
+    /// A destination that names a simulator or device by `id=` alone gets
+    /// its platform, so the app is located and installed for it.
+    #[test]
+    fn an_id_alone_gets_the_platform_of_what_it_names() {
+        let mut watch = sim("WWWW", "Apple Watch", false);
+        watch.os = "watchOS".into();
+        let sims = vec![sim("AAAA", "iPhone 17", false), watch];
+        let phone = || {
+            vec![crate::cli::devicectl::Device {
+                udid: "DDDD".into(),
+                platform: "iOS".into(),
+                ..Default::default()
+            }]
+        };
+        let unlisted = || -> Vec<crate::cli::devicectl::Device> { panic!("listed devices") };
+
+        assert_eq!(
+            platform_named("id=aaaa", &sims, unlisted),
+            "platform=iOS Simulator,id=aaaa"
+        );
+        assert_eq!(
+            platform_named("id=WWWW,arch=arm64", &sims, unlisted),
+            "platform=watchOS Simulator,id=WWWW,arch=arm64"
+        );
+        assert_eq!(
+            platform_named("id=DDDD", &sims, phone),
+            "platform=iOS,id=DDDD"
+        );
+        assert_eq!(platform_named("id=GONE", &sims, phone), "id=GONE");
+        assert_eq!(
+            with_platform("platform=iOS Simulator,id=AAAA".into()),
+            "platform=iOS Simulator,id=AAAA"
+        );
     }
 
     fn sim(udid: &str, name: &str, booted: bool) -> crate::cli::simctl::Simulator {

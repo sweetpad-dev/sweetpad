@@ -1,0 +1,104 @@
+[
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "PackageProbe",
+        "protocolName": "AppIntents.AppIntentsPackage"
+      },
+      {
+        "conformanceDefiningModule": "PackageProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "PackageProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [],
+    "conformances": [
+      "AppIntents.AppIntentsPackage",
+      "Swift.Sendable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "PackageProbe.swift",
+    "kind": "struct",
+    "line": 4,
+    "mangledTypeName": "12PackageProbe0bA0V",
+    "properties": [],
+    "typeName": "PackageProbe.ProbePackage"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "PackageProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "PackageProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "PackageProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "PackageProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "PackageProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "PackageProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "12PackageProbe0aB6IntentV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy12PackageProbe0fgC0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "PackageProbe.swift",
+    "kind": "struct",
+    "line": 6,
+    "mangledTypeName": "12PackageProbe0aB6IntentV",
+    "properties": [
+      {
+        "file": "PackageProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 7,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Package",
+        "valueKind": "RawLiteral"
+      }
+    ],
+    "typeName": "PackageProbe.PackageProbeIntent"
+  }
+]

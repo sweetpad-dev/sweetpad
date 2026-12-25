@@ -1,0 +1,120 @@
+name: Nightly
+
+# Checks too slow for every push to main: the hot-reload / injection e2e
+# (ci/hot-reload-e2e.sh) against the client bundled into the CLI. The scheduled
+# run skips the macOS job when main has not moved since the last nightly run
+# that finished, so a day without pushes costs one short Linux job. Pushes to
+# main that change the injection code run it straight away.
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "sweetpad-cli/src/cli/inject/**"
+      - "sweetpad-cli/vendor/injection-client/**"
+      - "sweetpad-lib/ci/hot-reload-e2e.sh"
+      - ".github/workflows/nightly.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Check for new commits on main
+    runs-on: ubuntu-24.04
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+          SELF: ${{ github.run_id }}
+        # A run that skipped its macOS job still finishes as a success at the
+        # same commit, so comparing with the last finished run is enough.
+        # Cancelled runs do not count, so the next night retries them.
+        run: |
+          if [ "$EVENT" != schedule ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          last=$(gh run list --workflow nightly.yaml --branch main --limit 50 \
+            --json databaseId,headSha,conclusion \
+            --jq "[.[] | select(.databaseId != $SELF and (.conclusion == \"success\" or .conclusion == \"failure\"))][0].headSha // \"\"")
+          if [ "$last" = "$SHA" ]; then
+            echo "main is still at $SHA, which the last nightly run tested."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  hot-reload:
+    name: Hot reload · macOS 26
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: macos-26
+    env:
+      # Matches macos.yaml, whose Rust cache this job reads.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select the newest stable installed Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Tooling versions
+        id: xcode
+        run: |
+          xcodebuild -version
+          echo "build=$(xcodebuild -version | awk '/Build version/{print $3}')" >> "$GITHUB_OUTPUT"
+          rustup show
+
+      # Reads the macOS job's cache without saving one: that job builds a
+      # superset of this one, and the first save under a key is the one kept.
+      - name: Cache cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: macos-26
+          save-if: false
+
+      # build.rs embeds the injection clients, so they are built before the
+      # CLI. They depend only on the wrapper package and the Xcode build, which
+      # is what the key holds.
+      - name: Cache the bundled injection client
+        id: injection-client
+        uses: actions/cache@v4
+        with:
+          path: sweetpad-cli/vendor/injection-client/prebuilt
+          key: injection-client-${{ steps.xcode.outputs.build }}-${{ hashFiles('sweetpad-cli/vendor/injection-client/Package.swift', 'sweetpad-cli/vendor/injection-client/Sources/**', 'sweetpad-cli/vendor/injection-client/build.sh') }}
+      - name: Build the bundled injection client
+        if: steps.injection-client.outputs.cache-hit != 'true'
+        run: bash sweetpad-cli/vendor/injection-client/build.sh
+
+      - name: Build the sweetpad CLI
+        run: cargo build --locked -p sweetpad-cli --bin sweetpad
+
+      - name: Generate the fixture project
+        working-directory: sweetpad-lib/ci/fixture-app
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+
+      # No SWEETPAD_HOTRELOAD_DYLIB override: the CLI uses the client embedded
+      # at build time, which is the path the release ships.
+      - name: Hot-reload / injection e2e (embedded client)
+        working-directory: sweetpad-lib
+        env:
+          SWEETPAD_BIN: ${{ github.workspace }}/target/debug/sweetpad
+        run: bash ci/hot-reload-e2e.sh

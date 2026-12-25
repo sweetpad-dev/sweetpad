@@ -1,0 +1,199 @@
+{
+  "source": "ShortcutOptionsProbe.swift",
+  "tables": {
+    "AppShortcuts": [
+      {
+        "appShortcutMetadata": [
+          {
+            "actionIdentifier": "OpenNoteIntent",
+            "index": 0,
+            "parameterDisplayRepresentations": {
+              "Note": [
+                "Note"
+              ]
+            },
+            "parameterTypes": {
+              "note": "Note"
+            },
+            "title": "Open note"
+          }
+        ],
+        "key": "Open ${note} in ${applicationName}",
+        "location": {
+          "startingColumn": 0,
+          "startingLine": 27
+        },
+        "values": [
+          "Open ${note} in ${applicationName}"
+        ]
+      },
+      {
+        "appShortcutMetadata": [
+          {
+            "actionIdentifier": "PlainIntent",
+            "index": 1,
+            "parameterDisplayRepresentations": {},
+            "parameterTypes": {},
+            "title": "Plain"
+          }
+        ],
+        "key": "Plain in ${applicationName}",
+        "location": {
+          "startingColumn": 0,
+          "startingLine": 27
+        },
+        "values": [
+          "Plain in ${applicationName}"
+        ]
+      },
+      {
+        "appShortcutMetadata": [
+          {
+            "actionIdentifier": "OpenNoteIntent",
+            "index": 2,
+            "parameterDisplayRepresentations": {
+              "Note": [
+                "Note"
+              ]
+            },
+            "parameterTypes": {
+              "note": "Note"
+            },
+            "title": "Open note"
+          }
+        ],
+        "key": "Show ${note} in ${applicationName}",
+        "location": {
+          "startingColumn": 0,
+          "startingLine": 27
+        },
+        "values": [
+          "Show ${note} in ${applicationName}"
+        ]
+      },
+      {
+        "appShortcutMetadata": [
+          {
+            "actionIdentifier": "OpenNoteIntent",
+            "index": 3,
+            "parameterDisplayRepresentations": {
+              "Note": [
+                "Note"
+              ]
+            },
+            "parameterTypes": {
+              "note": "Note"
+            },
+            "title": "Open note"
+          }
+        ],
+        "key": "See ${note} in ${applicationName}",
+        "location": {
+          "startingColumn": 0,
+          "startingLine": 27
+        },
+        "values": [
+          "See ${note} in ${applicationName}"
+        ]
+      },
+      {
+        "appShortcutMetadata": [
+          {
+            "actionIdentifier": "OpenNoteIntent",
+            "index": 4,
+            "parameterDisplayRepresentations": {
+              "Note": [
+                "Note"
+              ]
+            },
+            "parameterTypes": {
+              "note": "Note"
+            },
+            "title": "Open note"
+          }
+        ],
+        "key": "View ${note} in ${applicationName}",
+        "location": {
+          "startingColumn": 0,
+          "startingLine": 27
+        },
+        "values": [
+          "View ${note} in ${applicationName}"
+        ]
+      },
+      {
+        "appShortcutMetadata": [
+          {
+            "actionIdentifier": "PlainIntent",
+            "index": 5,
+            "parameterDisplayRepresentations": {},
+            "parameterTypes": {},
+            "title": "Plain"
+          }
+        ],
+        "key": "Plain short in ${applicationName}",
+        "location": {
+          "startingColumn": 0,
+          "startingLine": 27
+        },
+        "values": [
+          "Plain short in ${applicationName}"
+        ]
+      },
+      {
+        "appShortcutMetadata": [
+          {
+            "actionIdentifier": "PlainIntent",
+            "index": 6,
+            "parameterDisplayRepresentations": {},
+            "parameterTypes": {},
+            "title": "Plain"
+          }
+        ],
+        "key": "Plain later in ${applicationName}",
+        "location": {
+          "startingColumn": 0,
+          "startingLine": 27
+        },
+        "values": [
+          "Plain later in ${applicationName}"
+        ]
+      },
+      {
+        "appShortcutMetadata": [
+          {
+            "actionIdentifier": "PlainIntent",
+            "index": 7,
+            "parameterDisplayRepresentations": {},
+            "parameterTypes": {},
+            "title": "Plain"
+          }
+        ],
+        "key": "Plain after in ${applicationName}",
+        "location": {
+          "startingColumn": 0,
+          "startingLine": 27
+        },
+        "values": [
+          "Plain after in ${applicationName}"
+        ]
+      },
+      {
+        "appShortcutMetadata": [
+          {
+            "actionIdentifier": "",
+            "index": -1,
+            "parameterDisplayRepresentations": {},
+            "parameterTypes": {}
+          }
+        ],
+        "key": "Do not open ${applicationName}",
+        "values": [
+          "Do not open ${applicationName}",
+          "Never mind"
+        ]
+      }
+    ]
+  },
+  "version": 2
+}

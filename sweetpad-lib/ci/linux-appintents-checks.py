@@ -8,7 +8,7 @@ import plistlib
 import shutil
 import subprocess
 
-from appintents_model import read
+from appintents_model import read, ssu_canonical
 
 CI = Path(__file__).resolve().parent
 
@@ -57,15 +57,25 @@ def main():
         ("app-name-override", "Greet in ${applicationName}", "Saluer", ["--app-name-override"]),
         ("disabled", "Greet in ${applicationName}", "Saluer", ["--disable"]),
         ("string-table", "Greet in ${applicationName}", "Saluer dans ${applicationName}", []),
+        ("missing-parameter", "Greet in ${applicationName}", "Saluer ${nope} ${applicationName}", []),
+        ("two-parameters", "Greet in ${applicationName}", "Saluer ${name} ${nope} ${applicationName}", []),
+        ("unterminated", "Greet in ${applicationName}", "Saluer ${applicationName} ${name", []),
+        ("variations", "Greet in ${applicationName}", {"variations": {"device": {"other": {"stringUnit": {"state": "translated", "value": "Saluer"}}}}}, []),
+        ("malformed", "Greet in ${applicationName}", {}, []),
+        ("table-lines", "Greet in ${applicationName}", "Saluer", []),
     ]:
         folder = args.out / "validation" / name
         folder.mkdir(parents=True)
-        source = folder / ("AppShortcuts.strings" if name == "string-table" else "AppShortcuts.xcstrings")
+        source = folder / ("AppShortcuts.strings" if name.startswith(("string-table", "table-")) else "AppShortcuts.xcstrings")
         if name == "string-table":
             source.write_text(json.dumps(key) + " = " + json.dumps(text) + ";\n")
+        elif name == "table-lines":
+            # Xcode reports a key on every line containing it, comments included.
+            source.write_text(f"/* {key} */\r\n" + json.dumps(key) + " = " + json.dumps(text) + ";\nOther;\n")
         else:
+            unit = text if isinstance(text, dict) else {"stringUnit": {"state": "translated", "value": text}}
             source.write_text(json.dumps({"sourceLanguage": "en", "strings": {key: {"localizations": {
-                "fr": {"stringUnit": {"state": "translated", "value": text}}}}}, "version": "1.0"}))
+                "fr": unit}}}, "version": "1.0"}))
         common = ["--source-file", str(source), "--input-data-path", str(roots["native"] / "Metadata.appintents"),
                   "--platform-family", "iOS", "--deployment-target", "18.0", *extra]
         results = {}
@@ -120,6 +130,9 @@ def main():
                   "modelsMatch": models["native"] == models["linux"],
                   "declaredOutputExists": (roots["linux"].parent / "ssu/root.ssu.yaml").is_file()}
         record["staleVersionMarkers"] = stale
+        sources = {host: root.parent / "ssu/root.ssu.yaml" for host, root in roots.items()}
+        if phase != "remove-shortcuts" and all(p.is_file() for p in sources.values()):
+            record["trainingSourcesMatch"] = len({ssu_canonical(p.read_text()) for p in sources.values()}) == 1
         if native_retained is not None:
             record["nativeIncrementalModelsRetained"] = len(native_retained)
             record["comparedWithFreshNativeControl"] = True
@@ -127,7 +140,7 @@ def main():
             record["modelHashesUnchanged"] = before == digest(roots["linux"])
         if phase == "remove-shortcuts":
             record["staleModelsRemoved"] = not models["linux"]
-        record["passed"] = record["modelsMatch"] and record["declaredOutputExists"] and record.get("modelHashesUnchanged", True) and record.get("staleModelsRemoved", True)
+        record["passed"] = record["modelsMatch"] and record["declaredOutputExists"] and record.get("trainingSourcesMatch", True) and record.get("modelHashesUnchanged", True) and record.get("staleModelsRemoved", True)
         records[phase] = record
         (args.out / "summary.json").write_text(json.dumps(records, indent=2, ensure_ascii=False) + "\n")
         print(phase, "pass" if record["passed"] else "FAIL", flush=True)

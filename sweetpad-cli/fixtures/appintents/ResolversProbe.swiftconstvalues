@@ -1,0 +1,5787 @@
+[
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.AppEntity"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.DisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Identifiable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.InstanceDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "14ResolversProbe17ResolvedItemQueryV",
+        "substitutedTypeName": "ResolversProbe.ResolvedItemQuery",
+        "typeAliasName": "DefaultQuery"
+      },
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "ID"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe12ResolvedItemV",
+        "substitutedTypeName": "ResolversProbe.ResolvedItem",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe12ResolvedItemV",
+        "substitutedTypeName": "ResolversProbe.ResolvedItem",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy14ResolversProbe12ResolvedItemVG",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<ResolversProbe.ResolvedItem>",
+        "typeAliasName": "Specification"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 5,
+    "mangledTypeName": "14ResolversProbe12ResolvedItemV",
+    "properties": [
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "id",
+        "line": 8,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 6,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Resolved item",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "defaultQuery",
+        "line": 7,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "ResolversProbe.ResolvedItemQuery",
+        "value": {
+          "arguments": [],
+          "type": "ResolversProbe.ResolvedItemQuery"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "displayRepresentation",
+        "line": 9,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.DisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ],
+          "type": "AppIntents.DisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "ResolversProbe.ResolvedItem"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.EntityQuery"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.DynamicOptionsProvider"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "14ResolversProbe12ResolvedItemV",
+        "substitutedTypeName": "ResolversProbe.ResolvedItem",
+        "typeAliasName": "Entity"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ResolversProbe12ResolvedItemVG",
+        "substitutedTypeName": "Swift.Array<ResolversProbe.ResolvedItem>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ResolversProbe12ResolvedItemVG",
+        "substitutedTypeName": "Swift.Array<ResolversProbe.ResolvedItem>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe12ResolvedItemV",
+        "substitutedTypeName": "ResolversProbe.ResolvedItem",
+        "typeAliasName": "DefaultValue"
+      }
+    ],
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 12,
+    "mangledTypeName": "14ResolversProbe17ResolvedItemQueryV",
+    "properties": [],
+    "typeName": "ResolversProbe.ResolvedItemQuery"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "Si",
+        "substitutedTypeName": "Swift.Int",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe12ResolvedItemV",
+        "substitutedTypeName": "ResolversProbe.ResolvedItem",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 16,
+    "mangledTypeName": "14ResolversProbe11ItemFromIntV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.ItemFromInt",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.ItemFromInt"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "10Foundation3URLV",
+        "substitutedTypeName": "Foundation.URL",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe12ResolvedItemV",
+        "substitutedTypeName": "ResolversProbe.ResolvedItem",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 20,
+    "mangledTypeName": "14ResolversProbe11ItemFromURLV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.ItemFromURL",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.ItemFromURL"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "10Foundation3URLV",
+        "substitutedTypeName": "Foundation.URL",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "Si",
+        "substitutedTypeName": "Swift.Int",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 24,
+    "mangledTypeName": "14ResolversProbe10IntFromURLV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.IntFromURL",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.IntFromURL"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "Si",
+        "substitutedTypeName": "Swift.Int",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "10Foundation4DateV",
+        "substitutedTypeName": "Foundation.Date",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 28,
+    "mangledTypeName": "14ResolversProbe11DateFromIntV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.DateFromInt",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.DateFromInt"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "14ResolversProbe0A6IntentV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy14ResolversProbe0fC0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 32,
+    "mangledTypeName": "14ResolversProbe0A6IntentV",
+    "properties": [
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_intDouble",
+        "line": 34,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Int>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Int double",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Int>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Int>.IntControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, AppIntents.IntFromDoubleResolver>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [
+                          {
+                            "label": "roundingRule",
+                            "type": "Swift.FloatingPointRoundingRule",
+                            "valueKind": "Runtime"
+                          }
+                        ],
+                        "type": "AppIntents.IntFromDoubleResolver"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Int>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_intBoth",
+        "line": 35,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Int>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Int both",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Int>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Int>.IntControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, AppIntents.IntFromStringResolver, AppIntents.IntFromDoubleResolver>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [
+                          {
+                            "label": "radix",
+                            "type": "Swift.Int",
+                            "valueKind": "Runtime"
+                          }
+                        ],
+                        "type": "AppIntents.IntFromStringResolver"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [
+                          {
+                            "label": "roundingRule",
+                            "type": "Swift.FloatingPointRoundingRule",
+                            "valueKind": "Runtime"
+                          }
+                        ],
+                        "type": "AppIntents.IntFromDoubleResolver"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Int>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_itemInt",
+        "line": 36,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Item int",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.ResolvedItem>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.ResolvedItem>.Specification<ResolversProbe.ResolvedItem, ResolversProbe.ItemFromInt>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.ItemFromInt"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_itemURL",
+        "line": 37,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Item URL",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.ResolvedItem>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.ResolvedItem>.Specification<ResolversProbe.ResolvedItem, ResolversProbe.ItemFromURL>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.ItemFromURL"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_itemBoth",
+        "line": 38,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Item both",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.ResolvedItem>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.ResolvedItem>.Specification<ResolversProbe.ResolvedItem, ResolversProbe.ItemFromInt, ResolversProbe.ItemFromURL>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.ItemFromInt"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.ItemFromURL"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_intURL",
+        "line": 39,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Int>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Int URL",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Int>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Int>.IntControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, ResolversProbe.IntFromURL>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.IntFromURL"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Int>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_dateInt",
+        "line": 40,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Foundation.Date>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Date int",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "kind",
+              "type": "AppIntents.IntentParameter<Foundation.Date>.DateKind",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<Foundation.Date>.Specification<Foundation.Date, ResolversProbe.DateFromInt>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.DateFromInt"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Foundation.Date>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_plain",
+        "line": 41,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Plain item",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.ResolvedItem>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 33,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Resolvers",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "intDouble",
+        "line": 34,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Int double",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, AppIntents.IntFromDoubleResolver>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [
+                            {
+                              "label": "roundingRule",
+                              "type": "Swift.FloatingPointRoundingRule",
+                              "valueKind": "Runtime"
+                            }
+                          ],
+                          "type": "AppIntents.IntFromDoubleResolver"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 34,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Int double",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Int>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Int>.IntControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, AppIntents.IntFromDoubleResolver>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [
+                          {
+                            "label": "roundingRule",
+                            "type": "Swift.FloatingPointRoundingRule",
+                            "valueKind": "Runtime"
+                          }
+                        ],
+                        "type": "AppIntents.IntFromDoubleResolver"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Int>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$intDouble",
+        "line": 34,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Int>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "intBoth",
+        "line": 35,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Int both",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, AppIntents.IntFromStringResolver, AppIntents.IntFromDoubleResolver>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [
+                            {
+                              "label": "radix",
+                              "type": "Swift.Int",
+                              "valueKind": "Runtime"
+                            }
+                          ],
+                          "type": "AppIntents.IntFromStringResolver"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [
+                            {
+                              "label": "roundingRule",
+                              "type": "Swift.FloatingPointRoundingRule",
+                              "valueKind": "Runtime"
+                            }
+                          ],
+                          "type": "AppIntents.IntFromDoubleResolver"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 35,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Int both",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Int>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Int>.IntControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, AppIntents.IntFromStringResolver, AppIntents.IntFromDoubleResolver>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [
+                          {
+                            "label": "radix",
+                            "type": "Swift.Int",
+                            "valueKind": "Runtime"
+                          }
+                        ],
+                        "type": "AppIntents.IntFromStringResolver"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [
+                          {
+                            "label": "roundingRule",
+                            "type": "Swift.FloatingPointRoundingRule",
+                            "valueKind": "Runtime"
+                          }
+                        ],
+                        "type": "AppIntents.IntFromDoubleResolver"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Int>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$intBoth",
+        "line": 35,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Int>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "itemInt",
+        "line": 36,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Item int",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.ResolvedItem>.Specification<ResolversProbe.ResolvedItem, ResolversProbe.ItemFromInt>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.ItemFromInt"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 36,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ResolversProbe.ResolvedItem",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Item int",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.ResolvedItem>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.ResolvedItem>.Specification<ResolversProbe.ResolvedItem, ResolversProbe.ItemFromInt>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.ItemFromInt"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$itemInt",
+        "line": 36,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "itemURL",
+        "line": 37,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Item URL",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.ResolvedItem>.Specification<ResolversProbe.ResolvedItem, ResolversProbe.ItemFromURL>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.ItemFromURL"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 37,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ResolversProbe.ResolvedItem",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Item URL",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.ResolvedItem>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.ResolvedItem>.Specification<ResolversProbe.ResolvedItem, ResolversProbe.ItemFromURL>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.ItemFromURL"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$itemURL",
+        "line": 37,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "itemBoth",
+        "line": 38,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Item both",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.ResolvedItem>.Specification<ResolversProbe.ResolvedItem, ResolversProbe.ItemFromInt, ResolversProbe.ItemFromURL>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.ItemFromInt"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.ItemFromURL"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 38,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ResolversProbe.ResolvedItem",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Item both",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.ResolvedItem>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.ResolvedItem>.Specification<ResolversProbe.ResolvedItem, ResolversProbe.ItemFromInt, ResolversProbe.ItemFromURL>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.ItemFromInt"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.ItemFromURL"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$itemBoth",
+        "line": 38,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "intURL",
+        "line": 39,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Int URL",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, ResolversProbe.IntFromURL>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.IntFromURL"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 39,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Int URL",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.Int>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "controlStyle",
+              "type": "AppIntents.IntentParameter<Swift.Int>.IntControlStyle",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "inclusiveRange",
+              "type": "Swift.Optional<(lowerBound: Swift.Int, upperBound: Swift.Int)>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.Int>.Specification<Swift.Int, ResolversProbe.IntFromURL>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.IntFromURL"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Int>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$intURL",
+        "line": 39,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Int>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "dateInt",
+        "line": 40,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Date int",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<Foundation.Date>.Specification<Foundation.Date, ResolversProbe.DateFromInt>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.DateFromInt"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 40,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Foundation.Date",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Date int",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "kind",
+              "type": "AppIntents.IntentParameter<Foundation.Date>.DateKind",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<Foundation.Date>.Specification<Foundation.Date, ResolversProbe.DateFromInt>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.DateFromInt"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Foundation.Date>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$dateInt",
+        "line": 40,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Foundation.Date>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "plain",
+        "line": 41,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Plain item",
+                "valueKind": "RawLiteral"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 41,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ResolversProbe.ResolvedItem",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Plain item",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.ResolvedItem>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$plain",
+        "line": 41,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.ResolvedItem>",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ResolversProbe.ResolversIntent"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.AppEntity"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.DisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Identifiable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.InstanceDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "14ResolversProbe11TargetQueryV",
+        "substitutedTypeName": "ResolversProbe.TargetQuery",
+        "typeAliasName": "DefaultQuery"
+      },
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "ID"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe6TargetV",
+        "substitutedTypeName": "ResolversProbe.Target",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe6TargetV",
+        "substitutedTypeName": "ResolversProbe.Target",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy14ResolversProbe6TargetVG",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<ResolversProbe.Target>",
+        "typeAliasName": "Specification"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 45,
+    "mangledTypeName": "14ResolversProbe6TargetV",
+    "properties": [
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "id",
+        "line": 48,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 46,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Target",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "defaultQuery",
+        "line": 47,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "ResolversProbe.TargetQuery",
+        "value": {
+          "arguments": [],
+          "type": "ResolversProbe.TargetQuery"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "displayRepresentation",
+        "line": 49,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.DisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ],
+          "type": "AppIntents.DisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "ResolversProbe.Target"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.EntityQuery"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.DynamicOptionsProvider"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "14ResolversProbe6TargetV",
+        "substitutedTypeName": "ResolversProbe.Target",
+        "typeAliasName": "Entity"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ResolversProbe6TargetVG",
+        "substitutedTypeName": "Swift.Array<ResolversProbe.Target>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ResolversProbe6TargetVG",
+        "substitutedTypeName": "Swift.Array<ResolversProbe.Target>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe6TargetV",
+        "substitutedTypeName": "ResolversProbe.Target",
+        "typeAliasName": "DefaultValue"
+      }
+    ],
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 52,
+    "mangledTypeName": "14ResolversProbe11TargetQueryV",
+    "properties": [],
+    "typeName": "ResolversProbe.TargetQuery"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.AppEntity"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.DisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Identifiable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.InstanceDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "14ResolversProbe10OtherQueryV",
+        "substitutedTypeName": "ResolversProbe.OtherQuery",
+        "typeAliasName": "DefaultQuery"
+      },
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "ID"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe5OtherV",
+        "substitutedTypeName": "ResolversProbe.Other",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe5OtherV",
+        "substitutedTypeName": "ResolversProbe.Other",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy14ResolversProbe5OtherVG",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<ResolversProbe.Other>",
+        "typeAliasName": "Specification"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 56,
+    "mangledTypeName": "14ResolversProbe5OtherV",
+    "properties": [
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "id",
+        "line": 59,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 57,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Other",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "defaultQuery",
+        "line": 58,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "ResolversProbe.OtherQuery",
+        "value": {
+          "arguments": [],
+          "type": "ResolversProbe.OtherQuery"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "displayRepresentation",
+        "line": 60,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.DisplayRepresentation",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": {
+                "segments": [
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "value": "",
+                    "valueKind": "RawLiteral"
+                  }
+                ]
+              },
+              "valueKind": "InterpolatedStringLiteral"
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ],
+          "type": "AppIntents.DisplayRepresentation"
+        },
+        "valueKind": "InitCall"
+      }
+    ],
+    "typeName": "ResolversProbe.Other"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.EntityQuery"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.DynamicOptionsProvider"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "14ResolversProbe5OtherV",
+        "substitutedTypeName": "ResolversProbe.Other",
+        "typeAliasName": "Entity"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ResolversProbe5OtherVG",
+        "substitutedTypeName": "Swift.Array<ResolversProbe.Other>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ResolversProbe5OtherVG",
+        "substitutedTypeName": "Swift.Array<ResolversProbe.Other>",
+        "typeAliasName": "Result"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe5OtherV",
+        "substitutedTypeName": "ResolversProbe.Other",
+        "typeAliasName": "DefaultValue"
+      }
+    ],
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 63,
+    "mangledTypeName": "14ResolversProbe10OtherQueryV",
+    "properties": [],
+    "typeName": "ResolversProbe.OtherQuery"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.RawRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.AppEnum"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.AppValue"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.StaticDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.TypeDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents._IntentValue"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.CaseDisplayRepresentable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.CaseIterable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "RawValue"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe4MoodO",
+        "substitutedTypeName": "ResolversProbe.Mood",
+        "typeAliasName": "ValueType"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe4MoodO",
+        "substitutedTypeName": "ResolversProbe.Mood",
+        "typeAliasName": "UnwrappedType"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy14ResolversProbe4MoodO_Qo_",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "typeAliasName": "Specification"
+      },
+      {
+        "substitutedMangledTypeName": "Say14ResolversProbe4MoodOG",
+        "substitutedTypeName": "Swift.Array<ResolversProbe.Mood>",
+        "typeAliasName": "AllCases"
+      }
+    ],
+    "cases": [
+      {
+        "name": "happy",
+        "rawValue": "happy"
+      },
+      {
+        "name": "sad",
+        "rawValue": "sad"
+      }
+    ],
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "enum",
+    "line": 67,
+    "mangledTypeName": "14ResolversProbe4MoodO",
+    "properties": [
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "typeDisplayRepresentation",
+        "line": 69,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "value": "Mood",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "caseDisplayRepresentations",
+        "line": 70,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Dictionary<ResolversProbe.Mood, AppIntents.DisplayRepresentation>",
+        "value": [
+          {
+            "key": {
+              "value": {
+                "name": "happy"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "Happy",
+              "valueKind": "RawLiteral"
+            }
+          },
+          {
+            "key": {
+              "value": {
+                "name": "sad"
+              },
+              "valueKind": "Enum"
+            },
+            "value": {
+              "value": "Sad",
+              "valueKind": "RawLiteral"
+            }
+          }
+        ],
+        "valueKind": "Dictionary"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "true",
+        "label": "allCases",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Array<ResolversProbe.Mood>",
+        "value": [
+          {
+            "value": {
+              "name": "happy"
+            },
+            "valueKind": "Enum"
+          },
+          {
+            "value": {
+              "name": "sad"
+            },
+            "valueKind": "Enum"
+          }
+        ],
+        "valueKind": "Array"
+      },
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "rawValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.String",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ResolversProbe.Mood"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "Sb",
+        "substitutedTypeName": "Swift.Bool",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe6TargetV",
+        "substitutedTypeName": "ResolversProbe.Target",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 73,
+    "mangledTypeName": "14ResolversProbe8FromBoolV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.FromBool",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.FromBool"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "Sd",
+        "substitutedTypeName": "Swift.Double",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe6TargetV",
+        "substitutedTypeName": "ResolversProbe.Target",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 74,
+    "mangledTypeName": "14ResolversProbe10FromDoubleV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.FromDouble",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.FromDouble"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "10Foundation4DateV",
+        "substitutedTypeName": "Foundation.Date",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe6TargetV",
+        "substitutedTypeName": "ResolversProbe.Target",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 75,
+    "mangledTypeName": "14ResolversProbe8FromDateV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.FromDate",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.FromDate"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "14ResolversProbe4MoodO",
+        "substitutedTypeName": "ResolversProbe.Mood",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe6TargetV",
+        "substitutedTypeName": "ResolversProbe.Target",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 76,
+    "mangledTypeName": "14ResolversProbe8FromMoodV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.FromMood",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.FromMood"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "14ResolversProbe5OtherV",
+        "substitutedTypeName": "ResolversProbe.Other",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe6TargetV",
+        "substitutedTypeName": "ResolversProbe.Target",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 77,
+    "mangledTypeName": "14ResolversProbe9FromOtherV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.FromOther",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.FromOther"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "10AppIntents10IntentFileV",
+        "substitutedTypeName": "AppIntents.IntentFile",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe6TargetV",
+        "substitutedTypeName": "ResolversProbe.Target",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 78,
+    "mangledTypeName": "14ResolversProbe8FromFileV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.FromFile",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.FromFile"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "10Foundation11MeasurementVySo12NSUnitLengthCG",
+        "substitutedTypeName": "Foundation.Measurement<Foundation.UnitLength>",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe6TargetV",
+        "substitutedTypeName": "ResolversProbe.Target",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 79,
+    "mangledTypeName": "14ResolversProbe10FromLengthV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.FromLength",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.FromLength"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "10Foundation14DateComponentsV",
+        "substitutedTypeName": "Foundation.DateComponents",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe6TargetV",
+        "substitutedTypeName": "ResolversProbe.Target",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 80,
+    "mangledTypeName": "14ResolversProbe14FromComponentsV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.FromComponents",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.FromComponents"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "14ResolversProbe4MoodO",
+        "substitutedTypeName": "ResolversProbe.Mood",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 81,
+    "mangledTypeName": "14ResolversProbe14MoodFromStringV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.MoodFromString",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.MoodFromString"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.Resolver"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Hashable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Equatable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.BitwiseCopyable"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "substitutedMangledTypeName": "10Foundation3URLV",
+        "substitutedTypeName": "Foundation.URL",
+        "typeAliasName": "Input"
+      },
+      {
+        "substitutedMangledTypeName": "SS",
+        "substitutedTypeName": "Swift.String",
+        "typeAliasName": "Output"
+      }
+    ],
+    "conformances": [
+      "AppIntents.Resolver",
+      "Swift.Hashable",
+      "Swift.Sendable",
+      "Swift.Equatable",
+      "Swift.SendableMetatype",
+      "Swift.BitwiseCopyable"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 82,
+    "mangledTypeName": "14ResolversProbe13StringFromURLV",
+    "properties": [
+      {
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "hashValue",
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Swift.Int",
+        "value": {
+          "arguments": [
+            {
+              "label": "for",
+              "type": "ResolversProbe.StringFromURL",
+              "valueKind": "Runtime"
+            }
+          ],
+          "name": "_hashValue"
+        },
+        "valueKind": "FunctionCall"
+      }
+    ],
+    "typeName": "ResolversProbe.StringFromURL"
+  },
+  {
+    "allConformances": [
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.AppIntent"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents.PersistentlyIdentifiable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "AppIntents._SupportsAppDependencies"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.Sendable"
+      },
+      {
+        "conformanceDefiningModule": "ResolversProbe",
+        "protocolName": "Swift.SendableMetatype"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "14ResolversProbe20ResolverInputsIntentV7performQryYaKFQOy_Qo_",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "typeAliasName": "PerformResult"
+      },
+      {
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": [],
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy14ResolversProbe014ResolverInputsC0V_Qo_",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "typeAliasName": "SummaryContent"
+      }
+    ],
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "file": "ResolversProbe.swift",
+    "kind": "struct",
+    "line": 84,
+    "mangledTypeName": "14ResolversProbe20ResolverInputsIntentV",
+    "properties": [
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_bool",
+        "line": 86,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Bool",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromBool>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromBool"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_double",
+        "line": 87,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Double",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromDouble>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromDouble"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_date",
+        "line": 88,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Date",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromDate>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromDate"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_mood",
+        "line": 89,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Mood",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromMood>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromMood"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_other",
+        "line": 90,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Other",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromOther>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromOther"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_file",
+        "line": 91,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "File",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromFile>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromFile"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_length",
+        "line": 92,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Length",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromLength>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromLength"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_components",
+        "line": 93,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Components",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromComponents>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromComponents"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_moodString",
+        "line": 94,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Mood>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Mood string",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Mood>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ResolversProbe.Mood>",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Mood>.Specification<ResolversProbe.Mood, ResolversProbe.MoodFromString>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.MoodFromString"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Mood>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_stringURL",
+        "line": 95,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.String>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "String URL",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.String>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputOptions",
+              "type": "Swift.Optional<Swift.String.IntentInputOptions>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.String>.Specification<Swift.String, ResolversProbe.StringFromURL>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.StringFromURL"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "false",
+        "label": "_optional",
+        "line": 96,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Optional<ResolversProbe.Target>>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Optional",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromBool>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromBool"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Optional<ResolversProbe.Target>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "false",
+        "isStatic": "true",
+        "label": "title",
+        "line": 85,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "Foundation.LocalizedStringResource",
+        "value": "Resolver inputs",
+        "valueKind": "RawLiteral"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "bool",
+        "line": 86,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Bool",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromBool>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.FromBool"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 86,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ResolversProbe.Target",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Bool",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromBool>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromBool"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$bool",
+        "line": 86,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "double",
+        "line": 87,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Double",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromDouble>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.FromDouble"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 87,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ResolversProbe.Target",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Double",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromDouble>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromDouble"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$double",
+        "line": 87,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "date",
+        "line": 88,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Date",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromDate>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.FromDate"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 88,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ResolversProbe.Target",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Date",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromDate>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromDate"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$date",
+        "line": 88,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "mood",
+        "line": 89,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Mood",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromMood>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.FromMood"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 89,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ResolversProbe.Target",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Mood",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromMood>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromMood"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$mood",
+        "line": 89,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "other",
+        "line": 90,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Other",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromOther>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.FromOther"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 90,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ResolversProbe.Target",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Other",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromOther>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromOther"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$other",
+        "line": 90,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "file",
+        "line": 91,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "File",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromFile>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.FromFile"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 91,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ResolversProbe.Target",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "File",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromFile>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromFile"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$file",
+        "line": 91,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "length",
+        "line": 92,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Length",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromLength>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.FromLength"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 92,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ResolversProbe.Target",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Length",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromLength>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromLength"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$length",
+        "line": 92,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "components",
+        "line": 93,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Components",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromComponents>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.FromComponents"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 93,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ResolversProbe.Target",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Components",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromComponents>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromComponents"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Target>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$components",
+        "line": 93,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Target>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "moodString",
+        "line": 94,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Mood string",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Mood>.Specification<ResolversProbe.Mood, ResolversProbe.MoodFromString>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.MoodFromString"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 94,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "ResolversProbe.Mood",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Mood string",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Mood>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<ResolversProbe.Mood>",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Mood>.Specification<ResolversProbe.Mood, ResolversProbe.MoodFromString>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.MoodFromString"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<ResolversProbe.Mood>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$moodString",
+        "line": 94,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<ResolversProbe.Mood>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "stringURL",
+        "line": 95,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "String URL",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.String>.Specification<Swift.String, ResolversProbe.StringFromURL>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.StringFromURL"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 95,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Swift.String",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "String URL",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<Swift.String>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputOptions",
+              "type": "Swift.Optional<Swift.String.IntentInputOptions>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<Swift.String>.Specification<Swift.String, ResolversProbe.StringFromURL>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.StringFromURL"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.String>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$stringURL",
+        "line": 95,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.String>",
+        "valueKind": "Runtime"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "optional",
+        "line": 96,
+        "mangledTypeName": "n/a - deprecated",
+        "propertyWrappers": [
+          {
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "value": "Optional",
+                "valueKind": "RawLiteral"
+              },
+              {
+                "label": "resolvers",
+                "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromBool>",
+                "value": {
+                  "members": [
+                    {
+                      "element": {
+                        "value": {
+                          "arguments": [],
+                          "type": "ResolversProbe.FromBool"
+                        },
+                        "valueKind": "InitCall"
+                      },
+                      "kind": "buildExpression"
+                    },
+                    {
+                      "element": {},
+                      "kind": "buildExpression"
+                    }
+                  ],
+                  "type": ""
+                },
+                "valueKind": "Builder"
+              }
+            ],
+            "file": "ResolversProbe.swift",
+            "line": 96,
+            "type": "AppIntents.IntentParameter"
+          }
+        ],
+        "type": "Swift.Optional<ResolversProbe.Target>",
+        "value": {
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "value": "Optional",
+              "valueKind": "RawLiteral"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<ResolversProbe.Target>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "resolvers",
+              "type": "() -> AppIntents.ResolverSpecificationBuilder<ResolversProbe.Target>.Specification<ResolversProbe.Target, ResolversProbe.FromBool>",
+              "value": {
+                "members": [
+                  {
+                    "element": {
+                      "value": {
+                        "arguments": [],
+                        "type": "ResolversProbe.FromBool"
+                      },
+                      "valueKind": "InitCall"
+                    },
+                    "kind": "buildExpression"
+                  },
+                  {
+                    "element": {},
+                    "kind": "buildExpression"
+                  }
+                ],
+                "type": ""
+              },
+              "valueKind": "Builder"
+            }
+          ],
+          "type": "AppIntents.IntentParameter<Swift.Optional<ResolversProbe.Target>>"
+        },
+        "valueKind": "InitCall"
+      },
+      {
+        "file": "ResolversProbe.swift",
+        "isComputed": "true",
+        "isStatic": "false",
+        "label": "$optional",
+        "line": 96,
+        "mangledTypeName": "n/a - deprecated",
+        "type": "AppIntents.IntentParameter<Swift.Optional<ResolversProbe.Target>>",
+        "valueKind": "Runtime"
+      }
+    ],
+    "typeName": "ResolversProbe.ResolverInputsIntent"
+  }
+]

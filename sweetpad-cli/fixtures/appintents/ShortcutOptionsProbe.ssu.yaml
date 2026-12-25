@@ -1,0 +1,103 @@
+apiVersion: ssu/v1
+nlu:
+  shortcuts:
+    bundleIdentifier: dev.sweetpad.ShortcutOptionsProbe
+    intents:
+    - metadata:
+        name: OpenNoteIntent_0
+        title: Open note
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }Open ${Note} in ${+applicationName}'
+    - metadata:
+        name: PlainIntent_1
+        title: Plain
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }Plain in ${+applicationName}'
+    - metadata:
+        name: OpenNoteIntent_2
+        title: Open note
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }Show ${Note} in ${+applicationName}'
+    - metadata:
+        name: OpenNoteIntent_3
+        title: Open note
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }See ${Note} in ${+applicationName}'
+    - metadata:
+        name: OpenNoteIntent_4
+        title: Open note
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }View ${Note} in ${+applicationName}'
+    - metadata:
+        name: PlainIntent_5
+        title: Plain
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }Plain short in ${+applicationName}'
+    - metadata:
+        name: PlainIntent_6
+        title: Plain
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }Plain later in ${+applicationName}'
+    - metadata:
+        name: PlainIntent_7
+        title: Plain
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }Plain after in ${+applicationName}'
+    - metadata:
+        name: +negative
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }Do not open ${+applicationName}'
+          - '{${+prefix} }Never mind'
+          - '{${+prefix} }${+standardAppShortcutNegatives}'
+variables:
+- name: +applicationName
+  type: ssu/expansion
+  definitions:
+  - locale: en
+    synomyms:
+    - ShortcutOptionsProbe
+- name: Note
+  type: ssu/parameter
+  definitions:
+  - locale: en
+    synomyms:
+    - Note
+- name: +prefix
+  type: ssu/expansion
+  definitions:
+  - locale: en
+    synomyms:
+      $ref: ssu://Resources/prefix/en.yaml
+- name: +standardAppShortcutNegatives
+  type: ssu/expansion
+  definitions:
+  - locale: en
+    synomyms:
+      $ref: ssu://Resources/standardAppShortcutNegatives/en.yaml

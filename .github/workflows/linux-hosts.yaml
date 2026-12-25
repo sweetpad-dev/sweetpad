@@ -1,11 +1,5 @@
 name: Linux host toolchains
 on:
-  pull_request:
-    paths:
-      - "sweetpad-cli/src/cli/linux_setup/**"
-      - "sweetpad-cli/src/cli/commands/setup.rs"
-      - "sweetpad-lib/ci/linux-toolchain.json"
-      - ".github/workflows/linux-hosts.yaml"
   push:
     branches: [main]
     paths:
@@ -16,6 +10,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: linux-hosts-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   toolchain:
     name: ${{ matrix.image }} / ${{ matrix.arch }} host tools (no Apple SDK)
@@ -49,6 +46,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # A static binary runs in every image, as the released one does.
       - name: Build the static CLI
         run: cargo build --locked -p sweetpad-cli --bin sweetpad --target ${{ matrix.target }} -j 4

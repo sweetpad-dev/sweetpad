@@ -1,0 +1,83 @@
+{
+  "source": "ShortcutsProbe.swift",
+  "tables": {
+    "AppShortcuts": [
+      {
+        "appShortcutMetadata": [
+          {
+            "actionIdentifier": "PlainIntent",
+            "index": 0,
+            "parameterDisplayRepresentations": {},
+            "parameterTypes": {},
+            "title": "Plain title"
+          }
+        ],
+        "key": "Plain in ${applicationName}",
+        "location": {
+          "startingColumn": 0,
+          "startingLine": 44
+        },
+        "values": [
+          "Plain in ${applicationName}",
+          "Another plain in ${applicationName}"
+        ]
+      },
+      {
+        "appShortcutMetadata": [
+          {
+            "actionIdentifier": "MixedIntent",
+            "index": 1,
+            "parameterDisplayRepresentations": {
+              "Mood": [
+                "Calm",
+                "Angry"
+              ],
+              "Note": [
+                "Notebook entry"
+              ],
+              "Size": [
+                "Small",
+                "Large"
+              ]
+            },
+            "parameterTypes": {
+              "mood": "Mood",
+              "note": "Note",
+              "size": "Size"
+            },
+            "title": "Mixed title"
+          }
+        ],
+        "key": "Mix ${size} in ${applicationName}",
+        "location": {
+          "startingColumn": 0,
+          "startingLine": 44
+        },
+        "values": [
+          "Mix ${size} in ${applicationName}",
+          "Mix in ${applicationName}"
+        ]
+      },
+      {
+        "appShortcutMetadata": [
+          {
+            "actionIdentifier": "PlainIntent",
+            "index": 2,
+            "parameterDisplayRepresentations": {},
+            "parameterTypes": {},
+            "title": "Plain title"
+          }
+        ],
+        "key": "Plain again in ${applicationName}",
+        "location": {
+          "startingColumn": 0,
+          "startingLine": 44
+        },
+        "values": [
+          "Plain again in ${applicationName}"
+        ]
+      }
+    ]
+  },
+  "version": 2
+}
