@@ -16,7 +16,7 @@
 //! Xcode.app (see [`super::sdk_bundle`]), and a few settings stand in for
 //! tools that only run on macOS.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -1579,6 +1579,7 @@ fn build_request(
         .as_str()
         .map(Path::new);
     let mut targets = Vec::new();
+    let mut contents = Vec::new();
     for scheme_target in scheme_targets(
         container,
         plan.scheme,
@@ -1593,6 +1594,21 @@ fn build_request(
             ))
         })?;
         targets.push(json!({"guid":target["guid"]}));
+        contents.push(target);
+    }
+    let shared = products_shared_with_test_hosts(pif, &contents, |name| {
+        let settings = xcodebuild::test_target_settings(plan, name, None).ok()?;
+        settings.get("TEST_HOST").cloned()
+    });
+    if !shared.is_empty() {
+        // Swift Build reads this setting only from a requested target's own
+        // parameters.
+        let mut dynamic = parameters.clone();
+        dynamic["overrides"]["synthesized"]["table"]["PACKAGE_BUILD_DYNAMICALLY"] = json!("YES");
+        for guid in shared {
+            targets.retain(|t| t["guid"] != guid);
+            targets.push(json!({ "guid": guid, "parameters": dynamic }));
+        }
     }
     let scheme =
         sweetpad_lib::scheme::locate_with_derived_data(container, plan.scheme, derived_data)
@@ -1609,6 +1625,76 @@ fn build_request(
         "buildCommand":{"command":"build","style":"buildOnly","skipDependencies":false},
         "schemeCommand":if plan.action == BuildAction::Archive { "archive" } else { "launch" }, "containerPath":container,
     }))
+}
+
+/// The package products that a unit test bundle in `targets` and the app it
+/// loads into both link, which Xcode asks Swift Build to build dynamically:
+/// linked statically, the process would have two copies of the code. A
+/// product with no dynamic variant, one the package declares `.static`, stays
+/// static, as does one only the app links. `test_host` gives a bundle's
+/// `TEST_HOST`.
+fn products_shared_with_test_hosts(
+    pif: &[Value],
+    targets: &[&Value],
+    test_host: impl Fn(&str) -> Option<String>,
+) -> Vec<String> {
+    let by_guid: BTreeMap<&str, &Value> = pif
+        .iter()
+        .filter(|o| o["type"] == "target")
+        .filter_map(|o| Some((o["contents"]["guid"].as_str()?, &o["contents"])))
+        .collect();
+    let linked = |target: &Value| -> BTreeSet<String> {
+        target["buildPhases"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|p| p["type"] == "com.apple.buildphase.frameworks")
+            .flat_map(|p| p["buildFiles"].as_array().into_iter().flatten())
+            .filter_map(|f| f["targetReference"].as_str())
+            .filter(|guid| {
+                by_guid.get(guid).is_some_and(|t| {
+                    t["type"] == "packageProduct" && t["dynamicTargetVariantGuid"].is_string()
+                })
+            })
+            .map(str::to_string)
+            .collect()
+    };
+    let mut shared = BTreeSet::new();
+    for bundle in targets
+        .iter()
+        .filter(|t| t["productTypeIdentifier"] == "com.apple.product-type.bundle.unit-test")
+    {
+        let products = linked(bundle);
+        // Resolving the settings takes a while, and most bundles link none.
+        if products.is_empty() {
+            continue;
+        }
+        let Some(host) = bundle["name"]
+            .as_str()
+            .and_then(&test_host)
+            .filter(|host| !host.is_empty())
+        else {
+            continue;
+        };
+        // `…/App.app/App`, or `…/App.app/Contents/MacOS/App`.
+        let Some(app) = Path::new(&host)
+            .ancestors()
+            .filter_map(Path::file_name)
+            .find(|name| Path::new(name).extension().is_some_and(|e| e == "app"))
+            .and_then(|name| name.to_str())
+        else {
+            continue;
+        };
+        for host in by_guid.values().filter(|t| {
+            t["productTypeIdentifier"]
+                .as_str()
+                .is_some_and(|kind| kind.starts_with("com.apple.product-type.application"))
+                && t["productReference"]["name"] == app
+        }) {
+            shared.extend(linked(host).intersection(&products).cloned());
+        }
+    }
+    shared.into_iter().collect()
 }
 
 /// The PIF target a scheme builds as `name`: the project's target of that
@@ -3063,6 +3149,57 @@ mod tests {
             assert_eq!(request["configuredTargets"], json!([{"guid":"DEMO-GUID"}]));
             assert_eq!(request["parameters"]["configurationName"], "Debug");
         }
+    }
+
+    #[test]
+    fn a_product_a_hosted_test_and_its_app_both_link_is_built_dynamically() {
+        let target = |name: &str, kind: &str, links: &[&str]| {
+            json!({"type":"target","contents":{
+                "guid": name, "name": name, "type": "standard",
+                "productTypeIdentifier": format!("com.apple.product-type.{kind}"),
+                "productReference": {"name": format!("{name}.app")},
+                "buildPhases": [{
+                    "type": "com.apple.buildphase.frameworks",
+                    "buildFiles": links.iter().map(|g| json!({"targetReference": g})).collect::<Vec<_>>(),
+                }],
+            }})
+        };
+        let product = |guid: &str, variant: Option<&str>| {
+            json!({"type":"target","contents":{
+                "guid": guid, "type": "packageProduct", "dynamicTargetVariantGuid": variant,
+            }})
+        };
+        let pif = [
+            target("App", "application", &["Shared", "AppOnly", "Static"]),
+            target("Other", "application", &["TestOnly"]),
+            target(
+                "Tests",
+                "bundle.unit-test",
+                &["Shared", "TestOnly", "Static"],
+            ),
+            product("Shared", Some("Shared-dynamic")),
+            product("AppOnly", Some("AppOnly-dynamic")),
+            product("TestOnly", Some("TestOnly-dynamic")),
+            product("Static", None),
+        ];
+        let targets: Vec<&Value> = pif[..3].iter().map(|o| &o["contents"]).collect();
+        let shared = |host: Option<&str>| {
+            products_shared_with_test_hosts(&pif, &targets, |name| {
+                assert_eq!(name, "Tests");
+                host.map(str::to_string)
+            })
+        };
+        assert_eq!(
+            shared(Some("/dd/Debug-iphonesimulator/App.app/App")),
+            ["Shared"]
+        );
+        assert_eq!(
+            shared(Some("/dd/Debug/App.app/Contents/MacOS/App")),
+            ["Shared"]
+        );
+        // Tests with no host load into the test runner, with one copy.
+        assert!(shared(None).is_empty());
+        assert!(shared(Some("")).is_empty());
     }
 
     #[test]
