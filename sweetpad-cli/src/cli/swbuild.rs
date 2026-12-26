@@ -26,7 +26,9 @@ use serde_json::{Value, json};
 use sweetpad_lib::derived_data::{self, ContainerKey, Locations};
 use sweetpad_lib::scheme::BuildFor;
 
+use crate::cli::apple_manifests::{self, AppleManifests};
 use crate::cli::buildlog::{self, BuildProgress, DiagKind, Event, Parsed, ResultKind};
+use crate::cli::config::LinuxDefaults;
 use crate::cli::output::Output;
 use crate::cli::progress::Spinner;
 use crate::cli::resolve::Container;
@@ -200,6 +202,7 @@ pub fn run(plan: &BuildPlan<'_>, out: &Output) -> Result<Option<buildlog::BuildS
     );
     let tip = case_mismatches(&diagnostics)
         .into_iter()
+        .chain(invocation.manifest_tip(&diagnostics))
         .chain(failure_tip(killer, recorded.as_deref()))
         .reduce(|a, b| format!("{a}; {b}"));
     Err(xcodebuild::tool_failure(
@@ -434,6 +437,8 @@ struct Invocation {
     macros: Option<PathBuf>,
     /// Destination headers used by pkg-config while resolving package PIFs.
     package_sysroot: Option<PathBuf>,
+    /// The project's opt-in to manifests evaluated as on a Mac.
+    apple_manifests: Option<AppleManifests>,
 }
 
 /// Settings Xcode's own Swift Build resolves differently from the open-source
@@ -621,6 +626,7 @@ impl Invocation {
             llvm: host.as_ref().map(|_| darwin_linker()).transpose()?,
             macros: host.as_ref().and_then(|_| macro_plugin()),
             package_sysroot: host.as_ref().map(|h| h.sdk_root(&sdk)).transpose()?,
+            apple_manifests: plan.linux.and_then(AppleManifests::for_host),
             env: host
                 .zip(tools.as_deref())
                 .map(|(h, tools)| {
@@ -665,6 +671,7 @@ impl Invocation {
         }
         let packages = sweetpad_lib::workspace_pif::packages(&self.container).map_err(translate)?;
         if !packages.is_empty() {
+            let manifest_env = self.manifest_env()?;
             let dumped = self.package_pif(&packages, out)?;
             sweetpad_lib::workspace_pif::add_packages(&mut pif, dumped, &self.packages);
             // Dependency packages omit their test products. Treat the package
@@ -691,7 +698,8 @@ impl Invocation {
                 for package in &packages {
                     if let sweetpad_lib::workspace_pif::Package::Local(root) = package
                         && !roots.contains(root)
-                        && let Ok(manifest) = super::swiftpm::manifest_at(root)
+                        && let Ok(manifest) =
+                            super::swiftpm::manifest_at_in(root, manifest_env.clone())
                         && manifest
                             .targets
                             .iter()
@@ -744,6 +752,43 @@ impl Invocation {
             write_changed(path, toolset(tools, self.macros.as_deref()).as_bytes())?;
         }
         Ok(())
+    }
+
+    /// What the project's opt-in to manifests evaluated as on a Mac adds to
+    /// SwiftPM's environment.
+    fn manifest_env(&self) -> Result<Vec<(String, String)>, CliError> {
+        self.apple_manifests
+            .as_ref()
+            .map_or_else(|| Ok(Vec::new()), AppleManifests::env)
+    }
+
+    /// The tip for a failed build about [`Self::apple_manifests`]: when it's
+    /// on, the packages it changes that `diagnostics` report errors in, and
+    /// when it's off, a product they miss that it would bring.
+    fn manifest_tip(&self, diagnostics: &[Value]) -> Option<String> {
+        self.package_sysroot.as_ref()?;
+        let Some(manifests) = &self.apple_manifests else {
+            let errors: Vec<&str> = diagnostics
+                .iter()
+                .filter_map(|d| d["message"].as_str())
+                .collect();
+            let mut packages =
+                apple_manifests::checkouts(&self.locations.folder.join("SourcePackages"));
+            if let Ok(root) = std::fs::read_to_string(self.packages.join("Package.swift")) {
+                packages.extend(apple_manifests::named_packages(&root));
+            }
+            return apple_manifests::missing_product_tip(
+                &errors.join("\n"),
+                packages.iter().map(PathBuf::as_path),
+            );
+        };
+        let files: Vec<PathBuf> = diagnostics
+            .iter()
+            .filter(|d| d["severity"] == "error")
+            .filter_map(|d| d["location"].as_str())
+            .map(|at| PathBuf::from(at.split(':').next().unwrap_or(at)))
+            .collect();
+        manifests.failure_tip(files.iter().filter_map(|f| apple_manifests::package_of(f)))
     }
 
     /// The PIF SwiftPM emits for the workspace's packages. Their root
@@ -799,6 +844,7 @@ impl Invocation {
             &["--experimental-build-dylibs-as-frameworks", "dump-pif"],
             self.package_sysroot.is_some(),
             self.package_sysroot.as_deref(),
+            self.apple_manifests.as_ref(),
             out,
         )?;
         let mut dumped: Vec<Value> = serde_json::from_slice(&stdout).map_err(|e| {
@@ -824,6 +870,7 @@ fn swift_package(
     command: &[&str],
     apple: bool,
     sysroot: Option<&Path>,
+    manifests: Option<&AppleManifests>,
     out: &Output,
 ) -> Result<Vec<u8>, CliError> {
     let spinner = Spinner::start_timed(
@@ -852,6 +899,9 @@ fn swift_package(
         // destination-specific resources can opt in without changing
         // their Linux host-tool builds.
         swift.env("SWEETPAD_APPLE_TARGET", "1");
+        if let Some(manifests) = manifests {
+            swift.envs(manifests.env()?);
+        }
     }
     let output = swift
         .stdin(Stdio::null())
@@ -871,9 +921,28 @@ fn swift_package(
         } else {
             errors.join("\n")
         };
+        let mut packages = apple_manifests::checkouts(scratch);
+        packages.extend(apple_manifests::named_packages(&stderr));
+        if let Ok(manifest) = std::fs::read_to_string(root.join("Package.swift")) {
+            packages.extend(apple_manifests::named_packages(&manifest));
+        }
+        let packages = packages.iter().map(PathBuf::as_path);
+        let tip = match manifests {
+            _ if !apple => None,
+            Some(manifests) => manifests.failure_tip(packages.filter(|dir| {
+                // The packages the error is about, by name or by path.
+                dir.file_name().is_some_and(|name| {
+                    stderr
+                        .to_lowercase()
+                        .contains(&name.to_string_lossy().to_lowercase())
+                })
+            })),
+            None => apple_manifests::missing_product_tip(&reason, packages),
+        };
         return Err(CliError::new(format!(
             "couldn't resolve the package dependencies: {reason}"
-        )));
+        ))
+        .tip(tip));
     }
     Ok(output.stdout)
 }
@@ -886,6 +955,7 @@ fn swift_package(
 pub fn resolve_packages(
     container: &Path,
     clone_dir: Option<&Path>,
+    linux: &LinuxDefaults,
     out: &Output,
 ) -> Result<(), CliError> {
     let packages = sweetpad_lib::workspace_pif::packages(container).map_err(|e| {
@@ -937,7 +1007,16 @@ pub fn resolve_packages(
         },
     }
     let apple = DarwinSdk::for_host()?.is_some();
-    swift_package(&root, &scratch, &["resolve"], apple, None, out)?;
+    let manifests = AppleManifests::for_host(linux);
+    swift_package(
+        &root,
+        &scratch,
+        &["resolve"],
+        apple,
+        None,
+        manifests.as_ref(),
+        out,
+    )?;
     let Ok(resolved) = std::fs::read(root.join("Package.resolved")) else {
         return Ok(());
     };
@@ -3146,6 +3225,7 @@ mod tests {
             hot_entitlements: None,
             result_bundle: None,
             passthrough: &[],
+            linux: None,
         };
         for implicit in [true, false] {
             let value = if implicit { "YES" } else { "NO" };

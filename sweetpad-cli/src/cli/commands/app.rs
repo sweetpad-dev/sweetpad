@@ -1029,6 +1029,8 @@ struct RunPlan {
     private_logs: bool,
     /// Extra xcodebuild arguments (after `--`), passed through verbatim.
     passthrough: Vec<String>,
+    /// The project's `[linux]` table (see [`xcodebuild::BuildPlan::linux`]).
+    linux: crate::cli::config::LinuxDefaults,
 }
 
 impl RunPlan {
@@ -1059,6 +1061,7 @@ impl RunPlan {
             hot_entitlements: self.hot_entitlements.as_deref(),
             result_bundle: Some(xcodebuild::build_result_bundle(&self.resolved.container)),
             passthrough: &self.passthrough,
+            linux: Some(&self.linux),
         }
     }
 
@@ -1398,6 +1401,7 @@ fn plan(ctx: &mut Context, opts: &RunOpts) -> Result<RunPlan, CliError> {
         }
     };
 
+    let linux = ctx.project_file(&resolved.container).linux.clone();
     let mut plan = RunPlan {
         resolved,
         scheme,
@@ -1410,6 +1414,7 @@ fn plan(ctx: &mut Context, opts: &RunOpts) -> Result<RunPlan, CliError> {
         added_ignore_persistence: false,
         private_logs: false,
         passthrough: opts.passthrough.to_vec(),
+        linux,
     };
     plan.private_logs = matches!(plan.target, Target::Mac)
         && !designed_for_ipad(&plan.destination)

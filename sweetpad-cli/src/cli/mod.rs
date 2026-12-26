@@ -30,6 +30,7 @@ pub mod actool;
 pub mod appintents;
 pub(crate) mod apple_account;
 pub mod apple_archive;
+pub mod apple_manifests;
 pub mod appstore;
 pub(crate) mod bom;
 pub mod buildlog;

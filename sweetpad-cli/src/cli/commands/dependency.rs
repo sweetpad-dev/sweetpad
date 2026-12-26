@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 
 use clap::{Args, Subcommand};
 
+use crate::cli::apple_manifests::AppleManifests;
 use crate::cli::output::Output;
 use crate::cli::pbxedit::{self, Editable};
 use crate::cli::resolve::{self, Container};
@@ -448,7 +449,7 @@ fn add_to_xcode(ctx: &mut Context, container: &Container, args: &AddArgs) -> Cli
         //    here when discovery didn't — and unless told to skip.
         let resolved_in_discovery = remote && args.products.is_empty();
         if !args.no_resolve && !resolved_in_discovery {
-            resolve_packages(container, None, &ctx.out, false)?;
+            resolve_packages(container, None, ctx, false)?;
         }
         Ok((products, targets))
     })();
@@ -655,17 +656,21 @@ fn discover_products(
     url: &str,
     remote: bool,
 ) -> Result<Vec<String>, CliError> {
+    // The products a build sees, when the project asks for its manifests to
+    // be read as on a Mac.
+    let env = AppleManifests::for_host(&ctx.project_file(container).linux)
+        .map_or_else(|| Ok(Vec::new()), |manifests| manifests.env())?;
     if !remote {
-        return products_to_link(&swiftpm::manifest_at(Path::new(url))?);
+        return products_to_link(&swiftpm::manifest_at_in(Path::new(url), env)?);
     }
     let clone = CloneDir::new();
     ctx.out.step("Resolving package dependencies", || {
-        resolve_packages(container, Some(&clone.path), &ctx.out, true)
+        resolve_packages(container, Some(&clone.path), ctx, true)
     })?;
     let checkout = resolve_checkout(&clone.path, url).ok_or_else(|| {
         CliError::new("could not locate the resolved package checkout to read its products")
     })?;
-    products_to_link(&swiftpm::manifest_at(&checkout)?)
+    products_to_link(&swiftpm::manifest_at_in(&checkout, env)?)
 }
 
 /// For a `Package.swift` add: read the just-added package's products from its
@@ -965,8 +970,8 @@ fn repin(
         None => delete_lockfile(container),
     }
     let clone = CloneDir::new();
-    let resolved = resolve_packages(container, Some(&clone.path), &ctx.out, false)
-        .and_then(|()| resolve_packages(container, None, &ctx.out, false));
+    let resolved = resolve_packages(container, Some(&clone.path), ctx, false)
+        .and_then(|()| resolve_packages(container, None, ctx, false));
     drop(clone);
     if let Err(e) = resolved {
         if snapshot.is_some() {
@@ -1053,7 +1058,7 @@ fn report_updated(ctx: &Context, package: Option<&str>, changes: &[PinChange], r
 /// `dependency resolve`: bring `Package.resolved` up to date.
 fn resolve_action(ctx: &mut Context) -> CliResult {
     let container = resolve::container(ctx)?;
-    resolve_packages(&container, None, &ctx.out, false)?;
+    resolve_packages(&container, None, ctx, false)?;
     if ctx.out.is_json() || ctx.out.is_ndjson() {
         ctx.out
             .result_value(&serde_json::json!({ "resolved": true }));
@@ -1069,14 +1074,16 @@ fn resolve_action(ctx: &mut Context) -> CliResult {
 fn resolve_packages(
     container: &Container,
     clone_dir: Option<&Path>,
-    out: &Output,
+    ctx: &Context,
     quiet: bool,
 ) -> CliResult {
+    let out = &ctx.out;
     if let Container::SwiftPackage(_) = container {
         return swiftpm::resolve(container, quiet || out.is_json() || out.is_ndjson());
     }
     if crate::cli::swbuild::Engine::selected()? == crate::cli::swbuild::Engine::SwiftBuild {
-        return crate::cli::swbuild::resolve_packages(container.path(), clone_dir, out)
+        let linux = &ctx.project_file(container).linux;
+        return crate::cli::swbuild::resolve_packages(container.path(), clone_dir, linux, out)
             .map_err(|e| e.context("resolving package dependencies"));
     }
     let mut args = vec!["-resolvePackageDependencies".to_string()];

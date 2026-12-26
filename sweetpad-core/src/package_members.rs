@@ -109,6 +109,9 @@ pub struct Toolchain {
     pub swift: Option<PathBuf>,
     /// The `DEVELOPER_DIR` to run it under.
     pub developer_dir: Option<PathBuf>,
+    /// What else to set in its environment, which can change what a manifest
+    /// declares. [`resolve`]'s cache doesn't key on it, so it takes none.
+    pub env: Vec<(String, String)>,
 }
 
 impl Toolchain {
@@ -691,6 +694,7 @@ pub fn run_dump_package(dir: &Path, toolchain: &Toolchain, stderr: Stdio) -> io:
     if let Some(dev) = &toolchain.developer_dir {
         cmd.env("DEVELOPER_DIR", dev);
     }
+    cmd.envs(toolchain.env.iter().map(|(name, value)| (name, value)));
     cmd.env("TMPDIR", scratch.as_os_str())
         .args(["package", "--scratch-path"])
         .arg(scratch.join("build"))

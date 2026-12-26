@@ -53,6 +53,7 @@ pub(super) fn run(
         hot_entitlements: None,
         result_bundle: None,
         passthrough: &settings,
+        linux: Some(&ctx.project_file(&resolved.container).linux),
     };
     if args.show_command {
         return Ok(Rendered::data(ArchivePreview {

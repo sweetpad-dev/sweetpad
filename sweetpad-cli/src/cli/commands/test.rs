@@ -1588,6 +1588,7 @@ fn app_bundle_id(run: &RunContext) -> Option<String> {
         result_bundle: None,
         passthrough: run.passthrough,
         action: xcodebuild::BuildAction::Build,
+        linux: None,
     };
     xcodebuild::located(&plan)
         .ok()

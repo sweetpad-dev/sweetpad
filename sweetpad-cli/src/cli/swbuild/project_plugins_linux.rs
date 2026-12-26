@@ -79,7 +79,8 @@ pub(super) fn prepare(
     if let Some(sysroot) = &invocation.package_sysroot {
         command
             .env("PKG_CONFIG_SYSROOT_DIR", sysroot)
-            .env("SWEETPAD_APPLE_TARGET", "1");
+            .env("SWEETPAD_APPLE_TARGET", "1")
+            .envs(invocation.manifest_env()?);
     }
     let mut child = command
         .stdin(Stdio::piped())

@@ -1,0 +1,3 @@
+[linux]
+apple_manifests = true
+apple_manifests_skip = ["HostText"]

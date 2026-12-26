@@ -849,6 +849,7 @@ mod tests {
             hot_entitlements: None,
             result_bundle: None,
             passthrough: &[],
+            linux: None,
         };
         let package = root.join("Account");
         let pif = [

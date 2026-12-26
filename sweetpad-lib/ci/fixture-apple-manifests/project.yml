@@ -1,0 +1,46 @@
+# An app whose packages declare different things on a Mac and on Linux, for
+# `[linux] apple_manifests` (#404). Regenerate with `xcodegen generate`.
+#
+# - Platform declares AppleExtras, which the app uses, only on a Mac.
+# - HostText gets its LinuxText dependency only on Linux. GenTool, the build
+#   tool of the GenPlugin plugin, uses it and runs on the build machine.
+# - The app target runs GenPlugin itself, and so does the Greeting library.
+#
+# On Linux, a build without the setting misses AppleExtras, one with it can't
+# compile HostText, and sweetpad.toml's skip list makes both work.
+name: ManifestApp
+options:
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  Platform:
+    path: Packages/Platform
+  Gen:
+    path: Packages/Gen
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  ManifestApp:
+    type: application
+    platform: iOS
+    sources: [App]
+    buildToolPlugins:
+      - plugin: GenPlugin
+        package: Gen
+    dependencies:
+      - package: Platform
+        product: AppleExtras
+      - package: Gen
+        product: Greeting
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.sweetpad.ManifestApp
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+schemes:
+  ManifestApp:
+    build:
+      targets:
+        ManifestApp: all

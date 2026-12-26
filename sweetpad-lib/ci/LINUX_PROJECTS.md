@@ -92,6 +92,11 @@ On December 26, 2026, its six tests passed on the iOS 27.3 simulator from both t
 and the unsigned Release and archive builds had the same files on both hosts.
 Build it with `sweetpad test build --scheme PackageApp` on Linux, then run its manifest on a Mac.
 
+`fixture-apple-manifests` is an app whose packages declare different things on a Mac and on Linux,
+with a build tool that needs a dependency declared only on Linux. It covers `[linux] apple_manifests`.
+On December 26, 2026, its Linux build ran on the iOS 27.3 simulator and matched the Xcode 27.3 build's files,
+apart from Xcode's debug and preview dylibs.
+
 Run the comparison on a Mac with a booted simulator:
 
 ```bash

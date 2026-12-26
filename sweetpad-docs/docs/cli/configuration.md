@@ -51,7 +51,7 @@ The top level takes the same targeting values as the flags:
 | `project`       | Name the `.xcodeproj`, relative to this file. See below.            |
 | `generator`     | Declare the project as [generated](./generated-projects.md), e.g. `"xcodegen"`. |
 
-Then four tables:
+Then five tables:
 
 | Table                     | Key               | What it does                                                   |
 | ------------------------- | ----------------- | -------------------------------------------------------------- |
@@ -62,6 +62,8 @@ Then four tables:
 | `[format]`                | `tool`            | `"swift-format"` or `"swiftlint"`.                             |
 | `[testing]`               | `scheme`, `configuration`, `destination`, `target` | Test-only overrides, layered over the build values. |
 | `[xcodebuild]`            | `args`            | Arguments added to every command that builds.                  |
+| `[linux]`                 | `apple_manifests` | On Linux, [evaluate package manifests as on a Mac](./linux/reference.md#evaluate-manifests-as-on-a-mac). Default false. |
+|                           | `apple_manifests_skip` | The packages to keep evaluating as on Linux.              |
 
 A fuller example:
 

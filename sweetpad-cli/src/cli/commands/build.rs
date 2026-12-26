@@ -358,6 +358,7 @@ fn start(
         }
     };
 
+    let linux = ctx.project_file(&resolved.container).linux.clone();
     let plan = xcodebuild::BuildPlan {
         action,
         container: &resolved.container,
@@ -370,6 +371,7 @@ fn start(
         hot_entitlements: None,
         result_bundle: Some(xcodebuild::build_result_bundle(&resolved.container)),
         passthrough,
+        linux: Some(&linux),
     };
 
     // A dry run prints and exits before any state is persisted.
