@@ -762,19 +762,33 @@ impl Invocation {
             .map_or_else(|| Ok(Vec::new()), AppleManifests::env)
     }
 
-    /// The tip for a failed build that may come from
-    /// [`Self::apple_manifests`]: the packages it changes that `diagnostics`
-    /// report errors in.
+    /// The tip for a failed build about [`Self::apple_manifests`]: when it's
+    /// on, the packages it changes that `diagnostics` report errors in, and
+    /// when it's off, a product they miss that it would bring.
     fn manifest_tip(&self, diagnostics: &[Value]) -> Option<String> {
+        self.package_sysroot.as_ref()?;
+        let Some(manifests) = &self.apple_manifests else {
+            let errors: Vec<&str> = diagnostics
+                .iter()
+                .filter_map(|d| d["message"].as_str())
+                .collect();
+            let mut packages =
+                apple_manifests::checkouts(&self.locations.folder.join("SourcePackages"));
+            if let Ok(root) = std::fs::read_to_string(self.packages.join("Package.swift")) {
+                packages.extend(apple_manifests::named_packages(&root));
+            }
+            return apple_manifests::missing_product_tip(
+                &errors.join("\n"),
+                packages.iter().map(PathBuf::as_path),
+            );
+        };
         let files: Vec<PathBuf> = diagnostics
             .iter()
             .filter(|d| d["severity"] == "error")
             .filter_map(|d| d["location"].as_str())
             .map(|at| PathBuf::from(at.split(':').next().unwrap_or(at)))
             .collect();
-        self.apple_manifests
-            .as_ref()?
-            .failure_tip(files.iter().filter_map(|f| apple_manifests::package_of(f)))
+        manifests.failure_tip(files.iter().filter_map(|f| apple_manifests::package_of(f)))
     }
 
     /// The PIF SwiftPM emits for the workspace's packages. Their root

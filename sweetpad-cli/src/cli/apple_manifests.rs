@@ -134,19 +134,15 @@ impl AppleManifests {
     }
 }
 
-/// The tip for SwiftPM's `errors` when the setting is off and a product they
-/// miss belongs to a package that asks which system it is on.
+/// The tip for `errors`, SwiftPM's or Swift Build's, when the setting is off
+/// and a product they miss belongs to a package that asks which system it is
+/// on. SwiftPM reports a product a package misses, and Swift Build one the
+/// project's own target misses.
 pub fn missing_product_tip<'a>(
     errors: &str,
     packages: impl IntoIterator<Item = &'a Path>,
 ) -> Option<String> {
-    let owners: Vec<String> = errors
-        .lines()
-        .filter(|line| line.contains("product '"))
-        .filter_map(|line| line.split_once("not found in package '"))
-        .filter_map(|(_, rest)| rest.split_once('\''))
-        .map(|(name, _)| identity(name))
-        .collect();
+    let owners: Vec<String> = errors.lines().filter_map(missing_product_owner).collect();
     let owner = packages
         .into_iter()
         .find(|dir| owners.contains(&package_identity(dir)) && is_affected(dir))?;
@@ -155,6 +151,19 @@ pub fn missing_product_tip<'a>(
          packages that way, set 'apple_manifests = true' under [linux] in sweetpad.toml",
         package_identity(owner)
     ))
+}
+
+/// The identity of the package `error` misses a product of: SwiftPM's
+/// `product 'P' … not found in package 'X'`, or Swift Build's `Missing
+/// package product 'x_P.P'`.
+fn missing_product_owner(error: &str) -> Option<String> {
+    if let Some((_, product)) = error.split_once("Missing package product '") {
+        let (owner, product) = product.split_once('\'')?.0.rsplit_once('.')?;
+        return Some(identity(owner.strip_suffix(product)?.strip_suffix('_')?));
+    }
+    let (reason, package) = error.split_once("not found in package '")?;
+    reason.contains("product '").then_some(())?;
+    Some(identity(package.split_once('\'')?.0))
 }
 
 /// The packages checked out in `source_packages`.
@@ -636,6 +645,8 @@ mod tests {
             )
         };
         assert!(missing_product_tip(&error("Dep"), packages()).is_some());
+        let swift_build = "Missing package product 'dep_My_Lib.My_Lib'";
+        assert!(missing_product_tip(swift_build, packages()).is_some());
         assert_eq!(missing_product_tip(&error("Plain"), packages()), None);
         assert_eq!(missing_product_tip("other error", packages()), None);
     }
