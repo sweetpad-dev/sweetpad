@@ -1,0 +1,91 @@
+name: PackageApp
+options:
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  Shared:
+    path: Packages/Shared
+  Resourceful:
+    path: Packages/Resourceful
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0"
+targets:
+  PackageApp:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: Shared
+        product: Kit
+      - package: Shared
+        product: AppOnly
+      - target: Feature
+      - target: PackageWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.sweetpad.PackageApp
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  Feature:
+    type: framework
+    platform: iOS
+    sources: [Feature]
+    dependencies:
+      # The app never links this product: it uses it through the framework.
+      - package: Resourceful
+        product: ResourceKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.sweetpad.PackageApp.Feature
+  PackageWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget]
+    info:
+      path: Widget/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    dependencies:
+      - package: Shared
+        product: Kit
+      - sdk: SwiftUI.framework
+      - sdk: WidgetKit.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.sweetpad.PackageApp.Widget
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+        ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME: ""
+  PackageAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: PackageApp
+      - package: Shared
+        product: Kit
+      - target: Feature
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.sweetpad.PackageAppTests
+  FeatureTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [FeatureTests]
+    dependencies:
+      - target: Feature
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.sweetpad.FeatureTests
+schemes:
+  PackageApp:
+    build:
+      targets:
+        PackageApp: all
+    test:
+      targets: [PackageAppTests, FeatureTests]
