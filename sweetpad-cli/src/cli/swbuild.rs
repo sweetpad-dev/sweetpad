@@ -585,6 +585,8 @@ impl Invocation {
                 }
             }
             overrides.insert("CHMOD".to_string(), tool("sweetpad-chmod"));
+            // Copying an embedded framework runs `/usr/bin/strip` by default.
+            overrides.insert("PBXCP_STRIP_TOOL".to_string(), tool("strip"));
             overrides.insert("ASSETCATALOG_EXEC".to_string(), tool("actool"));
         }
         let mut additions = BTreeMap::new();
@@ -2050,6 +2052,13 @@ impl DarwinSdk {
                     .ok()
                     .map(|p| p.to_string_lossy().into_owned()),
             ),
+            // Swift Build looks for a tool in the toolchain's own folder before
+            // PATH, and a Swift installed in /usr has the host's `strip` there.
+            // It looks in this variable's folders before both.
+            (
+                "__XCODE_BUILT_PRODUCTS_DIR_PATHS".to_string(),
+                Some(tools.display().to_string()),
+            ),
             (
                 "XCODE_EXTRA_PLATFORM_FOLDERS".to_string(),
                 Some(
@@ -3200,6 +3209,21 @@ mod tests {
         // Tests with no host load into the test runner, with one copy.
         assert!(shared(None).is_empty());
         assert!(shared(Some("")).is_empty());
+    }
+
+    #[test]
+    fn stand_ins_come_before_the_tools_beside_a_system_wide_swift() {
+        let sdk = DarwinSdk {
+            bundle: PathBuf::from("/sdk"),
+        };
+        let tools = Path::new("/dd/tools");
+        let env: BTreeMap<String, Option<String>> =
+            sdk.env(tools, false, false, None).into_iter().collect();
+        assert_eq!(
+            env["__XCODE_BUILT_PRODUCTS_DIR_PATHS"].as_deref(),
+            Some("/dd/tools")
+        );
+        assert!(env["PATH"].as_deref().unwrap().starts_with("/dd/tools:"));
     }
 
     #[test]
