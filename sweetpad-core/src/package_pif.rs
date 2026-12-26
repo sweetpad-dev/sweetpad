@@ -92,7 +92,7 @@ pub fn load(
     let resolved = package_resolved(container);
     let state = source_packages.join("workspace-state.json");
     let manifest = pif::root_manifest(&dirs);
-    if let Some(dumped) = cached(cache, &manifest, &[&resolved, &state]) {
+    if let Some(dumped) = cached(cache, &manifest, &toolchain.env, &[&resolved, &state]) {
         return Ok(pif::parse(&dumped, &skip));
     }
 
@@ -136,6 +136,7 @@ pub fn load(
     if let Some(dir) = &toolchain.developer_dir {
         cmd.env("DEVELOPER_DIR", dir);
     }
+    cmd.envs(toolchain.env.iter().map(|(name, value)| (name, value)));
     let out = cmd
         .output()
         .map_err(|e| format!("running swift package dump-pif: {e}"))?;
@@ -172,7 +173,7 @@ pub fn load(
     }
     inputs.sort();
     inputs.dedup();
-    save(cache, &manifest, &inputs, text.as_bytes());
+    save(cache, &manifest, &toolchain.env, &inputs, text.as_bytes());
     Ok(packages)
 }
 
@@ -193,21 +194,30 @@ fn stamp(path: &Path) -> Value {
         .unwrap_or(Value::Null)
 }
 
-fn save(cache: &Path, manifest: &str, inputs: &[PathBuf], dumped: &[u8]) {
+fn save(cache: &Path, manifest: &str, env: &[(String, String)], inputs: &[PathBuf], dumped: &[u8]) {
     let stamps: Vec<Value> = inputs
         .iter()
         .map(|p| json!([p.to_string_lossy(), stamp(p)]))
         .collect();
-    let record = json!({ "schema": CACHE_SCHEMA, "manifest": manifest, "inputs": stamps });
+    let record =
+        json!({ "schema": CACHE_SCHEMA, "manifest": manifest, "env": env, "inputs": stamps });
     let _ = fs::write(cache.join("pif.json"), dumped);
     let _ = fs::write(cache.join("stamp.json"), record.to_string());
 }
 
-/// The cached dump, when it was made for `manifest` and none of its inputs
+/// The cached dump, when it was made for `manifest` under `env` and none of its inputs
 /// changed. `always` are checked whether or not the record names them.
-fn cached(cache: &Path, manifest: &str, always: &[&Path]) -> Option<Vec<Value>> {
+fn cached(
+    cache: &Path,
+    manifest: &str,
+    env: &[(String, String)],
+    always: &[&Path],
+) -> Option<Vec<Value>> {
     let record: Value = serde_json::from_slice(&fs::read(cache.join("stamp.json")).ok()?).ok()?;
-    if record["schema"] != CACHE_SCHEMA || record["manifest"] != manifest {
+    if record["schema"] != CACHE_SCHEMA
+        || record["manifest"] != manifest
+        || record["env"] != json!(env)
+    {
         return None;
     }
     let inputs = record["inputs"].as_array()?;

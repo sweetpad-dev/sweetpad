@@ -57,6 +57,15 @@ fn main() -> ExitCode {
     if name == Some(std::ffi::OsStr::new("mapc")) {
         return sweetpad_cli::cli::mapc::main(&args);
     }
+    // Run as `sweetpad-manifest-swiftc`, it compiles package manifests as a
+    // Mac would read them, for a project that asks for that on Linux.
+    if name
+        == Some(std::ffi::OsStr::new(
+            sweetpad_cli::cli::apple_manifests::TOOL,
+        ))
+    {
+        return sweetpad_cli::cli::apple_manifests::main(&args);
+    }
     // Run as `ibtool`, it stands in for Xcode's Interface Builder compiler,
     // which Swift Build also looks up on that `PATH`.
     if name == Some(std::ffi::OsStr::new("ibtool")) {

@@ -220,6 +220,9 @@ pub struct BuildPlan<'a> {
     /// `--` on the command line) — the escape hatch for flags/settings the CLI
     /// doesn't model.
     pub passthrough: &'a [String],
+    /// The project's `[linux]` table, which only a Swift Build build on Linux
+    /// reads. `None` for a plan that builds nothing with it.
+    pub linux: Option<&'a crate::cli::config::LinuxDefaults>,
 }
 
 /// The typed result bundles this process's builds were about to write, for
@@ -3031,6 +3034,7 @@ Test Suite 'GammaTests' passed at 2026-09-27 14:56:06.580.
             hot: false,
             hot_entitlements: None,
             result_bundle: None,
+            linux: None,
         };
         assert_eq!(
             plan.args(),
@@ -3064,6 +3068,7 @@ Test Suite 'GammaTests' passed at 2026-09-27 14:56:06.580.
             hot: true,
             hot_entitlements: None,
             result_bundle: None,
+            linux: None,
         };
         let args = plan.args();
         assert!(args.contains(&"OTHER_LDFLAGS=$(inherited) -Xlinker -interposable".to_string()));
@@ -3093,6 +3098,7 @@ Test Suite 'GammaTests' passed at 2026-09-27 14:56:06.580.
             hot: true,
             hot_entitlements: None,
             result_bundle: None,
+            linux: None,
         };
         let args = plan.args();
         assert!(args.contains(&"ENABLE_HARDENED_RUNTIME=NO".to_string()));
@@ -3110,6 +3116,7 @@ Test Suite 'GammaTests' passed at 2026-09-27 14:56:06.580.
             hot: false,
             hot_entitlements: None,
             result_bundle: None,
+            linux: None,
         };
         assert!(!cold.args().iter().any(|a| {
             a.starts_with("ENABLE_HARDENED_RUNTIME") || a.starts_with("ENABLE_APP_SANDBOX")
@@ -3132,6 +3139,7 @@ Test Suite 'GammaTests' passed at 2026-09-27 14:56:06.580.
             hot: true,
             hot_entitlements: Some(stripped),
             result_bundle: None,
+            linux: None,
         };
         let args = plan.args();
         let expected = "CODE_SIGN_ENTITLEMENTS=/cache/hot/Debug-nosandbox.entitlements";
@@ -3154,6 +3162,7 @@ Test Suite 'GammaTests' passed at 2026-09-27 14:56:06.580.
             hot: true,
             hot_entitlements: Some(stripped),
             result_bundle: None,
+            linux: None,
         };
         assert!(
             !sim.args()
@@ -3177,6 +3186,7 @@ Test Suite 'GammaTests' passed at 2026-09-27 14:56:06.580.
             hot: false,
             hot_entitlements: None,
             result_bundle: None,
+            linux: None,
         };
         assert_eq!(
             plan.args(),
@@ -3212,6 +3222,7 @@ Test Suite 'GammaTests' passed at 2026-09-27 14:56:06.580.
             hot: false,
             hot_entitlements: None,
             result_bundle: Some(bundle.clone()),
+            linux: None,
         };
         let args = plan.args();
         let at = args
@@ -3241,6 +3252,7 @@ Test Suite 'GammaTests' passed at 2026-09-27 14:56:06.580.
             hot: false,
             hot_entitlements: None,
             result_bundle: Some(bundle),
+            linux: None,
         };
         assert_eq!(
             plan.args(),
@@ -3273,6 +3285,7 @@ Test Suite 'GammaTests' passed at 2026-09-27 14:56:06.580.
             hot: false,
             hot_entitlements: None,
             result_bundle: Some(bundle.to_path_buf()),
+            linux: None,
         }
     }
 
@@ -3711,6 +3724,7 @@ Test Suite 'GammaTests' passed at 2026-09-27 14:56:06.580.
             hot_entitlements: None,
             result_bundle: None,
             passthrough,
+            linux: None,
         };
         // The options the locator builds, with the catalog it parses out of
         // the active Xcode cached in a directory of the test's own rather than

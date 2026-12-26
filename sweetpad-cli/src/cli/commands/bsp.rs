@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use clap::Subcommand;
 
+use crate::cli::apple_manifests::AppleManifests;
 use crate::cli::output::Output;
 use crate::cli::resolve::{self, Container};
 use crate::cli::{CliError, CommandResult, Context, Render, Rendered};
@@ -109,19 +110,33 @@ fn serve_command_line(ctx: &Context) -> sweetpad_core::bsp::CommandLine {
     let Some(container) = resolve::container_silently(ctx) else {
         return sweetpad_core::bsp::CommandLine::default();
     };
+    // The packages the project's builds see, when it asks for its manifests
+    // to be read as on a Mac.
+    let manifest_env = AppleManifests::for_host(&ctx.project_file(&container).linux)
+        .map(|manifests| manifests.env())
+        .transpose()
+        .unwrap_or_else(|e| {
+            ctx.out.warn(&e.to_string());
+            None
+        })
+        .unwrap_or_default();
     match ctx.xcodebuild_args(crate::cli::xcodebuild::Action::Build, &[]) {
         Ok(args) => {
             let settings = crate::cli::xcodebuild::command_line_settings(&args, &container);
             sweetpad_core::bsp::CommandLine {
                 xcconfig: settings.xcconfig,
                 overrides: settings.overrides,
+                manifest_env,
             }
         }
         Err(e) => {
             ctx.out.warn(&format!(
                 "{e}; the index resolves without sweetpad.toml's '[xcodebuild] args'"
             ));
-            sweetpad_core::bsp::CommandLine::default()
+            sweetpad_core::bsp::CommandLine {
+                manifest_env,
+                ..Default::default()
+            }
         }
     }
 }

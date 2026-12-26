@@ -144,6 +144,7 @@ fn toolchain_of(options: Option<ManifestToolchain>) -> sweetpad_core::package_me
         sweetpad_core::package_members::Toolchain {
             swift: non_empty(options.swift),
             developer_dir: non_empty(options.developer_dir),
+            env: Vec::new(),
         }
     })
 }

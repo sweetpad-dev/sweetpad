@@ -178,6 +178,7 @@ fn register_packages(invocation: &Invocation) -> Result<(), CliError> {
         &sweetpad_core::package_members::Toolchain {
             swift: None,
             developer_dir: None,
+            env: invocation.manifest_env()?,
         },
     )
     .map_err(|e| CliError::new(format!("couldn't read the local packages: {e}")))?;

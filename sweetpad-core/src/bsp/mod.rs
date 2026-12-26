@@ -112,6 +112,9 @@ pub fn build_server_json_path(container: &Path, output: Option<&Path>) -> PathBu
 pub struct CommandLine {
     pub xcconfig: Option<PathBuf>,
     pub overrides: Vec<(String, String)>,
+    /// What to set for the SwiftPM that reads the local packages, so they
+    /// declare what the project's builds see.
+    pub manifest_env: Vec<(String, String)>,
 }
 
 /// The settings a command line layers on every resolution. Its
@@ -121,6 +124,7 @@ impl From<CommandLineSettings> for CommandLine {
         Self {
             xcconfig: settings.xcconfig,
             overrides: settings.overrides,
+            manifest_env: Vec::new(),
         }
     }
 }
@@ -861,6 +865,7 @@ impl Server {
                 .into_iter()
                 .chain(self.command_line.overrides.iter().cloned())
                 .collect(),
+            manifest_env: self.command_line.manifest_env.clone(),
         }
     }
 
@@ -1112,6 +1117,7 @@ impl Server {
                 let toolchain = crate::package_members::Toolchain {
                     swift: None,
                     developer_dir: self.developer_dir(),
+                    env: self.command_line.manifest_env.clone(),
                 };
                 let started = Instant::now();
                 crate::package_pif::load(&self.project_path, &source_packages, &cache, &toolchain)
@@ -2913,6 +2919,7 @@ mod tests {
         );
         let flags = parse_flags(&["--project".to_string(), project.clone()]);
         let command_line = CommandLine {
+            manifest_env: Vec::new(),
             xcconfig: Some(PathBuf::from("/work/ci.xcconfig")),
             overrides: vec![
                 (
@@ -3067,6 +3074,7 @@ mod tests {
             CommandLine {
                 xcconfig: None,
                 overrides: vec![("A".into(), "typed".into())],
+                manifest_env: Vec::new(),
             },
             sent.writer(),
         )

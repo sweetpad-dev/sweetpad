@@ -186,6 +186,7 @@ pub(crate) fn manifest_toolchain() -> Toolchain {
     Toolchain {
         swift: Some(swift_program()),
         developer_dir: None,
+        env: Vec::new(),
     }
 }
 
@@ -197,9 +198,21 @@ pub(crate) fn manifest_toolchain() -> Toolchain {
 /// ([`sweetpad_core::package_members::run_dump_package`]), so reading a package
 /// leaves no `.build/` in it and nothing in the user's `$TMPDIR`.
 pub fn manifest_at(package_path: &Path) -> Result<Manifest, CliError> {
+    manifest_at_in(package_path, Vec::new())
+}
+
+/// [`manifest_at`] with `env` added to SwiftPM's environment, which
+/// [`crate::cli::apple_manifests`] uses to read a manifest as a Mac would.
+pub fn manifest_at_in(
+    package_path: &Path,
+    env: Vec<(String, String)>,
+) -> Result<Manifest, CliError> {
     let dump = sweetpad_core::package_members::dump_manifest(
         package_path,
-        &manifest_toolchain(),
+        &Toolchain {
+            env,
+            ..manifest_toolchain()
+        },
         Stdio::inherit(),
     )
     .map_err(dump_error)?;

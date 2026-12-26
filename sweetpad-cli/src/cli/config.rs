@@ -397,6 +397,7 @@ pub struct ProjectFile {
     pub run: RunDefaults,
     pub format: FormatDefaults,
     pub xcodebuild: XcodebuildDefaults,
+    pub linux: LinuxDefaults,
 }
 
 /// `[run]` — `app run` defaults for this project.
@@ -425,6 +426,17 @@ pub struct RunDefaults {
 pub struct FormatDefaults {
     /// Default formatter: `swift-format` or `swiftlint`.
     pub tool: Option<String>,
+}
+
+/// `[linux]` — what only a build on Linux reads.
+#[derive(Debug, Default, Clone, Deserialize)]
+#[serde(default)]
+pub struct LinuxDefaults {
+    /// Evaluate package manifests as a Mac would when building for an Apple
+    /// platform (see [`crate::cli::apple_manifests`]). Default false.
+    pub apple_manifests: Option<bool>,
+    /// The packages that keep their Linux evaluation, by name.
+    pub apple_manifests_skip: Vec<String>,
 }
 
 /// `[xcodebuild]` — arguments every command in this project that spawns
@@ -688,7 +700,7 @@ impl RootFile {
 }
 
 /// The keys a `sweetpad.toml` accepts at the top level.
-const PROJECT_FILE_KEYS: [&str; 12] = [
+const PROJECT_FILE_KEYS: [&str; 13] = [
     "workspace",
     "project",
     "scheme",
@@ -701,6 +713,7 @@ const PROJECT_FILE_KEYS: [&str; 12] = [
     "run",
     "format",
     "xcodebuild",
+    "linux",
 ];
 
 /// Report every `sweetpad.toml` key serde would silently drop.
@@ -765,6 +778,16 @@ fn lint_project_file(raw: &toml::Value, warnings: &mut Vec<String>) {
                             warnings.push(format!(
                                 "sweetpad.toml: unknown key '{xkey}' in [xcodebuild]"
                             ));
+                        }
+                    }
+                }
+            }
+            "linux" => {
+                if let Some(t) = value.as_table() {
+                    for lkey in t.keys() {
+                        if !["apple_manifests", "apple_manifests_skip"].contains(&lkey.as_str()) {
+                            warnings
+                                .push(format!("sweetpad.toml: unknown key '{lkey}' in [linux]"));
                         }
                     }
                 }
@@ -1311,5 +1334,19 @@ mod tests {
         assert!(plain.covers(&crate::cli::resolve::Container::Project(
             root.join("Beside.xcodeproj")
         )));
+    }
+
+    #[test]
+    fn the_linux_table_is_read_and_linted() {
+        let dir = TempDir::new("sweetpad-cfg-linux");
+        std::fs::write(
+            dir.join("sweetpad.toml"),
+            "[linux]\napple_manifests = true\napple_manifests_skip = [\"a\"]\nskip = 1\n",
+        )
+        .unwrap();
+        let (file, warnings) = ProjectFile::load_for(&dir);
+        assert_eq!(file.linux.apple_manifests, Some(true));
+        assert_eq!(file.linux.apple_manifests_skip, ["a"]);
+        assert_eq!(warnings, ["sweetpad.toml: unknown key 'skip' in [linux]"]);
     }
 }

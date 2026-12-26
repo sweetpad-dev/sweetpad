@@ -50,6 +50,8 @@ These don't:
 Linux file names are case-sensitive and a Mac's usually aren't.
 A project that refers to `Core.swift` for a file saved as `core.swift` builds on a Mac and fails on Linux, and the error names the file as it is on disk.
 
+## Package manifests that check for a Mac
+
 SwiftPM evaluates package manifests on the Linux host, including the manifests of dependencies. There, `#if os(macOS)`, `#if canImport(Darwin)`, and `#if canImport(ObjectiveC)` are false and `#if os(Linux)` is true, even when the build is for iOS. A product, target, or dependency that a manifest declares only for an Apple host is missing, and resolution can fail with `product '…' required by package '…' not found`.
 
 In a manifest you control, declare it unconditionally and use target-platform conditions, such as `.when(platforms: [.iOS])`, for what only an Apple product needs. Where the manifest itself has to choose, SweetPad sets `SWEETPAD_APPLE_TARGET=1` while it evaluates packages for an Apple destination:
@@ -58,7 +60,31 @@ In a manifest you control, declare it unconditionally and use target-platform co
 let isAppleTarget = Context.environment["SWEETPAD_APPLE_TARGET"] == "1"
 ```
 
-For a dependency you don't control, use a fork or a local copy with its conditions changed.
+### Evaluate manifests as on a Mac
+
+For dependencies you don't control, SweetPad can evaluate the manifests as Xcode does on a Mac. Turn it on in the [`sweetpad.toml`](../configuration.md#the-project-file) you commit:
+
+```toml
+[linux]
+apple_manifests = true
+```
+
+In a build for an Apple platform, `os(macOS)` and `canImport` of Apple's modules are then true in every `Package.swift`, and `os(Linux)` is false. The packages' own files stay as they are. `Package.resolved` can gain the dependencies a package has only on a Mac, as it does when Xcode resolves it.
+
+This is opt-in because it can break a package:
+
+- **Macros and build tools run on Linux.** If one uses a package whose manifest adds a dependency for Linux, that dependency goes away, and the build fails with an error such as `no such module`.
+- **A manifest can need a real Mac.** One that runs `xcrun` or imports AppKit fails to load. `import Darwin` works, because SweetPad imports Glibc in its place.
+
+List such packages in `apple_manifests_skip` to evaluate them as on Linux. When a failure may come from this setting, SweetPad's tip names the packages to add.
+
+```toml
+[linux]
+apple_manifests = true
+apple_manifests_skip = ["swift-nio"]
+```
+
+A package gets one evaluation for the whole build. If your app needs its Apple version and a macro needs its Linux version, neither choice works.
 
 ## Run scripts and scheme actions
 

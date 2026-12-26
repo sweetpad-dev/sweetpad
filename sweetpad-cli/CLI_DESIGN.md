@@ -4615,6 +4615,22 @@ product (`<name>-product` in SwiftPM's PIF), else a package's module: the
 scheme Xcode makes for a product builds the product, which shares no name
 with a module when it's made only of binary targets.
 
+**A project can have its manifests read as on a Mac.** SwiftPM compiles a
+manifest for the host, so on Linux `canImport(Darwin)` is false in a build
+for iOS, and a product declared under it is missing (#404). `[linux]
+apple_manifests` in `sweetpad.toml` points `SWIFT_EXEC_MANIFEST` at a link to
+sweetpad (`apple_manifests.rs`), which answers the host conditions as a Mac
+does and compiles the result through a VFS overlay, leaving the checkout as
+it is. It is opt-in because one evaluation serves the whole graph, and a
+macro or build tool that runs on Linux can need the dependency only the Linux
+branch adds; `apple_manifests_skip` keeps a package on its Linux evaluation.
+It has no flag: a forgotten one would build another package graph. The
+setting reaches builds, `dependency resolve`/`update`/`add`, the plugin host
+and the BSP server's package read. Scheme listing still reads manifests as
+Linux does. With the setting off, nothing warns that a package would differ,
+since common packages do (swift-nio's privacy manifest) and the warning would
+be in every build; only a missing product's error points at the setting.
+
 **`open` uses the Linux desktop's openers.** Linux has no `open` of macOS's
 kind (Ubuntu 24.04 has none at all), so off macOS the command never runs
 it. A folder goes to `xdg-open`; the
