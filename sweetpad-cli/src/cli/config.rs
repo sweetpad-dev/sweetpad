@@ -692,10 +692,15 @@ impl RootFile {
         if let Some(declared) = self.declared() {
             return same(declared.path(), container.path());
         }
-        container
-            .path()
-            .parent()
-            .is_some_and(|parent| same(parent, &self.dir))
+        container.path().parent().is_some_and(|parent| {
+            // A bare `App.xcodeproj` is in the working directory.
+            let parent = if parent.as_os_str().is_empty() {
+                Path::new(".")
+            } else {
+                parent
+            };
+            same(parent, &self.dir)
+        })
     }
 }
 
@@ -1300,6 +1305,21 @@ mod tests {
             found.declared().unwrap().path(),
             Path::new("/abs/Other.xcodeproj")
         );
+    }
+
+    /// `--project App.xcodeproj` has an empty parent path, not `.`.
+    #[test]
+    fn covers_a_container_named_by_a_bare_file_name() {
+        let root = RootFile {
+            dir: std::env::current_dir().unwrap(),
+            file: ProjectFile::default(),
+        };
+        assert!(root.covers(&crate::cli::resolve::Container::Project(
+            "App.xcodeproj".into()
+        )));
+        assert!(!root.covers(&crate::cli::resolve::Container::Project(
+            "nested/App.xcodeproj".into()
+        )));
     }
 
     #[test]
