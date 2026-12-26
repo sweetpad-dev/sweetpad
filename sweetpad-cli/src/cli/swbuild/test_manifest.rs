@@ -225,15 +225,16 @@ fn target(
     ui_app: Option<&Path>,
 ) -> Result<Plist, String> {
     let executable = executable(bundle)?;
-    let developer = "__PLATFORMS__/iPhoneSimulator.platform/Developer";
+    let developer = if simulator {
+        "__PLATFORMS__/iPhoneSimulator.platform/Developer"
+    } else {
+        "__PLATFORMS__/iPhoneOS.platform/Developer"
+    };
     let host = bundle
         .ancestors()
         .skip(1)
         .take_while(|p| p.starts_with(products))
         .find(|p| p.extension().is_some_and(|e| e == "app"));
-    if !simulator && host.is_none() {
-        return Err("device unit tests require an app host".into());
-    }
     let configuration_root = host
         .unwrap_or(bundle)
         .parent()
@@ -282,6 +283,13 @@ fn target(
         }
     } else if ui_app.is_some() {
         return Err("UI test bundle has no XCTRunner app host".into());
+    } else {
+        // A device can't run these, but Xcode lists them, and the scheme's
+        // hosted tests still need the manifest.
+        testing.insert(
+            "DYLD_INSERT_LIBRARIES".into(),
+            "/usr/lib/libRPAC.dylib".into(),
+        );
     }
     if let Some(language) = &selected.language {
         plist::set(&mut result, "TestLanguage", text(language));
@@ -870,6 +878,45 @@ mod tests {
             plist::string(&targets[0], "TestBundlePath"),
             Some("__TESTROOT__/Debug-iphonesimulator/AccountTestsWrapper.xctest")
         );
+    }
+
+    #[test]
+    fn device_tests_without_a_host_app_are_listed_as_xcode_lists_them() {
+        let root = TempDir::new("manifest-unhosted-device");
+        let bundle = root.join("Debug-iphoneos/Tests.xctest");
+        std::fs::create_dir_all(&bundle).unwrap();
+        std::fs::write(bundle.join("Tests"), []).unwrap();
+        let info = dict([("CFBundleExecutable", text("Tests"))]);
+        std::fs::write(bundle.join("Info.plist"), plist::to_xml(&info)).unwrap();
+        let entry = |ui_app| {
+            target(
+                &root,
+                &bundle,
+                "Tests",
+                "App",
+                false,
+                &Selection::default(),
+                ui_app,
+            )
+        };
+        let listed = entry(None).unwrap();
+        assert_eq!(
+            plist::string(&listed, "TestHostPath"),
+            Some("__PLATFORMS__/iPhoneOS.platform/Developer/Library/Xcode/Agents/xctest")
+        );
+        assert_eq!(
+            plist::string(&listed, "TestBundlePath"),
+            Some("__TESTROOT__/Debug-iphoneos/Tests.xctest")
+        );
+        assert_eq!(plist::get(&listed, "IsAppHostedTestBundle"), None);
+        assert_eq!(
+            plist::get(&listed, "TestingEnvironmentVariables"),
+            Some(&dict([
+                ("DYLD_INSERT_LIBRARIES", text("/usr/lib/libRPAC.dylib")),
+                ("XCODE_SCHEME_NAME", text("App")),
+            ]))
+        );
+        assert!(entry(Some(&root.join("Debug-iphoneos/App.app"))).is_err());
     }
 
     #[test]
