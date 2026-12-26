@@ -86,6 +86,12 @@ asset loading, color metadata, intent registration, and initial scene loading.
 Linux products carry a compilation marker that the tests check at runtime.
 The current fixture adds SwiftUI/CoreLocation/Darwin/SQLite checks and localized shortcut model loading.
 
+`fixture-linux-packages` is an app, an embedded framework, a widget, and hosted and unhosted tests
+that share the products and resource bundles of two local packages.
+On December 26, 2026, its six tests passed on the iOS 27.3 simulator from both the Linux and the Xcode 27.3 build,
+and the unsigned Release and archive builds had the same files on both hosts.
+Build it with `sweetpad test build --scheme PackageApp` on Linux, then run its manifest on a Mac.
+
 Run the comparison on a Mac with a booted simulator:
 
 ```bash
