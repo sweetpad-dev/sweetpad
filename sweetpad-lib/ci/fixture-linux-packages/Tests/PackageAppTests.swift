@@ -8,9 +8,11 @@ final class PackageAppTests: XCTestCase {
         XCTAssertEqual(Registry.shared.entries, ["app"])
     }
 
-    /// The app reaches this module through a product only it links.
-    func testAModuleUnderTwoProductsHasOneCopy() {
-        XCTAssertEqual(Kit.coreMarks, ["AppOnly"])
+    /// The app also links this module statically, through a product only it
+    /// links, so the mark it made is in its own copy. Xcode builds it this way
+    /// too.
+    func testAModuleUnderAnotherProductKeepsItsOwnCopyAsInXcode() {
+        XCTAssertEqual(Kit.coreMarks, [])
     }
 
     func testTheSharedProductFindsItsResources() {
