@@ -18,6 +18,7 @@ import {
   askSchemeForBuild,
   askXcodeWorkspacePath,
   detectGitWorktrees,
+  detectWorkspaceType,
   detectXcodeWorkspacesPaths,
   findXcodeWorkspaceInDirectory,
   activateCurrentXcodeWorkspacePath,
@@ -163,13 +164,23 @@ export async function generateBuildServerConfigCommand(deps: AppDeps, item?: Bui
   // Pinned: the notification below outlives this call, and "Open" has to point at the file this
   // command actually wrote rather than wherever the active folder has moved to by then.
   // User explicitly invoked this command — always restart, regardless of build.autoRestartSwiftLSP.
-  await refreshBuildServer({
+  const setup = await refreshBuildServer({
     workspaceRoot: workspaceRoot,
     xcworkspace: xcworkspace,
     scheme: scheme,
     configuration: deps.buildManager.getDefaultConfigurationForBuild(),
     forceRestartLSP: true,
   });
+
+  // A Swift package gets no buildServer.json to open (see handleSwiftPackageNativeLsp).
+  if (!usingXBS && detectWorkspaceType(xcworkspace) === "spm") {
+    vscode.window.showInformationMessage(
+      setup === "cliUnavailable"
+        ? "Autocomplete already works for Swift packages that build for macOS. For iOS-only ones, install or update the sweetpad CLI and run this command again."
+        : "Swift packages need no buildServer.json. If this one doesn't build for macOS, SweetPad sets its SDK in .sourcekit-lsp/config.json, and the Swift language server asks you to trust it.",
+    );
+    return;
+  }
 
   vscode.window.showInformationMessage("buildServer.json generated in workspace root", "Open").then((selected) => {
     if (selected === "Open") {

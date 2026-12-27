@@ -65,6 +65,7 @@ import {
   prepareBundleDir,
   prepareDerivedDataPath,
   refreshBuildServer,
+  suggestPackageSdkSetup,
   restartSwiftLSP,
   writeWatchMarkers,
   getWorkspaceRoot,
@@ -315,6 +316,10 @@ export class BuildManager {
     // there is nothing to regenerate here, and asking for a tool that provider
     // never uses would be a prompt to install xcode-build-server for nothing.
     if (getBuildServerProvider() === "sweetpad") {
+      await suggestPackageSdkSetup({
+        xcworkspace: getCurrentXcodeWorkspacePath(this.workspaceState),
+        workspaceState: this.workspaceState,
+      });
       return;
     }
 

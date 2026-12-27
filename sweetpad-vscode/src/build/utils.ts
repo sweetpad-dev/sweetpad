@@ -12,6 +12,7 @@ import {
 } from "../bsp/commands";
 import { askConfigurationBase } from "../common/askers";
 import {
+  type BuildServerSetup,
   type XBSConfig,
   findSchemeFile,
   generateBuildServerConfig,
@@ -22,6 +23,7 @@ import {
   getSchemes,
   SWEETPAD_CLI_MISSING_MESSAGE,
   getSweetpadCliPath,
+  isPackageSdkMissing,
   getXcodeBuildCommand,
   isXcodeBuildCommandCustomized,
   readXBSConfig,
@@ -524,6 +526,36 @@ export async function notifySweetpadCliMissing(workspaceState: WorkspaceStateSer
   }
 }
 
+const PACKAGE_SETUP_ACTION = "Set Up";
+
+/**
+ * Suggest the command that sets up autocomplete for a Swift package that
+ * doesn't build for macOS, once per package. Suggested rather than run, because
+ * it adds a file to the repository.
+ */
+export async function suggestPackageSdkSetup(options: {
+  xcworkspace: string | undefined;
+  workspaceState: WorkspaceStateService;
+}): Promise<void> {
+  const { xcworkspace, workspaceState } = options;
+  if (xcworkspace === undefined || detectWorkspaceType(xcworkspace) !== "spm") {
+    return;
+  }
+  const suggested = workspaceState.get("build.packageSdkSuggested") ?? [];
+  if (suggested.includes(xcworkspace) || !(await isPackageSdkMissing(xcworkspace))) {
+    return;
+  }
+  workspaceState.update("build.packageSdkSuggested", [...suggested, xcworkspace]);
+
+  const choice = await vscode.window.showInformationMessage(
+    "This Swift package doesn't build for macOS, so autocomplete needs its platform's SDK set in .sourcekit-lsp/config.json.",
+    PACKAGE_SETUP_ACTION,
+  );
+  if (choice === PACKAGE_SETUP_ACTION) {
+    await vscode.commands.executeCommand("sweetpad.build.generateBuildServerConfig");
+  }
+}
+
 function openXBSDocs(): void {
   void vscode.env.openExternal(vscode.Uri.parse(getToolById(XCODE_BUILD_SERVER_TOOL_ID).documentation));
 }
@@ -601,14 +633,15 @@ export async function refreshBuildServer(options: {
   workspaceRoot: string;
   configuration: string | undefined;
   forceRestartLSP?: boolean;
-}): Promise<void> {
-  await generateBuildServerConfig({
+}): Promise<BuildServerSetup> {
+  const setup = await generateBuildServerConfig({
     xcworkspace: options.xcworkspace,
     scheme: options.scheme,
     workspaceRoot: options.workspaceRoot,
     configuration: options.configuration,
   });
   await restartSwiftLSP({ force: options.forceRestartLSP });
+  return setup;
 }
 
 /**

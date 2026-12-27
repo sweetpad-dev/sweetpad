@@ -52,6 +52,7 @@ pub mod momc;
 pub mod net;
 pub mod oslog;
 pub mod output;
+pub mod package_lsp;
 pub mod pbxedit;
 pub(crate) mod pkg;
 pub mod process;

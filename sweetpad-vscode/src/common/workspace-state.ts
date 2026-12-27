@@ -63,6 +63,8 @@ export type WorkspaceTypes = {
   "build.missingPinnedSchemeWarned": string;
   "build.xbsMissingNotified": boolean;
   "build.sweetpadCliMissingNotified": boolean;
+  /** Package.swift paths whose autocomplete setup was suggested already. */
+  "build.packageSdkSuggested": string[];
   "build.customXcodebuildNoticeShown": boolean;
   "build.lspDiagnosticsEnabled": boolean;
   "build.lspDiagnosticsPostReloadAction": "enabled" | "disabled";

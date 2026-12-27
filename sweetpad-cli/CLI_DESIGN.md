@@ -805,7 +805,10 @@ sweetpad format run [paths…] [--tool swift-format|swiftlint] [--check]
                                      each tool reads its own project config
 sweetpad device list                 connected physical devices (xcrun devicectl)
 sweetpad bsp init [--output-file PATH]  write buildServer.json for sourcekit-lsp
-                                     (reuses the crate's bsp::write_config)
+                                     (reuses the crate's bsp::write_config);
+                                     for a Swift package that lists no macOS,
+                                     name its simulator SDK in
+                                     .sourcekit-lsp/config.json instead (#406)
 sweetpad completions <shell>          clap_complete-generated scripts
 ```
 
