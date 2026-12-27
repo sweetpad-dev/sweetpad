@@ -13,6 +13,7 @@ import {
   generateSweetpadBuildServerConfig,
   getBuildSettingsList,
   getSweetpadCliPath,
+  isPackageSdkMissing,
 } from "../common/cli/scripts";
 import { isFileExists, readJsonFile } from "../common/files";
 import { WorkspaceContextService } from "../common/workspace-context";
@@ -28,6 +29,7 @@ import {
   getSchemeLaunchSettings,
   prepareDerivedDataPath,
   repairStaleBuildServerConfig,
+  suggestPackageSdkSetup,
   workspaceFoldersContaining,
   xcodeContainerArgs,
 } from "./utils";
@@ -46,6 +48,7 @@ vi.mock("../common/cli/scripts", () => ({
   generateBuildServerConfig: vi.fn(),
   generateSweetpadBuildServerConfig: vi.fn(),
   getSweetpadCliPath: vi.fn(),
+  isPackageSdkMissing: vi.fn(),
   findSchemeFile: vi.fn(),
   getBuildSettingsList: vi.fn(),
   getXcodeBuildCommand: vi.fn(() => "xcodebuild"),
@@ -469,6 +472,51 @@ describe("Xcode container discovery", () => {
       "/repo/App.xcodeproj/project.xcworkspace",
     ]);
     expect(xcodeContainerArgs("/repo/App.xcworkspace")).toEqual(["-workspace", "/repo/App.xcworkspace"]);
+  });
+});
+
+/** Workspace state holding the packages already suggested. */
+function suggestedState(suggested: string[] | undefined) {
+  return { get: vi.fn(() => suggested), update: vi.fn() };
+}
+
+describe("suggestPackageSdkSetup", () => {
+  const mockMissing = isPackageSdkMissing as Mock;
+  const mockMessage = vscode.window.showInformationMessage as Mock;
+
+  function suggest(xcworkspace: string | undefined, workspaceState: ReturnType<typeof suggestedState>) {
+    return suggestPackageSdkSetup({ xcworkspace, workspaceState: workspaceState as unknown as WorkspaceStateService });
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockMissing.mockResolvedValue(true);
+    mockMessage.mockResolvedValue(undefined);
+  });
+
+  it("suggests the command once and runs it only when asked", async () => {
+    const fresh = suggestedState(undefined);
+    await suggest("/pkg/Package.swift", fresh);
+    expect(mockMessage).toHaveBeenCalledTimes(1);
+    expect(fresh.update).toHaveBeenCalledWith("build.packageSdkSuggested", ["/pkg/Package.swift"]);
+    expect(vscode.commands.executeCommand).not.toHaveBeenCalled();
+
+    mockMessage.mockResolvedValue("Set Up");
+    await suggest("/other/Package.swift", suggestedState(["/pkg/Package.swift"]));
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith("sweetpad.build.generateBuildServerConfig");
+  });
+
+  it("stays quiet for a project, a package already suggested, and one that needs nothing", async () => {
+    await suggest("/w/App.xcodeproj", suggestedState(undefined));
+    await suggest(undefined, suggestedState(undefined));
+    await suggest("/pkg/Package.swift", suggestedState(["/pkg/Package.swift"]));
+    expect(mockMissing).not.toHaveBeenCalled();
+
+    mockMissing.mockResolvedValue(false);
+    const unneeded = suggestedState(undefined);
+    await suggest("/pkg/Package.swift", unneeded);
+    expect(unneeded.update).not.toHaveBeenCalled();
+    expect(mockMessage).not.toHaveBeenCalled();
   });
 });
 

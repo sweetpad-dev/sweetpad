@@ -8,12 +8,16 @@ use clap::Subcommand;
 
 use crate::cli::apple_manifests::AppleManifests;
 use crate::cli::output::Output;
+use crate::cli::package_lsp::{self, Platform};
 use crate::cli::resolve::{self, Container};
-use crate::cli::{CliError, CommandResult, Context, Render, Rendered};
+use crate::cli::swiftpm;
+use crate::cli::{CliError, CommandResult, Context, ErrorKind, Render, Rendered};
 
 #[derive(Debug, Subcommand)]
 pub enum Action {
-    /// Generate buildServer.json for sourcekit-lsp autocomplete.
+    /// Set up sourcekit-lsp autocomplete: buildServer.json for an Xcode
+    /// project, or .sourcekit-lsp/config.json for a Swift package that
+    /// builds for iOS, tvOS, watchOS or visionOS and not macOS.
     Init {
         /// Where to write buildServer.json (defaults next to the container —
         /// its parent directory; for a Swift package, the package directory).
@@ -21,10 +25,29 @@ pub enum Action {
         // output *mode* (json/ndjson) on every command, so it owns that flag.
         #[arg(long = "output-file")]
         output_file: Option<PathBuf>,
+        /// The platform to analyze a Swift package for (defaults to the one
+        /// its manifest lists, when it lists no macOS). Replaces the SDK in an
+        /// existing .sourcekit-lsp/config.json.
+        #[arg(long)]
+        platform: Option<Platform>,
+        /// The Swift package to set up, for a directory that also holds an
+        /// Xcode project, which is picked first.
+        #[arg(long, value_name = "DIR", conflicts_with_all = ["workspace", "project"])]
+        package: Option<PathBuf>,
+        /// Report what would be set up without writing anything.
+        #[arg(long)]
+        dry_run: bool,
     },
     /// Check the buildServer.json wiring: does it exist, is it complete, and
-    /// does its argv actually start a BSP server?
-    Doctor,
+    /// does its argv actually start a BSP server? For a Swift package, checks
+    /// that nothing overrides sourcekit-lsp's own support and that its SDK is
+    /// named.
+    Doctor {
+        /// The Swift package to check, for a directory that also holds an
+        /// Xcode project, which is picked first.
+        #[arg(long, value_name = "DIR", conflicts_with_all = ["workspace", "project"])]
+        package: Option<PathBuf>,
+    },
     /// Run the BSP server loop over stdio — what buildServer.json's argv
     /// execs. sourcekit-lsp is the caller; humans never need this.
     #[command(hide = true)]
@@ -38,8 +61,19 @@ pub enum Action {
 
 pub fn run(ctx: &mut Context, action: &Action) -> CommandResult {
     match action {
-        Action::Init { output_file } => init(ctx, output_file.as_deref()),
-        Action::Doctor => doctor(ctx),
+        Action::Init {
+            output_file,
+            platform,
+            package,
+            dry_run,
+        } => init(
+            ctx,
+            output_file.as_deref(),
+            *platform,
+            package.as_deref(),
+            *dry_run,
+        ),
+        Action::Doctor { package } => doctor(ctx, package.as_deref()),
         Action::Serve { args } => {
             discover_container(ctx, args);
             // The bsp resource's ContainerArgs are global, so clap parses
@@ -174,10 +208,13 @@ impl Render for BspDoctor {
 /// sourcekit-lsp silently skips a buildServer.json missing any of these.
 const REQUIRED_FIELDS: [&str; 5] = ["name", "version", "bspVersion", "languages", "argv"];
 
-fn doctor(ctx: &mut Context) -> CommandResult {
-    let container = resolve::container(ctx)?;
+fn doctor(ctx: &mut Context, package: Option<&Path>) -> CommandResult {
+    let container = match package {
+        Some(dir) => package_container(dir)?,
+        None => resolve::container(ctx)?,
+    };
     if matches!(container, Container::SwiftPackage(_)) {
-        return doctor_swift_package(container.path());
+        return doctor_swift_package(&container);
     }
     let path = buildserver_path(container.path(), None);
     let mut checks = Vec::new();
@@ -293,12 +330,13 @@ fn probe_launch(argv: &[String]) -> BspCheck {
 
 /// `bsp doctor` for a Swift package: healthy means *no* `buildServer.json`
 /// (sourcekit-lsp handles SwiftPM natively; a leftover config overrides that
-/// and breaks SPM semantics).
+/// and breaks SPM semantics), and an SDK named for a package that doesn't
+/// build for macOS.
 #[allow(clippy::unnecessary_wraps)] // uniform CommandResult across the doctor arms
-fn doctor_swift_package(manifest_path: &Path) -> CommandResult {
-    let config_path = buildserver_path(manifest_path, None);
+fn doctor_swift_package(container: &Container) -> CommandResult {
+    let config_path = buildserver_path(container.path(), None);
     let stale = config_path.exists();
-    let checks = vec![BspCheck {
+    let mut checks = vec![BspCheck {
         ok: !stale,
         what: format!(
             "no buildServer.json overriding sourcekit-lsp's native SwiftPM support{}",
@@ -309,25 +347,88 @@ fn doctor_swift_package(manifest_path: &Path) -> CommandResult {
             }
         ),
     }];
+    match manifest_platform(container) {
+        Ok(Some(platform)) => checks.push(sdk_check(container, platform)),
+        Ok(None) => {}
+        Err(e) => checks.push(BspCheck {
+            ok: false,
+            what: format!("Package.swift evaluates ({e})"),
+        }),
+    }
+    let failed = checks.iter().any(|c| !c.ok);
     let report = BspDoctor {
         path: config_path.display().to_string(),
         checks,
     };
-    if stale {
+    if failed {
         Ok(Rendered::data_with_exit(report, 1))
     } else {
         Ok(Rendered::data(report))
     }
 }
 
-fn init(ctx: &mut Context, out: Option<&std::path::Path>) -> CommandResult {
-    let container = resolve::container(ctx)?;
+/// Whether sourcekit-lsp is told what to analyze the package for, since it
+/// builds for `platform` and not for macOS.
+fn sdk_check(container: &Container, platform: Platform) -> BspCheck {
+    use package_lsp::Target;
+    let dir = swiftpm::package_dir(container).unwrap_or_else(|| PathBuf::from("."));
+    let path = package_lsp::config_path(&dir);
+    let path = path.display();
+    let (ok, what) = match package_lsp::target(&dir) {
+        Ok(Target::Set(name)) => (true, format!("{path} names an SDK: {name}")),
+        Ok(Target::NeedsSwiftBuild(name)) => (
+            false,
+            format!(
+                "{path} sets buildSystem to swiftbuild, which {name} needs — run \
+                 'sweetpad bsp init'"
+            ),
+        ),
+        Ok(Target::Unset) => (
+            false,
+            format!(
+                "{path} names an SDK for {} (without one sourcekit-lsp analyzes the package \
+                 for macOS — run 'sweetpad bsp init')",
+                platform.label()
+            ),
+        ),
+        Err(e) => (false, format!("{path} names an SDK ({e})")),
+    };
+    BspCheck { ok, what }
+}
+
+/// The platform the package needs sourcekit-lsp set up for, `None` when it
+/// needs nothing. Only a Mac has the simulator SDKs.
+fn manifest_platform(container: &Container) -> Result<Option<Platform>, CliError> {
+    if !cfg!(target_os = "macos") {
+        return Ok(None);
+    }
+    Ok(package_lsp::required_platform(&swiftpm::manifest(
+        container,
+    )?))
+}
+
+fn init(
+    ctx: &mut Context,
+    out: Option<&std::path::Path>,
+    platform: Option<Platform>,
+    package: Option<&Path>,
+    dry_run: bool,
+) -> CommandResult {
+    let container = match package {
+        Some(dir) => package_container(dir)?,
+        None => resolve::container(ctx)?,
+    };
+    if platform.is_some() && !matches!(container, Container::SwiftPackage(_)) {
+        return Err(CliError::new(
+            "--platform is for Swift packages; an Xcode project's platform comes from its targets",
+        ));
+    }
 
     let mut args: Vec<String> = match &container {
         Container::Workspace(p) => vec!["--workspace".into(), p.display().to_string()],
         Container::Project(p) => vec!["--project".into(), p.display().to_string()],
-        Container::SwiftPackage(p) => {
-            return Ok(Rendered::data(init_swift_package(p, out)));
+        Container::SwiftPackage(_) => {
+            return init_swift_package(ctx, &container, out, platform, dry_run).map(Rendered::data);
         }
     };
     if let Some(out) = out {
@@ -337,12 +438,32 @@ fn init(ctx: &mut Context, out: Option<&std::path::Path>) -> CommandResult {
 
     // The written argv must exec *this* binary's server loop: `sweetpad bsp
     // serve …` (the standalone bsp-server binary spells it `bsp …`).
-    sweetpad_core::bsp::write_config(&args, &["bsp", "serve"]).map_err(CliError::new)?;
-
     let path = buildserver_path(container.path(), out);
+    if dry_run {
+        ctx.out.note(&format!("would write {}", path.display()));
+    } else {
+        sweetpad_core::bsp::write_config(&args, &["bsp", "serve"]).map_err(CliError::new)?;
+    }
     Ok(Rendered::data(BspInit {
         build_server_json: path.display().to_string(),
     }))
+}
+
+/// The package `--package` names, by its directory or its manifest.
+fn package_container(path: &Path) -> Result<Container, CliError> {
+    let manifest = if path.ends_with("Package.swift") {
+        path.to_path_buf()
+    } else {
+        path.join("Package.swift")
+    };
+    if !manifest.is_file() {
+        return Err(CliError::new(format!(
+            "--package {}: no Package.swift there",
+            path.display()
+        ))
+        .kind(ErrorKind::TargetResolution));
+    }
+    Ok(Container::SwiftPackage(manifest))
 }
 
 /// `bsp init` for an Xcode project/workspace: the config is written for its side
@@ -362,21 +483,51 @@ impl Render for BspInit {
     }
 }
 
-/// `bsp init` for a Swift package: no `buildServer.json` is written (sourcekit-lsp
-/// handles SwiftPM natively). JSON reports `{buildServerJson: null, native: true,
-/// staleBuildServerJson}`; human mode prints the native-support note plus a stale
-/// warning when a leftover config exists.
+/// `bsp init` for a Swift package. No `buildServer.json` is written, since
+/// sourcekit-lsp handles SwiftPM natively, but a package that doesn't build for
+/// macOS gets the SDK to analyze it for in `.sourcekit-lsp/config.json`.
 struct BspSwiftPackage {
     /// A pre-existing `buildServer.json` to warn about, if any.
     stale: Option<String>,
+    /// What was set up, for a package that needs an SDK.
+    sdk: Option<PackageSdk>,
+}
+
+struct PackageSdk {
+    config: String,
+    outcome: Outcome,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Outcome {
+    Written,
+    /// `--dry-run`: the config would be written.
+    Missing,
+    /// The config named an SDK already and was left as it was.
+    Kept,
 }
 
 impl Render for BspSwiftPackage {
     fn human(&self, out: &Output) {
-        out.note(
-            "Swift package detected; sourcekit-lsp supports SwiftPM natively, so no \
-             buildServer.json is written",
-        );
+        match self.sdk.as_ref().map(|sdk| (sdk, sdk.outcome)) {
+            None => out.note(
+                "Swift package detected; sourcekit-lsp supports SwiftPM natively, so no \
+                 buildServer.json is written",
+            ),
+            Some((sdk, Outcome::Missing)) => out.note(&format!(
+                "would write {}, which names the SDK sourcekit-lsp analyzes the package for",
+ sdk.config
+            )),
+            Some((sdk, Outcome::Written)) => out.note(&format!(
+                "wrote {}, which names the SDK sourcekit-lsp analyzes the package for. Restart it, and \
+                 trust the folder if your editor asks: the file is ignored until you do",
+                sdk.config
+            )),
+            Some((sdk, Outcome::Kept)) => out.note(&format!(
+                "{} already names an SDK, so it is left as it is; pass --platform to replace it",
+                sdk.config
+            )),
+        }
         if let Some(stale) = &self.stale {
             out.note(&format!(
                 "a buildServer.json already exists at {stale} — remove it so sourcekit-lsp \
@@ -387,10 +538,14 @@ impl Render for BspSwiftPackage {
     }
 
     fn json(&self) -> serde_json::Value {
+        let outcome = self.sdk.as_ref().map(|sdk| sdk.outcome);
         serde_json::json!({
             "buildServerJson": null,
             "native": true,
             "staleBuildServerJson": self.stale,
+            "sourcekitLspConfig": self.sdk.as_ref().map(|sdk| &sdk.config),
+            "written": outcome == Some(Outcome::Written),
+            "missing": outcome == Some(Outcome::Missing),
         })
     }
 }
@@ -401,16 +556,74 @@ impl Render for BspSwiftPackage {
 /// our BSP server, which only understands Xcode projects. We don't trigger a
 /// build either; sourcekit-lsp populates the index on demand.
 ///
+/// It analyzes every package for the host, though, so one that needs another
+/// platform gets that platform's SDK in the file sourcekit-lsp reads
+/// ([`package_lsp`]).
+///
 /// The one real hazard is a pre-existing `buildServer.json`: its mere presence
 /// makes sourcekit-lsp use BSP and breaks SPM semantics, so flag it loudly. We
 /// warn rather than delete — removing a file the user may have authored is their
 /// call (or the extension's).
-fn init_swift_package(manifest_path: &Path, output: Option<&Path>) -> BspSwiftPackage {
-    let config_path = buildserver_path(manifest_path, output);
+fn init_swift_package(
+    ctx: &Context,
+    container: &Container,
+    output: Option<&Path>,
+    platform: Option<Platform>,
+    dry_run: bool,
+) -> Result<BspSwiftPackage, CliError> {
+    let config_path = buildserver_path(container.path(), output);
     let stale = config_path
         .exists()
         .then(|| config_path.display().to_string());
-    BspSwiftPackage { stale }
+    if platform.is_some() && !cfg!(target_os = "macos") {
+        return Err(CliError::new(
+            "--platform needs a Mac: the simulator SDKs come with Xcode",
+        ));
+    }
+    // A manifest that can't be read is warned about: sourcekit-lsp can't load
+    // that package either.
+    let needed = || {
+        manifest_platform(container).unwrap_or_else(|e| {
+            ctx.out.warn(&format!(
+                "{e}; can't tell which platforms the package builds for"
+            ));
+            None
+        })
+    };
+    let Some(target) = platform.or_else(needed) else {
+        return Ok(BspSwiftPackage { stale, sdk: None });
+    };
+
+    let (major, minor) = package_lsp::MINIMUM_SWIFT;
+    if swiftpm::swift_major_minor().is_some_and(|version| version < (major, minor)) {
+        let message = format!(
+            "sourcekit-lsp can analyze a package for {} from Swift {major}.{minor} on; select \
+             a newer Xcode and run 'sweetpad bsp init' again",
+            target.label()
+        );
+        if platform.is_some() {
+            return Err(CliError::new(message));
+        }
+        ctx.out.warn(&message);
+        return Ok(BspSwiftPackage { stale, sdk: None });
+    }
+
+    let dir = swiftpm::package_dir(container).unwrap_or_else(|| PathBuf::from("."));
+    let outcome = match package_lsp::updated(&dir, target, platform.is_some())? {
+        None => Outcome::Kept,
+        Some(_) if dry_run => Outcome::Missing,
+        Some(text) => {
+            package_lsp::write(&dir, &text)?;
+            Outcome::Written
+        }
+    };
+    Ok(BspSwiftPackage {
+        stale,
+        sdk: Some(PackageSdk {
+            config: package_lsp::config_path(&dir).display().to_string(),
+            outcome,
+        }),
+    })
 }
 
 /// Where sourcekit-lsp looks for a `buildServer.json`: the explicit `--output`,

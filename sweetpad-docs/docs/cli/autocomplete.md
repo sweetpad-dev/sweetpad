@@ -6,8 +6,8 @@ sidebar_label: Editor autocomplete
 # Editor autocomplete
 
 Completion, jump-to-definition, and hover docs for Swift all come from sourcekit-lsp, which ships with
-your Xcode toolchain. It works out of the box for Swift packages, and not at all for Xcode projects,
-because it has no way to know how your project compiles a given file. Which SDK? Which deployment
+your Xcode toolchain. It works out of the box for Swift packages that build for macOS, and not at all
+for Xcode projects, because it has no way to know how your project compiles a given file. Which SDK? Which deployment
 target? Which of your five build configurations?
 
 SweetPad answers that question. The CLI contains a build server that sourcekit-lsp can ask, and one
@@ -75,6 +75,36 @@ opens the workspace:
 ```bash
 sweetpad bsp init --output-file ./buildServer.json
 ```
+
+## Swift packages that don't build for macOS
+
+sourcekit-lsp reads `Package.swift` itself, so a Swift package needs no `buildServer.json`. It analyzes
+every package for macOS, though, and a package written for iOS then reports `No such module 'UIKit'`
+and gets no completions.
+
+When a package lists iOS, tvOS, watchOS or visionOS in `platforms:` and doesn't list macOS,
+`sweetpad bsp init` points sourcekit-lsp at that platform's simulator SDK. It writes
+`.sourcekit-lsp/config.json` in the package and keeps the other settings in that file:
+
+```json
+{
+  "swiftPM": {
+    "buildSystem": "swiftbuild",
+    "triple": "arm64-apple-ios-simulator"
+  }
+}
+```
+
+sourcekit-lsp ignores the file until you answer "Trust Workspace" to its question about the folder, and
+remembers the answer. Restart the language server after the file is written, and open the package's own
+directory in your editor, since the file is read from there.
+
+- `--platform ios` (or `tvos`, `watchos`, `visionos`) picks the platform yourself: for a package that
+  lists macOS too, or to replace the SDK already in the file.
+- `--package DIR` names the package when its directory also holds an Xcode project. `bsp doctor` takes it too.
+- `--dry-run` reports what would be written.
+
+This needs a Mac and Swift 6.3 or newer, which comes with Xcode 26.4.
 
 ## Pointing your editor at it
 

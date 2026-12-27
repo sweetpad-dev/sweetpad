@@ -284,7 +284,7 @@ Alias: `sim`. Most take an optional target (name or UDID) and default to the boo
 | `sweetpad derived-data purge`   | Delete this project's DerivedData folder, or the whole store with `--all` (`--yes` skips the prompt). |
 | `sweetpad merge install`        | Register git merge drivers that resolve `.pbxproj` and `Package.resolved` conflicts semantically (`--global` for all repos). |
 | `sweetpad merge run`            | Resolve conflicted project files in the current merge by hand.        |
-| `sweetpad bsp init`             | Write `buildServer.json` so SourceKit-LSP autocomplete works in any editor. |
+| `sweetpad bsp init`             | Write `buildServer.json` so SourceKit-LSP autocomplete works in any editor. For a Swift package that lists no macOS, name its SDK in `.sourcekit-lsp/config.json`. |
 | `sweetpad bsp doctor`           | Check the autocomplete wiring.                                        |
 | `sweetpad dap init`             | Write Neovim's or Zed's debug adapter entry, so the editor's debugger builds and runs the app. See [Editor debugging](./editor-debugging.md). |
 | `sweetpad dap doctor`           | Check that Xcode's lldb-dap can serve a debug session.                |

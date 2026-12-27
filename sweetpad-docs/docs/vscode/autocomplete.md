@@ -23,6 +23,10 @@ Swift Packages don't need any of this, because SourceKit-LSP understands `Packag
 a Swift Package, autocomplete works as soon as the [Swift extension](https://marketplace.visualstudio.com/items?itemName=swiftlang.swift-vscode)
 is installed.
 
+A package that lists iOS, tvOS, watchOS or visionOS in `platforms:` but not macOS needs one more step, which SweetPad
+suggests when you pick a scheme. Run `> SweetPad: Generate Build Server Config` with the `sweetpad` CLI installed, then accept the question about trusting
+the folder. See [Swift packages that don't build for macOS](../cli/autocomplete.md#swift-packages-that-dont-build-for-macos).
+
 :::
 
 ## Setup with the built-in build server (default)
@@ -74,7 +78,8 @@ A few things to know:
   don't affect autocomplete.
 - A Swift package takes a different route: SourceKit-LSP reads `Package.swift` and indexes it natively, so SweetPad
   writes no `buildServer.json` at all. If one is already sitting in the package directory, delete it, because its presence
-  overrides that native support.
+  overrides that native support. For a package that doesn't build for macOS,
+  `> SweetPad: Generate Build Server Config` names the package's SDK in `.sourcekit-lsp/config.json`.
 - Headers borrow the sysroot, search paths and language dialect of a neighbouring source file (the `.m` beside
   `Foo.h`, or the nearest one in the same folder), so a `.h` resolves even though no target compiles it directly.
 - The `buildServer.json` it writes names the installed CLI, so it keeps resolving across extension updates. If the

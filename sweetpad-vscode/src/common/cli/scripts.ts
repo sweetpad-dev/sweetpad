@@ -15,7 +15,7 @@ import {
 } from "../../build/utils";
 import type { DestinationPlatform } from "../../destination/constants";
 import { getWorkspaceConfig } from "../config";
-import { ExtensionError } from "../errors";
+import { ExecBaseError, ExtensionError } from "../errors";
 import { exec } from "../exec";
 import { isFileExists, readJsonFile } from "../files";
 import { prepareEnvVars } from "../helpers";
@@ -701,6 +701,13 @@ export function getProjectDefaultConfiguration(xcworkspace: string): string | un
 }
 
 /**
+ * How setting up the build server ended. `cliUnavailable` is a Swift package
+ * whose platform couldn't be checked, because the CLI is missing or too old:
+ * fine for one that builds for macOS, so the caller says so gently.
+ */
+export type BuildServerSetup = "done" | "cliUnavailable";
+
+/**
  * Generate buildServer.json for the current scheme and workspace, based on the configured provider.
  */
 export async function generateBuildServerConfig(options: {
@@ -708,7 +715,7 @@ export async function generateBuildServerConfig(options: {
   scheme: string;
   workspaceRoot: string;
   configuration: string | undefined;
-}) {
+}): Promise<BuildServerSetup> {
   const provider = getBuildServerProvider();
   if (provider === "sweetpad") {
     // Swift packages: sourcekit-lsp supports SwiftPM natively, and the sweetpad
@@ -716,8 +723,7 @@ export async function generateBuildServerConfig(options: {
     // it would override that native support and break package semantics, so take
     // the native route — write nothing, and warn about a stale config.
     if (detectWorkspaceType(options.xcworkspace) === "spm") {
-      await handleSwiftPackageNativeLsp(options.xcworkspace);
-      return;
+      return await handleSwiftPackageNativeLsp(options.xcworkspace);
     }
     await generateSweetpadBuildServerConfig({
       workspaceRoot: options.workspaceRoot,
@@ -725,7 +731,7 @@ export async function generateBuildServerConfig(options: {
       scheme: options.scheme,
       configuration: options.configuration,
     });
-    return;
+    return "done";
   }
 
   if (provider === "xcode-build-server") {
@@ -735,10 +741,10 @@ export async function generateBuildServerConfig(options: {
       workspaceRoot: options.workspaceRoot,
     });
 
-    return;
+    return "done";
   }
 
-  assertUnreachable(provider);
+  return assertUnreachable(provider);
 }
 
 /**
@@ -888,8 +894,14 @@ async function seedBspConfig(options: {
  * projects, and a config pointing at it would override the native path. A
  * pre-existing buildServer.json (e.g. left over from an Xcode setup) does
  * exactly that, so warn about it. We don't delete it — that's the user's call.
+ *
+ * sourcekit-lsp compiles every package for the Mac, though, so one that only
+ * builds for iOS needs its SDK named in `.sourcekit-lsp/config.json`. The CLI
+ * decides that from the manifest and writes the file. Only the command that
+ * sets up the build server gets here for a package, so nobody finds a new file
+ * in their repository without asking for it.
  */
-async function handleSwiftPackageNativeLsp(packageManifest: string): Promise<void> {
+async function handleSwiftPackageNativeLsp(packageManifest: string): Promise<BuildServerSetup> {
   const cwd = getSwiftPMDirectory(packageManifest);
   const buildServerJson = path.join(cwd, "buildServer.json");
   if (await isFileExists(buildServerJson)) {
@@ -901,6 +913,50 @@ async function handleSwiftPackageNativeLsp(packageManifest: string): Promise<voi
     commonLogger.log("Swift package: using sourcekit-lsp's native SwiftPM support (no buildServer.json needed)", {
       cwd,
     });
+  }
+
+  if ((await getSweetpadCliPath()) === undefined) {
+    return "cliUnavailable";
+  }
+  try {
+    await runPackageInit(cwd, []);
+    return "done";
+  } catch (error) {
+    const stderr = error instanceof ExecBaseError ? String(error.options?.context?.stderr ?? "").trim() : "";
+    // What a CLI from before `--package` answers.
+    if (stderr.includes("unexpected argument")) {
+      return "cliUnavailable";
+    }
+    throw new ExtensionError(`Couldn't set up autocomplete for the Swift package: ${stderr || String(error)}`);
+  }
+}
+
+/**
+ * `sweetpad bsp init` for the package in `cwd`. Named with `--package`, since
+ * the CLI would pick an Xcode project in the same directory over the package. A
+ * CLI too old to know the flag refuses. `--json` moves its errors to stdout,
+ * which `exec` leaves out of what it throws.
+ */
+async function runPackageInit(cwd: string, args: string[]): Promise<string> {
+  return await exec({
+    command: "sweetpad",
+    args: ["bsp", "init", "--package", cwd, ...args],
+    cwd: cwd,
+  });
+}
+
+/**
+ * Whether sourcekit-lsp needs an SDK named for this package and has none.
+ * `false` too when the CLI is missing or too old to say.
+ */
+export async function isPackageSdkMissing(packageManifest: string): Promise<boolean> {
+  const cwd = getSwiftPMDirectory(packageManifest);
+  try {
+    const envelope = JSON.parse(await runPackageInit(cwd, ["--dry-run", "--json"])) as { data?: { missing?: boolean } };
+    return envelope.data?.missing === true;
+  } catch (error) {
+    commonLogger.debug("Swift package: could not check the SDK sourcekit-lsp analyzes it for", { cwd, error });
+    return false;
   }
 }
 

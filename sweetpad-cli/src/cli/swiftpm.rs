@@ -39,6 +39,17 @@ pub struct Manifest {
     /// best-effort rather than failing the whole parse on an unknown shape.
     #[serde(default)]
     pub dependencies: Vec<serde_json::Value>,
+    /// The platforms its `platforms:` lists, empty when it lists none.
+    #[serde(default)]
+    pub platforms: Vec<SupportedPlatform>,
+}
+
+/// One entry of a manifest's `platforms:`.
+#[derive(Debug, Clone, Deserialize)]
+pub struct SupportedPlatform {
+    /// `macos`, `ios`, `tvos`, `watchos`, `visionos`, …
+    #[serde(rename = "platformName")]
+    pub name: String,
 }
 
 /// A dependency declared in a `Package.swift` manifest — what `dependency list`
@@ -339,7 +350,14 @@ pub fn update(container: &Container, name: Option<&str>, quiet: bool) -> Result<
 /// like `swift package add-dependency` (Swift 6+). `None` if it can't be read.
 #[must_use]
 pub fn swift_major_version() -> Option<u32> {
-    parse_swift_major(&swift_version()?)
+    parse_swift_version(&swift_version()?).map(|(major, _)| major)
+}
+
+/// The toolchain's Swift version as `(major, minor)`, or `None` if it can't be
+/// read.
+#[must_use]
+pub fn swift_major_minor() -> Option<(u32, u32)> {
+    parse_swift_version(&swift_version()?)
 }
 
 /// What `swift --version` prints to stdout, or `None` when it can't run or
@@ -367,13 +385,15 @@ pub fn swift_version() -> Option<String> {
         .then(|| String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
-/// Parse the major version from `swift --version` output, e.g. "Apple Swift
-/// version 6.0.3 (...)" or "Swift version 6.1-dev" → `6`.
-fn parse_swift_major(text: &str) -> Option<u32> {
-    let after = text.split("Swift version ").nth(1)?;
-    let number = after.trim_start();
-    let major: String = number.chars().take_while(char::is_ascii_digit).collect();
-    major.parse().ok()
+/// Parse the version from `swift --version` output, e.g. "Apple Swift version
+/// 6.0.3 (...)" or "Swift version 6.1-dev" → `(6, 0)` and `(6, 1)`.
+fn parse_swift_version(text: &str) -> Option<(u32, u32)> {
+    let after = text.split("Swift version ").nth(1)?.trim_start();
+    let mut parts = after
+        .split(|c: char| !c.is_ascii_digit())
+        .map(str::parse::<u32>);
+    let major = parts.next()?.ok()?;
+    Some((major, parts.next().and_then(Result::ok).unwrap_or(0)))
 }
 
 /// Scheme candidates for a package, read from its manifest and its scheme
@@ -559,20 +579,16 @@ mod tests {
     }
 
     #[test]
-    fn parses_swift_major_version() {
-        assert_eq!(
-            parse_swift_major("Apple Swift version 6.0.3 (swiftlang-...)"),
-            Some(6)
-        );
-        assert_eq!(
-            parse_swift_major("Swift version 6.1-dev (LLVM ...)"),
-            Some(6)
-        );
-        assert_eq!(
-            parse_swift_major("Swift version 5.10 (swift-5.10...)"),
-            Some(5)
-        );
-        assert_eq!(parse_swift_major("garbage"), None);
+    fn parses_the_swift_version() {
+        for (text, version) in [
+            ("Apple Swift version 6.0.3 (swiftlang-...)", Some((6, 0))),
+            ("Swift version 6.1-dev (LLVM ...)", Some((6, 1))),
+            ("Swift version 5.10 (swift-5.10...)", Some((5, 10))),
+            ("Swift version 7 (swift-7...)", Some((7, 0))),
+            ("garbage", None),
+        ] {
+            assert_eq!(parse_swift_version(text), version, "{text}");
+        }
     }
 
     #[test]
