@@ -59,12 +59,6 @@ pub(super) fn uuid(controller: &Element, options: &Options<'_>) -> String {
         &hex[20..]
     )
 }
-fn filename_component(value: &str) -> Result<(), String> {
-    if value.contains(['/', '\0']) {
-        return Err(format!("invalid storyboard filename component {value:?}"));
-    }
-    Ok(())
-}
 
 fn controller_nibs(
     document: &Element,
@@ -77,7 +71,6 @@ fn controller_nibs(
     let mut nibs = Vec::new();
     let view = super::objects::view(controller)?;
     let view_id = id(view)?.to_string();
-    filename_component(id(view)?)?;
     let view_name = format!("{identifier}-view-{}", id(view)?);
     let responders = objects
         .children
@@ -231,8 +224,7 @@ pub(super) fn scene_object(
 
 pub(super) fn scene_name(controller: &Element) -> Result<String, String> {
     let identifier = id(controller)?;
-    filename_component(identifier)?;
-    let name = controller
+    Ok(controller
         .attr("storyboardIdentifier")
         .filter(|name| !name.is_empty())
         .map_or_else(
@@ -247,9 +239,7 @@ pub(super) fn scene_name(controller: &Element) -> Result<String, String> {
                 )
             },
             str::to_string,
-        );
-    filename_component(&name)?;
-    Ok(name)
+        ))
 }
 
 pub(super) fn compile(document: &Element, options: &Options<'_>) -> Result<Compiled, String> {

@@ -192,17 +192,16 @@ fn compile_catalog(
         force_all: args.force_all,
     };
     let path = |language: &str, extension: &str| {
-        output
-            .join(format!("{language}.lproj"))
-            .join(format!("{table}.{extension}"))
+        crate::cli::file_name::inside(output, &format!("{language}.lproj"))
+            .map(|folder| folder.join(format!("{table}.{extension}")))
     };
     if args.dry_run {
         for (language, strings, dict) in compile::planned(catalog, &options) {
             if strings {
-                println!("{}", path(&language, "strings").display());
+                println!("{}", path(&language, "strings")?.display());
             }
             if dict {
-                println!("{}", path(&language, "stringsdict").display());
+                println!("{}", path(&language, "stringsdict")?.display());
             }
         }
         return Ok(Vec::new());
@@ -212,7 +211,7 @@ fn compile_catalog(
         for (extension, entries) in [("strings", tables.strings), ("stringsdict", tables.dict)] {
             if !entries.is_empty() {
                 write(
-                    &path(&language, extension),
+                    &path(&language, extension)?,
                     &xml_plist::of(&Value::Object(entries)),
                 )?;
             }

@@ -7,33 +7,57 @@ fn fixture(name: &str) -> PathBuf {
 }
 
 #[test]
-fn storyboard_identifiers_cannot_write_outside_the_package() {
+fn storyboard_names_cannot_write_outside_the_package() {
     let directory = TempDir::new("sweetpad-ib-controller-name");
-    let source = directory.join("Invalid.storyboard");
-    let xml = std::fs::read_to_string(fixture("MacViewController.storyboard")).unwrap();
-    std::fs::write(
-        &source,
-        xml.replace(
-            "storyboardIdentifier=\"AuditController\"",
-            "storyboardIdentifier=\"../Escaped\"",
-        ),
-    )
-    .unwrap();
-    let output = directory.join("products");
-    let result = compile(
-        &source,
-        &Args {
-            compilation_directory: Some(output.clone()),
-            ..Args::default()
-        },
-    );
-    assert!(
-        result
-            .unwrap_err()
-            .contains("invalid storyboard filename component")
-    );
-    assert!(!output.exists());
-    assert!(!directory.join("Escaped.nib").exists());
+    let output = directory.join("products/Invalid.storyboardc");
+    let absolute = directory.join("Escaped").display().to_string();
+    // Each is an identifier or ID that ends up in a nib's file name.
+    for (name, from) in [
+        ("MacViewController.storyboard", "AuditController"),
+        ("Embed.storyboard", "Source"),
+        ("Embed.storyboard", "Src-aa-Vc1"),
+        ("Embed.storyboard", "Ze5-6b-2t3"),
+    ] {
+        let xml = std::fs::read_to_string(fixture(name)).unwrap();
+        assert!(xml.contains(&format!("\"{from}\"")));
+        for to in [
+            "../../Escaped",
+            "x/../../../Escaped",
+            absolute.as_str(),
+            "a/b",
+        ] {
+            let source = directory.join("Invalid.storyboard");
+            std::fs::write(
+                &source,
+                xml.replace(&format!("\"{from}\""), &format!("\"{to}\"")),
+            )
+            .unwrap();
+            // An earlier build's output survives a refused document.
+            std::fs::create_dir_all(&output).unwrap();
+            std::fs::write(output.join("Info.plist"), b"earlier").unwrap();
+            let error = compile(
+                &source,
+                &Args {
+                    compile: Some(output.clone()),
+                    ..Args::default()
+                },
+            )
+            .unwrap_err();
+            assert!(
+                error.contains("invalid output file name"),
+                "{name} {from} {to}: {error}"
+            );
+            assert_eq!(
+                std::fs::read(output.join("Info.plist")).unwrap(),
+                b"earlier"
+            );
+            let escaped = std::fs::read_dir(&*directory)
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name())
+                .find(|file| file.to_string_lossy().starts_with("Escaped"));
+            assert_eq!(escaped, None, "{name} {from} {to}");
+        }
+    }
 }
 
 #[test]

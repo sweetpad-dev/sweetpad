@@ -41,6 +41,7 @@ pub mod device_network;
 pub mod devicectl;
 pub(crate) mod embedded;
 pub mod exits;
+pub(crate) mod file_name;
 pub mod ibtool;
 pub mod inject;
 pub mod intentbuilderc;
