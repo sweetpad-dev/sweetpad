@@ -56,6 +56,47 @@ fn xcscheme_rejects_deeply_nested_elements() {
 }
 
 #[test]
+fn xcscheme_parses_many_attributes_in_linear_time() {
+    use std::fmt::Write as _;
+
+    let mut input = String::from("<a first=\"1\"");
+    for i in 0..100_000 {
+        write!(input, " k{i}=\"{i}\"").unwrap();
+    }
+    input.push_str(" first=\"2\"/>");
+    let start = Instant::now();
+    let e = xcscheme::parse(&input).unwrap();
+    assert!(
+        start.elapsed().as_secs() < 5,
+        "took {:?}, expected linear time",
+        start.elapsed()
+    );
+    // A repeated attribute keeps its first position and its last value.
+    assert_eq!(e.attributes.len(), 100_001);
+    assert_eq!(e.attributes[0], ("first".into(), "2".into()));
+}
+
+#[test]
+fn xcscheme_decodes_unterminated_entities_in_linear_time() {
+    // No `;` at all, and one only at the far end: neither may make every `&`
+    // scan the rest of the text.
+    let run = "&amp".repeat(1_000_000);
+    for (tail, decoded_tail) in [("", "&amp"), (";", "&")] {
+        let input = format!("<a x=\"{run}{tail}\">{run}{tail}</a>");
+        let start = Instant::now();
+        let e = xcscheme::parse(&input).unwrap();
+        assert!(
+            start.elapsed().as_secs() < 5,
+            "took {:?}, expected linear time",
+            start.elapsed()
+        );
+        let expected = format!("{}{decoded_tail}", "&amp".repeat(999_999));
+        assert!(e.attr("x") == Some(expected.as_str()));
+        assert!(e.text == expected);
+    }
+}
+
+#[test]
 fn xcscheme_serializes_programmatic_deep_tree_without_overflow() {
     // The parser can never produce a tree this deep; a programmatically built
     // one must truncate instead of overflowing the serializer's stack.
