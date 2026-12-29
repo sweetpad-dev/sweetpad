@@ -592,7 +592,10 @@ fn write_all_ios_icons(set: &Asset, name: &str, output: &Path, written: &mut Vec
             .as_deref()
             .filter(|s| *s != "1x")
             .map_or_else(String::new, |s| format!("@{s}"));
-        let path = output.join(format!("{name}{size}{scale}{suffix}.png"));
+        let file = format!("{name}{size}{scale}{suffix}.png");
+        let Ok(path) = crate::cli::file_name::inside(output, &file) else {
+            return false;
+        };
         if written.contains(&path) {
             continue;
         }

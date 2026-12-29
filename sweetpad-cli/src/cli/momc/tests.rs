@@ -392,3 +392,26 @@ fn a_class_in_the_product_module_is_qualified_with_it() {
     let plain = read_text(&out.join("Plain+CoreDataProperties.swift"));
     assert!(plain.contains("var item: MyItem?"));
 }
+
+#[test]
+fn a_class_name_cannot_write_outside_the_output_directory() {
+    let dir = TempDir::new("sweetpad-momc-class-name");
+    let model = dir.join("Model.xcdatamodel");
+    std::fs::create_dir_all(&model).unwrap();
+    std::fs::write(
+        model.join("contents"),
+        format!(
+            r#"<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" sourceLanguage="Swift">
+            <entity name="Item" representedClassName="{}" codeGenerationType="class"/></model>"#,
+            dir.join("Escaped").display()
+        ),
+    )
+    .unwrap();
+    let header = codegen::Header {
+        author: String::new(),
+        date: String::new(),
+    };
+    let error = generate(&args(&model, &dir.join("out"), true, false), &header).unwrap_err();
+    assert!(error.contains("invalid output file name"), "{error}");
+    assert!(!dir.join("Escaped+CoreDataClass.swift").exists());
+}

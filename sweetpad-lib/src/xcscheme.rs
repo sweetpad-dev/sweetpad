@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::fmt;
 use std::fs;
 use std::io;
@@ -326,8 +327,9 @@ impl<'a> Parser<'a> {
             return Err(self.error("expected '<'"));
         }
         self.pos += 1;
-        let name = self.parse_name()?;
+        let name = self.parse_name()?.to_string();
         let mut attributes: Vec<(String, String)> = Vec::new();
+        let mut positions: HashMap<&'a str, usize> = HashMap::new();
         loop {
             self.skip_ws();
             match self.peek() {
@@ -359,10 +361,11 @@ impl<'a> Parser<'a> {
                     self.skip_ws();
                     let value = self.parse_attr_value()?;
                     // Duplicate attribute: last value wins, first position kept.
-                    if let Some(slot) = attributes.iter_mut().find(|(k, _)| *k == key) {
-                        slot.1 = value;
+                    if let Some(&position) = positions.get(key) {
+                        attributes[position].1 = value;
                     } else {
-                        attributes.push((key, value));
+                        positions.insert(key, attributes.len());
+                        attributes.push((key.to_string(), value));
                     }
                 }
             }
@@ -441,7 +444,7 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn parse_name(&mut self) -> Result<String, ParseError> {
+    fn parse_name(&mut self) -> Result<&'a str, ParseError> {
         let start = self.pos;
         while let Some(b) = self.peek() {
             if b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-' | b':') {
@@ -453,8 +456,8 @@ impl<'a> Parser<'a> {
         if start == self.pos {
             return Err(self.error("expected name"));
         }
-        std::str::from_utf8(&self.input[start..self.pos])
-            .map(String::from)
+        let input = self.input;
+        std::str::from_utf8(&input[start..self.pos])
             .map_err(|_| self.error("invalid UTF-8 in name"))
     }
 
@@ -513,16 +516,22 @@ fn decode_entities(s: &str) -> String {
     }
     let mut out = String::with_capacity(s.len());
     let mut chars = s.char_indices().peekable();
+    // The first `;` at or after the last `&`, kept so a run of `&` with none
+    // near it doesn't search the rest of the text each time.
+    let mut semi = s.find(';');
     while let Some((i, c)) = chars.next() {
         if c != '&' {
             out.push(c);
             continue;
         }
-        let Some(semi) = s[i..].find(';') else {
+        if semi.is_some_and(|semi| semi < i) {
+            semi = s[i..].find(';').map(|offset| i + offset);
+        }
+        let Some(semi) = semi else {
             out.push(c);
             continue;
         };
-        let entity = &s[i + 1..i + semi];
+        let entity = &s[i + 1..semi];
         let decoded: Option<char> = match entity {
             "amp" => Some('&'),
             "lt" => Some('<'),
@@ -546,7 +555,7 @@ fn decode_entities(s: &str) -> String {
             out.push(d);
             // Advance the iterator past the consumed entity bytes.
             while let Some(&(j, _)) = chars.peek() {
-                if j <= i + semi {
+                if j <= semi {
                     chars.next();
                 } else {
                     break;

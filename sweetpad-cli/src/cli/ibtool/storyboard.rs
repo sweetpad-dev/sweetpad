@@ -3,6 +3,8 @@
 //! `Info.plist` naming the nib each controller loads from and the one the
 //! storyboard starts with.
 
+use std::path::Path;
+
 use sweetpad_lib::xcscheme::Element;
 
 use super::Options;
@@ -17,10 +19,16 @@ pub(super) struct Compiled {
 mod controllers;
 
 pub(super) fn compile(document: &Element, options: &Options<'_>) -> Result<Compiled, String> {
-    if document.attr("targetRuntime") == Some("MacOSX.Cocoa") {
-        return super::appkit::compile_storyboard(document, options);
+    let compiled = if document.attr("targetRuntime") == Some("MacOSX.Cocoa") {
+        super::appkit::compile_storyboard(document, options)?
+    } else {
+        controllers::compile(document, options)?
+    };
+    // Checked here, before an earlier build's package is removed.
+    for (name, _) in &compiled.nibs {
+        crate::cli::file_name::inside(Path::new(""), name)?;
     }
-    controllers::compile(document, options)
+    Ok(compiled)
 }
 
 pub(super) fn proxy(graph: &mut Graph, identifier: &str) -> Id {

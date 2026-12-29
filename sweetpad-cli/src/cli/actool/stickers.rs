@@ -37,7 +37,10 @@ pub(super) fn icon(
             .as_deref()
             .filter(|s| *s != "1x")
             .map_or_else(String::new, |s| format!("@{s}"));
-        let path = output.join(format!("{name}{size}{scale}.png"));
+        let file_name = format!("{name}{size}{scale}.png");
+        let Ok(path) = crate::cli::file_name::inside(output, &file_name) else {
+            return false;
+        };
         let Ok(bytes) = std::fs::read(set.dir.join(file)) else {
             return false;
         };

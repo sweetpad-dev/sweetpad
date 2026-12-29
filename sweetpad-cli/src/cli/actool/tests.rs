@@ -648,6 +648,45 @@ fn an_icon_of_the_exact_size_goes_in_as_it_is() {
     );
 }
 
+#[test]
+fn an_icon_size_cannot_write_outside_the_output_directory() {
+    for (set, flag) in [
+        ("AppIcon.appiconset", ("--standalone-icon-behavior", "all")),
+        (
+            "AppIcon.stickersiconset",
+            ("--stickers-icon-role", "extension"),
+        ),
+    ] {
+        for (size, scale) in [("/../../Escaped", "2x"), ("60x60", "/../../Escaped")] {
+            let dir = TempDir::new("sweetpad-actool-icon-escape");
+            let catalog = dir.join("Assets.xcassets");
+            let set = catalog.join(set);
+            std::fs::create_dir_all(&set).unwrap();
+            write_json(&catalog.join("Contents.json"), &json!({}));
+            std::fs::write(set.join("icon.png"), png_of(120, [1, 2, 3, 255])).unwrap();
+            write_json(
+                &set.join("Contents.json"),
+                &json!({"images": [
+                    {"filename": "icon.png", "idiom": "iphone", "scale": scale, "size": size},
+                ]}),
+            );
+            let mut args = compile_args(&catalog, &dir.join("out"), &dir);
+            args.flags.push((flag.0.into(), Some(flag.1.into())));
+            let _ = compile::compile(&args);
+            let escaped: Vec<_> = walk(&dir)
+                .into_iter()
+                .filter(|p| {
+                    p.file_name()
+                        .unwrap()
+                        .to_string_lossy()
+                        .starts_with("Escaped")
+                })
+                .collect();
+            assert!(escaped.is_empty(), "{escaped:?}");
+        }
+    }
+}
+
 /// A catalog with a logo at two scales and an iPad variant, a dark variant,
 /// a namespaced star, a PDF glyph, and a GIF photo, which the stand-in
 /// can't read.

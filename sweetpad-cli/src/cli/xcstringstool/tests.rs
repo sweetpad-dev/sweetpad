@@ -250,3 +250,33 @@ fn the_command_line_takes_what_swift_build_passes() {
         .is_err()
     );
 }
+
+#[test]
+fn a_language_cannot_write_outside_the_output_directory() {
+    let dir = TempDir::new("xcstrings-language");
+    let absolute = dir.join("Escaped").display().to_string();
+    for language in ["../Escaped", absolute.as_str()] {
+        let catalog = Catalog::parse(
+            &serde_json::json!({
+                "sourceLanguage": "en",
+                "version": "1.0",
+                "strings": {"key": {"localizations": {
+                    language: {"stringUnit": {"state": "translated", "value": "text"}}
+                }}}
+            })
+            .to_string(),
+        )
+        .unwrap();
+        for dry_run in [true, false] {
+            let options = Args {
+                dry_run,
+                ..args(false)
+            };
+            let Err(error) = compile_catalog(&catalog, &options, "Table", &dir.join("out")) else {
+                panic!("{language:?} was accepted");
+            };
+            assert!(error.contains("invalid output file name"), "{error}");
+        }
+        assert!(!dir.join("Escaped.lproj").exists());
+    }
+}

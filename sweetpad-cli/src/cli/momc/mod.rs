@@ -297,7 +297,7 @@ fn generate(args: &Args, header: &codegen::Header) -> Result<Vec<PathBuf>, Strin
     let folder = absolute(&args.destination);
     let mut paths = Vec::new();
     for (name, text) in files {
-        let path = folder.join(name);
+        let path = crate::cli::file_name::inside(&folder, &name)?;
         if !args.dry_run {
             write(&path, text.as_bytes())?;
         }
