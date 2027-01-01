@@ -1058,8 +1058,9 @@ pub(crate) const SYNCHRONIZED_SOURCE_EXTS: &[&str] =
     &["swift", "c", "m", "mm", "cc", "cpp", "cxx", "C"];
 
 /// Append every compilable source under `dir` (recursively) to `out`, sorted for
-/// determinism, skipping files already present or excluded from the target. A
-/// missing directory yields nothing.
+/// determinism, skipping files already present or excluded from the target. An
+/// excluded folder takes everything under it. A missing directory yields
+/// nothing.
 pub(crate) fn collect_synchronized_sources(
     dir: &Path,
     excluded: &[PathBuf],
@@ -1068,8 +1069,11 @@ pub(crate) fn collect_synchronized_sources(
     let mut found = Vec::new();
     walk_source_tree(dir, &mut found);
     found.sort();
+    // An exclusion is anchored at the project root as well as at `dir`, so one
+    // named like `dir` also spells `dir` itself, which it must not empty.
+    let excluded: Vec<&PathBuf> = excluded.iter().filter(|e| !dir.starts_with(e)).collect();
     for p in found {
-        if !excluded.contains(&p) && !out.contains(&p) {
+        if !excluded.iter().any(|e| p.starts_with(e)) && !out.contains(&p) {
             out.push(p);
         }
     }

@@ -329,6 +329,50 @@ fn synchronized_folder_membership_exception_is_excluded() {
     );
 }
 
+/// An exception can name a folder, which unchecks everything under it. A
+/// sibling sharing the folder's prefix stays, and so does the synchronized
+/// folder when a subfolder of the same name is the one unchecked.
+#[test]
+fn synchronized_folder_membership_exception_excludes_a_whole_folder() {
+    let root = TempDir::new("sweetpad-sync-exc-dir");
+    let xcodeproj = root.join("App.xcodeproj");
+    let app = root.join("App");
+    fs::create_dir_all(&xcodeproj).unwrap();
+    for file in [
+        "Main.swift",
+        "Core/Package.swift",
+        "Core/Tests/CoreTests.swift",
+        "CoreUI/View.swift",
+        "App/Nested.swift",
+    ] {
+        let path = app.join(file);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, "let a = 1\n").unwrap();
+    }
+
+    let pbxproj = "\
+// !$*UTF8*$!
+{
+\tarchiveVersion = 1;
+\tobjects = {
+\t\tPROJ = { isa = PBXProject; mainGroup = MAIN; targets = (APP); };
+\t\tMAIN = { isa = PBXGroup; sourceTree = \"<group>\"; children = (SYNC); };
+\t\tSYNC = { isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = \"<group>\"; exceptions = (EXC); };
+\t\tEXC = { isa = PBXFileSystemSynchronizedBuildFileExceptionSet; target = APP; membershipExceptions = (App, Core); };
+\t\tAPP = { isa = PBXNativeTarget; name = App; buildPhases = (); fileSystemSynchronizedGroups = (SYNC); };
+\t};
+\trootObject = PROJ;
+}
+";
+    fs::write(xcodeproj.join("project.pbxproj"), pbxproj).unwrap();
+
+    let files = target_source_files(&xcodeproj, "App").unwrap();
+    assert_eq!(
+        files,
+        [app.join("CoreUI/View.swift"), app.join("Main.swift")]
+    );
+}
+
 /// True if the dependency graph (target → its same-project dependencies) has no
 /// cycle reachable from `start` — a DFS with a recursion stack.
 fn acyclic_from(
