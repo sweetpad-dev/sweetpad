@@ -329,21 +329,28 @@ fn synchronized_folder_membership_exception_is_excluded() {
     );
 }
 
-/// An exception can name a folder, which unchecks everything under it. A
-/// sibling sharing the folder's prefix stays, and so does the synchronized
-/// folder when a subfolder of the same name is the one unchecked.
+/// Xcode takes some folders inside a synchronized folder as one item, and the
+/// sources in them belong to no target: a nested Swift package, a wrapper like
+/// a `.docc` catalog, and whatever `explicitFolders` lists. An exception only
+/// ever names an item, so one naming an ordinary folder leaves nothing out, and
+/// one naming a file inside a package opens the package. What Xcode 27.3 does.
 #[test]
-fn synchronized_folder_membership_exception_excludes_a_whole_folder() {
-    let root = TempDir::new("sweetpad-sync-exc-dir");
+fn synchronized_folder_leaves_out_folders_xcode_takes_whole() {
+    let root = TempDir::new("sweetpad-sync-whole");
     let xcodeproj = root.join("App.xcodeproj");
     let app = root.join("App");
     fs::create_dir_all(&xcodeproj).unwrap();
     for file in [
         "Main.swift",
-        "Core/Package.swift",
-        "Core/Tests/CoreTests.swift",
-        "CoreUI/View.swift",
-        "App/Nested.swift",
+        "Core/Model.swift",
+        "Explicit/Sub/Hidden.swift",
+        "ExplicitUI/View.swift",
+        "Kit/Package.swift",
+        "Kit/Sources/Kit/Kit.swift",
+        "Opened/Package.swift",
+        "Opened/Sources/Opened/Opened.swift",
+        "Docs.docc/Resources/Step.swift",
+        "Try.playground/Contents.swift",
     ] {
         let path = app.join(file);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -357,8 +364,8 @@ fn synchronized_folder_membership_exception_excludes_a_whole_folder() {
 \tobjects = {
 \t\tPROJ = { isa = PBXProject; mainGroup = MAIN; targets = (APP); };
 \t\tMAIN = { isa = PBXGroup; sourceTree = \"<group>\"; children = (SYNC); };
-\t\tSYNC = { isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = \"<group>\"; exceptions = (EXC); };
-\t\tEXC = { isa = PBXFileSystemSynchronizedBuildFileExceptionSet; target = APP; membershipExceptions = (App, Core); };
+\t\tSYNC = { isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = \"<group>\"; exceptions = (EXC); explicitFolders = (Explicit); };
+\t\tEXC = { isa = PBXFileSystemSynchronizedBuildFileExceptionSet; target = APP; membershipExceptions = (Core, Explicit, Kit, Opened/Package.swift); };
 \t\tAPP = { isa = PBXNativeTarget; name = App; buildPhases = (); fileSystemSynchronizedGroups = (SYNC); };
 \t};
 \trootObject = PROJ;
@@ -369,7 +376,12 @@ fn synchronized_folder_membership_exception_excludes_a_whole_folder() {
     let files = target_source_files(&xcodeproj, "App").unwrap();
     assert_eq!(
         files,
-        [app.join("CoreUI/View.swift"), app.join("Main.swift")]
+        [
+            app.join("Core/Model.swift"),
+            app.join("ExplicitUI/View.swift"),
+            app.join("Main.swift"),
+            app.join("Opened/Sources/Opened/Opened.swift"),
+        ]
     );
 }
 

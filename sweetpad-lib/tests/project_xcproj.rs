@@ -629,6 +629,41 @@ fn a_synchronized_folder_honours_both_kinds_of_exception() {
     );
 }
 
+/// `opaque-folders` is the pbxproj's `explicitFolders`: folders taken as one
+/// item, whose sources belong to no target.
+#[test]
+fn a_synchronized_folder_leaves_out_its_opaque_folders() {
+    let dir = tempdir("opaque");
+    let xcodeproj = scratch(
+        &dir,
+        r#"{
+  "configurations": [ "Debug" ],
+  "files": [
+    {
+      "kind": "folder",
+      "path": "Shared",
+      "opaque-folders": [ "Core/Sub" ],
+      "target-membership": [ "App" ],
+    },
+  ],
+  "targets": [ { "name": "App", "product-type": "application" } ],
+}
+"#,
+        &[
+            ("Shared/Common.swift", "// common\n"),
+            ("Shared/Core/Model.swift", "// model\n"),
+            ("Shared/Core/Sub/Hidden.swift", "// hidden\n"),
+        ],
+    );
+    assert_eq!(
+        relative(
+            &project::target_source_files(&xcodeproj, "App").unwrap(),
+            &dir
+        ),
+        ["Shared/Common.swift", "Shared/Core/Model.swift"]
+    );
+}
+
 /// A linked binary sits under `<PRODUCTS>` or `<SDK>`, so its name is all there
 /// is to read, and one imported from another project is in
 /// `imported-products` rather than the file tree.
