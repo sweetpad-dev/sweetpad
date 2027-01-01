@@ -374,6 +374,8 @@ fn synchronized_folder_leaves_out_folders_xcode_takes_whole() {
     fs::write(xcodeproj.join("project.pbxproj"), pbxproj).unwrap();
 
     let files = target_source_files(&xcodeproj, "App").unwrap();
+    // The files come with their symlinks resolved, and macOS's temp directory is behind one.
+    let app = fs::canonicalize(app).unwrap();
     assert_eq!(
         files,
         [
