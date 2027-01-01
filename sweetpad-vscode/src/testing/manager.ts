@@ -94,29 +94,106 @@ class XcodebuildTestRunContext {
 }
 
 /**
+ * Index just past the string literal that starts at `start`, or `start` itself when no literal starts there.
+ * Covers multi-line (`"""`) and raw (`#"…"#`) strings, and code interpolated into either.
+ */
+function skipStringLiteral(text: string, start: number): number {
+  const opening = /#*(?:"""|")/y;
+  opening.lastIndex = start;
+  const delimiter = opening.exec(text)?.[0];
+  if (delimiter === undefined) {
+    return start;
+  }
+
+  const quotes = delimiter.replaceAll("#", "");
+  const hashes = delimiter.slice(0, delimiter.length - quotes.length);
+  const closing = quotes + hashes;
+  const escape = `\\${hashes}`;
+
+  let i = start + delimiter.length;
+  while (i < text.length) {
+    if (text.startsWith(closing, i)) {
+      return i + closing.length;
+    }
+    // A single-line literal can't span lines, so this one is still being typed
+    if (quotes === '"' && text[i] === "\n") {
+      return i;
+    }
+    if (!text.startsWith(escape, i)) {
+      i++;
+      continue;
+    }
+    i += escape.length;
+    i = text[i] === "(" ? (findClosingBracket(text, i, "(", ")") ?? text.length) + 1 : i + 1;
+  }
+  return text.length;
+}
+
+/**
+ * Index just past the comment that starts at `start`, or `start` itself when no comment starts there.
+ * Swift block comments nest.
+ */
+function skipComment(text: string, start: number): number {
+  if (text.startsWith("//", start)) {
+    const end = text.indexOf("\n", start);
+    return end === -1 ? text.length : end;
+  }
+  if (!text.startsWith("/*", start)) {
+    return start;
+  }
+
+  let depth = 0;
+  let i = start;
+  while (i < text.length) {
+    if (text.startsWith("/*", i)) {
+      depth++;
+      i += 2;
+    } else if (text.startsWith("*/", i)) {
+      depth--;
+      i += 2;
+      if (depth === 0) {
+        return i;
+      }
+    } else {
+      i++;
+    }
+  }
+  return text.length;
+}
+
+/**
+ * Index of the bracket closing the first `open` at or after `start`, ignoring brackets in comments and strings.
+ */
+function findClosingBracket(text: string, start: number, open: string, close: string): number | null {
+  let depth = 0;
+  let i = start;
+  while (i < text.length) {
+    const next = skipStringLiteral(text, skipComment(text, i));
+    if (next > i) {
+      i = next;
+      continue;
+    }
+    if (text[i] === open) {
+      depth++;
+    } else if (text[i] === close) {
+      depth--;
+      if (depth === 0) {
+        return i;
+      }
+    }
+    i++;
+  }
+  return null;
+}
+
+/**
  * Extracts a code block from the given text starting from the given index.
  *
  * TODO: use a proper Swift parser to find code blocks
  */
-function extractCodeBlock(text: string, startIndex: number): string | null {
-  let braceCount = 0;
-  let inString = false;
-  for (let i = startIndex; i < text.length; i++) {
-    const char = text[i];
-    if (char === '"' || char === "'") {
-      inString = !inString;
-    } else if (!inString) {
-      if (char === "{") {
-        braceCount++;
-      } else if (char === "}") {
-        braceCount--;
-        if (braceCount === 0) {
-          return text.substring(startIndex, i + 1);
-        }
-      }
-    }
-  }
-  return null;
+export function extractCodeBlock(text: string, startIndex: number): string | null {
+  const end = findClosingBracket(text, startIndex, "{", "}");
+  return end === null ? null : text.substring(startIndex, end + 1);
 }
 
 /**
@@ -195,6 +272,64 @@ function* getAncestorsPaths(options: { parentPath: string; childPath: string }):
     currentPath = path.dirname(currentPath);
   }
   yield parentPath;
+}
+
+type SPMPackage =
+  | { type: "none" } // the folder has no Package.swift
+  | { type: "unreadable" } // `swift package dump-package` failed
+  | { type: "package"; testTargets: { name: string; directory: string }[] };
+
+/**
+ * Read the test targets of the package in `directory`
+ */
+async function readSPMPackage(directory: string): Promise<SPMPackage> {
+  if (!(await isFileExists(path.join(directory, "Package.swift")))) {
+    return { type: "none" };
+  }
+
+  try {
+    const stdout = await exec({
+      command: "swift",
+      args: ["package", "dump-package"],
+      cwd: directory,
+    });
+    const manifest: { targets?: { name: string; type: string; path?: string | null }[] } = JSON.parse(stdout);
+    return {
+      type: "package",
+      testTargets: (manifest.targets ?? [])
+        .filter((target) => target.type === "test")
+        .map((target) => ({
+          name: target.name,
+          directory: path.join(directory, target.path ?? path.join("Tests", target.name)),
+        })),
+    };
+  } catch (error) {
+    commonLogger.error("Failed to get test target name", {
+      error: error,
+    });
+    return { type: "unreadable" };
+  }
+}
+
+/**
+ * Name of the package's test target that holds the file at `testPath`
+ */
+function findSPMTestTarget(options: {
+  spmPackage: Exclude<SPMPackage, { type: "none" }>;
+  packagePath: string;
+  testPath: string;
+}): string | undefined {
+  const { spmPackage, packagePath, testPath } = options;
+
+  if (spmPackage.type === "unreadable") {
+    // Assume the default layout: Tests/{targetName}/{testFile}.swift
+    return path.relative(packagePath, testPath).match(/^Tests\/([^/]+)\//)?.[1];
+  }
+
+  const matches = spmPackage.testTargets.filter(
+    (target) => !path.relative(target.directory, testPath).startsWith(".."),
+  );
+  return matches.length === 1 ? matches[0].name : undefined;
 }
 
 /*
@@ -653,17 +788,11 @@ export class TestingManager {
    * from the Package.swift file. For some reason it doesn't use the target name
    * from xcode project
    */
-  async resolveSPMTestingTarget(options: { queue: vscode.TestItem[]; xcworkspace: string; workspaceRoot: string }) {
-    const { queue, xcworkspace: _xcworkspace } = options;
-    const workscePath = options.workspaceRoot;
+  async resolveSPMTestingTarget(options: { queue: vscode.TestItem[]; workspaceRoot: string }): Promise<void> {
+    // Test targets of each folder looked at so far, so that every manifest is read once per run
+    const packages = new Map<string, SPMPackage>();
 
-    // Cache for resolved target names. Example:
-    // - /folder1/folder2/Tests/MyAppTests -> ""
-    // - /folder1/folder2/Tests -> ""
-    // - /folder1/folder2 -> "MyAppTests"
-    const pathCache = new Map<string, string>();
-
-    for (const test of queue) {
+    for (const test of options.queue) {
       const testPath = test.uri?.fsPath;
       if (!testPath) {
         continue;
@@ -682,70 +811,20 @@ export class TestingManager {
       // /folder1/folder2/folder3/Tests
       // /folder1/folder2/folder3
       for (const ancestorPath of getAncestorsPaths({
-        parentPath: workscePath,
+        parentPath: options.workspaceRoot,
         childPath: testPath,
       })) {
-        const cachedTarget = pathCache.get(ancestorPath);
-        if (cachedTarget !== undefined) {
-          // path doesn't have "Package.swift" file, so move to the next ancestor
-          if (cachedTarget === "") {
-            continue;
-          }
-          testContext.spmTarget = cachedTarget;
+        let spmPackage = packages.get(ancestorPath);
+        if (!spmPackage) {
+          spmPackage = await readSPMPackage(ancestorPath);
+          packages.set(ancestorPath, spmPackage);
         }
-
-        const packagePath = path.join(ancestorPath, "Package.swift");
-        const isPackageExists = await isFileExists(packagePath);
-        if (!isPackageExists) {
-          pathCache.set(ancestorPath, "");
+        if (spmPackage.type === "none") {
           continue;
         }
 
-        // stop search and try to get the target name from "Package.swift" file
-        try {
-          const stdout = await exec({
-            command: "swift",
-            args: ["package", "dump-package"],
-            cwd: ancestorPath,
-          });
-          const stdoutJson = JSON.parse(stdout);
-
-          const targets = stdoutJson.targets;
-          const testTargetNames = targets
-            ?.filter((target: any) => target.type === "test")
-            .filter((target: any) => {
-              const targetPath = target.path
-                ? path.join(ancestorPath, target.path)
-                : path.join(ancestorPath, "Tests", target.name);
-              return testPath.startsWith(targetPath);
-            })
-            .map((target: any) => target.name);
-
-          if (testTargetNames.length === 1) {
-            const testTargetName = testTargetNames[0];
-            pathCache.set(ancestorPath, testTargetName);
-            testContext.spmTarget = testTargetName;
-            return testTargetName;
-          }
-        } catch (error) {
-          // In case of error, we assume that the target name is is name name of test folder:
-          // - Tests/{targetName}/{testFile}.swift
-          commonLogger.error("Failed to get test target name", {
-            error: error,
-          });
-
-          const relativePath = path.relative(ancestorPath, testPath);
-          const match = relativePath.match(/^Tests\/([^/]+)/);
-          if (match) {
-            const testTargetName = match[1];
-            pathCache.set(ancestorPath, testTargetName);
-            testContext.spmTarget = testTargetName;
-            return match[1];
-          }
-        }
-
-        // Package.json exists but we failed to get the target name, let's move on to the next ancestor
-        pathCache.set(ancestorPath, "");
+        // The closest package owns the file, even when none of its targets match
+        testContext.spmTarget = findSPMTestTarget({ spmPackage, packagePath: ancestorPath, testPath });
         break;
       }
     }
@@ -771,7 +850,6 @@ export class TestingManager {
     await this.resolveSPMTestingTarget({
       workspaceRoot: workspaceRoot,
       queue: queue,
-      xcworkspace: xcworkspace,
     });
 
     commonLogger.debug("Running tests", {
