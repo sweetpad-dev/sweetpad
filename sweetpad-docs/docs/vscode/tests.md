@@ -32,7 +32,8 @@ Tests written with Swift Testing (`@Test`) aren't listed yet.
 
 Selecting a target, or several tests, runs them in a single `xcodebuild` call. The **Run Tests** button at the top of
 the panel runs everything the [testing scheme](#pick-a-scheme-for-testing) tests, the way ⌘U does in Xcode. A target the
-scheme leaves out isn't run, so pick a scheme that includes it.
+scheme leaves out isn't run, so pick a scheme that includes it. When two targets have a test class of the same name,
+that run isn't parallel, since `xcodebuild` wouldn't say which target a result is from.
 
 ## Tests that inherit from a custom base class
 

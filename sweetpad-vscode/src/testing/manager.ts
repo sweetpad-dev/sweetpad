@@ -777,11 +777,14 @@ export class TestingManager {
     if (!selected) {
       // Everything is what the scheme tests. A target it leaves out is an error to ask for.
       const items = [...this.controller.items].map(([, item]) => item);
+      const classes = this.getRunClasses(items, excluded);
+      // A parallel run prints the class of a test, but not its target
+      const isAmbiguous = new Set(classes.map(({ name }) => name)).size < classes.length;
       await this.runBatch({
         ...options,
         items: items,
-        classes: this.getRunClasses(items, excluded),
-        args: skipArgs,
+        classes: classes,
+        args: isAmbiguous ? [...skipArgs, "-parallel-testing-enabled", "NO"] : skipArgs,
         isEverything: true,
       });
       return;

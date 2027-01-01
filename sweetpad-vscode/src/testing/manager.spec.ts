@@ -313,7 +313,9 @@ describe("TestingManager test run", () => {
     vi.mocked(runTask).mockImplementation(async (_, { callback }) => {
       token.isCancellationRequested ||= options.cancel === "as the task starts";
       const execute = async ({ args, onOutputLine }: CommandOptions) => {
-        calls.push((args ?? []).filter((arg) => arg !== null && /^-(only|skip)-testing/.test(arg)) as string[]);
+        calls.push(
+          (args ?? []).filter((arg) => arg !== null && /^(-(only|skip|parallel)-testing|NO$)/.test(arg)) as string[],
+        );
         for (const value of options.output ?? []) {
           await onOutputLine?.({ value, type: "stdout" });
         }
@@ -392,8 +394,17 @@ describe("TestingManager test run", () => {
       exclude: [find(manager, "KitTests", "FooTests", "testB")],
       output: ["Test Case '-[KitTests.FooTests testA]' passed (0.001 seconds)."],
     });
-    expect(calls).toEqual([["-skip-testing:KitTests/FooTests/testB"]]);
+    expect(calls).toEqual([["-skip-testing:KitTests/FooTests/testB", "-parallel-testing-enabled", "NO"]]);
     expect(results).toEqual({ "KitTests/FooTests/testA": "passed" });
+  });
+
+  it("leaves parallel testing to the scheme when no class name repeats", async () => {
+    const { manager } = await startManager([
+      target("AppTests", ["/repo/Foo.swift"]),
+      target("KitTests", ["/repo/Bar.swift"]),
+    ]);
+    const { calls } = await runTests(manager, {});
+    expect(calls).toEqual([[]]);
   });
 
   it("doesn't add an error to tests that failed", async () => {
