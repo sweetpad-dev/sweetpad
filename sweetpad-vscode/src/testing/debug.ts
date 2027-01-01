@@ -26,6 +26,8 @@ const ATTACHED_REGEXP = /Attached to process (\d+)/;
 const CODELLDB_TIMEOUT = 3000;
 /** How long to wait for lldb-dap to say so before running the tests anyway, in milliseconds. */
 const LLDB_DAP_TIMEOUT = 60_000;
+/** How long CodeLLDB has to start its server, in milliseconds. */
+const CODELLDB_SERVER_TIMEOUT = 1000;
 /** How long CodeLLDB has to quit without its server, in milliseconds. */
 const CODELLDB_EXIT_TIMEOUT = 1000;
 
@@ -165,13 +167,32 @@ async function getCodelldbPids(): Promise<number[]> {
 }
 
 /**
+ * Resolves once CodeLLDB has its server, or after a while. Stopped before that it hangs, and ending it then makes
+ * VS Code show an error.
+ */
+async function waitForCodelldbServer(pid: number): Promise<void> {
+  const end = Date.now() + CODELLDB_SERVER_TIMEOUT;
+  while (Date.now() < end) {
+    const processes = await getProcesses();
+    if (processes.some((server) => isServerOf(server, pid))) {
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
+
+function isServerOf(server: Process, codelldbPid: number): boolean {
+  return server.parentPid === codelldbPid && path.basename(server.executable) === "debugserver";
+}
+
+/**
  * End CodeLLDB when it still waits for a process. It doesn't on its own when its session is stopped, and would
  * attach to the next test run and make that fail.
  */
 async function endWaitingCodelldb(pid: number): Promise<void> {
   // Without its server CodeLLDB quits quietly. VS Code shows an error when CodeLLDB itself is ended.
   for (const server of await getProcesses()) {
-    if (server.parentPid === pid && path.basename(server.executable) === "debugserver") {
+    if (isServerOf(server, pid)) {
       process.kill(server.pid, "SIGTERM");
     }
   }
@@ -321,15 +342,18 @@ export class TestDebugSession {
   async stop(): Promise<void> {
     // A run can be canceled before VS Code has made the session, which it then still does
     await this.isSettled;
+    const codelldbPid = this.isAttached ? undefined : await this.codelldbPid;
     if (this.session && !this.isStopped) {
+      if (codelldbPid !== undefined) {
+        await waitForCodelldbServer(codelldbPid).catch((error: unknown) => {
+          commonLogger.warn("Failed to look for CodeLLDB's server", { error });
+        });
+      }
       await vscode.debug.stopDebugging(this.session);
     }
-    if (!this.isAttached) {
+    if (codelldbPid !== undefined && !this.isAttached) {
       try {
-        const pid = await this.codelldbPid;
-        if (pid !== undefined) {
-          await endWaitingCodelldb(pid);
-        }
+        await endWaitingCodelldb(codelldbPid);
       } catch (error) {
         // It may have quit in the meantime
         commonLogger.warn("Failed to end CodeLLDB", { error });

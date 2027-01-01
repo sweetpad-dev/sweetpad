@@ -1127,7 +1127,7 @@ export class TestingManager {
     isEverything: boolean;
     /** Whether the scheme may leave out the target, which is then no error. */
     canBeLeftOut?: boolean;
-  }): Promise<"finished" | "canceled" | "left out"> {
+  }): Promise<"finished" | "failed" | "canceled" | "left out"> {
     const { run, configuration, token, items, swiftItems, args, isEverything, canBeLeftOut } = options;
     commonLogger.debug("Running tests", {
       scheme: configuration.scheme,
@@ -1177,6 +1177,7 @@ export class TestingManager {
       for (const item of items) {
         run.errored(item, new vscode.TestMessage(message));
       }
+      return "failed";
     }
     return isCancelled ? "canceled" : "finished";
   }

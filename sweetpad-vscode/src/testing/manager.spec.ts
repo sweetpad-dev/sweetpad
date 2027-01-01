@@ -686,6 +686,15 @@ describe("TestingManager test run", () => {
         error: new Error("Command returned non-zero exit code"),
       });
       expect(warn).not.toHaveBeenCalled();
+
+      // The tests have that error, and didn't run
+      const { results } = await runTests(manager, {
+        include: [find(manager, "AppTests")],
+        debug: true,
+        error: new Error("Scheme App is not currently configured for the test-without-building action."),
+      });
+      expect(results.AppTests).toMatch(/^errored: Scheme App is not/);
+      expect(warn).not.toHaveBeenCalled();
     } finally {
       isAttaching = true;
     }

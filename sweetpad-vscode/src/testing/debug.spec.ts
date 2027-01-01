@@ -328,6 +328,28 @@ describe("TestDebugSession", () => {
     }
   });
 
+  it("only stops a CodeLLDB session once that has its server", async () => {
+    const { session, started, cancel, receive } = await startSession("/xctest", "lldb");
+    const codelldb = `20 ${process.pid} /adapter/codelldb`;
+    vi.mocked(exec).mockResolvedValue(codelldb);
+    receive({ type: "request", command: "attach" });
+    cancel();
+    await started;
+    const kill = vi.spyOn(process, "kill").mockReturnValue(true);
+    try {
+      const stopped = session.stop();
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      expect(vscode.debug.stopDebugging).not.toHaveBeenCalled();
+      vi.mocked(exec).mockResolvedValue(`${codelldb}\n21 20 /debugserver`);
+      await vi.waitFor(() => expect(vscode.debug.stopDebugging).toHaveBeenCalledTimes(1));
+      vi.mocked(exec).mockResolvedValue("");
+      await stopped;
+    } finally {
+      kill.mockRestore();
+      vi.mocked(exec).mockResolvedValue("");
+    }
+  });
+
   it("leaves CodeLLDB alone when it can't tell which session is which", async () => {
     const kill = vi.spyOn(process, "kill").mockReturnValue(true);
     try {
