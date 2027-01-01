@@ -1309,6 +1309,8 @@ pub struct TestCaseMarker {
     /// The XCTest method, without parentheses. Or the Swift Testing function, with them (`adds(_:to:)`), or its
     /// display name.
     pub name: String,
+    /// How long the test took, when the line says so.
+    pub seconds: Option<f64>,
 }
 
 /// Read a line of `xcodebuild`'s output as the start or the end of one test, whichever way it spells them.
@@ -1329,5 +1331,6 @@ pub fn test_case_marker(line: String) -> Option<TestCaseMarker> {
         module: marker.module.map(str::to_string),
         class_name: marker.class.map(str::to_string),
         name: marker.name.to_string(),
+        seconds: marker.seconds.and_then(|seconds| seconds.parse().ok()),
     })
 }

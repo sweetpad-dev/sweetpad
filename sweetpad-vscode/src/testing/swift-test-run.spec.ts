@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import * as vscode from "vscode";
 
-import { type BundleTest, type SwiftTestItem, SwiftTestReporter, parseResultBundle } from "./swift-test-run";
+import type { BundleTest } from "./result-bundle";
+import { type SwiftTestItem, SwiftTestReporter } from "./swift-test-run";
 
 /** A test, or with no `()` at the end a suite or a target, by its path: `Target/Suite/function()`. */
 function item(id: string, label?: string): SwiftTestItem {
@@ -55,7 +56,8 @@ function result(id: string, state: BundleTest["result"], failures: string[] = []
     identifier: path.join("/"),
     result: state,
     failures: failures.map((text) => ({ text, location: undefined })),
-    mayBeXCTest: false,
+    duration: undefined,
+    framework: "Swift Testing",
   };
 }
 
@@ -230,7 +232,7 @@ describe("SwiftTestReporter", () => {
       output: [],
       results: [
         result("AppTests/a()", "passed"),
-        { ...result("AppTests/FooTests/testA()", "failed"), mayBeXCTest: true },
+        { ...result("AppTests/FooTests/testA()", "failed"), framework: undefined },
       ],
     });
     expect(states).toEqual({ "AppTests/a()": "passed" });
@@ -240,7 +242,12 @@ describe("SwiftTestReporter", () => {
     const { states, reporter } = report({
       items: [item("AppTests"), item("AppTests/fine()")],
       output: [],
-      results: [result("AppTests/xctest (1) encountered an error", "failed", ["Early unexpected exit"])],
+      results: [
+        {
+          ...result("AppTests/xctest (1) encountered an error", "failed", ["Early unexpected exit"]),
+          framework: undefined,
+        },
+      ],
       isEverything: true,
     });
     expect(states).toEqual({
@@ -297,123 +304,5 @@ describe("SwiftTestReporter", () => {
       isEverything: true,
     });
     expect(states).toEqual({ "AppTests/a()": "passed", "AppTests/b()": "skipped" });
-  });
-});
-
-function failure(name: string) {
-  return { name, nodeType: "Failure Message", sourceLocation: { filePath: "/repo/Tests.swift", lineNumber: 8 } };
-}
-
-function testCase(name: string, state: string, url?: string) {
-  return { name, nodeType: "Test Case", nodeIdentifier: name, nodeIdentifierURL: url, result: state };
-}
-
-describe("parseResultBundle", () => {
-  it("reads Swift Testing tests, and leaves XCTest's out", () => {
-    // As Xcode 27 writes it, with fewer tests
-    const url = "test://com.apple.xcode/App/AppTests";
-    const json = JSON.stringify({
-      testNodes: [
-        {
-          name: "App",
-          nodeType: "Test Plan",
-          children: [
-            {
-              name: "AppTests",
-              nodeType: "Unit test bundle",
-              nodeIdentifierURL: url,
-              children: [
-                {
-                  name: "free()",
-                  nodeType: "Test Case",
-                  nodeIdentifier: "free()",
-                  nodeIdentifierURL: `${url}/free()`,
-                  result: "Passed",
-                },
-                {
-                  name: "FooTests",
-                  nodeType: "Test Suite",
-                  children: [
-                    {
-                      name: "testA()",
-                      nodeType: "Test Case",
-                      nodeIdentifier: "FooTests/testA()",
-                      nodeIdentifierURL: `${url}/FooTests/testA`,
-                      result: "Failed",
-                      children: [failure("XCTAssertTrue failed")],
-                    },
-                  ],
-                },
-                {
-                  name: "Greeting",
-                  nodeType: "Test Suite",
-                  children: [
-                    {
-                      name: "A display name",
-                      nodeType: "Test Case",
-                      nodeIdentifier: "Greeting/named()",
-                      nodeIdentifierURL: `${url}/Greeting/named()`,
-                      result: "Failed",
-                      children: [failure("Expectation failed: Bool(false)\nfalse → ()")],
-                    },
-                    {
-                      name: "param(n:)",
-                      nodeType: "Test Case",
-                      nodeIdentifier: "Greeting/param(n:)",
-                      nodeIdentifierURL: `${url}/Greeting/param(n:)`,
-                      result: "Failed",
-                      children: [
-                        { name: "1", nodeType: "Arguments", result: "Passed" },
-                        {
-                          name: "2",
-                          nodeType: "Arguments",
-                          result: "Failed",
-                          // Without the location of its own
-                          children: [{ name: "Tests.swift:8: n == 1\nn → 2", nodeType: "Failure Message" }],
-                        },
-                      ],
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    });
-    const location = { file: "/repo/Tests.swift", line: 7 };
-    expect(parseResultBundle(json)).toEqual([
-      result("AppTests/free()", "passed"),
-      {
-        ...result("AppTests/Greeting/named()", "failed"),
-        failures: [{ text: "Expectation failed: Bool(false)\nfalse → ()", location }],
-      },
-      {
-        ...result("AppTests/Greeting/param(n:)", "failed"),
-        failures: [{ text: "2: n == 1\nn → 2", location: { file: "Tests.swift", line: 7 } }],
-      },
-    ]);
-  });
-
-  it("leaves out tests without a result, and marks what it can't tell from XCTest", () => {
-    const json = JSON.stringify({
-      testNodes: [
-        {
-          name: "AppTests",
-          nodeType: "Unit test bundle",
-          children: [
-            testCase("slow()", "unknown", "test://com.apple.xcode/App/AppTests/slow()"),
-            testCase("known()", "Expected Failure", "test://com.apple.xcode/App/AppTests/known()"),
-            testCase("old()", "Passed"),
-            testCase("xctest (1) encountered an error", "Failed"),
-          ],
-        },
-      ],
-    });
-    expect(parseResultBundle(json)).toEqual([
-      result("AppTests/known()", "passed"),
-      { ...result("AppTests/old()", "passed"), mayBeXCTest: true },
-      result("AppTests/xctest (1) encountered an error", "failed"),
-    ]);
   });
 });

@@ -257,6 +257,9 @@ fn status_word(tail: &str) -> Option<Status> {
         ("passed", Status::Passed),
         ("failed", Status::Failed),
         ("skipped", Status::Skipped),
+        // A parallel run's word for a test that fails as `XCTExpectFailure`
+        // says. A serial run calls it passed.
+        ("recorded an expected failure", Status::Passed),
     ]
     .into_iter()
     .find_map(|(word, status)| tail.starts_with(word).then_some(status))
@@ -407,6 +410,18 @@ mod tests {
                 "Test case 'freeFunction()' passed {on} (0.000 seconds)"
             )),
             (Status::Passed, None, None, "freeFunction()", Some("0.000"))
+        );
+        assert_eq!(
+            case(&format!(
+                "Test case 'BetaTests.testKnownBug()' recorded an expected failure {on} (0.002 seconds)"
+            )),
+            (
+                Status::Passed,
+                None,
+                Some("BetaTests"),
+                "testKnownBug",
+                Some("0.002")
+            )
         );
         // A simulator clone names its runner with parentheses of its own.
         let sim = "Test case 'AppTests.testExample()' passed on 'Clone 1 of iPhone 17 - App (27767)' \
