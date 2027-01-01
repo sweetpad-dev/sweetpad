@@ -1365,17 +1365,11 @@ fn default_phase(file_type: &str, kind: Kind) -> &'static str {
     }
 }
 
-/// Whether an exception set's paths name a synchronized node: the node
-/// itself, a folder above it, or one of a variant group's translations.
+/// Whether an exception set's paths name a synchronized node: the node itself
+/// or one of a variant group's translations. A path naming the folder above it
+/// doesn't, as Xcode ignores one that names no item.
 fn is_named(node: &Node, paths: &[String]) -> bool {
-    let names = |rel: &str| {
-        paths.iter().any(|e| {
-            rel == e
-                || rel
-                    .strip_prefix(e.as_str())
-                    .is_some_and(|r| r.starts_with('/'))
-        })
-    };
+    let names = |rel: &str| paths.iter().any(|e| e == rel);
     names(&exception_key(node)) || node.children.iter().any(|c| names(&c.rel))
 }
 

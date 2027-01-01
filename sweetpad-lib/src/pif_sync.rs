@@ -140,10 +140,7 @@ fn children(dir: &Path, rel_dir: &str, settings: &Settings, depth: usize) -> Vec
             leaves.push(version_group(&path, &name, rel));
             continue;
         }
-        if let Some(wrapper) = extension
-            .and_then(pif_file_types::for_extension)
-            .filter(|t| t.starts_with("wrapper") || t.starts_with("folder"))
-        {
+        if let Some(wrapper) = extension.and_then(wrapper_type) {
             leaves.push(file(&name, &rel, wrapper.to_string()));
             continue;
         }
@@ -174,6 +171,13 @@ fn children(dir: &Path, rel_dir: &str, settings: &Settings, depth: usize) -> Vec
     leaves.sort_by(|a, b| by_name(&a.name, &b.name));
     groups.extend(leaves);
     groups
+}
+
+/// The type of a folder whose extension makes it a wrapper, one item with its
+/// contents its own (`.bundle`, `.docc`, `.xcassets`).
+pub(crate) fn wrapper_type(extension: &str) -> Option<&'static str> {
+    pif_file_types::for_extension(extension)
+        .filter(|t| t.starts_with("wrapper") || t.starts_with("folder"))
 }
 
 /// A Core Data model, `.xcdatamodeld`, with one file per model version.

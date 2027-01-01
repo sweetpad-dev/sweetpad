@@ -960,8 +960,9 @@ pub fn target_source_files_from_value(
             let Some(dir) = sync_dirs.get(group_id) else {
                 continue;
             };
-            let excluded: Vec<PathBuf> = objects
-                .get(group_id)
+            let group = objects.get(group_id);
+            let explicit = group.map_or_else(Vec::new, |g| explicit_folders(g, dir));
+            let excluded: Vec<PathBuf> = group
                 .map(|group| membership_exceptions(objects, group, target_name))
                 .unwrap_or_default()
                 .iter()
@@ -975,7 +976,7 @@ pub fn target_source_files_from_value(
                     ]
                 })
                 .collect();
-            collect_synchronized_sources(dir, &excluded, &mut out);
+            collect_synchronized_sources(dir, &explicit, &excluded, &mut out);
         }
     }
 
@@ -1058,15 +1059,17 @@ pub(crate) const SYNCHRONIZED_SOURCE_EXTS: &[&str] =
     &["swift", "c", "m", "mm", "cc", "cpp", "cxx", "C"];
 
 /// Append every compilable source under `dir` (recursively) to `out`, sorted for
-/// determinism, skipping files already present or excluded from the target. A
-/// missing directory yields nothing.
+/// determinism, skipping files already present or excluded from the target and
+/// the folders Xcode takes whole ([`is_taken_whole`]). A missing directory yields
+/// nothing.
 pub(crate) fn collect_synchronized_sources(
     dir: &Path,
+    explicit_folders: &[PathBuf],
     excluded: &[PathBuf],
     out: &mut Vec<PathBuf>,
 ) {
     let mut found = Vec::new();
-    walk_source_tree(dir, &mut found);
+    walk_source_tree(dir, explicit_folders, excluded, &mut found);
     found.sort();
     for p in found {
         if !excluded.contains(&p) && !out.contains(&p) {
@@ -1077,7 +1080,12 @@ pub(crate) fn collect_synchronized_sources(
 
 /// Recursively collect compilable sources under `dir`. Symlinks are not followed
 /// (`file_type` does not traverse them), so a self-referential link can't loop.
-fn walk_source_tree(dir: &Path, out: &mut Vec<PathBuf>) {
+fn walk_source_tree(
+    dir: &Path,
+    explicit_folders: &[PathBuf],
+    excluded: &[PathBuf],
+    out: &mut Vec<PathBuf>,
+) {
     let Ok(entries) = fs::read_dir(dir) else {
         return;
     };
@@ -1087,7 +1095,9 @@ fn walk_source_tree(dir: &Path, out: &mut Vec<PathBuf>) {
         };
         let path = entry.path();
         if file_type.is_dir() {
-            walk_source_tree(&path, out);
+            if !is_taken_whole(&path, explicit_folders, excluded) {
+                walk_source_tree(&path, explicit_folders, excluded, out);
+            }
         } else if file_type.is_file()
             && path
                 .extension()
@@ -1097,6 +1107,43 @@ fn walk_source_tree(dir: &Path, out: &mut Vec<PathBuf>) {
             out.push(path);
         }
     }
+}
+
+/// The folders a synchronized group's `explicitFolders` lists, relative to the
+/// group's own directory `dir`.
+fn explicit_folders(group: &Value, dir: &Path) -> Vec<PathBuf> {
+    group
+        .get("explicitFolders")
+        .and_then(Value::as_array)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(Value::as_str)
+        .map(|rel| join_normalized(dir, rel))
+        .collect()
+}
+
+/// Whether Xcode takes a folder inside a synchronized folder as one item, so the
+/// sources in it belong to no target (measured on Xcode 27.3):
+///
+/// - a folder `explicitFolders` lists, which is how Xcode leaves out a subtree.
+///   A membership exception names an item, so one naming an ordinary folder
+///   leaves nothing out;
+/// - a wrapper, a playground or a localization, by extension;
+/// - a Swift package, unless an exception names something inside it, which
+///   makes Xcode list the package like any other folder.
+fn is_taken_whole(folder: &Path, explicit_folders: &[PathBuf], excluded: &[PathBuf]) -> bool {
+    let by_extension = folder
+        .extension()
+        .and_then(OsStr::to_str)
+        .is_some_and(|ext| {
+            matches!(ext, "lproj" | "playground") || crate::pif_sync::wrapper_type(ext).is_some()
+        });
+    by_extension
+        || explicit_folders.iter().any(|f| f == folder)
+        || (folder.join("Package.swift").is_file()
+            && !excluded
+                .iter()
+                .any(|e| e != folder && e.starts_with(folder)))
 }
 
 /// The frameworks a native target links **explicitly** — the `.framework` file
