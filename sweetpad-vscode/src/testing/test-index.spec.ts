@@ -1,7 +1,7 @@
 import * as sweetpadLib from "@sweetpad/native";
 import { describe, expect, it } from "vitest";
 
-import { type TestClass, findTestClasses } from "./test-index";
+import { type SwiftSuite, type TestClass, findSwiftTests, findTestClasses } from "./test-index";
 
 const DEFAULT_BASES = new Set(["XCTestCase"]);
 
@@ -12,15 +12,19 @@ function file(
 ): sweetpadLib.SwiftFile {
   return {
     path,
-    declarations: declarations.map(({ name, superclass, methods }, line) => ({
-      name,
-      superclass,
-      isExtension: superclass === undefined,
-      enclosingTypes: [],
-      line,
-      character: 0,
-      testMethods: (methods ?? []).map((method, i) => ({ name: method, line: line, character: i + 1 })),
-    })),
+    declarations: {
+      types: declarations.map(({ name, superclass, methods }, line) => ({
+        name,
+        superclass,
+        isExtension: superclass === undefined,
+        enclosingTypes: [],
+        line,
+        character: 0,
+        testMethods: (methods ?? []).map((method, i) => ({ name: method, line: line, character: i + 1 })),
+      })),
+      suites: [],
+      testFunctions: [],
+    },
   };
 }
 
@@ -63,9 +67,56 @@ describe("findTestClasses", () => {
   });
 });
 
+/** What the parser would find in a file: suites and tests by their path (`Outer/Inner/test()`). */
+function swiftTestingFile(path: string, suites: string[], tests: string[]): sweetpadLib.SwiftFile {
+  return {
+    path,
+    declarations: {
+      types: [],
+      suites: suites.map((suite, line) => ({ path: suite.split("/"), line, character: 0 })),
+      testFunctions: tests.map((test, line) => {
+        const suite = test.split("/");
+        const name = suite.pop() ?? "";
+        return { suite, name, line, character: 2 };
+      }),
+    },
+  };
+}
+
+type Outline = { [name: string]: Outline | string };
+
+/** Each suite with what is in it, and each test with its display name. */
+function outline(parent: Pick<SwiftSuite, "suites" | "tests">): Outline {
+  return Object.fromEntries([
+    ...parent.suites.map((suite) => [suite.displayName ?? suite.name, outline(suite)] as const),
+    ...parent.tests.map((test) => [test.name, test.displayName ?? ""] as const),
+  ]);
+}
+
+describe("findSwiftTests", () => {
+  it("puts tests in their suites, and leaves out types without tests", () => {
+    const files = [
+      swiftTestingFile("A.swift", ["Outer", "Outer/Inner", "Helper"], ["free()", "Outer/Inner/nested()"]),
+      swiftTestingFile("B.swift", [], ["Outer/Inner/more()", "Outer/Inner/nested()"]),
+    ];
+    const tests = findSwiftTests(files);
+    expect(outline(tests)).toEqual({ "free()": "", Outer: { Inner: { "nested()": "", "more()": "" } } });
+    const [inner] = tests.suites[0].suites;
+    expect(inner).toMatchObject({ path: "A.swift", position: { line: 1, character: 0 } });
+    expect(inner.tests[1].path).toBe("B.swift");
+  });
+
+  it("keeps tests in an extension of a type from elsewhere", () => {
+    const { suites } = findSwiftTests([swiftTestingFile("A.swift", [], ["Model/works()"])]);
+    expect(suites).toMatchObject([
+      { name: "Model", path: "A.swift", position: undefined, tests: [{ name: "works()" }] },
+    ]);
+  });
+});
+
 /** The test classes in a file with the text `src`. */
 function parse(src: string, bases: Set<string> = DEFAULT_BASES): TestClass[] {
-  const declarations = sweetpadLib.swiftTypeDeclarations(src);
+  const declarations = sweetpadLib.swiftDeclarations(src);
   return findTestClasses([{ path: "/repo/FooTests.swift", declarations }], bases);
 }
 
@@ -203,5 +254,82 @@ describe.runIf(process.platform === "darwin")("findTestClasses in parsed files",
 
   it("adds methods from the class's extensions in the file", () => {
     expect(methods("func testA() {}", "extension FooTests {\n  func testB() {}\n}")).toEqual(["testA", "testB"]);
+  });
+});
+
+describe.runIf(process.platform === "darwin")("findSwiftTests in parsed files", () => {
+  function parseTests(src: string) {
+    return findSwiftTests([{ path: "/repo/Tests.swift", declarations: sweetpadLib.swiftDeclarations(src) }]);
+  }
+
+  it("finds functions with the attribute, in any kind of type or in none", () => {
+    const src = [
+      "@Test func free() {}",
+      "@Testing.Test @MainActor private func qualified() async throws {}",
+      "func helper() { @Test func local() {} }",
+      "struct S { @Test func a() {}\n func helper() {} }",
+      "final class C { @Test func b() {} }",
+      "actor A { @Test func c() {} }",
+      "enum E { @Test static func d() {} }",
+      "struct Empty {}",
+    ];
+    expect(outline(parseTests(src.join("\n")))).toEqual({
+      "free()": "",
+      "qualified()": "",
+      S: { "a()": "" },
+      C: { "b()": "" },
+      A: { "c()": "" },
+      E: { "d()": "" },
+    });
+  });
+
+  it("names a test with its argument labels", () => {
+    const src = [
+      "@Test(arguments: [1]) func one(value: Int) {}",
+      "@Test(arguments: [1], [2]) func two(_ a: Int, with b: Int) {}",
+    ];
+    expect(Object.keys(outline(parseTests(src.join("\n"))))).toEqual(["one(value:)", "two(_:with:)"]);
+  });
+
+  it("keeps the backticks of a raw identifier, and not those of a keyword", () => {
+    const src = [
+      "@Test func `default`() {}",
+      "struct `raw suite` { @Test(arguments: [1]) func `1 digit`(`in`: Int, `the value` b: Int) {} }",
+    ];
+    expect(outline(parseTests(src.join("\n")))).toEqual({
+      "default()": "",
+      "`raw suite`": { "`1 digit`(in:`the value`:)": "" },
+    });
+  });
+
+  it("reads display names", () => {
+    const src = [
+      '@Suite("My \\"suite\\"", .serialized) struct S {',
+      '  @Test("Adds numbers", .disabled()) func a() {}',
+      "  @Test(.tags(.fast)) func b() {}",
+      "}",
+    ];
+    expect(outline(parseTests(src.join("\n")))).toEqual({
+      'My "suite"': { "a()": "Adds numbers", "b()": "" },
+    });
+  });
+
+  it("follows extensions and nested types", () => {
+    const src = [
+      "enum Outer { struct Inner { @Test func a() {} } }",
+      "extension Outer.Inner { @Test func b() {} }",
+      "extension Outer { struct Other { @Test func c() {} } }",
+      "#if DEBUG\n@Test func d() {}\n#else\n@Test func d() {}\n#endif",
+    ];
+    expect(outline(parseTests(src.join("\n")))).toEqual({
+      Outer: { Inner: { "a()": "", "b()": "" }, Other: { "c()": "" } },
+      "d()": "",
+    });
+  });
+
+  it("reports where a suite and its tests are", () => {
+    const { suites } = parseTests('@Suite\nfinal class S {\n  @Test("é") func a() {}\n}');
+    expect(suites[0].position).toEqual({ line: 1, character: 6 });
+    expect(suites[0].tests[0]).toMatchObject({ line: 2, character: 13 });
   });
 });

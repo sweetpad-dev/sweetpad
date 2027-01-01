@@ -17,6 +17,29 @@ export type TestClass = TestMethod & {
   enclosingTypes: sweetpadLib.SwiftEnclosingType[];
 };
 
+/** A function Swift Testing runs. Its name has the argument labels, as in `adds(_:to:)`. */
+export type SwiftTest = TestMethod & { displayName: string | undefined };
+
+/** A type with Swift Testing tests in it, or in the types nested in it. */
+export type SwiftSuite = {
+  name: string;
+  displayName: string | undefined;
+  path: string;
+  /** Where its keyword is, as in `TestMethod`. Undefined when the type is declared outside the files that were read. */
+  position: { line: number; character: number } | undefined;
+  suites: SwiftSuite[];
+  tests: SwiftTest[];
+};
+
+/** Everything there is to run. */
+export type Tests = {
+  classes: TestClass[];
+  /** The outermost ones. */
+  suites: SwiftSuite[];
+  /** The tests outside any suite. */
+  tests: SwiftTest[];
+};
+
 /**
  * Class names whose subclasses hold XCTest test methods. `XCTestCase` is always
  * recognized; `sweetpad.testing.baseClasses` adds project-specific ones, which
@@ -32,8 +55,8 @@ function getTestBaseClasses(): Set<string> {
  * in `files`, with the test methods in its body and in its extensions.
  */
 export function findTestClasses(files: sweetpadLib.SwiftFile[], baseClasses: Set<string>): TestClass[] {
-  const declarations = files.flatMap(({ path, declarations: inFile }) =>
-    inFile.map((declaration) => ({ path, declaration })),
+  const declarations = files.flatMap(({ path, declarations: { types } }) =>
+    types.map((declaration) => ({ path, declaration })),
   );
 
   const known = new Set(baseClasses);
@@ -68,14 +91,62 @@ export function findTestClasses(files: sweetpadLib.SwiftFile[], baseClasses: Set
 }
 
 /**
- * Find the test classes of one file on its own.
+ * Find the Swift Testing functions in `files`, and the suites around them. Any type with a test in it is a
+ * suite, with the `@Suite` attribute or without.
  */
-export function findTestClassesInFile(path: string, text: string): TestClass[] {
+export function findSwiftTests(files: sweetpadLib.SwiftFile[]): Pick<Tests, "suites" | "tests"> {
+  const declared = new Map<string, { path: string; suite: sweetpadLib.SwiftSuite }>();
+  for (const { path, declarations } of files) {
+    for (const suite of declarations.suites) {
+      const key = suite.path.join("/");
+      if (!declared.has(key)) {
+        declared.set(key, { path, suite });
+      }
+    }
+  }
+
+  const root: Pick<Tests, "suites" | "tests"> = { suites: [], tests: [] };
+  for (const { path, declarations } of files) {
+    for (const { suite: suitePath, name, displayName, line, character } of declarations.testFunctions) {
+      let parent = root;
+      for (const [i, suiteName] of suitePath.entries()) {
+        let suite = parent.suites.find((sibling) => sibling.name === suiteName);
+        if (!suite) {
+          const found = declared.get(suitePath.slice(0, i + 1).join("/"));
+          suite = {
+            name: suiteName,
+            displayName: found?.suite.displayName,
+            path: found?.path ?? path,
+            position: found && { line: found.suite.line, character: found.suite.character },
+            suites: [],
+            tests: [],
+          };
+          parent.suites.push(suite);
+        }
+        parent = suite;
+      }
+      // Branches of an `#if` can declare the same function. Overloads that differ only in types have one name too.
+      if (!parent.tests.some((test) => test.name === name)) {
+        parent.tests.push({ name, displayName, path, line, character });
+      }
+    }
+  }
+  return root;
+}
+
+function findTests(files: sweetpadLib.SwiftFile[]): Tests {
+  return { classes: findTestClasses(files, getTestBaseClasses()), ...findSwiftTests(files) };
+}
+
+/**
+ * Find the tests of one file on its own.
+ */
+export function findTestsInFile(path: string, text: string): Tests {
   // Parsing takes longer than this check, and every open Swift file goes through here on each edit
   if (!/test/i.test(text)) {
-    return [];
+    return { classes: [], suites: [], tests: [] };
   }
-  return findTestClasses([{ path, declarations: sweetpadLib.swiftTypeDeclarations(text) }], getTestBaseClasses());
+  return findTests([{ path, declarations: sweetpadLib.swiftDeclarations(text) }]);
 }
 
 /**
@@ -150,7 +221,7 @@ export class TestIndex {
    * Take what the file at `path` declares from `text`
    */
   updateFile(path: string, text: string): void {
-    this.files.set(path, { path, declarations: sweetpadLib.swiftTypeDeclarations(text) });
+    this.files.set(path, { path, declarations: sweetpadLib.swiftDeclarations(text) });
   }
 
   /**
@@ -167,10 +238,10 @@ export class TestIndex {
   }
 
   /**
-   * The test classes of `target`. A class is found through a base class or an extension in any of its files.
+   * The tests of `target`. A class is found through a base class or an extension in any of its files.
    */
-  getTestClasses(target: sweetpadLib.TestTarget): TestClass[] {
+  getTests(target: sweetpadLib.TestTarget): Tests {
     const files = target.swiftFiles.flatMap((path) => this.files.get(path) ?? []);
-    return findTestClasses(files, getTestBaseClasses());
+    return findTests(files);
   }
 }

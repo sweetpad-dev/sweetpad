@@ -161,7 +161,7 @@ class TestItem {
 
   constructor(
     readonly id: string,
-    readonly label: string,
+    public label: string,
     readonly uri?: { fsPath: string },
   ) {}
 }

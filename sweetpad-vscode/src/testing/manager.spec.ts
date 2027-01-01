@@ -12,6 +12,7 @@ import { runTask } from "../common/tasks/run";
 import type { CommandOptions, TaskTerminal } from "../common/tasks/types";
 import type { Destination } from "../destination/types";
 import { TestingManager } from "./manager";
+import { type BundleTest, readResultBundle } from "./swift-test-run";
 
 vi.mock("../common/logger", () => ({
   commonLogger: { log: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
@@ -28,6 +29,11 @@ vi.mock("../common/cli/scripts", async (importOriginal) => ({
 
 vi.mock("../common/tasks/run", () => ({ runTask: vi.fn() }));
 
+vi.mock("./swift-test-run", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  readResultBundle: vi.fn(),
+}));
+
 /** The files on disk. */
 const disk: Record<string, string> = {};
 
@@ -37,30 +43,41 @@ vi.mock("node:fs", async (importOriginal) => {
   return { ...original, existsSync };
 });
 
-// The Swift parser is only part of the addon on macOS. This one reads a class or a method per line.
+// The Swift parser is only part of the addon on macOS. This one reads a type or a function per line, and has no
+// suites in other suites.
 vi.mock("@sweetpad/native", async (importOriginal) => {
-  const swiftTypeDeclarations = (text: string): sweetpadLib.SwiftTypeDeclaration[] => {
-    const declarations: sweetpadLib.SwiftTypeDeclaration[] = [];
+  const swiftDeclarations = (text: string): sweetpadLib.SwiftDeclarations => {
+    const { types, suites, testFunctions }: sweetpadLib.SwiftDeclarations = {
+      types: [],
+      suites: [],
+      testFunctions: [],
+    };
     for (const [line, source] of text.split("\n").entries()) {
       const type = source.match(/^(class|extension) (\w+)(?:: (\w+))?/);
       const method = source.match(/^ {2}func (test\w+)\(\)/);
+      const suite = source.match(/^(?:@Suite\("(.*)"\) )?struct (\w+)/);
+      const test = source.match(/^( *)@Test(?:\("(.*)"\))? func (\w+\(.*\))/);
       if (type) {
         const [, keyword, name, superclass] = type;
         const isExtension = keyword === "extension";
-        declarations.push({ name, superclass, isExtension, enclosingTypes: [], line, character: 0, testMethods: [] });
+        types.push({ name, superclass, isExtension, enclosingTypes: [], line, character: 0, testMethods: [] });
       } else if (method) {
-        declarations.at(-1)?.testMethods.push({ name: method[1], line, character: 2 });
+        types.at(-1)?.testMethods.push({ name: method[1], line, character: 2 });
+      } else if (suite) {
+        suites.push({ path: [suite[2]], displayName: suite[1], line, character: 0 });
+      } else if (test) {
+        const [, indent, displayName, name] = test;
+        const parent = indent === "" ? [] : (suites.at(-1)?.path ?? []);
+        testFunctions.push({ suite: parent, name, displayName, line, character: indent.length });
       }
     }
-    return declarations;
+    return { types, suites, testFunctions };
   };
   return {
     ...(await importOriginal<object>()),
-    swiftTypeDeclarations,
+    swiftDeclarations,
     swiftFileDeclarations: vi.fn(async (paths: string[]) =>
-      paths
-        .filter((file) => file in disk)
-        .map((file) => ({ path: file, declarations: swiftTypeDeclarations(disk[file]) })),
+      paths.filter((file) => file in disk).map((file) => ({ path: file, declarations: swiftDeclarations(disk[file]) })),
     ),
   };
 });
@@ -266,6 +283,34 @@ describe("TestingManager test list", () => {
   });
 });
 
+describe("TestingManager Swift Testing list", () => {
+  const text = '@Test func free()\n@Suite("Math") struct MathTests {\n  @Test("Adds") func adds(_:to:)';
+
+  it("lists suites and tests next to test classes, by display name", async () => {
+    disk["/repo/Foo.swift"] = "class FooTests: XCTestCase {\n  func testA()";
+    disk["/repo/Math.swift"] = text;
+    const { manager } = await startManager([target("AppTests", ["/repo/Foo.swift", "/repo/Math.swift"])]);
+    expect(tree(manager.controller.items)).toEqual({
+      AppTests: {
+        FooTests: { testA: null },
+        "Math (MathTests)": { "Adds (adds(_:to:))": null },
+        "free()": null,
+      },
+    });
+    expect(find(manager, "AppTests", "Math", "Adds").range?.start).toEqual({ line: 2, character: 2 });
+  });
+
+  it("lists the tests of an open file that is in no target", async () => {
+    disk["/repo/Math.swift"] = text;
+    const { manager, listeners } = await startManager([]);
+    listeners.open(openDocument("/repo/Math.swift", text));
+    expect(tree(manager.controller.items)).toEqual({
+      "Math (MathTests)": { "Adds (adds(_:to:))": null },
+      "free()": {},
+    });
+  });
+});
+
 describe("TestingManager deleted files", () => {
   it.each(["in a target", "in no target"])("drops the tests of an open file %s", async (place) => {
     vi.useFakeTimers();
@@ -289,6 +334,12 @@ describe("TestingManager deleted files", () => {
   });
 });
 
+/** A test in a result bundle, by its path: `Target/Suite/function()`. */
+function bundleTest(id: string, result: BundleTest["result"]): BundleTest {
+  const [targetName, ...identifier] = id.split("/");
+  return { target: targetName, identifier: identifier.join("/"), result, failures: [] };
+}
+
 describe("TestingManager test run", () => {
   /** Runs `select`'s items, or everything, and returns the test arguments of each `xcodebuild` call. */
   async function runTests(
@@ -300,6 +351,8 @@ describe("TestingManager test run", () => {
       output?: string[];
       /** What it fails with. */
       error?: Error;
+      /** What the result bundle has. */
+      bundle?: BundleTest[];
       /** When the run is canceled, if it is. */
       cancel?: "before the task" | "as the task starts";
     },
@@ -309,6 +362,7 @@ describe("TestingManager test run", () => {
       isCancellationRequested: options.cancel === "before the task",
       onCancellationRequested: () => ({ dispose: () => {} }),
     };
+    vi.mocked(readResultBundle).mockResolvedValue(options.bundle);
     vi.mocked(runTask).mockClear();
     vi.mocked(runTask).mockImplementation(async (_, { callback }) => {
       token.isCancellationRequested ||= options.cancel === "as the task starts";
@@ -439,6 +493,47 @@ describe("TestingManager test run", () => {
     expect(calls).toEqual([]);
     expect(runTask).toHaveBeenCalledTimes(tasks);
     expect(new Set(Object.values(results))).toEqual(new Set(["skipped"]));
+  });
+
+  it("runs Swift Testing tests, with their results from the bundle", async () => {
+    const math = "struct MathTests {\n  @Test func adds(_:to:)\n  @Test func works()\n@Test func works()";
+    disk["/repo/Math.swift"] = math;
+    const { manager } = await startManager([
+      target("AppTests", ["/repo/Foo.swift", "/repo/Math.swift"]),
+      target("KitTests", ["/repo/Math.swift"]),
+    ]);
+    const include = [
+      find(manager, "AppTests", "MathTests"),
+      find(manager, "KitTests", "MathTests", "adds(_:to:)"),
+      find(manager, "KitTests", "works()"),
+      find(manager, "AppTests", "FooTests", "testA"),
+    ];
+    const { calls, results } = await runTests(manager, {
+      include,
+      output: ["Test Case '-[AppTests.FooTests testA]' passed (0.001 seconds)."],
+      bundle: [
+        bundleTest("AppTests/MathTests/adds(_:to:)", "passed"),
+        bundleTest("AppTests/MathTests/works()", "failed"),
+        bundleTest("KitTests/MathTests/adds(_:to:)", "skipped"),
+        bundleTest("KitTests/works()", "passed"),
+      ],
+      error: new Error("Command returned non-zero exit code"),
+    });
+    expect(calls).toEqual([
+      [
+        "-only-testing:AppTests/MathTests",
+        "-only-testing:KitTests/MathTests/adds(_:to:)",
+        "-only-testing:KitTests/works()",
+        "-only-testing:AppTests/FooTests/testA",
+      ],
+    ]);
+    expect(results).toEqual({
+      "AppTests/FooTests/testA": "passed",
+      "AppTests/MathTests/adds(_:to:)": "passed",
+      "AppTests/MathTests/works()": "failed: Test failed.",
+      "KitTests/MathTests/adds(_:to:)": "skipped",
+      "KitTests/works()": "passed",
+    });
   });
 
   it("runs a test that was listed anew since it was picked", async () => {

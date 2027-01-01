@@ -4,16 +4,16 @@ sidebar_position: 5
 
 # Tests
 
-SweetPad wires Swift test targets into VSCode's native Testing UI, so XCTest tests behave like any other VSCode tests.
-Click the gutter ▶️ next to a test, or browse them in the **Testing** panel.
+SweetPad wires Swift test targets into VSCode's native Testing UI, so XCTest and Swift Testing (`@Test`) tests behave like
+any other VSCode tests. Click the gutter ▶️ next to a test, or browse them in the **Testing** panel.
 
 ![Tests](/images/test-menu-run.png)
 
 ## Run a test
 
 1. Open the **Testing** panel from the activity bar. It lists every test target of the selected project and its local
-   Swift packages, with their `XCTestCase` classes and test methods.
-2. Click ▶️ next to a method, a class or a whole target, or in the gutter of an open Swift file.
+   Swift packages, with their `XCTestCase` classes, their Swift Testing suites, and the tests in them.
+2. Click ▶️ next to a test, a class, a suite or a whole target, or in the gutter of an open Swift file.
 3. SweetPad builds the scheme for testing, runs the tests on your active destination, and reports pass/fail inline.
 
 The first run builds the test bundle (this can take a moment). Subsequent runs reuse the build.
@@ -22,11 +22,8 @@ The list follows your files as you edit, add and delete them. If it misses somet
 workspace folder, press **Refresh Tests** at the top of the panel. In a workspace with several projects, the list stays
 empty until you select one in the **Build** panel or run a test.
 
-:::note
-
-Tests written with Swift Testing (`@Test`) aren't listed yet.
-
-:::
+A Swift Testing test or suite with a display name, as in `@Test("Adds numbers")`, is listed under that name. A test with
+arguments is listed once, and its failures say which argument they are about.
 
 ## Run several tests at once
 

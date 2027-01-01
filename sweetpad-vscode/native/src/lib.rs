@@ -1083,17 +1083,53 @@ pub struct SwiftTestMethod {
     pub character: u32,
 }
 
-/// The classes and extensions in a Swift file, nested ones included, in source order. Purely syntactic:
-/// what a name refers to, and which `#if` branch is active, is not resolved.
-#[napi]
-pub fn swift_type_declarations(source: String) -> napi::Result<Vec<SwiftTypeDeclaration>> {
-    type_declarations(&source)
+/// A type that can hold Swift Testing tests, whether or not it does.
+#[napi(object)]
+pub struct SwiftSuite {
+    /// Its name, after those of the types it is nested in, outermost first.
+    pub path: Vec<String>,
+    /// The name its `@Suite` attribute gives it.
+    pub display_name: Option<String>,
+    /// Where the keyword that declares it is.
+    pub line: u32,
+    pub character: u32,
 }
 
-fn type_declarations(source: &str) -> napi::Result<Vec<SwiftTypeDeclaration>> {
-    let declarations = swift_source::type_declarations(source).map_err(napi::Error::from_reason)?;
+/// A function with the `@Test` attribute.
+#[napi(object)]
+pub struct SwiftTestFunction {
+    /// The types it is in, outermost first.
+    pub suite: Vec<String>,
+    /// With the argument labels, as in `adds(_:to:)`.
+    pub name: String,
+    /// The name its `@Test` attribute gives it.
+    pub display_name: Option<String>,
+    /// Where the `func` keyword is.
+    pub line: u32,
+    pub character: u32,
+}
+
+/// What a Swift file declares, nested declarations included, in source order. Purely syntactic: what a name
+/// refers to, and which `#if` branch is active, is not resolved.
+#[napi(object)]
+pub struct SwiftDeclarations {
+    /// Classes and extensions.
+    pub types: Vec<SwiftTypeDeclaration>,
+    pub suites: Vec<SwiftSuite>,
+    pub test_functions: Vec<SwiftTestFunction>,
+}
+
+/// What the Swift file with the text `source` declares.
+#[napi]
+pub fn swift_declarations(source: String) -> napi::Result<SwiftDeclarations> {
+    declarations(&source)
+}
+
+fn declarations(source: &str) -> napi::Result<SwiftDeclarations> {
+    let found = swift_source::declarations(source).map_err(napi::Error::from_reason)?;
     let mut positions = swift_source::Positions::new(source);
-    Ok(declarations
+    let types = found
+        .types
         .into_iter()
         .map(|declaration| {
             let (line, character) = positions.at(declaration.offset);
@@ -1125,14 +1161,46 @@ fn type_declarations(source: &str) -> napi::Result<Vec<SwiftTypeDeclaration>> {
                     .collect(),
             }
         })
-        .collect())
+        .collect();
+    let suites = found
+        .suites
+        .into_iter()
+        .map(|suite| {
+            let (line, character) = positions.at(suite.offset);
+            SwiftSuite {
+                path: suite.path,
+                display_name: suite.display_name,
+                line,
+                character,
+            }
+        })
+        .collect();
+    let test_functions = found
+        .test_functions
+        .into_iter()
+        .map(|function| {
+            let (line, character) = positions.at(function.offset);
+            SwiftTestFunction {
+                suite: function.suite,
+                name: function.name,
+                display_name: function.display_name,
+                line,
+                character,
+            }
+        })
+        .collect();
+    Ok(SwiftDeclarations {
+        types,
+        suites,
+        test_functions,
+    })
 }
 
-/// A Swift file on disk and what [`swift_type_declarations`] finds in it.
+/// A Swift file on disk and what [`swift_declarations`] finds in it.
 #[napi(object)]
 pub struct SwiftFile {
     pub path: String,
-    pub declarations: Vec<SwiftTypeDeclaration>,
+    pub declarations: SwiftDeclarations,
 }
 
 pub struct SwiftFilesTask {
@@ -1151,7 +1219,7 @@ impl napi::Task for SwiftFilesTask {
                 let source = String::from_utf8_lossy(&bytes);
                 // The editor drops a byte order mark too, so columns agree.
                 let source = source.strip_prefix('\u{FEFF}').unwrap_or(&source);
-                Some(type_declarations(source).map(|declarations| SwiftFile { path, declarations }))
+                Some(declarations(source).map(|declarations| SwiftFile { path, declarations }))
             })
             .collect()
     }
@@ -1161,7 +1229,7 @@ impl napi::Task for SwiftFilesTask {
     }
 }
 
-/// [`swift_type_declarations`] of each file at `paths`, leaving out the ones that can't be read. A promise,
+/// [`swift_declarations`] of each file at `paths`, leaving out the ones that can't be read. A promise,
 /// since a big test suite takes a while to parse: the work runs on a worker thread.
 #[napi(ts_return_type = "Promise<Array<SwiftFile>>")]
 #[must_use]
@@ -1235,9 +1303,11 @@ pub struct TestCaseMarker {
     /// The module of the test's class. A parallel run's output doesn't name it, nor is there one for an
     /// Objective-C class.
     pub module: Option<String>,
-    /// The class, with any types it is nested in (`Outer.InnerTests`).
+    /// The class, with any types it is nested in (`Outer.InnerTests`), or the suite (`Outer/Inner`). Swift
+    /// Testing's own lines, which a serial run has, don't name the suite.
     pub class_name: Option<String>,
-    /// The method, without parentheses.
+    /// The XCTest method, without parentheses. Or the Swift Testing function, with them (`adds(_:to:)`), or its
+    /// display name.
     pub name: String,
 }
 
