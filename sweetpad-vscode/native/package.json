@@ -15,8 +15,8 @@
     ]
   },
   "scripts": {
-    "build:addon:debug": "napi build --platform",
-    "build:addon:universal": "napi build --platform --release --target aarch64-apple-darwin && napi build --platform --release --target x86_64-apple-darwin && napi universalize"
+    "build:addon:debug": "napi build --platform --features swift-source",
+    "build:addon:universal": "napi build --platform --features swift-source --release --strip --target aarch64-apple-darwin && napi build --platform --features swift-source --release --strip --target x86_64-apple-darwin && napi universalize"
   },
   "devDependencies": {
     "@napi-rs/cli": "^3.0.0"

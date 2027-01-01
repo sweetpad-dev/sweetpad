@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import * as sweetpadLib from "@sweetpad/native";
 import * as vscode from "vscode";
 
 import type { BuildManager } from "../build/manager.js";
@@ -94,166 +95,55 @@ class XcodebuildTestRunContext {
 }
 
 /**
- * Index just past the string literal that starts at `start`, or `start` itself when no literal starts there.
- * Covers multi-line (`"""`) and raw (`#"…"#`) strings, and code interpolated into either.
- */
-function skipStringLiteral(text: string, start: number): number {
-  const opening = /#*(?:"""|")/y;
-  opening.lastIndex = start;
-  const delimiter = opening.exec(text)?.[0];
-  if (delimiter === undefined) {
-    return start;
-  }
-
-  const quotes = delimiter.replaceAll("#", "");
-  const hashes = delimiter.slice(0, delimiter.length - quotes.length);
-  const closing = quotes + hashes;
-  const escape = `\\${hashes}`;
-
-  let i = start + delimiter.length;
-  while (i < text.length) {
-    if (text.startsWith(closing, i)) {
-      return i + closing.length;
-    }
-    // A single-line literal can't span lines, so this one is still being typed
-    if (quotes === '"' && text[i] === "\n") {
-      return i;
-    }
-    if (!text.startsWith(escape, i)) {
-      i++;
-      continue;
-    }
-    i += escape.length;
-    i = text[i] === "(" ? (findClosingBracket(text, i, "(", ")") ?? text.length) + 1 : i + 1;
-  }
-  return text.length;
-}
-
-/**
- * Index just past the comment that starts at `start`, or `start` itself when no comment starts there.
- * Swift block comments nest.
- */
-function skipComment(text: string, start: number): number {
-  if (text.startsWith("//", start)) {
-    const end = text.indexOf("\n", start);
-    return end === -1 ? text.length : end;
-  }
-  if (!text.startsWith("/*", start)) {
-    return start;
-  }
-
-  let depth = 0;
-  let i = start;
-  while (i < text.length) {
-    if (text.startsWith("/*", i)) {
-      depth++;
-      i += 2;
-    } else if (text.startsWith("*/", i)) {
-      depth--;
-      i += 2;
-      if (depth === 0) {
-        return i;
-      }
-    } else {
-      i++;
-    }
-  }
-  return text.length;
-}
-
-/**
- * Index of the bracket closing the first `open` at or after `start`, ignoring brackets in comments and strings.
- */
-function findClosingBracket(text: string, start: number, open: string, close: string): number | null {
-  let depth = 0;
-  let i = start;
-  while (i < text.length) {
-    const next = skipStringLiteral(text, skipComment(text, i));
-    if (next > i) {
-      i = next;
-      continue;
-    }
-    if (text[i] === open) {
-      depth++;
-    } else if (text[i] === close) {
-      depth--;
-      if (depth === 0) {
-        return i;
-      }
-    }
-    i++;
-  }
-  return null;
-}
-
-/**
- * Extracts a code block from the given text starting from the given index.
- *
- * TODO: use a proper Swift parser to find code blocks
- */
-export function extractCodeBlock(text: string, startIndex: number): string | null {
-  const end = findClosingBracket(text, startIndex, "{", "}");
-  return end === null ? null : text.substring(startIndex, end + 1);
-}
-
-/**
  * Class names whose subclasses hold XCTest test methods. `XCTestCase` is always
  * recognized; `sweetpad.testing.baseClasses` adds project-specific ones, which
- * is the only way to reach a base class that isn't Swift source in the open
- * workspace — one from a test-support package, a pod, an Objective-C harness or
- * a binary framework. Matching is textual, so each level of a longer chain
- * (`FooTests: UITestCase: BaseTestCase: XCTestCase`) needs its own entry.
+ * is the only way to reach a base class declared outside the file — one from
+ * another file, a test-support package, a pod or a binary framework.
  */
 function getTestBaseClasses(): Set<string> {
   return new Set(["XCTestCase", ...(getWorkspaceConfig("testing.baseClasses") ?? [])]);
 }
 
-export type TestClassMatch = {
-  className: string;
-  /** Offset of the `class` keyword, used to place the class item's range. */
-  declarationIndex: number;
-  /** Offset of the `{` that opens the class body. */
-  bodyIndex: number;
+export type TestClass = {
+  name: string;
+  /** Offset of the `class` keyword. */
+  offset: number;
+  methods: sweetpadLib.SwiftTestMethod[];
 };
 
 /**
- * Find every class in `text` that inherits from one of `baseClasses`.
- *
- * TODO: use a proper Swift parser to find test classes
+ * Find every class in `text` that inherits from one of `baseClasses`, directly or through other classes
+ * in `text`, with the test methods in its body and in its extensions in `text`.
  */
-export function findTestClasses(text: string, baseClasses: Set<string>): TestClassMatch[] {
-  // A class declaration followed by the first type in its inheritance clause.
-  // Swift requires the superclass to come first, so that entry is the only one
-  // that can name a test base class — anything after it is a protocol.
-  const declarationRegexp = /\bclass\s+(\w+)\s*(?:<[^<>{]*>)?\s*:\s*([\w.]+)/g;
-  const matches: TestClassMatch[] = [];
-
-  while (true) {
-    const match = declarationRegexp.exec(text);
-    if (match === null) {
-      break;
-    }
-
-    // `XCTest.XCTestCase` names the same class as `XCTestCase`.
-    const superclass = match[2].split(".").at(-1) ?? "";
-    if (!baseClasses.has(superclass)) {
-      continue;
-    }
-
-    // Protocols and a `where` clause can sit between the superclass and the body.
-    const bodyIndex = text.indexOf("{", match.index + match[0].length);
-    if (bodyIndex === -1) {
-      continue;
-    }
-
-    matches.push({
-      className: match[1],
-      declarationIndex: match.index,
-      bodyIndex: bodyIndex,
-    });
+export function findTestClasses(text: string, baseClasses: Set<string>): TestClass[] {
+  // Parsing takes longer than this check, and every open Swift file goes through here on each edit
+  if (!/test/i.test(text)) {
+    return [];
   }
 
-  return matches;
+  const declarations = sweetpadLib.swiftTypeDeclarations(text);
+
+  const known = new Set(baseClasses);
+  let previousSize: number;
+  do {
+    previousSize = known.size;
+    for (const { name, superclass } of declarations) {
+      if (superclass !== undefined && known.has(superclass)) {
+        known.add(name);
+      }
+    }
+  } while (known.size > previousSize);
+
+  const classes = new Map<string, TestClass>();
+  for (const { name, superclass, offset } of declarations) {
+    if (superclass !== undefined && known.has(superclass) && !classes.has(name)) {
+      classes.set(name, { name, offset, methods: [] });
+    }
+  }
+  for (const { name, testMethods } of declarations) {
+    classes.get(name)?.methods.push(...testMethods);
+  }
+  return [...classes.values()];
 }
 
 /**
@@ -480,8 +370,6 @@ export class TestingManager {
 
   /**
    * Find all test methods in the given document and update the test items in test controller
-   *
-   * TODO: use a proper Swift parser to find test methods
    */
   updateTestItems(document: vscode.TextDocument) {
     // Remove existing test items for this document
@@ -496,41 +384,24 @@ export class TestingManager {
       return;
     }
 
-    const text = document.getText();
-    const baseClasses = getTestBaseClasses();
-
-    for (const { className, declarationIndex, bodyIndex } of findTestClasses(text, baseClasses)) {
-      const classPosition = document.positionAt(declarationIndex);
+    for (const testClass of findTestClasses(document.getText(), getTestBaseClasses())) {
+      const classPosition = document.positionAt(testClass.offset);
 
       const classTestItem = this.createTestItem({
-        id: className,
-        label: className,
+        id: testClass.name,
+        label: testClass.name,
         uri: document.uri,
         type: "class",
       });
       classTestItem.range = new vscode.Range(classPosition, classPosition);
       this.controller.items.add(classTestItem);
 
-      const classCode = extractCodeBlock(text, bodyIndex);
-
-      if (classCode === null) {
-        continue; // Could not find class code block
-      }
-
-      // Find all test methods within the class
-      const funcRegex = /func\s+(test\w+)\s*\(/g;
-
-      while (true) {
-        const funcMatch = funcRegex.exec(classCode);
-        if (funcMatch === null) {
-          break;
-        }
-        const testName = funcMatch[1];
-        const position = document.positionAt(bodyIndex + funcMatch.index);
+      for (const method of testClass.methods) {
+        const position = document.positionAt(method.offset);
 
         const testItem = this.createTestItem({
-          id: `${className}.${testName}`,
-          label: testName,
+          id: `${testClass.name}.${method.name}`,
+          label: method.name,
           uri: document.uri,
           type: "method",
         });

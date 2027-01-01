@@ -1,0 +1,154 @@
+//! Swift source parsing, through Apple's `SwiftSyntax`. The Swift side is the package in `../swift`, which
+//! `build.rs` links in when the `swift-source` feature is on and the target is macOS.
+
+/// A class or an extension, with the XCTest methods in its body.
+pub struct TypeDeclaration {
+    pub name: String,
+    /// The first type a class inherits from, which is a protocol when it has no superclass.
+    pub superclass: Option<String>,
+    pub is_extension: bool,
+    /// UTF-8 offset of the `class` or `extension` keyword.
+    pub offset: usize,
+    pub test_methods: Vec<TestMethod>,
+}
+
+pub struct TestMethod {
+    pub name: String,
+    /// UTF-8 offset of the `func` keyword.
+    pub offset: usize,
+}
+
+/// The classes and extensions in `source`, in source order.
+#[cfg(swift_source)]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "a build without the Swift parser returns an error"
+)]
+pub fn type_declarations(source: &str) -> Result<Vec<TypeDeclaration>, &'static str> {
+    use std::ffi::c_void;
+
+    type Emit = unsafe extern "C" fn(
+        context: *mut c_void,
+        kind: u8,
+        name: *const u8,
+        name_length: isize,
+        superclass: *const u8,
+        superclass_length: isize,
+        offset: isize,
+    );
+
+    unsafe extern "C" {
+        fn sweetpad_swift_declarations(
+            source: *const u8,
+            length: isize,
+            context: *mut c_void,
+            emit: Emit,
+        );
+    }
+
+    /// # Safety
+    /// `start` is null or points at `length` readable bytes.
+    unsafe fn text(start: *const u8, length: isize) -> String {
+        if start.is_null() {
+            return String::new();
+        }
+        // SAFETY: the caller's contract.
+        let bytes = unsafe { std::slice::from_raw_parts(start, length.unsigned_abs()) };
+        String::from_utf8_lossy(bytes).into_owned()
+    }
+
+    unsafe extern "C" fn collect(
+        context: *mut c_void,
+        kind: u8,
+        name: *const u8,
+        name_length: isize,
+        superclass: *const u8,
+        superclass_length: isize,
+        offset: isize,
+    ) {
+        // SAFETY: `context` is the vector passed below, which nothing else touches during the call, and
+        // the strings are valid for as long as this runs.
+        let (declarations, name, superclass) = unsafe {
+            (
+                &mut *context.cast::<Vec<TypeDeclaration>>(),
+                text(name, name_length),
+                text(superclass, superclass_length),
+            )
+        };
+        let offset = offset.unsigned_abs();
+        // `DeclarationKind` in SwiftSource.swift.
+        if kind == 2 {
+            if let Some(declaration) = declarations.last_mut() {
+                declaration.test_methods.push(TestMethod { name, offset });
+            }
+        } else {
+            declarations.push(TypeDeclaration {
+                name,
+                superclass: (!superclass.is_empty()).then_some(superclass),
+                is_extension: kind == 1,
+                offset,
+                test_methods: Vec::new(),
+            });
+        }
+    }
+
+    let mut declarations: Vec<TypeDeclaration> = Vec::new();
+    // SAFETY: the signature matches the Swift function's, `source` outlives the call, and the callback
+    // only runs during it.
+    unsafe {
+        sweetpad_swift_declarations(
+            source.as_ptr(),
+            source.len().cast_signed(),
+            (&raw mut declarations).cast(),
+            collect,
+        );
+    }
+    Ok(declarations)
+}
+
+#[cfg(not(swift_source))]
+pub fn type_declarations(_source: &str) -> Result<Vec<TypeDeclaration>, &'static str> {
+    Err("this build of the addon has no Swift parser")
+}
+
+/// Converts ascending UTF-8 offsets into `text` to the UTF-16 ones JavaScript strings use.
+pub struct Utf16Offsets<'a> {
+    text: &'a str,
+    utf8: usize,
+    utf16: usize,
+}
+
+impl<'a> Utf16Offsets<'a> {
+    pub fn new(text: &'a str) -> Self {
+        Self {
+            text,
+            utf8: 0,
+            utf16: 0,
+        }
+    }
+
+    pub fn convert(&mut self, utf8: usize) -> u32 {
+        if utf8 < self.utf8 {
+            *self = Self::new(self.text);
+        }
+        let skipped = self.text.get(self.utf8..utf8).unwrap_or_default();
+        self.utf16 += skipped.encode_utf16().count();
+        self.utf8 = utf8;
+        u32::try_from(self.utf16).unwrap_or(u32::MAX)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Utf16Offsets;
+
+    #[test]
+    fn utf16_offsets_count_code_units() {
+        let text = "aé😀b";
+        let mut offsets = Utf16Offsets::new(text);
+        assert_eq!(offsets.convert(0), 0);
+        assert_eq!(offsets.convert(text.find('😀').unwrap()), 2);
+        assert_eq!(offsets.convert(text.find('b').unwrap()), 4);
+        assert_eq!(offsets.convert(1), 1);
+    }
+}

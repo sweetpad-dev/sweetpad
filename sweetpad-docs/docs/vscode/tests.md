@@ -30,8 +30,8 @@ its own. If your tests inherit from a shared base instead, as in `class FooTests
 }
 ```
 
-The names are matched as written rather than resolved, so a longer chain needs every level listed:
-`FooTests: UITestCase: BaseTestCase: XCTestCase` needs both `UITestCase` and `BaseTestCase`.
+SweetPad follows a longer chain as long as its classes are in the same file. For a chain such as
+`FooTests: UITestCase: BaseTestCase: XCTestCase`, list each base class that is declared in another file.
 
 ## Pick a different test target
 
