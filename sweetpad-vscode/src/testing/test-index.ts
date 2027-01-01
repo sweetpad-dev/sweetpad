@@ -11,8 +11,14 @@ export type TestMethod = {
   character: number;
 };
 
+/** A method of a test class. */
+export type ClassTestMethod = TestMethod & {
+  /** The class it is declared in, when that is another one the class inherits from. */
+  inheritedFrom: string | undefined;
+};
+
 export type TestClass = TestMethod & {
-  methods: TestMethod[];
+  methods: ClassTestMethod[];
   /** The types it is nested in, outermost first. */
   enclosingTypes: sweetpadLib.SwiftEnclosingType[];
 };
@@ -52,7 +58,7 @@ function getTestBaseClasses(): Set<string> {
 
 /**
  * Find every class in `files` that inherits from one of `baseClasses`, directly or through other classes
- * in `files`, with the test methods in its body and in its extensions.
+ * in `files`, with the test methods in its body and in its extensions, then those it inherits.
  */
 export function findTestClasses(files: sweetpadLib.SwiftFile[], baseClasses: Set<string>): TestClass[] {
   const declarations = files.flatMap(({ path, declarations: { types } }) =>
@@ -71,20 +77,46 @@ export function findTestClasses(files: sweetpadLib.SwiftFile[], baseClasses: Set
     }
   } while (known.size > previousSize);
 
+  const superclasses = new Map<string, string>();
+  const methodsByClass = new Map<string, Map<string, TestMethod>>();
+  for (const { path, declaration } of declarations) {
+    const { name: className, superclass, testMethods } = declaration;
+    if (superclass !== undefined && !superclasses.has(className)) {
+      superclasses.set(className, superclass);
+    }
+    const methods = methodsByClass.get(className) ?? new Map<string, TestMethod>();
+    methodsByClass.set(className, methods);
+    for (const { name, line, character } of testMethods) {
+      // Branches of an `#if` can declare the same method
+      if (!methods.has(name)) {
+        methods.set(name, { name, path, line, character });
+      }
+    }
+  }
+
+  /** The methods of a class and of those it inherits from, nearest first. An override hides what it overrides. */
+  const getMethods = (className: string): ClassTestMethod[] => {
+    const methods = new Map<string, ClassTestMethod>();
+    const visited = new Set<string>();
+    let current: string | undefined = className;
+    // Code that is being edited can have a class inherit from itself
+    while (current !== undefined && !visited.has(current)) {
+      visited.add(current);
+      for (const [name, method] of methodsByClass.get(current) ?? []) {
+        if (!methods.has(name)) {
+          methods.set(name, { ...method, inheritedFrom: current === className ? undefined : current });
+        }
+      }
+      current = superclasses.get(current);
+    }
+    return [...methods.values()];
+  };
+
   const classes = new Map<string, TestClass>();
   for (const { path, declaration } of declarations) {
     const { name, superclass, enclosingTypes, line, character } = declaration;
     if (superclass !== undefined && known.has(superclass) && !classes.has(name)) {
-      classes.set(name, { name, path, line, character, methods: [], enclosingTypes });
-    }
-  }
-  for (const { path, declaration } of declarations) {
-    const methods = classes.get(declaration.name)?.methods;
-    for (const { name, line, character } of declaration.testMethods) {
-      // Branches of an `#if` can declare the same method
-      if (methods && !methods.some((method) => method.name === name)) {
-        methods.push({ name, path, line, character });
-      }
+      classes.set(name, { name, path, line, character, methods: getMethods(name), enclosingTypes });
     }
   }
   return [...classes.values()];

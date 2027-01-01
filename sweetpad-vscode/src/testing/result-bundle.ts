@@ -15,6 +15,22 @@ export type TestFailure = {
 
 export type TestResult = "passed" | "failed" | "skipped";
 
+/** What a test did with one argument, or with one combination of them. */
+export type BundleArgument = {
+  /** What tells it from the test's other ones, in this run and the next. */
+  id: string;
+  /** The value, or the values, the way Xcode writes them: `1, "x"`. */
+  name: string;
+  /**
+   * What `-only-testing:` takes to run the test with just this. An argument that is there more than once has
+   * several, and older Xcode versions don't give any.
+   */
+  urls: string[];
+  result: TestResult;
+  duration: number | undefined;
+  failures: TestFailure[];
+};
+
 /** A test in a result bundle. */
 export type BundleTest = {
   target: string;
@@ -23,7 +39,10 @@ export type BundleTest = {
   result: TestResult;
   /** How long it took, in milliseconds. */
   duration: number | undefined;
+  /** Those that aren't about one of `arguments`. */
   failures: TestFailure[];
+  /** Empty for a test that takes none, or didn't get to run. */
+  arguments: BundleArgument[];
   /**
    * Undefined when the bundle doesn't say. That is so in bundles of older Xcode versions, and for what went wrong
    * outside of any test, such as a crash of the test process.
@@ -89,6 +108,59 @@ function withoutRepeats(failures: TestFailure[]): TestFailure[] {
   return [...new Map(failures.map((failure) => [JSON.stringify(failure), failure])).values()];
 }
 
+/** All failures of `test`, also those that are about an argument. */
+export function getAllFailures(test: BundleTest): TestFailure[] {
+  return [...test.failures, ...test.arguments.flatMap(({ failures }) => failures)];
+}
+
+/** Every URL in `node`. An argument that was repeated has them in the repetitions. */
+function getUrls(node: BundleNode): string[] {
+  const own = node.nodeIdentifierURL === undefined ? [] : [node.nodeIdentifierURL];
+  return [...new Set([...own, ...(node.children ?? []).flatMap(getUrls)])];
+}
+
+function getDuration(node: BundleNode): number | undefined {
+  return node.durationInSeconds === undefined ? undefined : node.durationInSeconds * 1000;
+}
+
+function parseArgument(node: BundleNode, result: TestResult): BundleArgument {
+  const name = node.name ?? "";
+  const urls = getUrls(node);
+  return {
+    // "test://com.apple.xcode/App/AppTests/Suite/function(n:)?args=6b86b273ff34&disc=1"
+    id: urls[0]?.match(/[?&]args=([^&]+)/)?.[1] ?? name,
+    name: name,
+    urls: urls,
+    result: result,
+    duration: getDuration(node),
+    failures: withoutRepeats(getFailures(node, name)),
+  };
+}
+
+/** Add what `other` says to `target`, which is about the same test or argument. */
+function mergeResult(
+  target: Pick<BundleTest, "result" | "duration" | "failures">,
+  other: Pick<BundleTest, "result" | "duration" | "failures">,
+): void {
+  target.failures.push(...other.failures);
+  if (target.duration !== undefined || other.duration !== undefined) {
+    target.duration = (target.duration ?? 0) + (other.duration ?? 0);
+  }
+  if (other.result === "failed" || target.result === "skipped") {
+    target.result = other.result;
+  }
+}
+
+function addArgument(all: BundleArgument[], argument: BundleArgument): void {
+  const same = all.find(({ id }) => id === argument.id);
+  if (same) {
+    mergeResult(same, argument);
+    same.urls = [...new Set([...same.urls, ...argument.urls])];
+  } else {
+    all.push(argument);
+  }
+}
+
 /**
  * The tests in the output of `xcresulttool get test-results tests`
  */
@@ -104,20 +176,36 @@ export function parseResultBundle(json: string): BundleTest[] {
       }
       // Only the URL of an XCTest method is without parentheses
       const framework = url === undefined ? undefined : url.endsWith(")") ? "Swift Testing" : "XCTest";
-      const failures = withoutRepeats(getFailures(node, undefined));
-      const duration = node.durationInSeconds === undefined ? undefined : node.durationInSeconds * 1000;
+      const testArguments: BundleArgument[] = [];
+      const others: BundleNode[] = [];
+      for (const child of node.children ?? []) {
+        const argumentResult = child.nodeType === "Arguments" ? getResult(child) : undefined;
+        if (argumentResult) {
+          addArgument(testArguments, parseArgument(child, argumentResult));
+        } else {
+          others.push(child);
+        }
+      }
+      const test: BundleTest = {
+        target,
+        identifier,
+        result,
+        duration: getDuration(node),
+        failures: withoutRepeats(getFailures({ children: others }, undefined)),
+        arguments: testArguments,
+        framework,
+      };
       // A class and a suite can have the same name
       const key = `${framework}:${target}/${identifier}`;
       // Overloads share an identifier
       const overload = tests.get(key);
       if (overload) {
-        overload.failures.push(...failures);
-        overload.duration = (overload.duration ?? 0) + (duration ?? 0);
-        if (result === "failed" || overload.result === "skipped") {
-          overload.result = result;
+        mergeResult(overload, test);
+        for (const argument of testArguments) {
+          addArgument(overload.arguments, argument);
         }
       } else {
-        tests.set(key, { target, identifier, result, duration, failures, framework });
+        tests.set(key, test);
       }
       return;
     }

@@ -9,7 +9,8 @@ function item(id: string, label?: string): SwiftTestItem {
   const [target, ...path] = id.split("/");
   const name = path.at(-1) ?? target;
   const uri = vscode.Uri.file("/repo/Tests/MathTests.swift");
-  return { item: { id, label: label ?? name, uri } as vscode.TestItem, target, path, isTest: name.endsWith(")") };
+  const testItem = { id, label: label ?? name, uri, children: new Map() } as unknown as vscode.TestItem;
+  return { item: testItem, target, path, isTest: name.endsWith(")"), argumentItems: undefined };
 }
 
 /** The last state of each test after a run that prints `output`, with the messages of a failure. */
@@ -37,7 +38,7 @@ function report(options: {
       });
     },
   } as unknown as vscode.TestRun;
-  const reporter = new SwiftTestReporter({ run, items: options.items });
+  const reporter = new SwiftTestReporter({ run, items: options.items, listArguments: () => [] });
   for (const line of options.output) {
     reporter.readLine(line);
   }
@@ -57,6 +58,7 @@ function result(id: string, state: BundleTest["result"], failures: string[] = []
     result: state,
     failures: failures.map((text) => ({ text, location: undefined })),
     duration: undefined,
+    arguments: [],
     framework: "Swift Testing",
   };
 }

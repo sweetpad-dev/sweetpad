@@ -69,6 +69,7 @@ function failed(identifier: string, texts: string[]): BundleTest {
     result: "failed",
     duration: 154,
     failures: texts.map((text) => ({ text, location: { file: "/repo/Foo.swift", line: 7 } })),
+    arguments: [],
     framework: "XCTest",
   };
 }
@@ -195,6 +196,7 @@ describe("TestRunReporter", () => {
       result: "passed",
       duration: 2,
       failures: [],
+      arguments: [],
       framework: "XCTest",
     };
     const { results } = report({

@@ -18,6 +18,7 @@ function result(id: string, state: BundleTest["result"]): BundleTest {
     result: state,
     duration: undefined,
     failures: [],
+    arguments: [],
     framework: "Swift Testing",
   };
 }
@@ -111,7 +112,66 @@ describe("parseResultBundle", () => {
       },
       {
         ...result("AppTests/Greeting/param(n:)", "failed"),
-        failures: [{ text: "2: n == 1\nn → 2", location: { file: "Tests.swift", line: 7 } }],
+        arguments: [
+          { id: "1", name: "1", urls: [], result: "passed", duration: undefined, failures: [] },
+          {
+            id: "2",
+            name: "2",
+            urls: [],
+            result: "failed",
+            duration: undefined,
+            failures: [{ text: "2: n == 1\nn → 2", location: { file: "Tests.swift", line: 7 } }],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it("reads how to run a test with one argument", () => {
+    // As Xcode 27.3 writes it, with shorter hashes. The second argument is there twice.
+    const url = "test://com.apple.xcode/App/AppTests/twice(n:)";
+    const repetition = (name: string, query: string) => ({
+      name,
+      nodeType: "Repetition",
+      nodeIdentifierURL: `${url}?args=${query}`,
+      result: "Passed",
+    });
+    const test = {
+      ...testCase("twice(n:)", "Failed", url),
+      children: [
+        {
+          name: "1",
+          nodeType: "Arguments",
+          nodeIdentifierURL: `${url}?args=6b86`,
+          result: "Passed",
+          durationInSeconds: 0.5,
+        },
+        {
+          name: "2",
+          nodeType: "Arguments",
+          result: "Passed",
+          children: [repetition("Repetition 1", "d473"), repetition("Repetition 2", "d473&disc=1")],
+        },
+        // The process died on it
+        { name: "3", nodeType: "Arguments", result: "unknown", children: [failure("Crash")] },
+      ],
+    };
+    const json = JSON.stringify({ testNodes: [{ name: "AppTests", nodeType: "Unit test bundle", children: [test] }] });
+    const passed = { result: "passed", failures: [] } as const;
+    expect(parseResultBundle(json)).toEqual([
+      {
+        ...result("AppTests/twice(n:)", "failed"),
+        failures: [{ text: "3: Crash", location: { file: "/repo/Tests.swift", line: 7 } }],
+        arguments: [
+          { id: "6b86", name: "1", urls: [`${url}?args=6b86`], duration: 500, ...passed },
+          {
+            id: "d473",
+            name: "2",
+            urls: [`${url}?args=d473`, `${url}?args=d473&disc=1`],
+            duration: undefined,
+            ...passed,
+          },
+        ],
       },
     ]);
   });

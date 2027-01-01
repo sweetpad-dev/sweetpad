@@ -33,7 +33,9 @@ function list(classes: TestClass[]): Record<string, string[]> {
   return Object.fromEntries(
     classes.map((testClass) => [
       `${testClass.name} ${testClass.path}`,
-      testClass.methods.map((method) => `${method.name} ${method.path}`),
+      testClass.methods.map(({ name, path, inheritedFrom }) =>
+        [name, path, ...(inheritedFrom === undefined ? [] : [`from ${inheritedFrom}`])].join(" "),
+      ),
     ]),
   );
 }
@@ -58,6 +60,42 @@ describe("findTestClasses", () => {
     ];
     expect(list(findTestClasses(files, DEFAULT_BASES))).toEqual({
       "FooTests Foo.swift": ["testB Foo+More.swift", "testA Foo.swift"],
+    });
+  });
+
+  it("adds the methods a class inherits, less those it overrides", () => {
+    const files = [
+      file("Foo.swift", [{ name: "FooTests", superclass: "Middle", methods: ["testFoo", "testSetUp"] }]),
+      file("Middle.swift", [{ name: "Middle", superclass: "Base", methods: ["testMiddle"] }]),
+      file("Base.swift", [{ name: "Base", superclass: "XCTestCase", methods: ["testSetUp"] }]),
+      file("Base+More.swift", [{ name: "Base", methods: ["testMore"] }]),
+    ];
+    expect(list(findTestClasses(files, DEFAULT_BASES))).toEqual({
+      "FooTests Foo.swift": [
+        "testFoo Foo.swift",
+        "testSetUp Foo.swift",
+        "testMiddle Middle.swift from Middle",
+        "testMore Base+More.swift from Base",
+      ],
+      "Middle Middle.swift": [
+        "testMiddle Middle.swift",
+        "testSetUp Base.swift from Base",
+        "testMore Base+More.swift from Base",
+      ],
+      "Base Base.swift": ["testSetUp Base.swift", "testMore Base+More.swift"],
+    });
+  });
+
+  it("gets by with a class that inherits from itself", () => {
+    const files = [
+      file("Foo.swift", [
+        { name: "A", superclass: "B", methods: ["testA"] },
+        { name: "B", superclass: "A", methods: ["testB"] },
+      ]),
+    ];
+    expect(list(findTestClasses(files, new Set(["A"])))).toEqual({
+      "A Foo.swift": ["testA Foo.swift", "testB Foo.swift from B"],
+      "B Foo.swift": ["testB Foo.swift", "testA Foo.swift from A"],
     });
   });
 

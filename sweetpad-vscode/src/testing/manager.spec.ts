@@ -13,7 +13,7 @@ import { runTask } from "../common/tasks/run";
 import type { CommandOptions, TaskTerminal } from "../common/tasks/types";
 import type { Destination } from "../destination/types";
 import { TestingManager } from "./manager";
-import { type BundleTest, readResultBundle } from "./result-bundle";
+import { type BundleArgument, type BundleTest, readResultBundle } from "./result-bundle";
 
 vi.mock("../common/logger", () => ({
   commonLogger: { log: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
@@ -227,6 +227,18 @@ describe("TestingManager test list", () => {
     expect(method.range?.start).toEqual({ line: 2, character: 2 });
   });
 
+  it("lists the tests a class inherits, and runs them on that class", async () => {
+    disk["/repo/Base.swift"] = "class Base: XCTestCase {\n  func testShared()";
+    disk["/repo/Foo.swift"] = "class FooTests: Base {\n  func testA()";
+    const { manager } = await startManager([target("AppTests", ["/repo/Base.swift", "/repo/Foo.swift"])]);
+    expect(tree(manager.controller.items)).toEqual({
+      AppTests: { Base: { testShared: null }, FooTests: { testA: null, "testShared (Base)": null } },
+    });
+    const inherited = find(manager, "AppTests", "FooTests", "testShared");
+    expect(inherited.uri?.fsPath).toBe("/repo/Base.swift");
+    expect(inherited.range?.start.line).toBe(1);
+  });
+
   it("names the package or project of a target when there are several", async () => {
     disk["/repo/Tests/Foo.swift"] = "class FooTests: XCTestCase {\n  func testA()";
     const files = ["/repo/Tests/Foo.swift"];
@@ -373,8 +385,13 @@ function bundleTest(id: string, result: BundleTest["result"]): BundleTest {
     result,
     duration: undefined,
     failures: [],
+    arguments: [],
     framework: undefined,
   };
+}
+
+function getArgumentUrl(id: string): string {
+  return `test://com.apple.xcode/App/AppTests/MathTests/even(n:)?args=${id}`;
 }
 
 describe("TestingManager test run", () => {
@@ -619,6 +636,83 @@ describe("TestingManager test run", () => {
       "AppTests/MathTests/works()": "failed: Test failed.",
       "KitTests/MathTests/adds(_:to:)": "skipped",
       "KitTests/works()": "passed",
+    });
+  });
+
+  describe("with a test that takes arguments", () => {
+    function argument(id: string, name: string, result: BundleArgument["result"]): BundleArgument {
+      const failures = result === "failed" ? [{ text: `${name}: No`, location: undefined }] : [];
+      return { id, name, urls: [getArgumentUrl(id)], result, duration: undefined, failures };
+    }
+
+    /** Runs the suite, whose test takes 1 and 2, of which 2 fails. */
+    async function startAndRun() {
+      disk["/repo/Math.swift"] = "struct MathTests {\n  @Test func even(n:)\n  @Test func works()";
+      const { manager, listeners } = await startManager([target("AppTests", ["/repo/Math.swift"])]);
+      const even = bundleTest("AppTests/MathTests/even(n:)", "failed");
+      const { results } = await runTests(manager, {
+        include: [find(manager, "AppTests", "MathTests")],
+        bundle: [
+          { ...even, arguments: [argument("a1", "1", "passed"), argument("a2", "2", "failed")] },
+          bundleTest("AppTests/MathTests/works()", "passed"),
+        ],
+      });
+      return { manager, listeners, results, even };
+    }
+
+    it("lists the arguments once it ran", async () => {
+      const { manager, listeners, results } = await startAndRun();
+      expect(results).toEqual({
+        "AppTests/MathTests/even(n:)": "failed",
+        "AppTests/MathTests/even(n:)/1": "passed",
+        "AppTests/MathTests/even(n:)/2": "failed: 2: No",
+        "AppTests/MathTests/works()": "passed",
+      });
+
+      // They stay, and follow their test
+      const text = `\n${disk["/repo/Math.swift"]}`;
+      listeners.edit({ document: openDocument("/repo/Math.swift", text) });
+      expect(tree(manager.controller.items)).toEqual({
+        AppTests: { MathTests: { "even(n:)": { "1": null, "2": null }, "works()": null } },
+      });
+      expect(find(manager, "AppTests", "MathTests", "even(n:)", "2").range?.start.line).toBe(2);
+    });
+
+    it.each([false, true])("runs it with one argument (debug: %s)", async (debug) => {
+      const { manager, even } = await startAndRun();
+      const two = find(manager, "AppTests", "MathTests", "even(n:)", "2");
+      const { calls, results } = await runTests(manager, {
+        include: [two],
+        bundle: [{ ...even, result: "passed", arguments: [argument("a2", "2", "passed")] }],
+        debug,
+      });
+      expect(calls.at(-1)?.[0]).toBe(`-only-testing:${getArgumentUrl("a2")}`);
+      expect(results).toEqual({ "AppTests/MathTests/even(n:)/2": "passed" });
+      expect(find(manager, "AppTests", "MathTests", "even(n:)").children.size).toBe(2);
+      expect(find(manager, "AppTests", "MathTests", "even(n:)", "2")).toBe(two);
+    });
+
+    it("runs the whole test when an argument is selected along with it, or excluded", async () => {
+      const { manager } = await startAndRun();
+      const test = find(manager, "AppTests", "MathTests", "even(n:)");
+      const two = find(manager, "AppTests", "MathTests", "even(n:)", "2");
+      const only = ["-only-testing:AppTests/MathTests/even(n:)"];
+      expect((await runTests(manager, { include: [test, two] })).calls).toEqual([only]);
+      // `-skip-testing` would skip all arguments
+      expect((await runTests(manager, { include: [test], exclude: [two] })).calls).toEqual([only]);
+    });
+
+    it("says so when the test doesn't have the argument anymore, and drops it with the next full run", async () => {
+      const { manager, even } = await startAndRun();
+      const two = find(manager, "AppTests", "MathTests", "even(n:)", "2");
+      const { results } = await runTests(manager, { include: [two], bundle: [] });
+      expect(results["AppTests/MathTests/even(n:)/2"]).toMatch(/^errored: The test didn't run with this argument/);
+
+      await runTests(manager, {
+        include: [find(manager, "AppTests")],
+        bundle: [{ ...even, result: "passed", arguments: [argument("a3", "3", "passed")] }],
+      });
+      expect(Object.keys(tree(find(manager, "AppTests", "MathTests", "even(n:)").children))).toEqual(["3"]);
     });
   });
 
