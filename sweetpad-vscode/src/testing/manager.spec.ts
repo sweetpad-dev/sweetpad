@@ -1,14 +1,17 @@
 import path from "node:path";
 
+import type * as sweetpadLib from "@sweetpad/native";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type * as vscode from "vscode";
+import * as vscode from "vscode";
 
+import { getTestTargets } from "../common/cli/scripts";
 import { errorReporting } from "../common/error-reporting";
-import { exec } from "../common/exec";
-import { isFileExists } from "../common/files";
 import { commonLogger } from "../common/logger";
 import { QuickPickCancelledError } from "../common/quick-pick";
-import { TestingManager, findTestClasses } from "./manager";
+import { runTask } from "../common/tasks/run";
+import type { CommandOptions, TaskTerminal } from "../common/tasks/types";
+import type { Destination } from "../destination/types";
+import { TestingManager } from "./manager";
 
 vi.mock("../common/logger", () => ({
   commonLogger: { log: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
@@ -18,199 +21,438 @@ vi.mock("../common/error-reporting", () => ({
   errorReporting: { captureException: vi.fn() },
 }));
 
-vi.mock("../common/exec", () => ({ exec: vi.fn() }));
+vi.mock("../common/cli/scripts", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getTestTargets: vi.fn(),
+}));
 
-vi.mock("../common/files", () => ({ isFileExists: vi.fn() }));
+vi.mock("../common/tasks/run", () => ({ runTask: vi.fn() }));
 
-const DEFAULT_BASES = new Set(["XCTestCase"]);
+/** The files on disk. */
+const disk: Record<string, string> = {};
 
-/** Class names found in `src`, in source order. */
-function names(src: string, bases: Set<string> = DEFAULT_BASES): string[] {
-  return findTestClasses(src, bases).map((testClass) => testClass.name);
+vi.mock("node:fs", async (importOriginal) => {
+  const original = await importOriginal<typeof import("node:fs")>();
+  const existsSync = (file: string) => (file.startsWith("/repo/") ? file in disk : original.existsSync(file));
+  return { ...original, existsSync };
+});
+
+// The Swift parser is only part of the addon on macOS. This one reads a class or a method per line.
+vi.mock("@sweetpad/native", async (importOriginal) => {
+  const swiftTypeDeclarations = (text: string): sweetpadLib.SwiftTypeDeclaration[] => {
+    const declarations: sweetpadLib.SwiftTypeDeclaration[] = [];
+    for (const [line, source] of text.split("\n").entries()) {
+      const type = source.match(/^(class|extension) (\w+)(?:: (\w+))?/);
+      const method = source.match(/^ {2}func (test\w+)\(\)/);
+      if (type) {
+        const [, keyword, name, superclass] = type;
+        const isExtension = keyword === "extension";
+        declarations.push({ name, superclass, isExtension, enclosingTypes: [], line, character: 0, testMethods: [] });
+      } else if (method) {
+        declarations.at(-1)?.testMethods.push({ name: method[1], line, character: 2 });
+      }
+    }
+    return declarations;
+  };
+  return {
+    ...(await importOriginal<object>()),
+    swiftTypeDeclarations,
+    swiftFileDeclarations: vi.fn(async (paths: string[]) =>
+      paths
+        .filter((file) => file in disk)
+        .map((file) => ({ path: file, declarations: swiftTypeDeclarations(disk[file]) })),
+    ),
+  };
+});
+
+const PROJECT = "/repo/App.xcodeproj";
+
+/** Editor and file events, by the name of the API that reports them. */
+type Listeners = Record<string, (event: unknown) => void>;
+
+/**
+ * A started testing manager over a project with `targets`, whose files are on `disk`.
+ */
+async function startManager(targets: sweetpadLib.TestTarget[]) {
+  const listeners: Listeners = {};
+  const listen = (name: string) => (listener: (event: never) => void) => {
+    listeners[name] = listener as Listeners[string];
+    return { dispose: () => {} };
+  };
+  Object.assign(vscode.workspace, {
+    textDocuments: [],
+    asRelativePath: (uri: vscode.Uri) => path.relative("/repo", uri.fsPath),
+    createFileSystemWatcher: () => ({
+      onDidCreate: listen("create"),
+      onDidChange: listen("change"),
+      onDidDelete: listen("delete"),
+      dispose: () => {},
+    }),
+    onDidOpenTextDocument: listen("open"),
+    onDidChangeTextDocument: listen("edit"),
+    onDidCloseTextDocument: listen("close"),
+  });
+  vi.mocked(getTestTargets).mockResolvedValue(targets);
+
+  const manager = new TestingManager({
+    workspaceState: { get: () => PROJECT },
+    buildManager: { on: (name: string, listener: () => void) => listen(name)(listener) },
+    progress: { updateText: () => {} },
+  } as unknown as ConstructorParameters<typeof TestingManager>[0]);
+  vi.spyOn(manager, "askTestingConfigurations").mockResolvedValue({
+    xcworkspace: PROJECT,
+    workspaceRoot: "/repo",
+    scheme: "App",
+    configuration: "Debug",
+    destination: { type: "macOS", arch: "arm64" } as unknown as Destination,
+  });
+  await manager.start();
+  return { manager, listeners };
 }
 
-// The Swift parser is only part of the addon on macOS, the one platform the extension ships for.
-describe.runIf(process.platform === "darwin")("findTestClasses", () => {
-  it("finds a class inheriting from XCTestCase directly", () => {
-    expect(names("class FooTests: XCTestCase {\n}")).toEqual(["FooTests"]);
-  });
+function target(name: string, swiftFiles: string[], container = PROJECT): sweetpadLib.TestTarget {
+  return { name, container, swiftFiles };
+}
 
-  it("finds a class inheriting from a configured base class", () => {
-    const src = "class FooTests: BaseTestCase {\n}";
-    expect(names(src)).toEqual([]);
-    expect(names(src, new Set(["XCTestCase", "BaseTestCase"]))).toEqual(["FooTests"]);
-  });
+/** An open document with the text `text`, which isn't saved. */
+function openDocument(fsPath: string, text: string): vscode.TextDocument {
+  const document = {
+    uri: { scheme: "file", fsPath },
+    fileName: fsPath,
+    isDirty: true,
+    getText: () => text,
+  } as unknown as vscode.TextDocument;
+  (vscode.workspace.textDocuments as vscode.TextDocument[]).push(document);
+  return document;
+}
 
-  it("ignores a class inheriting from an unknown type", () => {
-    expect(names("class ViewModel: ObservableObject {\n}")).toEqual([]);
-  });
+/** The tree of test items, by label. A method is a null. */
+type Tree = { [label: string]: Tree | null };
 
-  it("finds a class that also conforms to protocols", () => {
-    expect(names("final class FooTests: XCTestCase, Sendable {\n}")).toEqual(["FooTests"]);
-  });
+function tree(items: vscode.TestItemCollection): Tree {
+  return Object.fromEntries(
+    [...items].map(([, item]) => [
+      item.description ? `${item.label} (${item.description})` : item.label,
+      item.children.size > 0 || !item.parent ? tree(item.children) : null,
+    ]),
+  );
+}
 
-  it("finds a class whose inheritance clause is wrapped across lines", () => {
-    expect(names("class FooTests:\n    XCTestCase\n{\n}")).toEqual(["FooTests"]);
-  });
-
-  it("finds a generic test class", () => {
-    expect(names("class FooTests<Subject>: XCTestCase {\n}")).toEqual(["FooTests"]);
-  });
-
-  it("accepts a module-qualified base class", () => {
-    expect(names("class FooTests: XCTest.XCTestCase {\n}")).toEqual(["FooTests"]);
-  });
-
-  it("looks past attributes and access modifiers", () => {
-    expect(names("@MainActor\npublic final class FooTests: XCTestCase {\n}")).toEqual(["FooTests"]);
-  });
-
-  it("does not match a type whose name merely ends in 'class'", () => {
-    expect(names("let subclass: XCTestCase\n")).toEqual([]);
-  });
-
-  it("finds every test class in a file, leaving other classes out", () => {
-    const src = ["class Helper: NSObject {}", "class FooTests: XCTestCase {}", "class BarTests: BaseTestCase {}"].join(
-      "\n",
-    );
-    expect(names(src, new Set(["XCTestCase", "BaseTestCase"]))).toEqual(["FooTests", "BarTests"]);
-  });
-
-  it("follows a chain of classes within the file", () => {
-    const src = "class FooTests: Middle {}\nclass Middle: Base {}\nclass Base: XCTestCase {}\nclass Other: Thing {}";
-    expect(names(src)).toEqual(["FooTests", "Middle", "Base"]);
-  });
-
-  it("ignores a commented-out class", () => {
-    expect(names("// class FooTests: XCTestCase {}\n/* class BarTests: XCTestCase {} */")).toEqual([]);
-  });
-
-  it("finds a class nested in another type", () => {
-    expect(names("enum Suite {\n  final class FooTests: XCTestCase {}\n}")).toEqual(["FooTests"]);
-  });
-
-  it("keeps reading past code that doesn't parse yet", () => {
-    expect(names("class FooTests: XCTestCase {\n  func testA() { let x = }\n}\nclass BarTests: XCTestCase {")).toEqual([
-      "FooTests",
-      "BarTests",
-    ]);
-  });
-
-  it("reports where the class and its methods are, in UTF-16 units", () => {
-    const src = '// 😀 é\nfinal class FooTests: XCTestCase {\n  let a = "😀"\n  @MainActor func testA() {}\n}';
-    expect(findTestClasses(src, DEFAULT_BASES)).toEqual([
-      {
-        name: "FooTests",
-        offset: src.indexOf("class"),
-        methods: [{ name: "testA", offset: src.indexOf("func") }],
-      },
-    ]);
-  });
-
-  /** Names of the methods found in a test class with the given body. */
-  function methods(body: string, rest = ""): string[] {
-    const [testClass] = findTestClasses(`class FooTests: XCTestCase {\n${body}\n}\n${rest}`, DEFAULT_BASES);
-    return testClass.methods.map((method) => method.name);
+/** The item at the end of `labels`, starting from the root. */
+function find(manager: TestingManager, ...labels: string[]): vscode.TestItem {
+  let items = manager.controller.items;
+  let found: vscode.TestItem | undefined;
+  for (const label of labels) {
+    found = [...items].map(([, item]) => item).find((item) => item.label === label);
+    if (!found) {
+      throw new Error(`no test item ${labels.join("/")}`);
+    }
+    items = found.children;
   }
+  return found as vscode.TestItem;
+}
 
-  it("is not thrown off by braces and quotes in comments and strings", () => {
-    const body = [
-      "// doesn't } work",
-      '/* } /* " */ } */',
-      'let a = #"\\" }"#',
-      'let b = "\\(f("}")) }"',
-      "func testA() {}",
-    ];
-    expect(methods(body.join("\n"))).toEqual(["testA"]);
+beforeEach(() => {
+  vi.clearAllMocks();
+  for (const file of Object.keys(disk)) {
+    delete disk[file];
+  }
+});
+
+describe("TestingManager test list", () => {
+  it("lists the tests of every target, without any file open", async () => {
+    disk["/repo/Tests/Foo.swift"] = "class FooTests: Base {\n  func testA()\n  func testB()";
+    disk["/repo/Tests/Base.swift"] = "class Base: XCTestCase {";
+    disk["/repo/UITests/Foo.swift"] = "class FooTests: XCTestCase {\n  func testUI()";
+    disk["/repo/Helpers/Empty.swift"] = "class Helper: NSObject {";
+    const { manager } = await startManager([
+      target("AppTests", ["/repo/Tests/Base.swift", "/repo/Tests/Foo.swift"]),
+      target("AppUITests", ["/repo/UITests/Foo.swift"]),
+      target("EmptyTests", ["/repo/Helpers/Empty.swift"]),
+    ]);
+
+    expect(tree(manager.controller.items)).toEqual({
+      AppTests: { Base: null, FooTests: { testA: null, testB: null } },
+      AppUITests: { FooTests: { testUI: null } },
+    });
+    const method = find(manager, "AppTests", "FooTests", "testB");
+    expect(method.uri?.fsPath).toBe("/repo/Tests/Foo.swift");
+    expect(method.range?.start).toEqual({ line: 2, character: 2 });
   });
 
-  it("lists only the methods XCTest runs", () => {
-    const body = [
-      "func testA() async throws { func testInner() {} }",
-      "func testB() -> Void {}",
-      "// func testCommented() {}",
-      "func testWithArgument(_ value: Int) {}",
-      "func testResult() -> Int { 1 }",
-      "static func testStatic() {}",
-      "private func testPrivate() {}",
-      "func helper() {}",
-    ];
-    expect(methods(body.join("\n"))).toEqual(["testA", "testB"]);
+  it("names the package or project of a target when there are several", async () => {
+    disk["/repo/Tests/Foo.swift"] = "class FooTests: XCTestCase {\n  func testA()";
+    const files = ["/repo/Tests/Foo.swift"];
+    const { manager } = await startManager([
+      target("Tests", files),
+      target("Tests", files, "/repo/Packages/swift-kit-1.0"),
+    ]);
+    expect(Object.keys(tree(manager.controller.items))).toEqual(["Tests (App)", "Tests (swift-kit-1.0)"]);
   });
 
-  it("lists methods in every #if branch", () => {
-    expect(methods("#if DEBUG\nfunc testA() {}\n#else\nfunc testB() {}\n#endif")).toEqual(["testA", "testB"]);
+  it("follows edits as they are typed, keeping the items that stay", async () => {
+    disk["/repo/Foo.swift"] = "class FooTests: XCTestCase {\n  func testA()";
+    const { manager, listeners } = await startManager([target("AppTests", ["/repo/Foo.swift"])]);
+    const before = find(manager, "AppTests", "FooTests", "testA");
+
+    const document = openDocument("/repo/Foo.swift", "class FooTests: XCTestCase {\n\n  func testA()\n  func testB()");
+    listeners.edit({ document });
+
+    expect(tree(manager.controller.items)).toEqual({ AppTests: { FooTests: { testA: null, testB: null } } });
+    expect(find(manager, "AppTests", "FooTests", "testA")).toBe(before);
+    expect(before.range?.start.line).toBe(2);
   });
 
-  it("adds methods from the class's extensions in the file", () => {
-    expect(methods("func testA() {}", "extension FooTests {\n  func testB() {}\n}")).toEqual(["testA", "testB"]);
+  it("follows files that are added, changed and deleted", async () => {
+    vi.useFakeTimers();
+    try {
+      disk["/repo/Foo.swift"] = "class FooTests: XCTestCase {\n  func testA()";
+      const { manager, listeners } = await startManager([target("AppTests", ["/repo/Foo.swift"])]);
+
+      disk["/repo/Foo.swift"] = "class FooTests: XCTestCase {\n  func testChanged()";
+      listeners.change({ fsPath: "/repo/Foo.swift" });
+      await vi.runAllTimersAsync();
+      expect(tree(manager.controller.items)).toEqual({ AppTests: { FooTests: { testChanged: null } } });
+      expect(getTestTargets).toHaveBeenCalledTimes(1);
+
+      disk["/repo/Bar.swift"] = "class BarTests: XCTestCase {\n  func testB()";
+      vi.mocked(getTestTargets).mockResolvedValue([target("AppTests", ["/repo/Foo.swift", "/repo/Bar.swift"])]);
+      listeners.create({ fsPath: "/repo/Bar.swift" });
+      await vi.runAllTimersAsync();
+      expect(tree(manager.controller.items)).toEqual({
+        AppTests: { FooTests: { testChanged: null }, BarTests: { testB: null } },
+      });
+
+      // A project lists a file until it is removed from there too
+      delete disk["/repo/Foo.swift"];
+      listeners.delete({ fsPath: "/repo/Foo.swift" });
+      await vi.runAllTimersAsync();
+      expect(tree(manager.controller.items)).toEqual({ AppTests: { BarTests: { testB: null } } });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps what it has while the project can't be read", async () => {
+    vi.useFakeTimers();
+    try {
+      disk["/repo/Foo.swift"] = "class FooTests: XCTestCase {\n  func testA()";
+      const { manager, listeners } = await startManager([target("AppTests", ["/repo/Foo.swift"])]);
+      vi.mocked(getTestTargets).mockRejectedValue(new Error("invalid manifest"));
+      listeners.refreshSchemesCompleted(undefined);
+      await vi.runAllTimersAsync();
+      expect(tree(manager.controller.items)).toEqual({ AppTests: { FooTests: { testA: null } } });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("lists an open file that is in no target on its own, until it is in one", async () => {
+    vi.useFakeTimers();
+    try {
+      const text = "class FooTests: XCTestCase {\n  func testA()";
+      disk["/repo/Foo.swift"] = text;
+      const { manager, listeners } = await startManager([]);
+      listeners.open(openDocument("/repo/Foo.swift", text));
+      expect(tree(manager.controller.items)).toEqual({ FooTests: { testA: null } });
+
+      vi.mocked(getTestTargets).mockResolvedValue([target("AppTests", ["/repo/Foo.swift"])]);
+      listeners.refreshSchemesCompleted(undefined);
+      await vi.runAllTimersAsync();
+      expect(tree(manager.controller.items)).toEqual({ AppTests: { FooTests: { testA: null } } });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
-describe("TestingManager.resolveSPMTestingTarget", () => {
-  /** Test targets in each package's manifest, by package folder. Null stands for a manifest that fails to load. */
-  let manifests: Record<string, { name: string; type: string; path?: string }[] | null>;
+describe("TestingManager deleted files", () => {
+  it.each(["in a target", "in no target"])("drops the tests of an open file %s", async (place) => {
+    vi.useFakeTimers();
+    try {
+      const text = "class FooTests: XCTestCase {\n  func testA()";
+      disk["/repo/Foo.swift"] = text;
+      const { manager, listeners } = await startManager(
+        place === "in a target" ? [target("AppTests", ["/repo/Foo.swift"])] : [],
+      );
+      listeners.open(openDocument("/repo/Foo.swift", text));
+      expect(manager.controller.items.size).toBe(1);
+
+      delete disk["/repo/Foo.swift"];
+      vi.mocked(getTestTargets).mockResolvedValue([]);
+      listeners.delete({ fsPath: "/repo/Foo.swift" });
+      await vi.runAllTimersAsync();
+      expect(tree(manager.controller.items)).toEqual({});
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("TestingManager test run", () => {
+  /** Runs `select`'s items, or everything, and returns the test arguments of each `xcodebuild` call. */
+  async function runTests(
+    manager: TestingManager,
+    options: {
+      include?: vscode.TestItem[];
+      exclude?: vscode.TestItem[];
+      /** What `xcodebuild` prints. */
+      output?: string[];
+      /** What it fails with. */
+      error?: Error;
+      /** When the run is canceled, if it is. */
+      cancel?: "before the task" | "as the task starts";
+    },
+  ) {
+    const calls: string[][] = [];
+    const token = {
+      isCancellationRequested: options.cancel === "before the task",
+      onCancellationRequested: () => ({ dispose: () => {} }),
+    };
+    vi.mocked(runTask).mockClear();
+    vi.mocked(runTask).mockImplementation(async (_, { callback }) => {
+      token.isCancellationRequested ||= options.cancel === "as the task starts";
+      const execute = async ({ args, onOutputLine }: CommandOptions) => {
+        calls.push(
+          (args ?? []).filter((arg) => arg !== null && /^(-(only|skip|parallel)-testing|NO$)/.test(arg)) as string[],
+        );
+        for (const value of options.output ?? []) {
+          await onOutputLine?.({ value, type: "stdout" });
+        }
+      };
+      await callback({ execute } as unknown as TaskTerminal);
+      if (options.error) {
+        throw options.error;
+      }
+    });
+
+    const results: Record<string, string> = {};
+    const record = (state: string) => (item: vscode.TestItem, message?: vscode.TestMessage) => {
+      const labels = [];
+      for (let current: vscode.TestItem | undefined = item; current; current = current.parent) {
+        labels.unshift(current.label);
+      }
+      results[labels.join("/")] = message?.message ? `${state}: ${message.message as string}` : state;
+    };
+    const end = vi.fn();
+    vi.mocked(manager.controller.createTestRun).mockReturnValue({
+      started: record("started"),
+      passed: record("passed"),
+      failed: record("failed"),
+      errored: record("errored"),
+      skipped: record("skipped"),
+      end,
+    } as unknown as vscode.TestRun);
+
+    const request = new vscode.TestRunRequest(options.include, options.exclude);
+    await manager.runTestsWithoutBuilding(request, token as unknown as vscode.CancellationToken);
+    expect(end).toHaveBeenCalledTimes(1);
+    return { calls, results };
+  }
 
   beforeEach(() => {
-    vi.clearAllMocks();
-    manifests = {};
-    vi.mocked(isFileExists).mockImplementation(async (file) => path.dirname(file) in manifests);
-    vi.mocked(exec).mockImplementation(async ({ cwd }) => {
-      const targets = manifests[cwd ?? ""];
-      if (!targets) {
-        throw new Error("invalid manifest");
-      }
-      return JSON.stringify({ targets });
+    disk["/repo/Foo.swift"] = "class FooTests: XCTestCase {\n  func testA()\n  func testB()";
+    disk["/repo/Bar.swift"] = "class BarTests: XCTestCase {\n  func testC()";
+  });
+
+  const targets = [target("AppTests", ["/repo/Foo.swift", "/repo/Bar.swift"]), target("KitTests", ["/repo/Foo.swift"])];
+
+  it("runs a target in one call", async () => {
+    const { manager } = await startManager(targets);
+    const { calls, results } = await runTests(manager, {
+      include: [find(manager, "AppTests"), find(manager, "AppTests", "FooTests")],
+      output: [
+        "Test Case '-[AppTests.FooTests testA]' passed (0.001 seconds).",
+        "Test Case '-[AppTests.BarTests testC]' passed (0.001 seconds).",
+      ],
+    });
+    expect(calls).toEqual([["-only-testing:AppTests"]]);
+    expect(results).toEqual({
+      "AppTests/FooTests/testA": "passed",
+      "AppTests/FooTests/testB": "skipped",
+      "AppTests/BarTests/testC": "passed",
     });
   });
 
-  /** Resolves one class per file in a single run, and returns the target each one got. */
-  async function resolve(files: string[]): Promise<(string | undefined)[]> {
-    const manager = new TestingManager({} as ConstructorParameters<typeof TestingManager>[0]);
-    const queue = files.map((fsPath) => ({ id: fsPath, uri: { fsPath } }) as vscode.TestItem);
-    for (const item of queue) {
-      manager.testItems.set(item, { type: "class" });
-    }
-    await manager.resolveSPMTestingTarget({ queue, workspaceRoot: "/repo" });
-    return queue.map((item) => manager.testItems.get(item)?.spmTarget);
-  }
+  it("runs classes and methods from several targets in one call", async () => {
+    const { manager } = await startManager(targets);
+    const { calls } = await runTests(manager, {
+      include: [find(manager, "AppTests", "BarTests"), find(manager, "KitTests", "FooTests", "testA")],
+    });
+    expect(calls).toEqual([["-only-testing:AppTests/BarTests", "-only-testing:KitTests/FooTests/testA"]]);
+  });
 
-  it("resolves every test in the run, across packages", async () => {
-    manifests["/repo/A"] = [{ name: "ATests", type: "test" }];
-    manifests["/repo/B"] = [{ name: "BTests", type: "test" }];
-    expect(await resolve(["/repo/A/Tests/ATests/One.swift", "/repo/B/Tests/BTests/Two.swift"])).toEqual([
-      "ATests",
-      "BTests",
+  it("splits classes of the same name between calls", async () => {
+    const { manager } = await startManager(targets);
+    const { calls } = await runTests(manager, { include: [find(manager, "AppTests"), find(manager, "KitTests")] });
+    expect(calls).toEqual([["-only-testing:AppTests"], ["-only-testing:KitTests"]]);
+  });
+
+  it("runs everything the scheme has, and leaves other targets alone", async () => {
+    const { manager } = await startManager(targets);
+    const { calls, results } = await runTests(manager, {
+      exclude: [find(manager, "KitTests", "FooTests", "testB")],
+      output: ["Test Case '-[KitTests.FooTests testA]' passed (0.001 seconds)."],
+    });
+    expect(calls).toEqual([["-skip-testing:KitTests/FooTests/testB", "-parallel-testing-enabled", "NO"]]);
+    expect(results).toEqual({ "KitTests/FooTests/testA": "passed" });
+  });
+
+  it("leaves parallel testing to the scheme when no class name repeats", async () => {
+    const { manager } = await startManager([
+      target("AppTests", ["/repo/Foo.swift"]),
+      target("KitTests", ["/repo/Bar.swift"]),
     ]);
+    const { calls } = await runTests(manager, {});
+    expect(calls).toEqual([[]]);
   });
 
-  it("tells apart the targets of one package, reading its manifest once", async () => {
-    manifests["/repo"] = [
-      { name: "App", type: "regular" },
-      { name: "AppTests", type: "test" },
-      { name: "AppTestsUI", type: "test" },
-      { name: "Custom", type: "test", path: "Checks/" },
-    ];
-    expect(
-      await resolve(["/repo/Tests/AppTests/One.swift", "/repo/Tests/AppTestsUI/Two.swift", "/repo/Checks/Three.swift"]),
-    ).toEqual(["AppTests", "AppTestsUI", "Custom"]);
-    expect(exec).toHaveBeenCalledTimes(1);
+  it("doesn't add an error to tests that failed", async () => {
+    const { manager } = await startManager(targets);
+    const { results } = await runTests(manager, {
+      include: [find(manager, "AppTests", "FooTests")],
+      output: ["Test Case '-[AppTests.FooTests testA]' failed (0.001 seconds)."],
+      error: new Error("Command returned non-zero exit code"),
+    });
+    expect(results).toEqual({ "AppTests/FooTests/testA": "failed", "AppTests/FooTests/testB": "skipped" });
   });
 
-  it("falls back to the folder name for each test when the manifest fails to load", async () => {
-    manifests["/repo"] = null;
-    expect(await resolve(["/repo/Tests/ATests/One.swift", "/repo/Tests/BTests/Two.swift"])).toEqual([
-      "ATests",
-      "BTests",
-    ]);
-    expect(exec).toHaveBeenCalledTimes(1);
+  it("shows why no test ran on what was selected", async () => {
+    const { manager } = await startManager(targets);
+    const { results } = await runTests(manager, {
+      include: [find(manager, "AppTests", "FooTests", "testA")],
+      output: ["xcodebuild: error: No such scheme."],
+      error: new Error("Command returned non-zero exit code"),
+    });
+    expect(results).toEqual({ "AppTests/FooTests/testA": "errored: xcodebuild: error: No such scheme." });
   });
 
-  it("leaves a test outside any package without a target", async () => {
-    manifests["/repo/A"] = [{ name: "ATests", type: "test" }];
-    expect(await resolve(["/repo/AppTests/One.swift", "/repo/A/Tests/ATests/Two.swift"])).toEqual([
-      undefined,
-      "ATests",
+  it.each([
+    { cancel: "before the task", tasks: 0 },
+    { cancel: "as the task starts", tasks: 1 },
+  ] as const)("doesn't start xcodebuild when canceled $cancel", async ({ cancel, tasks }) => {
+    const { manager } = await startManager(targets);
+    const { calls, results } = await runTests(manager, {
+      include: [find(manager, "AppTests"), find(manager, "KitTests")],
+      cancel,
+    });
+    expect(calls).toEqual([]);
+    expect(runTask).toHaveBeenCalledTimes(tasks);
+    expect(new Set(Object.values(results))).toEqual(new Set(["skipped"]));
+  });
+
+  it("runs a test that was listed anew since it was picked", async () => {
+    const { manager, listeners } = await startManager([]);
+    listeners.open(openDocument("/repo/Foo.swift", disk["/repo/Foo.swift"]));
+    const picked = find(manager, "FooTests", "testB");
+
+    // Reading the project puts the class under its target
+    vi.mocked(getTestTargets).mockResolvedValue(targets);
+    listeners.refreshSchemesCompleted(undefined);
+    const { calls } = await runTests(manager, { include: [picked] });
+    expect(calls).toEqual([["-only-testing:AppTests/FooTests/testB"]]);
+    expect(vi.mocked(manager.controller.createTestRun).mock.calls[0][0].include).toEqual([
+      find(manager, "AppTests", "FooTests", "testB"),
     ]);
   });
 });

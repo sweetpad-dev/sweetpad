@@ -7,9 +7,17 @@ pub struct TypeDeclaration {
     /// The first type a class inherits from, which is a protocol when it has no superclass.
     pub superclass: Option<String>,
     pub is_extension: bool,
+    /// The types a class is nested in, outermost first.
+    pub enclosing_types: Vec<EnclosingType>,
     /// UTF-8 offset of the `class` or `extension` keyword.
     pub offset: usize,
     pub test_methods: Vec<TestMethod>,
+}
+
+pub struct EnclosingType {
+    /// `class`, `struct` or `enum`.
+    pub kind: &'static str,
+    pub name: String,
 }
 
 pub struct TestMethod {
@@ -26,6 +34,13 @@ pub struct TestMethod {
 )]
 pub fn type_declarations(source: &str) -> Result<Vec<TypeDeclaration>, &'static str> {
     use std::ffi::c_void;
+
+    #[derive(Default)]
+    struct Collected {
+        declarations: Vec<TypeDeclaration>,
+        /// What is around the next class.
+        enclosing_types: Vec<EnclosingType>,
+    }
 
     type Emit = unsafe extern "C" fn(
         context: *mut c_void,
@@ -66,44 +81,52 @@ pub fn type_declarations(source: &str) -> Result<Vec<TypeDeclaration>, &'static 
         superclass_length: isize,
         offset: isize,
     ) {
-        // SAFETY: `context` is the vector passed below, which nothing else touches during the call, and
+        // SAFETY: `context` is the value passed below, which nothing else touches during the call, and
         // the strings are valid for as long as this runs.
-        let (declarations, name, superclass) = unsafe {
+        let (collected, name, superclass) = unsafe {
             (
-                &mut *context.cast::<Vec<TypeDeclaration>>(),
+                &mut *context.cast::<Collected>(),
                 text(name, name_length),
                 text(superclass, superclass_length),
             )
         };
         let offset = offset.unsigned_abs();
+        let mut enclosing = |kind, name| {
+            collected.enclosing_types.push(EnclosingType { kind, name });
+        };
         // `DeclarationKind` in SwiftSource.swift.
-        if kind == 2 {
-            if let Some(declaration) = declarations.last_mut() {
-                declaration.test_methods.push(TestMethod { name, offset });
+        match kind {
+            2 => {
+                if let Some(declaration) = collected.declarations.last_mut() {
+                    declaration.test_methods.push(TestMethod { name, offset });
+                }
             }
-        } else {
-            declarations.push(TypeDeclaration {
+            3 => enclosing("class", name),
+            4 => enclosing("struct", name),
+            5 => enclosing("enum", name),
+            _ => collected.declarations.push(TypeDeclaration {
                 name,
                 superclass: (!superclass.is_empty()).then_some(superclass),
                 is_extension: kind == 1,
+                enclosing_types: std::mem::take(&mut collected.enclosing_types),
                 offset,
                 test_methods: Vec::new(),
-            });
+            }),
         }
     }
 
-    let mut declarations: Vec<TypeDeclaration> = Vec::new();
+    let mut collected = Collected::default();
     // SAFETY: the signature matches the Swift function's, `source` outlives the call, and the callback
     // only runs during it.
     unsafe {
         sweetpad_swift_declarations(
             source.as_ptr(),
             source.len().cast_signed(),
-            (&raw mut declarations).cast(),
+            (&raw mut collected).cast(),
             collect,
         );
     }
-    Ok(declarations)
+    Ok(collected.declarations)
 }
 
 #[cfg(not(swift_source))]
@@ -111,44 +134,64 @@ pub fn type_declarations(_source: &str) -> Result<Vec<TypeDeclaration>, &'static
     Err("this build of the addon has no Swift parser")
 }
 
-/// Converts ascending UTF-8 offsets into `text` to the UTF-16 ones JavaScript strings use.
-pub struct Utf16Offsets<'a> {
+/// Converts ascending UTF-8 offsets into `text` to editor positions.
+pub struct Positions<'a> {
     text: &'a str,
-    utf8: usize,
-    utf16: usize,
+    offset: usize,
+    line: u32,
+    character: u32,
 }
 
-impl<'a> Utf16Offsets<'a> {
+impl<'a> Positions<'a> {
     pub fn new(text: &'a str) -> Self {
         Self {
             text,
-            utf8: 0,
-            utf16: 0,
+            offset: 0,
+            line: 0,
+            character: 0,
         }
     }
 
-    pub fn convert(&mut self, utf8: usize) -> u32 {
-        if utf8 < self.utf8 {
+    /// The zero-based line and UTF-16 column at `offset`. Lines end where the editor ends them: at a line
+    /// feed, a carriage return, or both.
+    pub fn at(&mut self, offset: usize) -> (u32, u32) {
+        if offset < self.offset {
             *self = Self::new(self.text);
         }
-        let skipped = self.text.get(self.utf8..utf8).unwrap_or_default();
-        self.utf16 += skipped.encode_utf16().count();
-        self.utf8 = utf8;
-        u32::try_from(self.utf16).unwrap_or(u32::MAX)
+        let mut skipped = self
+            .text
+            .get(self.offset..offset)
+            .unwrap_or_default()
+            .chars()
+            .peekable();
+        while let Some(c) = skipped.next() {
+            if c == '\n' || (c == '\r' && skipped.peek() != Some(&'\n')) {
+                self.line += 1;
+                self.character = 0;
+            } else {
+                self.character += u32::from(c > '\u{FFFF}') + 1;
+            }
+        }
+        self.offset = offset;
+        (self.line, self.character)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::Utf16Offsets;
+    use super::Positions;
 
     #[test]
-    fn utf16_offsets_count_code_units() {
-        let text = "aé😀b";
-        let mut offsets = Utf16Offsets::new(text);
-        assert_eq!(offsets.convert(0), 0);
-        assert_eq!(offsets.convert(text.find('😀').unwrap()), 2);
-        assert_eq!(offsets.convert(text.find('b').unwrap()), 4);
-        assert_eq!(offsets.convert(1), 1);
+    fn positions_count_utf16_units_and_every_line_ending() {
+        let text = "aé😀b\nc\r\nd\re";
+        let mut positions = Positions::new(text);
+        let mut at = |c: char| positions.at(text.find(c).unwrap());
+        assert_eq!(at('a'), (0, 0));
+        assert_eq!(at('😀'), (0, 2));
+        assert_eq!(at('b'), (0, 4));
+        assert_eq!(at('c'), (1, 0));
+        assert_eq!(at('d'), (2, 0));
+        assert_eq!(at('e'), (3, 0));
+        assert_eq!(at('é'), (0, 1));
     }
 }

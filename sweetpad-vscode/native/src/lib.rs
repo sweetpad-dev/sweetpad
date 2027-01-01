@@ -1051,48 +1051,213 @@ fn to_napi_err(e: impl std::fmt::Display) -> napi::Error {
     napi::Error::from_reason(e.to_string())
 }
 
-/// A class or an extension in a Swift file, with the XCTest methods in its body. Offsets are UTF-16, as in
-/// the JavaScript string.
+/// A class or an extension in a Swift file, with the XCTest methods in its body. Positions are an editor's:
+/// zero-based lines, and columns in UTF-16 units.
 #[napi(object)]
 pub struct SwiftTypeDeclaration {
     pub name: String,
     /// The first type a class inherits from, without its module or generic arguments.
     pub superclass: Option<String>,
     pub is_extension: bool,
+    /// The types a class is nested in, outermost first.
+    pub enclosing_types: Vec<SwiftEnclosingType>,
     /// Where the `class` or `extension` keyword is.
-    pub offset: u32,
+    pub line: u32,
+    pub character: u32,
     pub test_methods: Vec<SwiftTestMethod>,
+}
+
+#[napi(object)]
+pub struct SwiftEnclosingType {
+    /// An actor counts as a class.
+    #[napi(ts_type = "'class' | 'struct' | 'enum'")]
+    pub kind: String,
+    pub name: String,
 }
 
 #[napi(object)]
 pub struct SwiftTestMethod {
     pub name: String,
     /// Where the `func` keyword is.
-    pub offset: u32,
+    pub line: u32,
+    pub character: u32,
 }
 
 /// The classes and extensions in a Swift file, nested ones included, in source order. Purely syntactic:
 /// what a name refers to, and which `#if` branch is active, is not resolved.
 #[napi]
 pub fn swift_type_declarations(source: String) -> napi::Result<Vec<SwiftTypeDeclaration>> {
-    let declarations =
-        swift_source::type_declarations(&source).map_err(napi::Error::from_reason)?;
-    let mut offsets = swift_source::Utf16Offsets::new(&source);
+    type_declarations(&source)
+}
+
+fn type_declarations(source: &str) -> napi::Result<Vec<SwiftTypeDeclaration>> {
+    let declarations = swift_source::type_declarations(source).map_err(napi::Error::from_reason)?;
+    let mut positions = swift_source::Positions::new(source);
     Ok(declarations
         .into_iter()
-        .map(|declaration| SwiftTypeDeclaration {
-            offset: offsets.convert(declaration.offset),
-            name: declaration.name,
-            superclass: declaration.superclass,
-            is_extension: declaration.is_extension,
-            test_methods: declaration
-                .test_methods
-                .into_iter()
-                .map(|method| SwiftTestMethod {
-                    offset: offsets.convert(method.offset),
-                    name: method.name,
-                })
-                .collect(),
+        .map(|declaration| {
+            let (line, character) = positions.at(declaration.offset);
+            SwiftTypeDeclaration {
+                name: declaration.name,
+                superclass: declaration.superclass,
+                is_extension: declaration.is_extension,
+                enclosing_types: declaration
+                    .enclosing_types
+                    .into_iter()
+                    .map(|enclosing| SwiftEnclosingType {
+                        kind: enclosing.kind.to_string(),
+                        name: enclosing.name,
+                    })
+                    .collect(),
+                line,
+                character,
+                test_methods: declaration
+                    .test_methods
+                    .into_iter()
+                    .map(|method| {
+                        let (line, character) = positions.at(method.offset);
+                        SwiftTestMethod {
+                            name: method.name,
+                            line,
+                            character,
+                        }
+                    })
+                    .collect(),
+            }
         })
         .collect())
+}
+
+/// A Swift file on disk and what [`swift_type_declarations`] finds in it.
+#[napi(object)]
+pub struct SwiftFile {
+    pub path: String,
+    pub declarations: Vec<SwiftTypeDeclaration>,
+}
+
+pub struct SwiftFilesTask {
+    paths: Vec<String>,
+}
+
+impl napi::Task for SwiftFilesTask {
+    type Output = Vec<SwiftFile>;
+    type JsValue = Vec<SwiftFile>;
+
+    fn compute(&mut self) -> napi::Result<Self::Output> {
+        std::mem::take(&mut self.paths)
+            .into_iter()
+            .filter_map(|path| {
+                let bytes = std::fs::read(&path).ok()?;
+                let source = String::from_utf8_lossy(&bytes);
+                // The editor drops a byte order mark too, so columns agree.
+                let source = source.strip_prefix('\u{FEFF}').unwrap_or(&source);
+                Some(type_declarations(source).map(|declarations| SwiftFile { path, declarations }))
+            })
+            .collect()
+    }
+
+    fn resolve(&mut self, _env: napi::Env, output: Self::Output) -> napi::Result<Self::JsValue> {
+        Ok(output)
+    }
+}
+
+/// [`swift_type_declarations`] of each file at `paths`, leaving out the ones that can't be read. A promise,
+/// since a big test suite takes a while to parse: the work runs on a worker thread.
+#[napi(ts_return_type = "Promise<Array<SwiftFile>>")]
+#[must_use]
+pub fn swift_file_declarations(
+    paths: Vec<String>,
+) -> napi::bindgen_prelude::AsyncTask<SwiftFilesTask> {
+    napi::bindgen_prelude::AsyncTask::new(SwiftFilesTask { paths })
+}
+
+/// A test target and the Swift files it compiles.
+#[napi(object)]
+pub struct TestTarget {
+    /// The name `-only-testing:` takes.
+    pub name: String,
+    /// The `.xcodeproj` or the package directory that declares it.
+    pub container: String,
+    pub swift_files: Vec<String>,
+}
+
+pub struct TestTargetsTask {
+    path: String,
+    toolchain: sweetpad_core::package_members::Toolchain,
+}
+
+impl napi::Task for TestTargetsTask {
+    type Output = Vec<sweetpad_core::test_targets::TestTarget>;
+    type JsValue = Vec<TestTarget>;
+
+    fn compute(&mut self) -> napi::Result<Self::Output> {
+        sweetpad_core::test_targets::test_targets(Path::new(&self.path), &self.toolchain)
+            .map_err(to_napi_err)
+    }
+
+    fn resolve(&mut self, _env: napi::Env, output: Self::Output) -> napi::Result<Self::JsValue> {
+        Ok(output
+            .into_iter()
+            .map(|target| TestTarget {
+                name: target.name,
+                container: target.container.display().to_string(),
+                swift_files: target
+                    .swift_files
+                    .iter()
+                    .map(|file| file.display().to_string())
+                    .collect(),
+            })
+            .collect())
+    }
+}
+
+/// The test targets a `.xcodeproj`, `.xcworkspace` or `Package.swift` reaches: its projects' first, then
+/// those of its local packages. `toolchain` evaluates the manifests. A promise, for the same reason as
+/// [`targets`].
+#[napi(ts_return_type = "Promise<Array<TestTarget>>")]
+#[must_use]
+pub fn test_targets(
+    path: String,
+    toolchain: Option<ManifestToolchain>,
+) -> napi::bindgen_prelude::AsyncTask<TestTargetsTask> {
+    napi::bindgen_prelude::AsyncTask::new(TestTargetsTask {
+        path,
+        toolchain: toolchain_of(toolchain),
+    })
+}
+
+/// The start or the end of one test in `xcodebuild`'s output.
+#[napi(object)]
+pub struct TestCaseMarker {
+    /// `"started"`, `"passed"`, `"failed"` or `"skipped"`.
+    #[napi(ts_type = "'started' | 'passed' | 'failed' | 'skipped'")]
+    pub status: String,
+    /// The module of the test's class. A parallel run's output doesn't name it, nor is there one for an
+    /// Objective-C class.
+    pub module: Option<String>,
+    /// The class, with any types it is nested in (`Outer.InnerTests`).
+    pub class_name: Option<String>,
+    /// The method, without parentheses.
+    pub name: String,
+}
+
+/// Read a line of `xcodebuild`'s output as the start or the end of one test, whichever way it spells them.
+/// `null` for any other line.
+#[napi]
+#[must_use]
+pub fn test_case_marker(line: String) -> Option<TestCaseMarker> {
+    use sweetpad_core::test_markers::{Status, parse_case};
+    let marker = parse_case(&line)?;
+    Some(TestCaseMarker {
+        status: match marker.status {
+            Status::Started => "started",
+            Status::Passed => "passed",
+            Status::Failed => "failed",
+            Status::Skipped => "skipped",
+        }
+        .to_string(),
+        module: marker.module.map(str::to_string),
+        class_name: marker.class.map(str::to_string),
+        name: marker.name.to_string(),
+    })
 }

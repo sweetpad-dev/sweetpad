@@ -20,6 +20,7 @@ export const extensions = {
 
 export const tasks = {
   fetchTasks: vi.fn(async () => []),
+  taskExecutions: [],
 };
 
 export const workspace = {
@@ -76,8 +77,99 @@ export const DebugConfigurationProviderTriggerKind = {
   Dynamic: 2,
 };
 
+export class Position {
+  constructor(
+    public readonly line: number,
+    public readonly character: number,
+  ) {}
+}
+
+export class Range {
+  constructor(
+    public readonly start: Position,
+    public readonly end: Position,
+  ) {}
+}
+
+export class Location {
+  constructor(
+    public readonly uri: { fsPath: string },
+    public readonly range: Range | Position,
+  ) {}
+}
+
+export class TestMessage {
+  location?: Location;
+
+  constructor(public readonly message: string) {}
+}
+
+export class TestRunRequest {
+  constructor(
+    public readonly include?: readonly TestItem[],
+    public readonly exclude?: readonly TestItem[],
+    public readonly profile?: unknown,
+  ) {}
+}
+
+class TestItemCollection {
+  private items = new Map<string, TestItem>();
+
+  constructor(private readonly owner?: TestItem) {}
+
+  get size() {
+    return this.items.size;
+  }
+
+  get(id: string) {
+    return this.items.get(id);
+  }
+
+  add(item: TestItem) {
+    this.delete(item.id);
+    item.parent = this.owner;
+    this.items.set(item.id, item);
+  }
+
+  delete(id: string) {
+    const item = this.items.get(id);
+    if (item) {
+      item.parent = undefined;
+      this.items.delete(id);
+    }
+  }
+
+  replace(items: readonly TestItem[]) {
+    for (const id of this.items.keys()) {
+      this.delete(id);
+    }
+    for (const item of items) {
+      this.add(item);
+    }
+  }
+
+  [Symbol.iterator]() {
+    return this.items[Symbol.iterator]();
+  }
+}
+
+class TestItem {
+  readonly children = new TestItemCollection(this);
+  parent: TestItem | undefined;
+  range: Range | undefined;
+  description: string | undefined;
+
+  constructor(
+    readonly id: string,
+    readonly label: string,
+    readonly uri?: { fsPath: string },
+  ) {}
+}
+
 export const tests = {
   createTestController: vi.fn(() => ({
+    items: new TestItemCollection(),
+    createTestItem: (id: string, label: string, uri?: { fsPath: string }) => new TestItem(id, label, uri),
     createRunProfile: vi.fn(),
     createTestRun: vi.fn(),
     dispose: vi.fn(),
@@ -103,5 +195,10 @@ export default {
   DebugConfigurationProviderTriggerKind,
   tests,
   TestRunProfileKind,
+  Position,
+  Range,
+  Location,
+  TestMessage,
+  TestRunRequest,
   Uri,
 };

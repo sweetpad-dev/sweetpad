@@ -23,4 +23,5 @@ pub mod paths;
 pub mod scratch;
 pub mod supported_platforms;
 pub mod test_markers;
+pub mod test_targets;
 pub mod xcodebuild_args;

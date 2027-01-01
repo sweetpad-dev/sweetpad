@@ -8,6 +8,15 @@ import type { WorkspaceContextService } from "../common/workspace-context";
 import type { BuildManager } from "./manager";
 import { prepareDerivedDataPath, workspaceFoldersContaining } from "./utils";
 
+const BUILD_OUTPUT_PATHS = ["/build/", "/.build/", "/DerivedData/"];
+
+/**
+ * Whether the file is in a directory builds write to
+ */
+export function isInBuildOutput(filePath: string): boolean {
+  return BUILD_OUTPUT_PATHS.some((buildPath) => filePath.includes(buildPath));
+}
+
 export class SchemeWatcher implements vscode.Disposable {
   private watchers: vscode.FileSystemWatcher[] = [];
   // todo: rename to debounce, or make it behave like throttle
@@ -153,8 +162,7 @@ export class SchemeWatcher implements vscode.Disposable {
     }
 
     // Skip files in build output directories
-    const buildPaths = ["/build/", "/.build/", "/DerivedData/"];
-    if (buildPaths.some((buildPath) => e.fsPath.includes(buildPath))) {
+    if (isInBuildOutput(e.fsPath)) {
       commonLogger.debug("Skipping file in build output directory", {
         file: e.fsPath,
       });
