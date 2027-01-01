@@ -89,6 +89,7 @@ pub fn test_targets(container: &Path, toolchain: &Toolchain) -> Result<Vec<TestT
 }
 
 fn project_test_targets(project: &project::Project) -> Vec<TestTarget> {
+    let directory = project.path.parent().unwrap_or(Path::new("/"));
     project
         .targets
         .iter()
@@ -100,7 +101,10 @@ fn project_test_targets(project: &project::Project) -> Vec<TestTarget> {
             TestTarget {
                 name: target.name.clone(),
                 container: project.path.clone(),
-                swift_files,
+                swift_files: swift_files
+                    .iter()
+                    .map(|path| spelled_from(directory, path))
+                    .collect(),
             }
         })
         .collect()
@@ -353,5 +357,25 @@ mod tests {
             spelled_from(&link.join("App"), Path::new("/elsewhere/Pkg")),
             Path::new("/elsewhere/Pkg")
         );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_projects_files_are_spelled_the_way_it_was_opened() {
+        let dir = ScratchDir::new("sweetpad-test-targets").unwrap();
+        let project = dir.join("link");
+        let fixture = Path::new(env!("SWEETPAD_LIB_DIR")).join("fixtures/_synthetic-tests/project");
+        std::os::unix::fs::symlink(fixture, &project).unwrap();
+        let xcodeproj = project.join("TestProbe.xcodeproj");
+        let expected = [TestTarget {
+            name: "LibTests".to_string(),
+            container: xcodeproj.clone(),
+            swift_files: vec![project.join("Tests/ProbeTests.swift")],
+        }];
+        let toolchain = Toolchain::default();
+        for container in [xcodeproj.clone(), xcodeproj.join("project.xcworkspace")] {
+            let targets = test_targets(&container, &toolchain).unwrap();
+            assert_eq!(targets, expected, "{}", container.display());
+        }
     }
 }
