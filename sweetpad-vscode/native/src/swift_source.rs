@@ -20,6 +20,10 @@ pub struct TestMethod {
 
 /// The classes and extensions in `source`, in source order.
 #[cfg(swift_source)]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "a build without the Swift parser returns an error"
+)]
 pub fn type_declarations(source: &str) -> Result<Vec<TypeDeclaration>, &'static str> {
     use std::ffi::c_void;
 

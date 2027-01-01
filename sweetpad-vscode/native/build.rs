@@ -13,6 +13,9 @@ fn main() {
         && env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos")
     {
         link_swift_source();
+        // macOS has the Swift runtime at a fixed path since 10.14.4. Rust's default target for Intel is older,
+        // and there the linker records an `@rpath` that nothing resolves, so the addon fails to load.
+        println!("cargo::rustc-env=MACOSX_DEPLOYMENT_TARGET=11.0");
         println!("cargo::rustc-cfg=swift_source");
     }
 }
