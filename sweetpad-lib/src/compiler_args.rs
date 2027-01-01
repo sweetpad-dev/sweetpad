@@ -252,14 +252,17 @@ pub fn swift_arguments(
         }
     }
     emit_feature_flags(&mut a, settings, &by_name);
-    // SWIFT_STRICT_CONCURRENCY (`complete` → -enable-upcoming-feature
-    // StrictConcurrency) and code-coverage instrumentation are both spec enums
-    // keyed on the resolved value.
-    if let Some(args) = spec("SWIFT_STRICT_CONCURRENCY") {
-        a.extend(args);
-    }
-    if let Some(args) = spec("CLANG_COVERAGE_MAPPING") {
-        a.extend(args);
+    // Spec enums keyed on the resolved value: strict concurrency (`complete` →
+    // -enable-upcoming-feature StrictConcurrency), default isolation
+    // (`MainActor` → -default-isolation=MainActor, which new app targets set and
+    // without which the editor reports data races the build doesn't have), and
+    // code-coverage instrumentation.
+    for name in [
+        "SWIFT_STRICT_CONCURRENCY",
+        "SWIFT_DEFAULT_ACTOR_ISOLATION",
+        "CLANG_COVERAGE_MAPPING",
+    ] {
+        a.extend(spec(name).unwrap_or_default());
     }
 
     // --- Platform ----------------------------------------------------------
@@ -1725,6 +1728,44 @@ mod tests {
         assert!(joined.contains("-swift-version 5"));
         assert!(joined.contains("-DDEBUG"));
         assert!(args.contains(&"-c".to_string()));
+    }
+
+    /// Xcode 26's app templates set `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`.
+    /// `nonisolated`, the compiler's own default, adds nothing.
+    #[test]
+    fn default_actor_isolation_reaches_the_compiler() {
+        use crate::xcspec::CliArgs;
+        let isolation = CompilerOption {
+            name: "SWIFT_DEFAULT_ACTOR_ISOLATION".into(),
+            is_list: false,
+            values: Vec::new(),
+            flag: None,
+            prefix_flag: None,
+            args: Some(CliArgs::ByValue {
+                map: BTreeMap::from([
+                    ("nonisolated".into(), vec![]),
+                    (
+                        "MainActor".into(),
+                        vec!["-default-isolation=MainActor".into()],
+                    ),
+                ]),
+                otherwise: None,
+            }),
+            file_types: vec![],
+            architectures: vec![],
+            condition: None,
+        };
+        let flags = |value: &str| {
+            let mut s = Settings::new();
+            s.insert("SWIFT_DEFAULT_ACTOR_ISOLATION".into(), value.into());
+            let options = std::slice::from_ref(&isolation);
+            let args = swift_arguments(&s, "arm64", &[], options, "26.5.0", false, &[]);
+            args.into_iter()
+                .filter(|a| a.contains("isolation"))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(flags("MainActor"), ["-default-isolation=MainActor"]);
+        assert!(flags("nonisolated").is_empty());
     }
 
     #[test]
