@@ -463,6 +463,52 @@ fn intent_definitions_generate_classes_as_their_attributes_say() {
     assert_within(&[("fixture-intents".into(), found, 0)]);
 }
 
+/// An exception set names items. Xcode 27.3 compiles `Core/Model.swift` when the
+/// set names `Core`, unless `explicitFolders` makes that folder an item.
+#[test]
+fn an_exception_naming_an_ordinary_folder_leaves_its_files_in() {
+    let sources = |explicit: &str| {
+        let fixture = TemporaryFixture::empty("sweetpad-folder-exception");
+        let xcodeproj = fixture.0.join("App.xcodeproj");
+        fs::create_dir_all(&xcodeproj).unwrap();
+        fs::create_dir_all(fixture.0.join("App/Core")).unwrap();
+        fs::write(fixture.0.join("App/Main.swift"), "").unwrap();
+        fs::write(fixture.0.join("App/Core/Model.swift"), "").unwrap();
+        let pbxproj = r#"// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    objectVersion = 77;
+    objects = {
+        PROJ = { isa = PBXProject; buildConfigurationList = LIST; mainGroup = MAIN; targets = (APP); };
+        MAIN = { isa = PBXGroup; sourceTree = "<group>"; children = (SYNC); };
+        SYNC = { isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; exceptions = (EXC); explicitFolders = (EXPLICIT); };
+        EXC = { isa = PBXFileSystemSynchronizedBuildFileExceptionSet; target = APP; membershipExceptions = (Core); };
+        APP = { isa = PBXNativeTarget; name = App; productType = "com.apple.product-type.framework"; buildConfigurationList = LIST; buildPhases = (SOURCES); fileSystemSynchronizedGroups = (SYNC); };
+        SOURCES = { isa = PBXSourcesBuildPhase; files = (); };
+        LIST = { isa = XCConfigurationList; buildConfigurations = (DEBUG); defaultConfigurationName = Debug; };
+        DEBUG = { isa = XCBuildConfiguration; name = Debug; buildSettings = {}; };
+    };
+    rootObject = PROJ;
+}
+"#;
+        fs::write(
+            xcodeproj.join("project.pbxproj"),
+            pbxproj.replace("EXPLICIT", explicit),
+        )
+        .unwrap();
+        pif(&xcodeproj)
+            .unwrap()
+            .iter()
+            .filter_map(|object| object["contents"]["buildPhases"].as_array())
+            .flatten()
+            .filter_map(|phase| phase["buildFiles"].as_array())
+            .map(Vec::len)
+            .sum::<usize>()
+    };
+    assert_eq!(sources(""), 2);
+    assert_eq!(sources("Core"), 1);
+}
+
 /// A synchronized folder's intent definitions take their `ATTRIBUTES` from
 /// the target's exception set. Xcode 27 dumped the probe with these files
 /// and attributes added: `public` for none, `codegen` and (in the target

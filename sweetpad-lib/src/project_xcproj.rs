@@ -683,7 +683,15 @@ fn synchronized_sources(root: &Value, project_dir: &Path, target: &str) -> Vec<P
             }
             let (exclusions, inclusions) = folder_exceptions(node, target, &base, project_dir);
             if memberships(node).any(|m| m == target) {
-                crate::project::collect_synchronized_sources(&base, &exclusions, out);
+                let opaque: Vec<PathBuf> = node
+                    .get("opaque-folders")
+                    .and_then(Value::as_array)
+                    .unwrap_or_default()
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(|rel| crate::project::join_normalized(&base, rel))
+                    .collect();
+                crate::project::collect_synchronized_sources(&base, &opaque, &exclusions, out);
             } else {
                 out.extend(inclusions.into_iter().filter(|p| is_compilable(p)));
             }

@@ -251,16 +251,7 @@ pub fn swift_arguments(
             a.flag(&format!("-D{cond}"));
         }
     }
-    emit_feature_flags(&mut a, settings, &by_name);
-    // SWIFT_STRICT_CONCURRENCY (`complete` → -enable-upcoming-feature
-    // StrictConcurrency) and code-coverage instrumentation are both spec enums
-    // keyed on the resolved value.
-    if let Some(args) = spec("SWIFT_STRICT_CONCURRENCY") {
-        a.extend(args);
-    }
-    if let Some(args) = spec("CLANG_COVERAGE_MAPPING") {
-        a.extend(args);
-    }
+    emit_swift_spec_options(&mut a, settings, arch, options, &by_name);
 
     // --- Platform ----------------------------------------------------------
     if let Some(sdk) = get("SDKROOT") {
@@ -359,6 +350,95 @@ pub fn swift_arguments(
     emit_compilation_defaults(&mut a, settings, xcode_major(xcode_version));
 
     a.into_vec()
+}
+
+/// Swift-spec options [`emit_swift_spec_options`] leaves alone. The first group
+/// reaches the argv through code of its own in [`swift_arguments`]; the second
+/// names the build's outputs, caches, path remapping and source migration, which
+/// say nothing about how a file compiles.
+const SWIFT_OPTIONS_SKIPPED: &[&str] = &[
+    "CLANG_RESOURCE_DIR",
+    "FRAMEWORK_SEARCH_PATHS",
+    "GCC_GENERATE_DEBUGGING_SYMBOLS",
+    "OTHER_SWIFT_FLAGS",
+    "SDKROOT",
+    "SWIFT_ACTIVE_COMPILATION_CONDITIONS",
+    "SWIFT_CLANG_CXX_STANDARD_LIBRARY_HARDENING",
+    "SWIFT_COMPILATION_MODE",
+    "SWIFT_DEBUG_INFORMATION_FORMAT",
+    "SWIFT_ENABLE_APP_EXTENSION",
+    "SWIFT_ENABLE_BARE_SLASH_REGEX",
+    "SWIFT_ENABLE_TESTABILITY",
+    "SWIFT_ENFORCE_EXCLUSIVE_ACCESS",
+    "SWIFT_LIBRARIES_ONLY",
+    "SWIFT_MODULE_NAME",
+    "SWIFT_OPTIMIZATION_LEVEL",
+    "SWIFT_RESOURCE_DIR",
+    "SWIFT_SERIALIZE_DEBUGGING_OPTIONS",
+    "SWIFT_TARGET_TRIPLE",
+    "SWIFT_WHOLE_MODULE_OPTIMIZATION",
+    "SYSTEM_FRAMEWORK_SEARCH_PATHS",
+    "__SWIFT_ENFORCE_EXCLUSIVE_ACCESS_DEBUG_ENFORCEMENT_DEBUG",
+    "__SWIFT_ENFORCE_EXCLUSIVE_ACCESS_DEBUG_ENFORCEMENT_RELEASE",
+    // Outputs, caches, path remapping and source migration.
+    "CLANG_MODULE_CACHE_PATH",
+    "SWIFT_ENABLE_PREFIX_MAPPING",
+    "SWIFT_ENABLE_PROJECT_PREFIX_MAPPING",
+    "SWIFT_INDEX_STORE_COMPRESS",
+    "SWIFT_INDEX_STORE_ENABLE",
+    "SWIFT_INDEX_STORE_ONLY_PROJECT_FILES",
+    "SWIFT_MIGRATE_CODE",
+    "SWIFT_OTHER_PREFIX_MAPPINGS",
+    "SWIFT_OVERLOAD_PREBUILT_MODULE_CACHE_PATH",
+    "SWIFT_RESPONSE_FILE_PATH",
+];
+
+/// Emit every other option the Swift xcspec encodes, as [`clang_arguments`]
+/// does for the Clang one. Going by the spec rather than a list of names is
+/// what carries a setting a new Xcode introduces: `SWIFT_DEFAULT_ACTOR_ISOLATION`
+/// (`MainActor` → `-default-isolation=MainActor`) arrived with Xcode 26 app
+/// templates, and an editor that misses it reports data races the build
+/// doesn't have.
+fn emit_swift_spec_options(
+    a: &mut ArgBuilder,
+    settings: &Settings,
+    arch: &str,
+    options: &[CompilerOption],
+    by_name: &SpecIndex,
+) {
+    // Conditions ask for the language mode by the name the build system
+    // computes it under. Swift 6 mode includes `StrictConcurrency` and the
+    // older upcoming features, so Xcode stops passing them there.
+    let mut settings = settings.clone();
+    if let Some(version) = settings.get("SWIFT_VERSION").map(|v| swift_version(v)) {
+        let version = version.to_string();
+        settings.insert("EFFECTIVE_SWIFT_VERSION".into(), version);
+    }
+    let settings = &settings;
+    emit_feature_flags(a, settings, by_name);
+    for opt in options {
+        // [`emit_feature_flags`] covers the per-feature settings.
+        if opt.name.starts_with("SWIFT_UPCOMING_FEATURE_")
+            || opt.name.starts_with("SWIFT_EXPERIMENTAL_FEATURE_")
+            || SWIFT_OPTIONS_SKIPPED.contains(&opt.name.as_str())
+        {
+            continue;
+        }
+        let Some(value) = settings
+            .get(&opt.name)
+            .filter(|v| !v.is_empty() && !v.contains("$("))
+        else {
+            continue;
+        };
+        let arch_ok = opt.architectures.is_empty() || opt.architectures.iter().any(|a| a == arch);
+        let cond_ok = opt
+            .condition
+            .as_ref()
+            .is_none_or(|c| condition_holds(c, settings));
+        if arch_ok && cond_ok {
+            a.extend(emit_option(opt, value, settings));
+        }
+    }
 }
 
 /// A unit-test target compiles against the framework-under-test (the products
@@ -1161,7 +1241,13 @@ fn emit_feature_flags(a: &mut ArgBuilder, settings: &Settings, by_name: &SpecInd
                 continue;
             };
             if let Some(opt) = by_name.get(key.as_str()) {
-                a.extend(emit_option(opt, val, settings));
+                if opt
+                    .condition
+                    .as_ref()
+                    .is_none_or(|c| condition_holds(c, settings))
+                {
+                    a.extend(emit_option(opt, val, settings));
+                }
             } else if is_yes(val) {
                 a.pair(flag, &feature_name(suffix));
             }
@@ -1178,7 +1264,14 @@ fn emit_option(opt: &CompilerOption, value: &str, settings: &Settings) -> Vec<St
             CliArgs::ByValue { map, otherwise } => map
                 .get(value)
                 .or(otherwise.as_ref())
-                .map(|tokens| tokens.iter().map(|t| subst(t, value, settings)).collect())
+                .map(|tokens| {
+                    tokens
+                        .iter()
+                        .map(|t| subst(t, value, settings))
+                        // The spec spells "no flag" as `""` for some values.
+                        .filter(|t| !t.is_empty())
+                        .collect()
+                })
                 .unwrap_or_default(),
             CliArgs::List(tokens) => {
                 let mut out = Vec::new();
