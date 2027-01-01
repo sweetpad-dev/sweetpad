@@ -72,7 +72,10 @@ export class SwiftTestReporter {
   /** How many tests of a name that several share have started and not ended, by what the output calls them. */
   private readonly sharedNames = new Map<string, { candidates: SwiftTestItem[]; running: number }>();
 
-  /** How often each test started and passed, with all of its arguments. Overloads are one test here. */
+  /**
+   * How often each test started and passed, with all of its arguments. Overloads are one test here. A test that a
+   * crash cut short may be what crashed, so passing with the rest of its arguments afterwards doesn't even this out.
+   */
   private readonly serialCounts = new Map<vscode.TestItem, { started: number; passed: number }>();
   /** Tests that were done when another one crashed. The result bundle can blame the crash on them. */
   private readonly passedBeforeCrash = new Set<vscode.TestItem>();

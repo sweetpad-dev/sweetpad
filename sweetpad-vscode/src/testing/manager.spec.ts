@@ -724,6 +724,23 @@ describe("TestingManager test run", () => {
       });
     });
 
+    it("leaves a test that a crash cut short to the bundle, though the rest of its arguments pass", async () => {
+      const { manager, even } = await startAndRun();
+      const restart = "Restarting after unexpected exit, crash, or test timeout; summary will include totals.";
+      const { results } = await runTests(manager, {
+        include: [find(manager, "AppTests")],
+        output: [
+          "◇ Test even(n:) started.",
+          restart,
+          "◇ Test even(n:) started.",
+          "✔ Test even(n:) with 1 test case passed after 0.001 seconds.",
+          restart,
+        ],
+        bundle: [{ ...even, arguments: [argument("a2", "2", "failed")] }],
+      });
+      expect(results["AppTests/MathTests/even(n:)/2"]).toBe("failed: 2: No");
+    });
+
     it("leaves an overload that hadn't ended before a crash to the bundle", async () => {
       const { manager, even } = await startAndRun();
       const { results } = await runTests(manager, {
