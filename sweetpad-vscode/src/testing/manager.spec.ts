@@ -300,10 +300,18 @@ describe("TestingManager test run", () => {
       output?: string[];
       /** What it fails with. */
       error?: Error;
+      /** When the run is canceled, if it is. */
+      cancel?: "before the task" | "as the task starts";
     },
   ) {
     const calls: string[][] = [];
+    const token = {
+      isCancellationRequested: options.cancel === "before the task",
+      onCancellationRequested: () => ({ dispose: () => {} }),
+    };
+    vi.mocked(runTask).mockClear();
     vi.mocked(runTask).mockImplementation(async (_, { callback }) => {
+      token.isCancellationRequested ||= options.cancel === "as the task starts";
       const execute = async ({ args, onOutputLine }: CommandOptions) => {
         calls.push((args ?? []).filter((arg) => arg !== null && /^-(only|skip)-testing/.test(arg)) as string[]);
         for (const value of options.output ?? []) {
@@ -335,7 +343,6 @@ describe("TestingManager test run", () => {
     } as unknown as vscode.TestRun);
 
     const request = new vscode.TestRunRequest(options.include, options.exclude);
-    const token = { isCancellationRequested: false, onCancellationRequested: () => ({ dispose: () => {} }) };
     await manager.runTestsWithoutBuilding(request, token as unknown as vscode.CancellationToken);
     expect(end).toHaveBeenCalledTimes(1);
     return { calls, results };
@@ -407,6 +414,20 @@ describe("TestingManager test run", () => {
       error: new Error("Command returned non-zero exit code"),
     });
     expect(results).toEqual({ "AppTests/FooTests/testA": "errored: xcodebuild: error: No such scheme." });
+  });
+
+  it.each([
+    { cancel: "before the task", tasks: 0 },
+    { cancel: "as the task starts", tasks: 1 },
+  ] as const)("doesn't start xcodebuild when canceled $cancel", async ({ cancel, tasks }) => {
+    const { manager } = await startManager(targets);
+    const { calls, results } = await runTests(manager, {
+      include: [find(manager, "AppTests"), find(manager, "KitTests")],
+      cancel,
+    });
+    expect(calls).toEqual([]);
+    expect(runTask).toHaveBeenCalledTimes(tasks);
+    expect(new Set(Object.values(results))).toEqual(new Set(["skipped"]));
   });
 
   it("runs a test that was listed anew since it was picked", async () => {

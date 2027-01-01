@@ -540,6 +540,9 @@ export class TestingManager {
     },
   ): Promise<boolean> {
     const { token, onOutputLine } = options;
+    if (token?.isCancellationRequested) {
+      return false;
+    }
 
     const args = [
       options.action,
@@ -578,6 +581,10 @@ export class TestingManager {
         lock: BUILD_LOCK,
         terminateLocked: true,
         callback: async (terminal) => {
+          // Canceled before there was a task to stop
+          if (token?.isCancellationRequested) {
+            return;
+          }
           try {
             await terminal.execute({
               command: getXcodeBuildCommand(),
