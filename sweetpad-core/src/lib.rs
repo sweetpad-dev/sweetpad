@@ -6,15 +6,16 @@
 //! the app a build produced ([`app_locator`]) and the platforms a scheme builds
 //! for ([`supported_platforms`]), local SwiftPM package discovery
 //! ([`package_members`]), the simctl and devicectl output parsers
-//! ([`devices`]), and the Build Server Protocol server ([`bsp`]). It depends on
-//! `sweetpad-lib` for the file-format primitives and adds nothing
-//! frontend-specific.
+//! ([`devices`]), macOS's check of a new app ([`first_start`]), and the Build
+//! Server Protocol server ([`bsp`]). It depends on `sweetpad-lib` for the
+//! file-format primitives and adds nothing frontend-specific.
 
 pub mod app_locator;
 pub mod bsp;
 pub mod build_context;
 pub mod build_settings;
 pub mod devices;
+pub mod first_start;
 pub mod framing;
 pub mod hot;
 pub mod package_members;

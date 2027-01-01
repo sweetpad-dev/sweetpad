@@ -18,6 +18,7 @@ path = "src/bin/bsp_server.rs"
 [dependencies]
 sweetpad-lib.workspace = true
 serde_json.workspace = true
+libc.workspace = true
 
 [lints]
 workspace = true

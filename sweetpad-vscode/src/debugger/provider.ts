@@ -44,6 +44,12 @@ const LAUNCH_CONFIG: vscode.DebugConfiguration = {
  */
 const ROUTE_FIELD = "__sweetpadRoute";
 
+/**
+ * Set on a configuration that attaches to a test run, which names its own `program` rather than going by the
+ * app launched last.
+ */
+export const TEST_SESSION_FIELD = "__sweetpadTestSession";
+
 class InitialDebugConfigurationProvider implements vscode.DebugConfigurationProvider {
   async provideDebugConfigurations(
     folder: vscode.WorkspaceFolder | undefined,
@@ -150,9 +156,12 @@ class DynamicDebugConfigurationProvider implements vscode.DebugConfigurationProv
   /**
    * The CodeLLDB route keeps the configuration as written, apart from a `launch` with no
    * pre-launch task, which gets the "debugging-launch" task so it builds and runs the app as it
-   * does on the `sweetpad dap` route.
+   * does on the `sweetpad dap` route. A test session goes straight to CodeLLDB.
    */
   private resolveCodelldbRoute(config: vscode.DebugConfiguration): vscode.DebugConfiguration {
+    if (config[TEST_SESSION_FIELD] !== undefined) {
+      return { ...config, type: "lldb" };
+    }
     if (config.request === "launch" && config.preLaunchTask === undefined) {
       return { ...config, preLaunchTask: DEBUGGING_LAUNCH_TASK_LABEL };
     }

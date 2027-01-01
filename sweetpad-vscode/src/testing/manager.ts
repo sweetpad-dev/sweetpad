@@ -19,6 +19,7 @@ import {
 import { getSupportedPlatforms, getXcodeBuildCommand, getXcodeVersionInstalled } from "../common/cli/scripts.js";
 import { onDidChangeConfiguration } from "../common/config.js";
 import { errorReporting } from "../common/error-reporting.js";
+import { TaskError } from "../common/errors.js";
 import type { ExecutionScopeService } from "../common/execution-scope.js";
 import { commonLogger } from "../common/logger.js";
 import { QuickPickCancelledError } from "../common/quick-pick.js";
@@ -30,6 +31,7 @@ import type { WorkspaceStateService } from "../common/workspace-state.js";
 import type { DestinationsManager } from "../destination/manager.js";
 import type { Destination } from "../destination/types.js";
 import type { ProgressStatusBar } from "../system/status-bar.js";
+import { TestDebugSession, assertDebuggableDestination, getTestExecutable } from "./debug.js";
 import { ResultBundlePath, readResultBundle } from "./result-bundle.js";
 import { type SwiftTestItem, SwiftTestReporter } from "./swift-test-run.js";
 import { type SwiftSuite, TestIndex, type Tests, findTestsInFile } from "./test-index.js";
@@ -80,6 +82,10 @@ function noChanges(): PendingChanges {
 function isSwiftFile(document: vscode.TextDocument): boolean {
   // A diff shows the old version of a file under another scheme
   return document.uri.scheme === "file" && document.fileName.endsWith(".swift");
+}
+
+function getRootItem(item: vscode.TestItem): vscode.TestItem {
+  return item.parent ? getRootItem(item.parent) : item;
 }
 
 export class TestingManager {
@@ -137,6 +143,14 @@ export class TestingManager {
       kind: vscode.TestRunProfileKind.Run,
       isDefault: false,
       run: (request, token) => this.runTestsWithoutBuilding(request, token),
+    });
+
+    // Each target runs on its own here, as the tests of a target have a process to attach to
+    this.createRunProfile({
+      name: "Build and Debug Tests",
+      kind: vscode.TestRunProfileKind.Debug,
+      isDefault: true,
+      run: (request, token) => this.debugTests(request, token),
     });
 
     // Puts a refresh button in the Testing panel
@@ -643,6 +657,7 @@ export class TestingManager {
       }
     });
     let isInterrupted = false;
+    let isCommandDone = false;
     try {
       await runTask(this.execution, {
         workspaceRoot: options.workspaceRoot,
@@ -666,11 +681,15 @@ export class TestingManager {
             // Ctrl+C in the terminal. The task itself ends as if nothing was wrong.
             isInterrupted = error instanceof ExecuteTaskError && error.errorCode === 130;
             throw error;
+          } finally {
+            isCommandDone = true;
           }
         },
       });
     } catch (error) {
-      if (!token?.isCancellationRequested) {
+      // The terminal was closed, or another build took its place
+      isInterrupted ||= !isCommandDone && error instanceof TaskError;
+      if (!isInterrupted && !token?.isCancellationRequested) {
         throw error;
       }
     } finally {
@@ -685,23 +704,34 @@ export class TestingManager {
    */
   async runTestsWithoutBuilding(request: vscode.TestRunRequest, token: vscode.CancellationToken): Promise<void> {
     // todo: add check if project is already built
-    await this.startTestRun({ request, token, build: false });
+    await this.startTestRun({ request, token, build: false, debug: false });
   }
 
   /**
    * Build the project and run the selected tests
    */
   async buildAndRunTests(request: vscode.TestRunRequest, token: vscode.CancellationToken): Promise<void> {
-    await this.startTestRun({ request, token, build: true });
+    await this.startTestRun({ request, token, build: true, debug: false });
+  }
+
+  /**
+   * Build the project and run the selected tests in a debugger
+   */
+  async debugTests(request: vscode.TestRunRequest, token: vscode.CancellationToken): Promise<void> {
+    await this.startTestRun({ request, token, build: true, debug: true });
   }
 
   private async startTestRun(options: {
     request: vscode.TestRunRequest;
     token: vscode.CancellationToken;
     build: boolean;
+    debug: boolean;
   }): Promise<void> {
-    const { token } = options;
+    const { token, debug } = options;
     const configuration = await this.askTestingConfigurations();
+    if (debug) {
+      assertDebuggableDestination(configuration.destination);
+    }
 
     // The first run may have just selected the project
     this.pendingChanges.project ||= this.index.xcworkspace !== configuration.xcworkspace;
@@ -719,7 +749,7 @@ export class TestingManager {
         }
       }
       this.progress.updateText("Running tests");
-      await this.runTests({ request, run, configuration, token });
+      await this.runTests({ request, run, configuration, token, debug });
     } finally {
       run.end();
     }
@@ -860,8 +890,9 @@ export class TestingManager {
     run: vscode.TestRun;
     configuration: TestingConfiguration;
     token: vscode.CancellationToken;
+    debug: boolean;
   }): Promise<void> {
-    const { request, configuration } = options;
+    const { request, configuration, debug } = options;
     const excluded = new Set(request.exclude);
 
     // Running a class or a target runs everything in it
@@ -879,10 +910,18 @@ export class TestingManager {
         })) ?? undefined;
     }
 
-    const skipArgs = [...excluded]
-      .filter((item) => this.testItems.get(item)?.target !== undefined)
-      .map((item) => `-skip-testing:${this.getTestIdentifier(item, undefined)}`);
+    if (debug) {
+      await this.runInDebugger({
+        ...options,
+        items: selected ?? [...this.controller.items].map(([, item]) => item).filter((item) => !excluded.has(item)),
+        excluded: excluded,
+        defaultTarget: defaultTarget,
+        isEverything: selected === undefined,
+      });
+      return;
+    }
 
+    const skipArgs = this.getSkipArgs([...excluded]);
     if (!selected) {
       // Everything is what the scheme tests. A target it leaves out is an error to ask for.
       const items = [...this.controller.items].map(([, item]) => item);
@@ -913,6 +952,92 @@ export class TestingManager {
         break;
       }
     }
+  }
+
+  /**
+   * Run `items` with a debugger attached, one target after the other
+   */
+  private async runInDebugger(options: {
+    run: vscode.TestRun;
+    configuration: TestingConfiguration;
+    token: vscode.CancellationToken;
+    items: vscode.TestItem[];
+    excluded: Set<vscode.TestItem>;
+    defaultTarget: string | undefined;
+    isEverything: boolean;
+  }): Promise<void> {
+    const { run, configuration, token, excluded, defaultTarget, isEverything } = options;
+    // Several projects can have a target of the same name
+    const groups = new Map<string, { target: string; container: string | undefined; items: vscode.TestItem[] }>();
+    for (const item of options.items) {
+      const target = this.testItems.get(item)?.target ?? defaultTarget;
+      if (target) {
+        const listed = this.index.getTargets().filter(({ name }) => name === target);
+        const rootId = getRootItem(item).id;
+        const container = (listed.find((other) => this.getTargetId(other) === rootId) ?? listed.at(0))?.container;
+        const key = `${container}:${target}`;
+        const group = groups.get(key) ?? { target, container, items: [] };
+        group.items.push(item);
+        groups.set(key, group);
+      }
+    }
+
+    for (const { target, container, items } of groups.values()) {
+      if (token.isCancellationRequested) {
+        break;
+      }
+      const executable = await getTestExecutable({ ...configuration, target, container });
+      if (isEverything && !existsSync(executable)) {
+        // The scheme doesn't build it
+        continue;
+      }
+      const session = new TestDebugSession();
+      try {
+        await session.start({
+          executable: executable,
+          destination: configuration.destination,
+          name: `SweetPad: ${target}`,
+          folder: vscode.workspace.getWorkspaceFolder(vscode.Uri.file(configuration.workspaceRoot)),
+          // Stopping the session of one target must not keep the others from running
+          run: groups.size === 1 ? run : undefined,
+          token: token,
+        });
+        const isFinished = await this.runBatch({
+          ...options,
+          items: items,
+          classes: this.getRunClasses(items, excluded),
+          swiftItems: this.getRunSwiftItems({ items, excluded, defaultTarget }),
+          args: [
+            ...items.map((item) => `-only-testing:${this.getTestIdentifier(item, defaultTarget)}`),
+            // `xcodebuild` refuses those of a target that the scheme leaves out
+            ...this.getSkipArgs([...excluded].filter((item) => this.testItems.get(item)?.target === target)),
+            // There is one process to attach to, and it can stop for as long as it takes
+            "-parallel-testing-enabled",
+            "NO",
+            "-test-timeouts-enabled",
+            "NO",
+          ],
+          canBeLeftOut: isEverything,
+        });
+        if (!isFinished) {
+          break;
+        }
+        // Everything includes targets that the scheme leaves out
+        if (!session.hasAttached && !isEverything) {
+          void vscode.window.showWarningMessage(
+            `SweetPad: The tests of ${target} ran without the debugger, which didn't attach in time. Debug them again.`,
+          );
+        }
+      } finally {
+        await session.stop();
+      }
+    }
+  }
+
+  private getSkipArgs(excluded: vscode.TestItem[]): string[] {
+    return excluded
+      .filter((item) => this.testItems.get(item)?.target !== undefined)
+      .map((item) => `-skip-testing:${this.getTestIdentifier(item, undefined)}`);
   }
 
   /**
@@ -967,8 +1092,10 @@ export class TestingManager {
     swiftItems: SwiftTestItem[];
     args: string[];
     isEverything: boolean;
+    /** Whether the scheme may leave out the target, which is then no error. */
+    canBeLeftOut?: boolean;
   }): Promise<boolean> {
-    const { run, configuration, token, items, swiftItems, args, isEverything } = options;
+    const { run, configuration, token, items, swiftItems, args, isEverything, canBeLeftOut } = options;
     commonLogger.debug("Running tests", {
       scheme: configuration.scheme,
       xcworkspace: configuration.xcworkspace,
@@ -1006,11 +1133,14 @@ export class TestingManager {
 
     // A failed test makes `xcodebuild` fail too. Without one, something else went wrong.
     if (error !== undefined && !reporter.hasFailures() && !swiftReporter.hasFailures()) {
-      commonLogger.error("Failed to run tests", { error: error });
       let message = reporter.getError() ?? (error instanceof Error ? error.message : String(error));
       if (/a member of the specified test plan or scheme/.test(message)) {
+        if (canBeLeftOut) {
+          return true;
+        }
         message += "\n\nRun “SweetPad.Testing: Set scheme for testing” to pick a scheme that includes it.";
       }
+      commonLogger.error("Failed to run tests", { error: error });
       for (const item of items) {
         run.errored(item, new vscode.TestMessage(message));
       }

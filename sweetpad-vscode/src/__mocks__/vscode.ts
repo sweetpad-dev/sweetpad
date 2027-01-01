@@ -62,6 +62,10 @@ export const Uri = {
 export const debug = {
   registerDebugConfigurationProvider: vi.fn(() => ({ dispose: vi.fn() })),
   registerDebugAdapterDescriptorFactory: vi.fn(() => ({ dispose: vi.fn() })),
+  registerDebugAdapterTrackerFactory: vi.fn(() => ({ dispose: vi.fn() })),
+  onDidTerminateDebugSession: vi.fn(() => ({ dispose: vi.fn() })),
+  startDebugging: vi.fn(),
+  stopDebugging: vi.fn(),
 };
 
 export class DebugAdapterExecutable {

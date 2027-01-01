@@ -6,6 +6,7 @@ import * as vscode from "vscode";
 
 import { getTestTargets } from "../common/cli/scripts";
 import { errorReporting } from "../common/error-reporting";
+import { TaskError } from "../common/errors";
 import { commonLogger } from "../common/logger";
 import { QuickPickCancelledError } from "../common/quick-pick";
 import { runTask } from "../common/tasks/run";
@@ -34,12 +35,34 @@ vi.mock("./result-bundle", async (importOriginal) => ({
   readResultBundle: vi.fn(),
 }));
 
+/** The debug sessions of a run, in the order things happened. */
+const debugging: string[] = [];
+
+vi.mock("./debug", () => ({
+  assertDebuggableDestination: vi.fn(),
+  getTestExecutable: async (options: { target: string }) => `/Products/${options.target}`,
+  TestDebugSession: class {
+    hasAttached = true;
+    async start({ executable, run }: { executable: string; run: unknown }) {
+      debugging.push(`start ${executable}${run ? " with the run" : ""}`);
+    }
+    async stop() {
+      debugging.push("stop");
+    }
+  },
+}));
+
 /** The files on disk. */
 const disk: Record<string, string> = {};
 
 vi.mock("node:fs", async (importOriginal) => {
   const original = await importOriginal<typeof import("node:fs")>();
-  const existsSync = (file: string) => (file.startsWith("/repo/") ? file in disk : original.existsSync(file));
+  const existsSync = (file: string) => {
+    if (file.startsWith("/Products/")) {
+      return !file.endsWith("NotBuilt");
+    }
+    return file.startsWith("/repo/") ? file in disk : original.existsSync(file);
+  };
   return { ...original, existsSync };
 });
 
@@ -362,6 +385,9 @@ describe("TestingManager test run", () => {
       bundle?: BundleTest[];
       /** When the run is canceled, if it is. */
       cancel?: "before the task" | "as the task starts";
+      debug?: boolean;
+      /** Whether the test task is stopped from outside. */
+      isTerminated?: boolean;
     },
   ) {
     const calls: string[][] = [];
@@ -373,17 +399,26 @@ describe("TestingManager test run", () => {
     vi.mocked(runTask).mockClear();
     vi.mocked(runTask).mockImplementation(async (_, { callback }) => {
       token.isCancellationRequested ||= options.cancel === "as the task starts";
+      let isBuild = false;
       const execute = async ({ args, onOutputLine }: CommandOptions) => {
+        isBuild = args?.includes("build-for-testing") ?? false;
         calls.push(
           (args ?? []).filter((arg) => arg !== null && /^(-(only|skip|parallel)-testing|NO$)/.test(arg)) as string[],
         );
         const bundleLines = ["Test session results, code coverage, and logs:", "\t/DerivedData/Logs/Test/App.xcresult"];
+        if (options.isTerminated && !isBuild) {
+          await new Promise(() => {});
+        }
         for (const value of [...(options.output ?? []), ...(options.bundle ? bundleLines : [])]) {
           await onOutputLine?.({ value, type: "stdout" });
         }
       };
-      await callback({ execute } as unknown as TaskTerminal);
-      if (options.error) {
+      const command = callback({ execute } as unknown as TaskTerminal);
+      if (options.isTerminated && !isBuild) {
+        throw new TaskError("Error running task", { name: "sweetpad.build.test", errorCode: -1 });
+      }
+      await command;
+      if (options.error && !isBuild) {
         throw options.error;
       }
     });
@@ -409,7 +444,8 @@ describe("TestingManager test run", () => {
     } as unknown as vscode.TestRun);
 
     const request = new vscode.TestRunRequest(options.include, options.exclude);
-    await manager.runTestsWithoutBuilding(request, token as unknown as vscode.CancellationToken);
+    const run = options.debug ? manager.debugTests.bind(manager) : manager.runTestsWithoutBuilding.bind(manager);
+    await run(request, token as unknown as vscode.CancellationToken);
     expect(end).toHaveBeenCalledTimes(1);
     return { calls, results };
   }
@@ -566,6 +602,56 @@ describe("TestingManager test run", () => {
       "KitTests/MathTests/adds(_:to:)": "skipped",
       "KitTests/works()": "passed",
     });
+  });
+
+  it("debugs one target after the other, each with a session that waits for it", async () => {
+    const { manager } = await startManager(targets);
+    debugging.length = 0;
+    const serial = ["-parallel-testing-enabled", "NO", "NO"];
+
+    const one = await runTests(manager, { include: [find(manager, "AppTests", "FooTests", "testA")], debug: true });
+    // The first call builds
+    expect(one.calls).toEqual([[], ["-only-testing:AppTests/FooTests/testA", ...serial]]);
+    expect(debugging).toEqual(["start /Products/AppTests with the run", "stop"]);
+
+    debugging.length = 0;
+    const include = [find(manager, "AppTests", "BarTests"), find(manager, "KitTests")];
+    const two = await runTests(manager, { include, debug: true });
+    expect(two.calls.slice(1)).toEqual([
+      ["-only-testing:AppTests/BarTests", ...serial],
+      ["-only-testing:KitTests", ...serial],
+    ]);
+    expect(debugging).toEqual(["start /Products/AppTests", "stop", "start /Products/KitTests", "stop"]);
+  });
+
+  it("skips a target that isn't built when debugging everything", async () => {
+    const { manager } = await startManager([
+      target("NotBuilt", ["/repo/Foo.swift"]),
+      target("AppTests", ["/repo/Bar.swift"]),
+    ]);
+    const exclude = [find(manager, "NotBuilt", "FooTests", "testA")];
+    const { calls } = await runTests(manager, { exclude, debug: true });
+    expect(calls.slice(1)).toEqual([["-only-testing:AppTests", "-parallel-testing-enabled", "NO", "NO"]]);
+  });
+
+  it("stops when the task of a target is taken over by a build", async () => {
+    const { manager } = await startManager(targets);
+    const { calls } = await runTests(manager, {
+      include: [find(manager, "AppTests"), find(manager, "KitTests")],
+      debug: true,
+      isTerminated: true,
+    });
+    expect(calls).toHaveLength(2);
+  });
+
+  it("leaves out targets that the scheme doesn't test when debugging everything", async () => {
+    const { manager } = await startManager(targets);
+    const { results } = await runTests(manager, {
+      debug: true,
+      output: ["xcodebuild: error: “AppTests” isn’t a member of the specified test plan or scheme."],
+      error: new Error("Command returned non-zero exit code"),
+    });
+    expect(results).toEqual({});
   });
 
   it("runs a test that was listed anew since it was picked", async () => {

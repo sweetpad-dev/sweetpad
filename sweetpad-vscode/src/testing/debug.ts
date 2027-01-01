@@ -1,0 +1,305 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+import * as sweetpadLib from "@sweetpad/native";
+import * as vscode from "vscode";
+
+import { detectWorkspaceType, getXcodeBuildDestinationString } from "../build/utils.js";
+import { getDeveloperDir } from "../common/cli/scripts.js";
+import { ExtensionError } from "../common/errors.js";
+import { exec } from "../common/exec.js";
+import { commonLogger } from "../common/logger.js";
+import { getShellDeveloperDir } from "../common/tasks/shell-env.js";
+import { TEST_SESSION_FIELD } from "../debugger/provider.js";
+import type { Destination } from "../destination/types.js";
+
+/** What lldb-dap prints once it waits for the process. */
+const WAITING_REGEXP = /Waiting to attach/;
+/** What CodeLLDB prints once it has attached. */
+const ATTACHED_REGEXP = /Attached to process (\d+)/;
+/** How long CodeLLDB, which doesn't say when it waits, has to get there, in milliseconds. */
+const CODELLDB_TIMEOUT = 3000;
+/** How long to wait for lldb-dap to say so before running the tests anyway, in milliseconds. */
+const LLDB_DAP_TIMEOUT = 60_000;
+/** How long CodeLLDB has to quit without its server, in milliseconds. */
+const CODELLDB_EXIT_TIMEOUT = 1000;
+
+/** The platform folder in Xcode with the process that runs tests without an app on the destination. */
+function getPlatformName(destination: Destination): string {
+  switch (destination.type) {
+    case "macOS":
+      return "MacOSX";
+    case "iOSSimulator":
+      return "iPhoneSimulator";
+    case "watchOSSimulator":
+      return "WatchSimulator";
+    case "tvOSSimulator":
+      return "AppleTVSimulator";
+    case "visionOSSimulator":
+      return "XRSimulator";
+    default:
+      throw new ExtensionError("Tests can be debugged on this Mac and on simulators, but not on devices yet.");
+  }
+}
+
+/**
+ * Fail when tests can't be debugged on `destination`
+ */
+export function assertDebuggableDestination(destination: Destination): void {
+  getPlatformName(destination);
+}
+
+function resolveTargetSettings(options: sweetpadLib.BuildSettingsOptions): Record<string, string> {
+  try {
+    return sweetpadLib.buildSettings(options)[0]?.settings ?? {};
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new ExtensionError(`The app that runs the tests of ${options.target} can't be found: ${message}`);
+  }
+}
+
+/**
+ * The executable that runs the tests of `target`: its app, the runner that Xcode makes for UI tests, or Xcode's
+ * own `xctest`. `container` is the project or the package that the target is in, if it's known.
+ */
+export async function getTestExecutable(options: {
+  target: string;
+  container: string | undefined;
+  xcworkspace: string;
+  workspaceRoot: string;
+  configuration: string;
+  destination: Destination;
+}): Promise<string> {
+  const { target, container, xcworkspace, destination } = options;
+  const platform = getPlatformName(destination);
+
+  // The container of a project that was opened on its own ends with a slash
+  const isInProject = container === undefined || path.basename(container).endsWith(".xcodeproj");
+  if (isInProject && detectWorkspaceType(xcworkspace) === "xcode") {
+    const settings = resolveTargetSettings({
+      ...(xcworkspace.endsWith(".xcworkspace") ? { workspace: xcworkspace } : { project: xcworkspace }),
+      target: target,
+      configuration: options.configuration,
+      destination: getXcodeBuildDestinationString({ destination }),
+      workingDirectory: options.workspaceRoot,
+      keys: ["TEST_HOST", "PRODUCT_TYPE", "PRODUCT_NAME", "BUILT_PRODUCTS_DIR"],
+      xcode: await getShellDeveloperDir(options.workspaceRoot),
+    });
+    if (settings.PRODUCT_TYPE === "com.apple.product-type.bundle.ui-testing") {
+      const runner = `${settings.PRODUCT_NAME}-Runner`;
+      const directory = destination.type === "macOS" ? path.join("Contents", "MacOS") : "";
+      return path.join(settings.BUILT_PRODUCTS_DIR, `${runner}.app`, directory, runner);
+    }
+    if (settings.TEST_HOST) {
+      return path.normalize(settings.TEST_HOST);
+    }
+  }
+
+  let developerDir = await getDeveloperDir({ workspaceRoot: options.workspaceRoot });
+  // `DEVELOPER_DIR` can name the app
+  if (developerDir?.replace(/\/$/, "").endsWith(".app")) {
+    developerDir = path.join(developerDir, "Contents", "Developer");
+  }
+  if (!developerDir) {
+    throw new ExtensionError("Xcode was not found. Select it with 'xcode-select'.");
+  }
+  return path.join(developerDir, "Platforms", `${platform}.platform`, "Developer/Library/Xcode/Agents/xctest");
+}
+
+type Process = { pid: number; parentPid: number; command: string };
+
+async function getProcesses(): Promise<Process[]> {
+  const output = await exec({ command: "ps", args: ["-axo", "pid=,ppid=,command="], cwd: null });
+  return [...output.matchAll(/^ *(\d+) +(\d+) +(.*)$/gm)].map(([, pid, parentPid, command]) => ({
+    pid: Number.parseInt(pid, 10),
+    parentPid: Number.parseInt(parentPid, 10),
+    command: command,
+  }));
+}
+
+/** The processes of CodeLLDB's sessions in this window. Its extension starts them in the process SweetPad is in. */
+async function getCodelldbPids(): Promise<number[]> {
+  const processes = await getProcesses();
+  return processes
+    .filter(({ parentPid, command }) => parentPid === process.pid && /\/codelldb( |$)/.test(command))
+    .map(({ pid }) => pid);
+}
+
+/**
+ * End CodeLLDB when it still waits for a process. It doesn't on its own when its session is stopped, and would
+ * attach to the next test run and make that fail.
+ */
+async function endWaitingCodelldb(pid: number): Promise<void> {
+  // Without its server CodeLLDB quits quietly. VS Code shows an error when CodeLLDB itself is ended.
+  for (const server of await getProcesses()) {
+    if (server.parentPid === pid && /\/debugserver( |$)/.test(server.command)) {
+      process.kill(server.pid, "SIGTERM");
+    }
+  }
+  await new Promise((resolve) => setTimeout(resolve, CODELLDB_EXIT_TIMEOUT));
+  if ((await getCodelldbPids()).includes(pid)) {
+    process.kill(pid, "SIGTERM");
+  }
+}
+
+/**
+ * A debug session that attaches to the process of a test run as soon as there is one
+ */
+export class TestDebugSession {
+  private static lastId = 0;
+
+  private readonly id = `${++TestDebugSession.lastId}`;
+  private session: vscode.DebugSession | undefined;
+  /** The CodeLLDB processes of other sessions. */
+  private otherCodelldbPids: number[] = [];
+  private executable: string | undefined;
+  /** The process that runs the tests, once the debugger has attached to it. */
+  private testPid: number | undefined;
+  private isStopped = false;
+  private isAttached = false;
+  private readonly subscriptions: vscode.Disposable[] = [];
+
+  /** Whether the debugger attached to the tests. */
+  get hasAttached(): boolean {
+    return this.isAttached;
+  }
+
+  /**
+   * Resolves once the debugger waits for `executable`, or the run is canceled. The former is before the session
+   * has started, which takes the process that only comes with the test run.
+   */
+  async start(options: {
+    executable: string;
+    destination: Destination;
+    name: string;
+    folder: vscode.WorkspaceFolder | undefined;
+    /** The run to cancel when the session is stopped. */
+    run: vscode.TestRun | undefined;
+    token: vscode.CancellationToken;
+  }): Promise<void> {
+    const { executable, destination, name, folder, run, token } = options;
+    if (!existsSync(executable)) {
+      throw new ExtensionError(`Nothing to debug the tests in was found at ${executable}. Build for testing first.`);
+    }
+
+    if (destination.type === "macOS") {
+      try {
+        sweetpadLib.checkExecutableAhead(executable);
+      } catch (error) {
+        // The debugger may still attach in time
+        commonLogger.warn("Failed to have macOS check the app of the tests", { error });
+      }
+    }
+
+    this.executable = executable;
+    this.otherCodelldbPids = await getCodelldbPids();
+    const isWaiting = new Promise<void>((resolve) => {
+      this.watch(resolve);
+      this.subscriptions.push(token.onCancellationRequested(() => resolve()));
+    });
+    const configuration: vscode.DebugConfiguration = {
+      type: "sweetpad-lldb",
+      request: "attach",
+      name: name,
+      program: executable,
+      waitFor: true,
+      [TEST_SESSION_FIELD]: this.id,
+    };
+    // `testRun` is newer than the oldest VS Code that SweetPad supports, which ignores it
+    const sessionOptions = { testRun: run } as vscode.DebugSessionOptions;
+    const isStarted = vscode.debug.startDebugging(folder, configuration, sessionOptions);
+    const isFailed = (async () => {
+      if (await isStarted) {
+        this.isAttached = true;
+        return;
+      }
+      // VS Code or the provider has said why, unless it is that the run has ended
+      throw new ExtensionError("The debugger didn't start.");
+    })();
+    isFailed.catch((error: unknown) => commonLogger.debug("The test debug session ended early", { error }));
+    await Promise.race([isWaiting, isFailed]);
+  }
+
+  /** Follow what VS Code and the debugger say to each other. */
+  private watch(onWaiting: () => void): void {
+    let timer: NodeJS.Timeout | undefined;
+    this.subscriptions.push(
+      { dispose: () => clearTimeout(timer) },
+      vscode.debug.registerDebugAdapterTrackerFactory("*", {
+        createDebugAdapterTracker: (session) => {
+          if (session.configuration[TEST_SESSION_FIELD] !== this.id) {
+            return undefined;
+          }
+          this.session = session;
+          return {
+            onWillReceiveMessage: (message: { type?: string; command?: string }) => {
+              if (message.type === "request" && message.command === "attach") {
+                timer = setTimeout(onWaiting, session.type === "lldb" ? CODELLDB_TIMEOUT : LLDB_DAP_TIMEOUT);
+              }
+            },
+            onDidSendMessage: (message: { event?: string; body?: { output?: string; systemProcessId?: number } }) => {
+              const output = message.event === "output" ? (message.body?.output ?? "") : "";
+              const attached = ATTACHED_REGEXP.exec(output);
+              if (WAITING_REGEXP.test(output)) {
+                onWaiting();
+              } else if (attached) {
+                this.testPid = Number.parseInt(attached[1], 10);
+              } else if (message.event === "process") {
+                this.testPid = message.body?.systemProcessId;
+              }
+            },
+          };
+        },
+      }),
+      vscode.debug.onDidTerminateDebugSession((session) => {
+        if (session.id === this.session?.id) {
+          this.isStopped = true;
+        }
+      }),
+    );
+  }
+
+  /**
+   * End the session, and the tests in it, if they haven't on their own. Call it once the run is over. A session that
+   * still waits would attach to the next test run.
+   */
+  async stop(): Promise<void> {
+    if (this.session && !this.isStopped) {
+      await vscode.debug.stopDebugging(this.session);
+      if (this.session.type === "lldb" && !this.isAttached) {
+        try {
+          const pids = await getCodelldbPids();
+          await Promise.all(pids.filter((pid) => !this.otherCodelldbPids.includes(pid)).map(endWaitingCodelldb));
+        } catch (error) {
+          // It may have quit in the meantime
+          commonLogger.warn("Failed to end CodeLLDB", { error });
+        }
+      }
+    }
+    await this.endTests();
+    for (const subscription of this.subscriptions) {
+      subscription.dispose();
+    }
+  }
+
+  /**
+   * End the process of the tests if the run has left it behind. One that was at a breakpoint stays suspended, and
+   * the next session could attach to it instead of the new tests.
+   */
+  private async endTests(): Promise<void> {
+    if (this.testPid === undefined || this.executable === undefined) {
+      return;
+    }
+    try {
+      const name = `/${path.basename(this.executable)}`;
+      const test = (await getProcesses()).find(({ pid }) => pid === this.testPid);
+      // Something else can have the number by now
+      if (test?.command.includes(name)) {
+        process.kill(test.pid, "SIGKILL");
+      }
+    } catch (error) {
+      // It may have quit in the meantime
+      commonLogger.warn("Failed to end the tests", { error });
+    }
+  }
+}
