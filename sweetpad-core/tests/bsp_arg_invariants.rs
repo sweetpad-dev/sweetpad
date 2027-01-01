@@ -412,6 +412,83 @@ fn corpus_projects() -> Vec<(String, PathBuf)> {
     out
 }
 
+/// A Swift setting reaches the argv because Apple's spec encodes it, not because
+/// the emitter knows its name, and adds only its own flags: an option the emitter
+/// already handles elsewhere would come out twice.
+#[test]
+fn swift_settings_add_the_flags_their_spec_encodes() {
+    let mut cache = CatalogCache::new();
+    let catalog = cache.get("27.0.0").clone();
+    let options = &catalog.compiler_options["com.apple.xcode.tools.swift.compiler"];
+    let args = |version: &str, setting: Option<(&str, &str)>| {
+        let settings = [("SWIFT_VERSION", version)]
+            .into_iter()
+            .chain(setting)
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect();
+        compiler_args::swift_arguments(&settings, "arm64", &[], options, "27.0.0", false, &[])
+    };
+    let added = |version: &str, name: &str, value: &str| {
+        let mut extra = args(version, Some((name, value)));
+        for base in args(version, None) {
+            let at = extra.iter().position(|a| *a == base);
+            extra.remove(at.unwrap_or_else(|| panic!("{name} = {value} drops {base}")));
+        }
+        extra.join(" ")
+    };
+    for (name, value, flags) in [
+        // What Xcode 26's app templates set, and the compiler's own default.
+        (
+            "SWIFT_DEFAULT_ACTOR_ISOLATION",
+            "MainActor",
+            "-default-isolation=MainActor",
+        ),
+        ("SWIFT_DEFAULT_ACTOR_ISOLATION", "nonisolated", ""),
+        (
+            "SWIFT_OBJC_INTEROP_MODE",
+            "objcxx",
+            "-cxx-interoperability-mode=default",
+        ),
+        ("SWIFT_OBJC_INTEROP_MODE", "objc", ""),
+        ("SWIFT_STRICT_MEMORY_SAFETY", "YES", "-strict-memory-safety"),
+        (
+            "SWIFT_ENABLE_EMBEDDED",
+            "YES",
+            "-enable-experimental-feature Embedded",
+        ),
+        (
+            "SWIFT_TREAT_WARNINGS_AS_ERRORS",
+            "YES",
+            "-warnings-as-errors",
+        ),
+        (
+            "SWIFT_ENABLE_LIBRARY_EVOLUTION",
+            "YES",
+            "-enable-library-evolution",
+        ),
+        ("SWIFT_INDEX_STORE_ENABLE", "YES", ""),
+        ("CLANG_MODULE_CACHE_PATH", "/tmp/ModuleCache", ""),
+    ] {
+        assert_eq!(added("5.0", name, value), flags, "{name} = {value}");
+    }
+    // Swift 6 mode includes these, and the spec's condition stops asking.
+    for (name, value, flags) in [
+        (
+            "SWIFT_STRICT_CONCURRENCY",
+            "complete",
+            "-enable-upcoming-feature StrictConcurrency",
+        ),
+        (
+            "SWIFT_UPCOMING_FEATURE_CONCISE_MAGIC_FILE",
+            "YES",
+            "-enable-upcoming-feature ConciseMagicFile",
+        ),
+    ] {
+        assert_eq!(added("5.0", name, value), flags, "{name} = {value}");
+        assert_eq!(added("6.0", name, value), "", "{name} = {value}");
+    }
+}
+
 #[test]
 fn bsp_editor_args_satisfy_invariants() {
     let mut cache = CatalogCache::new();
