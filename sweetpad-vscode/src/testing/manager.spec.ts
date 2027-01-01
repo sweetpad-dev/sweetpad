@@ -393,6 +393,8 @@ describe("TestingManager test run", () => {
       /** When the run is canceled, if it is. */
       cancel?: "before the task" | "as the task starts";
       debug?: boolean;
+      /** The targets that the scheme doesn't test. */
+      leftOut?: string[];
       /** Whether the test task is stopped from outside. */
       isTerminated?: boolean;
     },
@@ -407,6 +409,7 @@ describe("TestingManager test run", () => {
     vi.mocked(runTask).mockImplementation(async (_, { callback }) => {
       token.isCancellationRequested ||= options.cancel === "as the task starts";
       let isBuild = false;
+      let leftOut: string | undefined;
       const execute = async ({ args, onOutputLine }: CommandOptions) => {
         isBuild = args?.includes("build-for-testing") ?? false;
         calls.push(
@@ -415,6 +418,11 @@ describe("TestingManager test run", () => {
         const bundleLines = ["Test session results, code coverage, and logs:", "\t/DerivedData/Logs/Test/App.xcresult"];
         if (options.isTerminated && !isBuild) {
           await new Promise(() => {});
+        }
+        leftOut = options.leftOut?.find((name) => args?.includes(`-only-testing:${name}`));
+        if (leftOut) {
+          const value = `xcodebuild: error: “${leftOut}” isn’t a member of the specified test plan or scheme.`;
+          await onOutputLine?.({ value, type: "stdout" });
         }
         for (const value of [...(options.output ?? []), ...(options.bundle ? bundleLines : [])]) {
           await onOutputLine?.({ value, type: "stdout" });
@@ -425,6 +433,9 @@ describe("TestingManager test run", () => {
         throw new TaskError("Error running task", { name: "sweetpad.build.test", errorCode: -1 });
       }
       await command;
+      if (leftOut) {
+        throw new Error("Command returned non-zero exit code");
+      }
       if (options.error && !isBuild) {
         throw options.error;
       }
@@ -667,7 +678,7 @@ describe("TestingManager test run", () => {
 
   it("says so when the scheme builds none of the tests", async () => {
     const { manager } = await startManager([target("NotBuilt", ["/repo/Foo.swift"])]);
-    await expect(runTests(manager, { debug: true })).rejects.toThrow("built none of the tests");
+    await expect(runTests(manager, { debug: true })).rejects.toThrow("tests none of the targets");
   });
 
   it("warns when the debugger missed the tests, unless the scheme leaves them out", async () => {
@@ -680,12 +691,9 @@ describe("TestingManager test run", () => {
       expect(warn).toHaveBeenCalledTimes(2);
 
       warn.mockClear();
-      await runTests(manager, {
-        debug: true,
-        output: ["xcodebuild: error: “AppTests” isn’t a member of the specified test plan or scheme."],
-        error: new Error("Command returned non-zero exit code"),
-      });
-      expect(warn).not.toHaveBeenCalled();
+      await runTests(manager, { debug: true, leftOut: ["AppTests"] });
+      expect(warn).toHaveBeenCalledTimes(1);
+      warn.mockClear();
 
       // The tests have that error, and didn't run
       const { results } = await runTests(manager, {
@@ -712,12 +720,12 @@ describe("TestingManager test run", () => {
 
   it("leaves out targets that the scheme doesn't test when debugging everything", async () => {
     const { manager } = await startManager(targets);
-    const { results } = await runTests(manager, {
-      debug: true,
-      output: ["xcodebuild: error: “AppTests” isn’t a member of the specified test plan or scheme."],
-      error: new Error("Command returned non-zero exit code"),
-    });
+    const { calls, results } = await runTests(manager, { debug: true, leftOut: ["AppTests"] });
+    expect(calls).toHaveLength(3);
     expect(results).toEqual({});
+
+    const leftOut = ["AppTests", "KitTests"];
+    await expect(runTests(manager, { debug: true, leftOut })).rejects.toThrow("tests none of the targets");
   });
 
   it("runs a test that was listed anew since it was picked", async () => {

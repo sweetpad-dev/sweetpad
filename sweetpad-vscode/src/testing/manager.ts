@@ -992,7 +992,7 @@ export class TestingManager {
       }
     };
 
-    const notBuilt: string[] = [];
+    let leftOutCount = 0;
     for (const { target, container, items } of groups.values()) {
       if (token.isCancellationRequested) {
         break;
@@ -1004,7 +1004,7 @@ export class TestingManager {
           if (isEverything) {
             // The scheme doesn't build it
             commonLogger.log("Nothing to debug the tests of a target in", { target, executable });
-            notBuilt.push(target);
+            leftOutCount += 1;
             continue;
           }
           throw new ExtensionError(`The app that runs the tests wasn't built at ${executable}.\n\n${SCHEME_HINT}`);
@@ -1051,6 +1051,9 @@ export class TestingManager {
         if (outcome === "canceled") {
           break;
         }
+        if (outcome === "left out") {
+          leftOutCount += 1;
+        }
         if (outcome === "finished" && !session.hasAttached) {
           void vscode.window.showWarningMessage(
             `SweetPad: The tests of ${target} ran without the debugger, which didn't attach in time. Debug them again.`,
@@ -1060,9 +1063,9 @@ export class TestingManager {
         await session.stop();
       }
     }
-    if (notBuilt.length > 0 && notBuilt.length === groups.size) {
+    if (leftOutCount > 0 && leftOutCount === groups.size) {
       throw new ExtensionError(
-        `The scheme “${configuration.scheme}” built none of the tests. Run “SweetPad.Testing: Set scheme for testing” to pick another one.`,
+        `The scheme “${configuration.scheme}” tests none of the targets. Run “SweetPad.Testing: Set scheme for testing” to pick another one.`,
       );
     }
   }
