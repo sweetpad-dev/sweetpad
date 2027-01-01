@@ -2,6 +2,13 @@
 
 New features, improvements and bug fixes for SweetPad are documented in this file.
 
+## [0.2.22] - 2027-01-01
+
+- Set up autocomplete for iOS-only Swift packages ([#406](https://github.com/sweetpad-dev/sweetpad/issues/406), thanks [@amlidl](https://github.com/amlidl))
+- Fix Run missing the target of schemes saved by Xcode 27.2 ([#387](https://github.com/sweetpad-dev/sweetpad/issues/387), thanks [@milk1000cc](https://github.com/milk1000cc))
+- Fix slow reading of scheme files with many attributes or entities ([#408](https://github.com/sweetpad-dev/sweetpad/pull/408))
+- Fix dismissed pickers showing as errors in the Testing panel ([#359](https://github.com/sweetpad-dev/sweetpad/pull/359))
+
 ## [0.2.21] - 2026-11-02
 
 - Keep background indexing artifacts in DerivedData for projects with test targets and Swift package dependencies ([#345](https://github.com/sweetpad-dev/sweetpad/issues/345))
