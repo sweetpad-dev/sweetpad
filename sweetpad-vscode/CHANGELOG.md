@@ -2,6 +2,23 @@
 
 New features, improvements and bug fixes for SweetPad are documented in this file.
 
+## [0.2.23] - 2027-01-02
+
+- List all tests in the Testing panel at startup, grouped by target ([#413](https://github.com/sweetpad-dev/sweetpad/pull/413), thanks [@rpedretti](https://github.com/rpedretti))
+- List and run Swift Testing (`@Test`) tests in the Testing panel ([#115](https://github.com/sweetpad-dev/sweetpad/issues/115), thanks [@BrennanColberg](https://github.com/BrennanColberg))
+- Debug XCTest and Swift Testing tests from the Testing panel ([#418](https://github.com/sweetpad-dev/sweetpad/pull/418))
+- Show test durations in the Testing panel ([#417](https://github.com/sweetpad-dev/sweetpad/pull/417))
+- Run a whole target or all tests in one `xcodebuild` call ([#413](https://github.com/sweetpad-dev/sweetpad/pull/413))
+- Stop `xcodebuild` when a test run is canceled ([#413](https://github.com/sweetpad-dev/sweetpad/pull/413))
+- Show every failed assertion of a test ([#413](https://github.com/sweetpad-dev/sweetpad/pull/413))
+- Shrink the extension download from 7.7 MB to 5.6 MB ([#411](https://github.com/sweetpad-dev/sweetpad/pull/411))
+- Fix missing failure messages for XCTest tests in parallel runs ([#417](https://github.com/sweetpad-dev/sweetpad/pull/417))
+- Fix tests missing from classes with quotes in comments ([#410](https://github.com/sweetpad-dev/sweetpad/pull/410))
+- Fix Swift package tests running against the wrong target ([#410](https://github.com/sweetpad-dev/sweetpad/pull/410))
+- Fix commented-out tests showing in the Testing panel ([#411](https://github.com/sweetpad-dev/sweetpad/pull/411))
+- Fix autocomplete ignoring Swift settings such as default actor isolation ([#412](https://github.com/sweetpad-dev/sweetpad/pull/412))
+- Fix autocomplete including files that Xcode leaves out of synchronized folders ([#412](https://github.com/sweetpad-dev/sweetpad/pull/412))
+
 ## [0.2.22] - 2027-01-01
 
 - Set up autocomplete for iOS-only Swift packages ([#406](https://github.com/sweetpad-dev/sweetpad/issues/406), thanks [@amlidl](https://github.com/amlidl))
