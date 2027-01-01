@@ -37,12 +37,14 @@ vi.mock("./result-bundle", async (importOriginal) => ({
 
 /** The debug sessions of a run, in the order things happened. */
 const debugging: string[] = [];
+/** Whether the debugger attaches. */
+let isAttaching = true;
 
 vi.mock("./debug", () => ({
   assertDebuggableDestination: vi.fn(),
   getTestExecutable: async (options: { target: string }) => `/Products/${options.target}`,
   TestDebugSession: class {
-    hasAttached = true;
+    hasAttached = isAttaching;
     async start({ executable, run }: { executable: string; run: unknown }) {
       debugging.push(`start ${executable}${run ? " with the run" : ""}`);
     }
@@ -632,6 +634,38 @@ describe("TestingManager test run", () => {
     const exclude = [find(manager, "NotBuilt", "FooTests", "testA")];
     const { calls } = await runTests(manager, { exclude, debug: true });
     expect(calls.slice(1)).toEqual([["-only-testing:AppTests", "-parallel-testing-enabled", "NO", "NO"]]);
+  });
+
+  it("goes on after a selected target that isn't built", async () => {
+    const { manager } = await startManager([
+      target("NotBuilt", ["/repo/Foo.swift"]),
+      target("AppTests", ["/repo/Bar.swift"]),
+    ]);
+    const include = [find(manager, "NotBuilt"), find(manager, "AppTests")];
+    const { calls, results } = await runTests(manager, { include, debug: true });
+    expect(calls.slice(1)).toEqual([["-only-testing:AppTests", "-parallel-testing-enabled", "NO", "NO"]]);
+    expect(results.NotBuilt).toMatch(/^errored: .*\/Products\/NotBuilt.*\n\nRun .* to pick a scheme that includes it/);
+  });
+
+  it("warns when the debugger missed the tests, unless the scheme leaves them out", async () => {
+    const { manager } = await startManager(targets);
+    const warn = vi.mocked(vscode.window.showWarningMessage);
+    isAttaching = false;
+    try {
+      warn.mockClear();
+      await runTests(manager, { debug: true });
+      expect(warn).toHaveBeenCalledTimes(2);
+
+      warn.mockClear();
+      await runTests(manager, {
+        debug: true,
+        output: ["xcodebuild: error: “AppTests” isn’t a member of the specified test plan or scheme."],
+        error: new Error("Command returned non-zero exit code"),
+      });
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      isAttaching = true;
+    }
   });
 
   it("stops when the task of a target is taken over by a build", async () => {

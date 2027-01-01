@@ -2,6 +2,7 @@ import * as sweetpadLib from "@sweetpad/native";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as vscode from "vscode";
 
+import { getXcodeBuildCommand } from "../common/cli/scripts";
 import { exec } from "../common/exec";
 import type { Destination } from "../destination/types";
 import { TestDebugSession, getTestExecutable } from "./debug";
@@ -10,14 +11,13 @@ vi.mock("../common/logger", () => ({
   commonLogger: { log: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
-vi.mock("../common/cli/scripts", () => ({ getDeveloperDir: async () => "/Xcode/Contents/Developer" }));
+vi.mock("../common/cli/scripts", () => ({
+  getDeveloperDir: async () => "/Xcode/Contents/Developer",
+  getXcodeBuildCommand: vi.fn(() => "xcodebuild"),
+}));
 vi.mock("../common/tasks/shell-env", () => ({ getShellDeveloperDir: async () => undefined, getShellEnv: vi.fn() }));
 vi.mock("../common/exec", () => ({ exec: vi.fn(async () => "") }));
 vi.mock("@sweetpad/native", () => ({ buildSettings: vi.fn(), checkExecutableAhead: vi.fn() }));
-vi.mock("node:fs", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  existsSync: (file: string) => file !== "/missing",
-}));
 
 const MAC = { type: "macOS", name: "My Mac", arch: "arm64" } as unknown as Destination;
 const SIMULATOR = { type: "iOSSimulator", udid: "1234", name: "iPhone 17" } as unknown as Destination;
@@ -49,7 +49,12 @@ describe("getTestExecutable", () => {
     const settings = { TEST_HOST: "/Products/Debug/App.app//App" };
     await expect(resolve({ settings, destination: SIMULATOR })).resolves.toBe("/Products/Debug/App.app/App");
     expect(sweetpadLib.buildSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ workspace: "/repo/App.xcworkspace", target: "AppTests", configuration: "Debug" }),
+      expect.objectContaining({
+        workspace: "/repo/App.xcworkspace",
+        project: "/repo/App.xcodeproj",
+        target: "AppTests",
+        configuration: "Debug",
+      }),
     );
   });
 
@@ -83,6 +88,18 @@ describe("getTestExecutable", () => {
     expect(sweetpadLib.buildSettings).not.toHaveBeenCalled();
   });
 
+  it("is in the Xcode that `xcodebuild` is set to", async () => {
+    vi.mocked(getXcodeBuildCommand).mockReturnValue("/Xcode-beta.app/Contents/Developer/usr/bin/xcodebuild");
+    try {
+      await expect(resolve({})).resolves.toBe(`/Xcode-beta.app/Contents/Developer/Platforms/MacOSX.platform/${XCTEST}`);
+      expect(sweetpadLib.buildSettings).toHaveBeenCalledWith(
+        expect.objectContaining({ xcode: "/Xcode-beta.app/Contents/Developer" }),
+      );
+    } finally {
+      vi.mocked(getXcodeBuildCommand).mockReturnValue("xcodebuild");
+    }
+  });
+
   it("refuses a device", async () => {
     await expect(resolve({ destination: DEVICE })).rejects.toThrow("not on devices yet");
   });
@@ -90,9 +107,10 @@ describe("getTestExecutable", () => {
 
 describe("TestDebugSession", () => {
   /** Starts a session, and returns what stands for VS Code's side of it. */
-  async function startSession(executable: string, type = "sweetpad-lldb", destination = MAC) {
+  async function startSession(executable: string, type = "sweetpad-lldb", destination = MAC, isLate = false) {
     let cancel: (() => void) | undefined;
     const token = {
+      isCancellationRequested: false,
       onCancellationRequested: (listener: () => void) => {
         cancel = listener;
         return { dispose: vi.fn() };
@@ -117,9 +135,14 @@ describe("TestDebugSession", () => {
       debugSession = { id: "session", type, configuration } as unknown as vscode.DebugSession;
       const other = { id: "other", configuration: {} } as unknown as vscode.DebugSession;
       expect(factory?.createDebugAdapterTracker(other)).toBeUndefined();
-      tracker = factory?.createDebugAdapterTracker(debugSession) as vscode.DebugAdapterTracker;
+      if (!isLate) {
+        createSession();
+      }
       return new Promise((resolve) => (settle = resolve));
     });
+    const createSession = () => {
+      tracker = factory?.createDebugAdapterTracker(debugSession!) as vscode.DebugAdapterTracker;
+    };
     const session = new TestDebugSession();
     const onStart = vi.fn();
     const started = session
@@ -131,6 +154,7 @@ describe("TestDebugSession", () => {
       session,
       started,
       onStart,
+      createSession,
       cancel: () => cancel?.(),
       send: (message: object) => tracker?.onDidSendMessage?.(message),
       receive: (message: object) => tracker?.onWillReceiveMessage?.(message),
@@ -186,7 +210,35 @@ describe("TestDebugSession", () => {
     }
   });
 
-  it("ends the server of a CodeLLDB that still waits, and no other one", async () => {
+  it("doesn't start for a run that is already canceled", async () => {
+    vi.mocked(vscode.debug.startDebugging).mockClear();
+    const session = new TestDebugSession();
+    const token = { isCancellationRequested: true } as vscode.CancellationToken;
+    await session.start({
+      executable: "/xctest",
+      destination: MAC,
+      name: "Tests",
+      folder: undefined,
+      run: undefined,
+      token,
+    });
+    await session.stop();
+    expect(vscode.debug.startDebugging).not.toHaveBeenCalled();
+  });
+
+  it("stops a session that only comes after the run was canceled", async () => {
+    const { session, started, cancel, createSession } = await startSession("/xctest", "sweetpad-lldb", MAC, true);
+    cancel();
+    await started;
+    const stopped = session.stop();
+    await Promise.resolve();
+    expect(vscode.debug.stopDebugging).not.toHaveBeenCalled();
+    createSession();
+    await stopped;
+    expect(vscode.debug.stopDebugging).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([false, true])("ends the server of a CodeLLDB that still waits (session stopped: %s)", async (isStopped) => {
     const lines = [
       `${process.pid} 1 /Applications/Visual Studio Code.app/Code Helper`,
       `  10 ${process.pid} /extensions/vadimcn.vscode-lldb/adapter/codelldb --connect 1`,
@@ -202,10 +254,19 @@ describe("TestDebugSession", () => {
       return true;
     });
     try {
-      const { session, started, cancel } = await startSession("/xctest", "lldb");
+      const { session, started, cancel, receive, terminate } = await startSession("/xctest", "lldb");
       vi.mocked(exec).mockResolvedValue([...lines, ...own].join("\n"));
+      receive({ type: "request", command: "attach" });
+      await Promise.resolve();
+      // A session that was started later
+      const later = `  40 ${process.pid} /extensions/vadimcn.vscode-lldb/adapter/codelldb --connect 3`;
+      const servers = ["  41 40 /Xcode/LLDB.framework/Resources/debugserver --fd=14"];
+      vi.mocked(exec).mockResolvedValue([...lines, ...own, later, ...servers].join("\n"));
       cancel();
       await started;
+      if (isStopped) {
+        terminate();
+      }
       await session.stop();
       expect(kill.mock.calls).toEqual([[21, "SIGTERM"]]);
     } finally {
@@ -252,14 +313,5 @@ describe("TestDebugSession", () => {
     const { started, settle } = await startSession("/xctest");
     settle(false);
     await expect(started).rejects.toThrow("The debugger didn't start.");
-    const missing = new TestDebugSession().start({
-      executable: "/missing",
-      destination: MAC,
-      name: "Tests",
-      folder: undefined,
-      run: undefined,
-      token: {} as vscode.CancellationToken,
-    });
-    await expect(missing).rejects.toThrow("/missing");
   });
 });

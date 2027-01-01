@@ -355,6 +355,7 @@ pub fn default_configuration(path: String) -> napi::Result<Option<String>> {
 /// either `scheme` or `target` selects what to resolve.
 #[napi(object)]
 pub struct BuildSettingsOptions {
+    /// With a `workspace` too, the member of it to resolve in.
     pub project: Option<String>,
     pub workspace: Option<String>,
     pub scheme: Option<String>,

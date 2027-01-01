@@ -19,7 +19,7 @@ import {
 import { getSupportedPlatforms, getXcodeBuildCommand, getXcodeVersionInstalled } from "../common/cli/scripts.js";
 import { onDidChangeConfiguration } from "../common/config.js";
 import { errorReporting } from "../common/error-reporting.js";
-import { TaskError } from "../common/errors.js";
+import { ExtensionError, TaskError } from "../common/errors.js";
 import type { ExecutionScopeService } from "../common/execution-scope.js";
 import { commonLogger } from "../common/logger.js";
 import { QuickPickCancelledError } from "../common/quick-pick.js";
@@ -42,6 +42,9 @@ import { askConfigurationForTesting, askDestinationToTestOn, askSchemeForTesting
 const REFRESH_DELAY = 300;
 
 const BUILD_LOCK = "sweetpad.build";
+
+/** What to do about a target that the scheme leaves out. */
+const SCHEME_HINT = "Run “SweetPad.Testing: Set scheme for testing” to pick a scheme that includes it.";
 
 /*
  * Custom data for test items
@@ -941,14 +944,14 @@ export class TestingManager {
 
     for (const batch of this.splitIntoBatches(selected, excluded)) {
       const onlyArgs = batch.items.map((item) => `-only-testing:${this.getTestIdentifier(item, defaultTarget)}`);
-      const isFinished = await this.runBatch({
+      const outcome = await this.runBatch({
         ...options,
         ...batch,
         swiftItems: this.getRunSwiftItems({ items: batch.items, excluded, defaultTarget }),
         args: [...onlyArgs, ...skipArgs],
         isEverything: false,
       });
-      if (!isFinished) {
+      if (outcome === "canceled") {
         break;
       }
     }
@@ -986,9 +989,21 @@ export class TestingManager {
       if (token.isCancellationRequested) {
         break;
       }
-      const executable = await getTestExecutable({ ...configuration, target, container });
-      if (isEverything && !existsSync(executable)) {
-        // The scheme doesn't build it
+      let executable: string;
+      try {
+        executable = await getTestExecutable({ ...configuration, target, container });
+        if (!existsSync(executable)) {
+          if (isEverything) {
+            // The scheme doesn't build it
+            continue;
+          }
+          throw new ExtensionError(`The app that runs the tests wasn't built at ${executable}.\n\n${SCHEME_HINT}`);
+        }
+      } catch (error) {
+        commonLogger.error("Failed to find what runs the tests", { error });
+        for (const item of items) {
+          run.errored(item, new vscode.TestMessage(error instanceof Error ? error.message : String(error)));
+        }
         continue;
       }
       const session = new TestDebugSession();
@@ -1002,7 +1017,7 @@ export class TestingManager {
           run: groups.size === 1 ? run : undefined,
           token: token,
         });
-        const isFinished = await this.runBatch({
+        const outcome = await this.runBatch({
           ...options,
           items: items,
           classes: this.getRunClasses(items, excluded),
@@ -1019,11 +1034,10 @@ export class TestingManager {
           ],
           canBeLeftOut: isEverything,
         });
-        if (!isFinished) {
+        if (outcome === "canceled") {
           break;
         }
-        // Everything includes targets that the scheme leaves out
-        if (!session.hasAttached && !isEverything) {
+        if (outcome === "finished" && !session.hasAttached) {
           void vscode.window.showWarningMessage(
             `SweetPad: The tests of ${target} ran without the debugger, which didn't attach in time. Debug them again.`,
           );
@@ -1081,7 +1095,7 @@ export class TestingManager {
   }
 
   /**
-   * Run one `xcodebuild` call and report the results of its tests. Resolves to false when it was canceled.
+   * Run one `xcodebuild` call and report the results of its tests.
    */
   private async runBatch(options: {
     run: vscode.TestRun;
@@ -1094,7 +1108,7 @@ export class TestingManager {
     isEverything: boolean;
     /** Whether the scheme may leave out the target, which is then no error. */
     canBeLeftOut?: boolean;
-  }): Promise<boolean> {
+  }): Promise<"finished" | "canceled" | "left out"> {
     const { run, configuration, token, items, swiftItems, args, isEverything, canBeLeftOut } = options;
     commonLogger.debug("Running tests", {
       scheme: configuration.scheme,
@@ -1136,15 +1150,15 @@ export class TestingManager {
       let message = reporter.getError() ?? (error instanceof Error ? error.message : String(error));
       if (/a member of the specified test plan or scheme/.test(message)) {
         if (canBeLeftOut) {
-          return true;
+          return "left out";
         }
-        message += "\n\nRun “SweetPad.Testing: Set scheme for testing” to pick a scheme that includes it.";
+        message += `\n\n${SCHEME_HINT}`;
       }
       commonLogger.error("Failed to run tests", { error: error });
       for (const item of items) {
         run.errored(item, new vscode.TestMessage(message));
       }
     }
-    return !isCancelled;
+    return isCancelled ? "canceled" : "finished";
   }
 }

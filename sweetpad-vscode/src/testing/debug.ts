@@ -1,11 +1,10 @@
-import { existsSync } from "node:fs";
 import path from "node:path";
 
 import * as sweetpadLib from "@sweetpad/native";
 import * as vscode from "vscode";
 
 import { detectWorkspaceType, getXcodeBuildDestinationString } from "../build/utils.js";
-import { getDeveloperDir } from "../common/cli/scripts.js";
+import { getDeveloperDir, getXcodeBuildCommand } from "../common/cli/scripts.js";
 import { ExtensionError } from "../common/errors.js";
 import { exec } from "../common/exec.js";
 import { commonLogger } from "../common/logger.js";
@@ -73,17 +72,23 @@ export async function getTestExecutable(options: {
   const { target, container, xcworkspace, destination } = options;
   const platform = getPlatformName(destination);
 
+  // `xcodebuild` can be set to that of another Xcode
+  const customDeveloperDir = /^(.+\/Contents\/Developer)\/usr\/bin\/xcodebuild$/.exec(getXcodeBuildCommand())?.[1];
+
   // The container of a project that was opened on its own ends with a slash
   const isInProject = container === undefined || path.basename(container).endsWith(".xcodeproj");
   if (isInProject && detectWorkspaceType(xcworkspace) === "xcode") {
     const settings = resolveTargetSettings({
-      ...(xcworkspace.endsWith(".xcworkspace") ? { workspace: xcworkspace } : { project: xcworkspace }),
+      // Several projects of a workspace can have a target of the same name
+      ...(xcworkspace.endsWith(".xcworkspace")
+        ? { workspace: xcworkspace, project: container }
+        : { project: xcworkspace }),
       target: target,
       configuration: options.configuration,
       destination: getXcodeBuildDestinationString({ destination }),
       workingDirectory: options.workspaceRoot,
       keys: ["TEST_HOST", "PRODUCT_TYPE", "PRODUCT_NAME", "BUILT_PRODUCTS_DIR"],
-      xcode: await getShellDeveloperDir(options.workspaceRoot),
+      xcode: customDeveloperDir ?? (await getShellDeveloperDir(options.workspaceRoot)),
     });
     if (settings.PRODUCT_TYPE === "com.apple.product-type.bundle.ui-testing") {
       const runner = `${settings.PRODUCT_NAME}-Runner`;
@@ -95,7 +100,7 @@ export async function getTestExecutable(options: {
     }
   }
 
-  let developerDir = await getDeveloperDir({ workspaceRoot: options.workspaceRoot });
+  let developerDir = customDeveloperDir ?? (await getDeveloperDir({ workspaceRoot: options.workspaceRoot }));
   // `DEVELOPER_DIR` can name the app
   if (developerDir?.replace(/\/$/, "").endsWith(".app")) {
     developerDir = path.join(developerDir, "Contents", "Developer");
@@ -150,8 +155,10 @@ export class TestDebugSession {
 
   private readonly id = `${++TestDebugSession.lastId}`;
   private session: vscode.DebugSession | undefined;
-  /** The CodeLLDB processes of other sessions. */
-  private otherCodelldbPids: number[] = [];
+  /** Resolves once there is a session, or there won't be one. */
+  private isSettled: Promise<unknown> = Promise.resolve();
+  /** The process of this session, if it's one of CodeLLDB. */
+  private codelldbPids: Promise<number[]> = Promise.resolve([]);
   private executable: string | undefined;
   /** The process that runs the tests, once the debugger has attached to it. */
   private testPid: number | undefined;
@@ -178,10 +185,6 @@ export class TestDebugSession {
     token: vscode.CancellationToken;
   }): Promise<void> {
     const { executable, destination, name, folder, run, token } = options;
-    if (!existsSync(executable)) {
-      throw new ExtensionError(`Nothing to debug the tests in was found at ${executable}. Build for testing first.`);
-    }
-
     if (destination.type === "macOS") {
       try {
         sweetpadLib.checkExecutableAhead(executable);
@@ -192,9 +195,14 @@ export class TestDebugSession {
     }
 
     this.executable = executable;
-    this.otherCodelldbPids = await getCodelldbPids();
+    const otherCodelldbPids = await getCodelldbPids();
+    if (token.isCancellationRequested) {
+      return;
+    }
+    let onSession: (() => void) | undefined;
+    const hasSession = new Promise<void>((resolve) => (onSession = resolve));
     const isWaiting = new Promise<void>((resolve) => {
-      this.watch(resolve);
+      this.watch({ otherCodelldbPids, onSession: () => onSession?.(), onWaiting: resolve });
       this.subscriptions.push(token.onCancellationRequested(() => resolve()));
     });
     const configuration: vscode.DebugConfiguration = {
@@ -216,12 +224,14 @@ export class TestDebugSession {
       // VS Code or the provider has said why, unless it is that the run has ended
       throw new ExtensionError("The debugger didn't start.");
     })();
+    this.isSettled = Promise.race([hasSession, isFailed.catch(() => {})]);
     isFailed.catch((error: unknown) => commonLogger.debug("The test debug session ended early", { error }));
     await Promise.race([isWaiting, isFailed]);
   }
 
   /** Follow what VS Code and the debugger say to each other. */
-  private watch(onWaiting: () => void): void {
+  private watch(options: { otherCodelldbPids: number[]; onSession: () => void; onWaiting: () => void }): void {
+    const { otherCodelldbPids, onSession, onWaiting } = options;
     let timer: NodeJS.Timeout | undefined;
     this.subscriptions.push(
       { dispose: () => clearTimeout(timer) },
@@ -231,10 +241,18 @@ export class TestDebugSession {
             return undefined;
           }
           this.session = session;
+          onSession();
           return {
             onWillReceiveMessage: (message: { type?: string; command?: string }) => {
               if (message.type === "request" && message.command === "attach") {
                 timer = setTimeout(onWaiting, session.type === "lldb" ? CODELLDB_TIMEOUT : LLDB_DAP_TIMEOUT);
+                if (session.type === "lldb") {
+                  // Look now, before there can be yet another session
+                  this.codelldbPids = getCodelldbPids().then(
+                    (pids) => pids.filter((pid) => !otherCodelldbPids.includes(pid)),
+                    () => [],
+                  );
+                }
               }
             },
             onDidSendMessage: (message: { event?: string; body?: { output?: string; systemProcessId?: number } }) => {
@@ -264,16 +282,17 @@ export class TestDebugSession {
    * still waits would attach to the next test run.
    */
   async stop(): Promise<void> {
+    // A run can be canceled before VS Code has made the session, which it then still does
+    await this.isSettled;
     if (this.session && !this.isStopped) {
       await vscode.debug.stopDebugging(this.session);
-      if (this.session.type === "lldb" && !this.isAttached) {
-        try {
-          const pids = await getCodelldbPids();
-          await Promise.all(pids.filter((pid) => !this.otherCodelldbPids.includes(pid)).map(endWaitingCodelldb));
-        } catch (error) {
-          // It may have quit in the meantime
-          commonLogger.warn("Failed to end CodeLLDB", { error });
-        }
+    }
+    if (!this.isAttached) {
+      try {
+        await Promise.all((await this.codelldbPids).map(endWaitingCodelldb));
+      } catch (error) {
+        // It may have quit in the meantime
+        commonLogger.warn("Failed to end CodeLLDB", { error });
       }
     }
     await this.endTests();

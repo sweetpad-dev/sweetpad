@@ -18,9 +18,10 @@ use sweetpad_lib::{catalog_cache, compiler_args, project, scheme, workspace, xco
 /// error wording.
 #[derive(Default)]
 pub struct BuildSettingsOptions {
-    /// `.xcodeproj` path. Mutually exclusive with `workspace`.
+    /// `.xcodeproj` path. With a `workspace` too, the member of it to resolve
+    /// in, for a target whose name several members have.
     pub project: Option<PathBuf>,
-    /// `.xcworkspace` path. Mutually exclusive with `project`.
+    /// `.xcworkspace` path.
     pub workspace: Option<PathBuf>,
     /// Scheme name — resolves every buildable in its BuildAction.
     pub scheme: Option<String>,
@@ -627,7 +628,9 @@ fn resolve_project_paths(
     project: Option<&Path>,
     workspace_path: Option<&Path>,
 ) -> Result<Vec<PathBuf>, String> {
-    if let Some(ws_path) = workspace_path {
+    if let Some(p) = project {
+        Ok(vec![p.to_path_buf()])
+    } else if let Some(ws_path) = workspace_path {
         let ws = workspace::open(ws_path).map_err(|e| e.to_string())?;
         // The local packages a build server registered build as part of the
         // workspace, so their targets resolve through it too.
@@ -638,8 +641,6 @@ fn resolve_project_paths(
                 .map(|package| package.manifest()),
         );
         Ok(projects)
-    } else if let Some(p) = project {
-        Ok(vec![p.to_path_buf()])
     } else {
         Err("either project or workspace is required".into())
     }
