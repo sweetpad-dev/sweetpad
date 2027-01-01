@@ -12,6 +12,56 @@ export type TestRunClass = {
   methods: Map<string, vscode.TestItem>;
 };
 
+/**
+ * The module a target's classes are in, unless the target names it otherwise: its name, with everything that
+ * can't be in an identifier replaced.
+ */
+function getModuleName(target: string): string {
+  return target.replaceAll(/[^\p{L}\p{N}_]/gu, "_").replace(/^\p{N}/u, "_");
+}
+
+/**
+ * What `xcodebuild` calls a test class: its name, or the mangled one the Objective-C runtime has for a class
+ * nested in other types, such as `_TtCO8AppTests5Outer10InnerTests` for `Outer.InnerTests`.
+ */
+export function getRuntimeClassName(options: {
+  target: string;
+  name: string;
+  enclosingTypes: sweetpadLib.SwiftEnclosingType[];
+}): string {
+  const { target, name, enclosingTypes } = options;
+  if (enclosingTypes.length === 0) {
+    return name;
+  }
+  const kinds = enclosingTypes.map(({ kind }) => ({ class: "C", struct: "V", enum: "O" })[kind]).toReversed();
+  const names = [getModuleName(target), ...enclosingTypes.map((type) => type.name), name];
+  return `_TtC${kinds.join("")}${names.map((part) => `${part.length}${part}`).join("")}`;
+}
+
+/**
+ * The module and the name without enclosing types of a class in the output
+ */
+function parseClassName(marker: { module?: string; className: string }): { module?: string; name: string } {
+  const mangled = marker.className.match(/^_Tt[COV]+(\d.*)/)?.[1];
+  if (mangled === undefined) {
+    return { module: marker.module, name: marker.className.slice(marker.className.lastIndexOf(".") + 1) };
+  }
+
+  const names: string[] = [];
+  let rest = mangled;
+  while (rest !== "") {
+    // `P` is in front of the file's own identifier, which comes with a private type
+    const length = rest.match(/^P?(\d+)/);
+    if (!length) {
+      break;
+    }
+    const end = length[0].length + Number.parseInt(length[1], 10);
+    names.push(rest.slice(length[0].length, end));
+    rest = rest.slice(end);
+  }
+  return { module: names[0], name: names.at(-1) ?? marker.className };
+}
+
 // Assertion failures, printed before the "failed" line of their test. A parallel run doesn't print them.
 // Example output:
 // "/Users/username/Projects/ControlRoom/ControlRoomTests/SimCtlSubCommandsTests.swift:10: error: -[ControlRoomTests.SimCtlSubCommandsTests testDeleteUnavailable] : failed: caught "NSInternalInconsistencyException", "Failed to delete unavailable device with UDID '00000000-0000-0000-0000-000000000000'."
@@ -24,14 +74,6 @@ const INLINE_ERROR_REGEXP = /^(.*?):(\d+): error: -\[(\S+ \S+)\] : (.*)/;
 // "xcodebuild: error: Failed to build project App with scheme App.: Cannot test target “AppTests” on “My Mac”: ..."
 // "Testing failed:"
 const RUN_ERROR_REGEXP = /^(xcodebuild: error: |Testing failed:)/;
-
-/**
- * The module a target's classes are in, unless the target names it otherwise: its name, with everything that
- * can't be in an identifier replaced.
- */
-function moduleName(target: string): string {
-  return target.replaceAll(/[^\p{L}\p{N}_]/gu, "_").replace(/^\p{N}/u, "_");
-}
 
 /**
  * Follow the output of an `xcodebuild` test run and report each test's result to VS Code.
@@ -98,14 +140,14 @@ export class TestRunReporter {
     className: string;
     name: string;
   }): void {
-    const { status, module, className, name } = marker;
+    const { status, className, name } = marker;
 
-    // A nested class comes with the types around it, and is listed without them
-    const classes = this.classes.get(className.slice(className.lastIndexOf(".") + 1)) ?? [];
-    const classesInModule = classes.filter(({ target }) => target !== undefined && moduleName(target) === module);
+    const { module, name: unqualifiedName } = parseClassName(marker);
+    const classes = this.classes.get(unqualifiedName) ?? [];
+    const classesInModule = classes.filter(({ target }) => target !== undefined && getModuleName(target) === module);
     const candidates = classesInModule.length > 0 ? classesInModule : classes;
 
-    const testId = `${module === undefined ? "" : `${module}.`}${className} ${name}`;
+    const testId = `${marker.module === undefined ? "" : `${marker.module}.`}${className} ${name}`;
     // todo: parse .xcresult file to get more detailed error message
     const messages = this.messages.get(testId) ?? [
       new vscode.TestMessage("Test failed (error message is not extracted)."),

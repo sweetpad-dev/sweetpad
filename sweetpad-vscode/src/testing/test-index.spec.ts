@@ -16,6 +16,7 @@ function file(
       name,
       superclass,
       isExtension: superclass === undefined,
+      enclosingTypes: [],
       line,
       character: 0,
       testMethods: (methods ?? []).map((method, i) => ({ name: method, line: line, character: i + 1 })),
@@ -129,8 +130,19 @@ describe.runIf(process.platform === "darwin")("findTestClasses in parsed files",
     expect(names("// class FooTests: XCTestCase {}\n/* class BarTests: XCTestCase {} */")).toEqual([]);
   });
 
-  it("finds a class nested in another type", () => {
-    expect(names("enum Suite {\n  final class FooTests: XCTestCase {}\n}")).toEqual(["FooTests"]);
+  it("finds a class nested in other types", () => {
+    const src =
+      "enum Suite {\n  struct Part {\n    final class FooTests: XCTestCase {}\n  }\n}\nclass B: XCTestCase {}";
+    expect(parse(src).map(({ name, enclosingTypes }) => ({ name, enclosingTypes }))).toEqual([
+      {
+        name: "FooTests",
+        enclosingTypes: [
+          { kind: "enum", name: "Suite" },
+          { kind: "struct", name: "Part" },
+        ],
+      },
+      { name: "B", enclosingTypes: [] },
+    ]);
   });
 
   it("keeps reading past code that doesn't parse yet", () => {
@@ -149,6 +161,7 @@ describe.runIf(process.platform === "darwin")("findTestClasses in parsed files",
         line: 1,
         character: 6,
         methods: [{ name: "testA", path: "/repo/FooTests.swift", line: 2, character: 16 }],
+        enclosingTypes: [],
       },
     ]);
   });

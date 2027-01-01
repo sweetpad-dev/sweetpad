@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as vscode from "vscode";
 
-import { type TestRunClass, TestRunReporter } from "./test-run";
+import { type TestRunClass, TestRunReporter, getRuntimeClassName } from "./test-run";
 
 /** What a run told VS Code: the last state of each test, with the messages of a failure. */
 class RecordedRun {
@@ -50,7 +50,43 @@ function report(options: {
   return { results: run.results, reporter };
 }
 
+describe("getRuntimeClassName", () => {
+  it("mangles the name of a nested class", () => {
+    const target = "AaTests";
+    expect(getRuntimeClassName({ target, name: "FooTests", enclosingTypes: [] })).toBe("FooTests");
+    // As Xcode 27.3 lists it
+    expect(getRuntimeClassName({ target, name: "InnerTests", enclosingTypes: [{ kind: "enum", name: "Outer" }] })).toBe(
+      "_TtCO7AaTests5Outer10InnerTests",
+    );
+    expect(
+      getRuntimeClassName({
+        target: "Aa-Tests",
+        name: "InnerTests",
+        enclosingTypes: [
+          { kind: "enum", name: "Outer" },
+          { kind: "struct", name: "Mid" },
+        ],
+      }),
+    ).toBe("_TtCVO8Aa_Tests5Outer3Mid10InnerTests");
+  });
+});
+
 describe("TestRunReporter", () => {
+  it("reads the mangled name of a nested or a private class", () => {
+    const { results } = report({
+      classes: [testClass("AaTests", "InnerTests", ["testA"]), testClass("AaTests", "PrivateTests", ["testB"])],
+      output: [
+        "/repo/Foo.swift:12: error: -[_TtCO7AaTests5Outer10InnerTests testA] : XCTAssertTrue failed",
+        "Test Case '-[_TtCO7AaTests5Outer10InnerTests testA]' failed (0.001 seconds).",
+        "Test Case '-[_TtC7AaTestsP33_0123456789ABCDEF0123456789ABCDEF12PrivateTests testB]' passed (0.001 seconds).",
+      ],
+    });
+    expect(results).toEqual({
+      "AaTests/InnerTests/testA": ["/repo/Foo.swift:11: XCTAssertTrue failed"],
+      "AaTests/PrivateTests/testB": "passed",
+    });
+  });
+
   it("tells classes of the same name apart by the module in the output", () => {
     const { results } = report({
       classes: [

@@ -41,7 +41,7 @@ vi.mock("@sweetpad/native", async (importOriginal) => {
       if (type) {
         const [, keyword, name, superclass] = type;
         const isExtension = keyword === "extension";
-        declarations.push({ name, superclass, isExtension, line, character: 0, testMethods: [] });
+        declarations.push({ name, superclass, isExtension, enclosingTypes: [], line, character: 0, testMethods: [] });
       } else if (method) {
         declarations.at(-1)?.testMethods.push({ name: method[1], line, character: 2 });
       }

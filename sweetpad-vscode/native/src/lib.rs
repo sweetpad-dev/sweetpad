@@ -1059,10 +1059,20 @@ pub struct SwiftTypeDeclaration {
     /// The first type a class inherits from, without its module or generic arguments.
     pub superclass: Option<String>,
     pub is_extension: bool,
+    /// The types a class is nested in, outermost first.
+    pub enclosing_types: Vec<SwiftEnclosingType>,
     /// Where the `class` or `extension` keyword is.
     pub line: u32,
     pub character: u32,
     pub test_methods: Vec<SwiftTestMethod>,
+}
+
+#[napi(object)]
+pub struct SwiftEnclosingType {
+    /// An actor counts as a class.
+    #[napi(ts_type = "'class' | 'struct' | 'enum'")]
+    pub kind: String,
+    pub name: String,
 }
 
 #[napi(object)]
@@ -1091,6 +1101,14 @@ fn type_declarations(source: &str) -> napi::Result<Vec<SwiftTypeDeclaration>> {
                 name: declaration.name,
                 superclass: declaration.superclass,
                 is_extension: declaration.is_extension,
+                enclosing_types: declaration
+                    .enclosing_types
+                    .into_iter()
+                    .map(|enclosing| SwiftEnclosingType {
+                        kind: enclosing.kind.to_string(),
+                        name: enclosing.name,
+                    })
+                    .collect(),
                 line,
                 character,
                 test_methods: declaration

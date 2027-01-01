@@ -11,7 +11,11 @@ export type TestMethod = {
   character: number;
 };
 
-export type TestClass = TestMethod & { methods: TestMethod[] };
+export type TestClass = TestMethod & {
+  methods: TestMethod[];
+  /** The types it is nested in, outermost first. */
+  enclosingTypes: sweetpadLib.SwiftEnclosingType[];
+};
 
 /**
  * Class names whose subclasses hold XCTest test methods. `XCTestCase` is always
@@ -46,9 +50,9 @@ export function findTestClasses(files: sweetpadLib.SwiftFile[], baseClasses: Set
 
   const classes = new Map<string, TestClass>();
   for (const { path, declaration } of declarations) {
-    const { name, superclass, line, character } = declaration;
+    const { name, superclass, enclosingTypes, line, character } = declaration;
     if (superclass !== undefined && known.has(superclass) && !classes.has(name)) {
-      classes.set(name, { name, path, line, character, methods: [] });
+      classes.set(name, { name, path, line, character, methods: [], enclosingTypes });
     }
   }
   for (const { path, declaration } of declarations) {

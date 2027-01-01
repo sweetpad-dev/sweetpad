@@ -7,6 +7,10 @@ enum DeclarationKind: UInt8 {
   case extensionDeclaration = 1
   /// A test method of the last class or extension emitted.
   case testMethod = 2
+  /// The types around the next class emitted, outermost first. An actor counts as a class.
+  case enclosingClass = 3
+  case enclosingStruct = 4
+  case enclosingEnum = 5
 }
 
 /// Receives one declaration: the caller's context, the kind, the name, the superclass (empty when there
@@ -52,6 +56,7 @@ private final class DeclarationVisitor: SyntaxVisitor {
   }
 
   override func visit(_ node: ClassDeclSyntax) -> SyntaxVisitorContinueKind {
+    emitEnclosingTypes(of: node)
     // Swift requires the superclass to come first. Anything after it is a protocol.
     let superclass = (node.inheritanceClause?.inheritedTypes.first?.type).flatMap(unqualifiedName)
     emit(.classDeclaration, node.name.identifierText, superclass, node.classKeyword.offset)
@@ -66,6 +71,26 @@ private final class DeclarationVisitor: SyntaxVisitor {
     emit(.extensionDeclaration, name, nil, node.extensionKeyword.offset)
     emitTestMethods(in: node.memberBlock.members)
     return .visitChildren
+  }
+
+  private func emitEnclosingTypes(of node: ClassDeclSyntax) {
+    var types: [(kind: DeclarationKind, name: TokenSyntax)] = []
+    var parent = node.parent
+    while let current = parent {
+      if let type = current.as(ClassDeclSyntax.self) {
+        types.append((.enclosingClass, type.name))
+      } else if let type = current.as(ActorDeclSyntax.self) {
+        types.append((.enclosingClass, type.name))
+      } else if let type = current.as(StructDeclSyntax.self) {
+        types.append((.enclosingStruct, type.name))
+      } else if let type = current.as(EnumDeclSyntax.self) {
+        types.append((.enclosingEnum, type.name))
+      }
+      parent = current.parent
+    }
+    for (kind, name) in types.reversed() {
+      emit(kind, name.identifierText, nil, name.offset)
+    }
   }
 
   // No declaration that matters here sits inside a body, and skipping them is most of the walk.

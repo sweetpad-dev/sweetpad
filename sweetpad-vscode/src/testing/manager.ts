@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import type * as sweetpadLib from "@sweetpad/native";
 import * as vscode from "vscode";
 
 import type { BuildManager } from "../build/manager.js";
@@ -29,7 +30,7 @@ import type { DestinationsManager } from "../destination/manager.js";
 import type { Destination } from "../destination/types.js";
 import type { ProgressStatusBar } from "../system/status-bar.js";
 import { type TestClass, type TestMethod, TestIndex, findTestClassesInFile } from "./test-index.js";
-import { type TestRunClass, TestRunReporter } from "./test-run.js";
+import { type TestRunClass, TestRunReporter, getRuntimeClassName } from "./test-run.js";
 import { askConfigurationForTesting, askDestinationToTestOn, askSchemeForTesting, askTestingTarget } from "./utils.js";
 
 /** How long to wait for more changes before reading the tests again, in milliseconds. */
@@ -44,6 +45,8 @@ type TestItemContext = {
   type: "target" | "class" | "method";
   /** The target's name. Undefined for a class in a file that isn't part of a known test target. */
   target: string | undefined;
+  /** The types a class is nested in, outermost first. */
+  enclosingTypes?: sweetpadLib.SwiftEnclosingType[];
 };
 
 type TestingConfiguration = {
@@ -388,7 +391,7 @@ export class TestingManager {
         collection: this.controller.items,
         id: getId(testClass),
         source: testClass,
-        context: { type: "class", target: undefined },
+        context: { type: "class", target: undefined, enclosingTypes: testClass.enclosingTypes },
       });
       this.controller.items.add(item);
       this.updateMethods(item, testClass, undefined);
@@ -402,7 +405,12 @@ export class TestingManager {
   }): void {
     const { collection, target, classes } = options;
     const items = classes.map((testClass) =>
-      this.updateItem({ collection, id: testClass.name, source: testClass, context: { type: "class", target } }),
+      this.updateItem({
+        collection,
+        id: testClass.name,
+        source: testClass,
+        context: { type: "class", target, enclosingTypes: testClass.enclosingTypes },
+      }),
     );
     this.replaceItems(collection, items);
     for (const [i, testClass] of classes.entries()) {
@@ -433,8 +441,8 @@ export class TestingManager {
     // An item can't move to another file
     if (item?.uri?.fsPath !== source.path) {
       item = this.controller.createTestItem(id, source.name, vscode.Uri.file(source.path));
-      this.testItems.set(item, context);
     }
+    this.testItems.set(item, context);
     const position = new vscode.Position(source.line, source.character);
     item.range = new vscode.Range(position, position);
     return item;
@@ -716,7 +724,13 @@ export class TestingManager {
     if (context?.type === "target") {
       return target;
     }
-    return [target, ...(context?.type === "method" && item.parent ? [item.parent.label] : []), item.label].join("/");
+    const classItem = context?.type === "method" && item.parent ? item.parent : item;
+    const className = getRuntimeClassName({
+      target: target,
+      name: classItem.label,
+      enclosingTypes: this.testItems.get(classItem)?.enclosingTypes ?? [],
+    });
+    return [target, className, ...(classItem === item ? [] : [item.label])].join("/");
   }
 
   /**
@@ -843,7 +857,10 @@ export class TestingManager {
     // A failed test makes `xcodebuild` fail too. Without one, something else went wrong.
     if (error !== undefined && !reporter.hasFailures()) {
       commonLogger.error("Failed to run tests", { error: error });
-      const message = reporter.getError() ?? (error instanceof Error ? error.message : String(error));
+      let message = reporter.getError() ?? (error instanceof Error ? error.message : String(error));
+      if (/a member of the specified test plan or scheme/.test(message)) {
+        message += "\n\nRun “SweetPad.Testing: Set scheme for testing” to pick a scheme that includes it.";
+      }
       for (const item of items) {
         run.errored(item, new vscode.TestMessage(message));
       }

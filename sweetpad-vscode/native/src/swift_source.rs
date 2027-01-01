@@ -7,9 +7,17 @@ pub struct TypeDeclaration {
     /// The first type a class inherits from, which is a protocol when it has no superclass.
     pub superclass: Option<String>,
     pub is_extension: bool,
+    /// The types a class is nested in, outermost first.
+    pub enclosing_types: Vec<EnclosingType>,
     /// UTF-8 offset of the `class` or `extension` keyword.
     pub offset: usize,
     pub test_methods: Vec<TestMethod>,
+}
+
+pub struct EnclosingType {
+    /// `class`, `struct` or `enum`.
+    pub kind: &'static str,
+    pub name: String,
 }
 
 pub struct TestMethod {
@@ -26,6 +34,13 @@ pub struct TestMethod {
 )]
 pub fn type_declarations(source: &str) -> Result<Vec<TypeDeclaration>, &'static str> {
     use std::ffi::c_void;
+
+    #[derive(Default)]
+    struct Collected {
+        declarations: Vec<TypeDeclaration>,
+        /// What is around the next class.
+        enclosing_types: Vec<EnclosingType>,
+    }
 
     type Emit = unsafe extern "C" fn(
         context: *mut c_void,
@@ -66,44 +81,52 @@ pub fn type_declarations(source: &str) -> Result<Vec<TypeDeclaration>, &'static 
         superclass_length: isize,
         offset: isize,
     ) {
-        // SAFETY: `context` is the vector passed below, which nothing else touches during the call, and
+        // SAFETY: `context` is the value passed below, which nothing else touches during the call, and
         // the strings are valid for as long as this runs.
-        let (declarations, name, superclass) = unsafe {
+        let (collected, name, superclass) = unsafe {
             (
-                &mut *context.cast::<Vec<TypeDeclaration>>(),
+                &mut *context.cast::<Collected>(),
                 text(name, name_length),
                 text(superclass, superclass_length),
             )
         };
         let offset = offset.unsigned_abs();
+        let mut enclosing = |kind, name| {
+            collected.enclosing_types.push(EnclosingType { kind, name });
+        };
         // `DeclarationKind` in SwiftSource.swift.
-        if kind == 2 {
-            if let Some(declaration) = declarations.last_mut() {
-                declaration.test_methods.push(TestMethod { name, offset });
+        match kind {
+            2 => {
+                if let Some(declaration) = collected.declarations.last_mut() {
+                    declaration.test_methods.push(TestMethod { name, offset });
+                }
             }
-        } else {
-            declarations.push(TypeDeclaration {
+            3 => enclosing("class", name),
+            4 => enclosing("struct", name),
+            5 => enclosing("enum", name),
+            _ => collected.declarations.push(TypeDeclaration {
                 name,
                 superclass: (!superclass.is_empty()).then_some(superclass),
                 is_extension: kind == 1,
+                enclosing_types: std::mem::take(&mut collected.enclosing_types),
                 offset,
                 test_methods: Vec::new(),
-            });
+            }),
         }
     }
 
-    let mut declarations: Vec<TypeDeclaration> = Vec::new();
+    let mut collected = Collected::default();
     // SAFETY: the signature matches the Swift function's, `source` outlives the call, and the callback
     // only runs during it.
     unsafe {
         sweetpad_swift_declarations(
             source.as_ptr(),
             source.len().cast_signed(),
-            (&raw mut declarations).cast(),
+            (&raw mut collected).cast(),
             collect,
         );
     }
-    Ok(declarations)
+    Ok(collected.declarations)
 }
 
 #[cfg(not(swift_source))]
