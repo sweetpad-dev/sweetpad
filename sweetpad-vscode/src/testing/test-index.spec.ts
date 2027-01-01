@@ -327,6 +327,20 @@ describe.runIf(process.platform === "darwin")("findSwiftTests in parsed files", 
     });
   });
 
+  it("drops the module from the type an extension names", () => {
+    const src = [
+      "@testable import Kit",
+      "extension Kit.Model { @Test func a() {} }",
+      "extension Outer.Inner { @Test func b() {} }",
+      "extension Kit { @Test func c() {} }",
+    ];
+    expect(outline(parseTests(src.join("\n")))).toEqual({
+      Model: { "a()": "" },
+      Outer: { Inner: { "b()": "" } },
+      Kit: { "c()": "" },
+    });
+  });
+
   it("reports where a suite and its tests are", () => {
     const { suites } = parseTests('@Suite\nfinal class S {\n  @Test("é") func a() {}\n}');
     expect(suites[0].position).toEqual({ line: 1, character: 6 });

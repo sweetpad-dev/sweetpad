@@ -133,6 +133,18 @@ describe("TestRunReporter", () => {
     expect(reporter.hasFailures()).toBe(true);
   });
 
+  it("leaves the tests of a Swift Testing suite with the name of a class alone", () => {
+    const { results, reporter } = report({
+      classes: [testClass("AppTests", "FooTests", ["testA"])],
+      output: [
+        "Test case 'FooTests.testA()' passed on 'My Mac - xctest (1)' (0.001 seconds)",
+        "Test case 'FooTests/works()' failed on 'My Mac - xctest (2)' (0.001 seconds)",
+      ],
+    });
+    expect(results).toEqual({ "AppTests/FooTests/testA": "passed" });
+    expect(reporter.hasFailures()).toBe(false);
+  });
+
   it("doesn't hide a failure behind a test of the same name in another target", () => {
     const { results } = report({
       classes: [testClass("A", "FooTests", ["testA"]), testClass("B", "FooTests", ["testA"])],

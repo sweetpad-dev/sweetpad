@@ -57,10 +57,19 @@ private final class DeclarationVisitor: SyntaxVisitor {
   typealias Emit = (_ kind: DeclarationKind, _ name: String, _ detail: String?, _ offset: Int) -> Void
 
   private let emit: Emit
+  /// The modules the file has imported so far. Imports come before the declarations that need them.
+  private var importedModules: Set<String> = []
 
   init(emit: @escaping Emit) {
     self.emit = emit
     super.init(viewMode: .sourceAccurate)
+  }
+
+  override func visit(_ node: ImportDeclSyntax) -> SyntaxVisitorContinueKind {
+    if let module = node.path.first {
+      importedModules.insert(module.name.identifierText)
+    }
+    return .skipChildren
   }
 
   override func visit(_ node: ClassDeclSyntax) -> SyntaxVisitorContinueKind {
@@ -142,7 +151,12 @@ private final class DeclarationVisitor: SyntaxVisitor {
           extended = member.baseType
         }
         if let identifier = extended?.as(IdentifierTypeSyntax.self) {
-          components.append(identifier.name)
+          // `extension Kit.Model` extends `Model` when `Kit` is a module
+          let isModule =
+            type.extendedType.is(MemberTypeSyntax.self) && importedModules.contains(identifier.name.identifierText)
+          if !isModule {
+            components.append(identifier.name)
+          }
         }
       } else if let type = current.asProtocol(NamedDeclSyntax.self), current.isProtocol(DeclGroupSyntax.self) {
         components.append(type.name)
