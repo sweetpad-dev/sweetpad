@@ -37,3 +37,6 @@ TODO.md
 .oxfmtrc.json
 .env.example
 scripts/
+
+# The addon ships from out/lib/, where the bundler copies it. This is its source and build output.
+native/

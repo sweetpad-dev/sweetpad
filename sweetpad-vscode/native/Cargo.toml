@@ -13,6 +13,12 @@ description = "N-API addon exposing sweetpad-core to the SweetPad VS Code extens
 [lib]
 crate-type = ["cdylib"]
 
+[features]
+# Parse Swift with SwiftSyntax, built by `build.rs` from `swift/`. The extension's
+# build turns it on. Off by default so that `cargo` runs over the workspace don't
+# spend minutes compiling SwiftSyntax.
+swift-source = []
+
 [dependencies]
 sweetpad-lib.workspace = true
 sweetpad-core.workspace = true

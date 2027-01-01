@@ -11,6 +11,8 @@
 // borrowed `&str` isn't an option at the boundary.
 #![allow(clippy::needless_pass_by_value)]
 
+mod swift_source;
+
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -1047,4 +1049,50 @@ pub fn devicectl_app_processes(
 
 fn to_napi_err(e: impl std::fmt::Display) -> napi::Error {
     napi::Error::from_reason(e.to_string())
+}
+
+/// A class or an extension in a Swift file, with the XCTest methods in its body. Offsets are UTF-16, as in
+/// the JavaScript string.
+#[napi(object)]
+pub struct SwiftTypeDeclaration {
+    pub name: String,
+    /// The first type a class inherits from, without its module or generic arguments.
+    pub superclass: Option<String>,
+    pub is_extension: bool,
+    /// Where the `class` or `extension` keyword is.
+    pub offset: u32,
+    pub test_methods: Vec<SwiftTestMethod>,
+}
+
+#[napi(object)]
+pub struct SwiftTestMethod {
+    pub name: String,
+    /// Where the `func` keyword is.
+    pub offset: u32,
+}
+
+/// The classes and extensions in a Swift file, nested ones included, in source order. Purely syntactic:
+/// what a name refers to, and which `#if` branch is active, is not resolved.
+#[napi]
+pub fn swift_type_declarations(source: String) -> napi::Result<Vec<SwiftTypeDeclaration>> {
+    let declarations =
+        swift_source::type_declarations(&source).map_err(napi::Error::from_reason)?;
+    let mut offsets = swift_source::Utf16Offsets::new(&source);
+    Ok(declarations
+        .into_iter()
+        .map(|declaration| SwiftTypeDeclaration {
+            offset: offsets.convert(declaration.offset),
+            name: declaration.name,
+            superclass: declaration.superclass,
+            is_extension: declaration.is_extension,
+            test_methods: declaration
+                .test_methods
+                .into_iter()
+                .map(|method| SwiftTestMethod {
+                    offset: offsets.convert(method.offset),
+                    name: method.name,
+                })
+                .collect(),
+        })
+        .collect())
 }

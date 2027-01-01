@@ -1296,7 +1296,7 @@
               "QuickSpec"
             ]
           ],
-          "description": "Extra class names to recognize as XCTest base classes, so test classes that inherit from a shared base show up in the Testing panel. XCTestCase is always recognized. Names are matched textually, so list every level of a longer chain."
+          "description": "Extra class names to recognize as XCTest base classes, so test classes that inherit from a shared base show up in the Testing panel. XCTestCase is always recognized. A longer chain is followed within a file, so list each base class that is declared in another file."
         },
         "sweetpad.debugger.adapter": {
           "type": "string",

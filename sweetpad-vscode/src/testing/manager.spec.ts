@@ -8,7 +8,7 @@ import { exec } from "../common/exec";
 import { isFileExists } from "../common/files";
 import { commonLogger } from "../common/logger";
 import { QuickPickCancelledError } from "../common/quick-pick";
-import { TestingManager, extractCodeBlock, findTestClasses } from "./manager";
+import { TestingManager, findTestClasses } from "./manager";
 
 vi.mock("../common/logger", () => ({
   commonLogger: { log: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
@@ -26,10 +26,11 @@ const DEFAULT_BASES = new Set(["XCTestCase"]);
 
 /** Class names found in `src`, in source order. */
 function names(src: string, bases: Set<string> = DEFAULT_BASES): string[] {
-  return findTestClasses(src, bases).map((match) => match.className);
+  return findTestClasses(src, bases).map((testClass) => testClass.name);
 }
 
-describe("findTestClasses", () => {
+// The Swift parser is only part of the addon on macOS, the one platform the extension ships for.
+describe.runIf(process.platform === "darwin")("findTestClasses", () => {
   it("finds a class inheriting from XCTestCase directly", () => {
     expect(names("class FooTests: XCTestCase {\n}")).toEqual(["FooTests"]);
   });
@@ -68,10 +69,6 @@ describe("findTestClasses", () => {
     expect(names("let subclass: XCTestCase\n")).toEqual([]);
   });
 
-  it("skips a declaration with no body", () => {
-    expect(names("class FooTests: XCTestCase")).toEqual([]);
-  });
-
   it("finds every test class in a file, leaving other classes out", () => {
     const src = ["class Helper: NSObject {}", "class FooTests: XCTestCase {}", "class BarTests: BaseTestCase {}"].join(
       "\n",
@@ -79,55 +76,74 @@ describe("findTestClasses", () => {
     expect(names(src, new Set(["XCTestCase", "BaseTestCase"]))).toEqual(["FooTests", "BarTests"]);
   });
 
-  it("reports the declaration and body offsets", () => {
-    const src = "// header\nclass FooTests: XCTestCase, Sendable {\n}";
+  it("follows a chain of classes within the file", () => {
+    const src = "class FooTests: Middle {}\nclass Middle: Base {}\nclass Base: XCTestCase {}\nclass Other: Thing {}";
+    expect(names(src)).toEqual(["FooTests", "Middle", "Base"]);
+  });
+
+  it("ignores a commented-out class", () => {
+    expect(names("// class FooTests: XCTestCase {}\n/* class BarTests: XCTestCase {} */")).toEqual([]);
+  });
+
+  it("finds a class nested in another type", () => {
+    expect(names("enum Suite {\n  final class FooTests: XCTestCase {}\n}")).toEqual(["FooTests"]);
+  });
+
+  it("keeps reading past code that doesn't parse yet", () => {
+    expect(names("class FooTests: XCTestCase {\n  func testA() { let x = }\n}\nclass BarTests: XCTestCase {")).toEqual([
+      "FooTests",
+      "BarTests",
+    ]);
+  });
+
+  it("reports where the class and its methods are, in UTF-16 units", () => {
+    const src = '// 😀 é\nfinal class FooTests: XCTestCase {\n  let a = "😀"\n  @MainActor func testA() {}\n}';
     expect(findTestClasses(src, DEFAULT_BASES)).toEqual([
       {
-        className: "FooTests",
-        declarationIndex: src.indexOf("class FooTests"),
-        bodyIndex: src.indexOf("{"),
+        name: "FooTests",
+        offset: src.indexOf("class"),
+        methods: [{ name: "testA", offset: src.indexOf("func") }],
       },
     ]);
   });
-});
 
-describe("extractCodeBlock", () => {
-  /** Checks that the block opening `body` ends where `body` does, with another class right after it. */
-  function expectWholeBlock(body: string) {
-    const src = `class FooTests: XCTestCase ${body}\nclass BarTests: XCTestCase {}`;
-    expect(extractCodeBlock(src, src.indexOf("{"))).toBe(body);
+  /** Names of the methods found in a test class with the given body. */
+  function methods(body: string, rest = ""): string[] {
+    const [testClass] = findTestClasses(`class FooTests: XCTestCase {\n${body}\n}\n${rest}`, DEFAULT_BASES);
+    return testClass.methods.map((method) => method.name);
   }
 
-  it("keeps nested blocks", () => {
-    expectWholeBlock("{\n  func testA() { if true { run() } }\n}");
+  it("is not thrown off by braces and quotes in comments and strings", () => {
+    const body = [
+      "// doesn't } work",
+      '/* } /* " */ } */',
+      'let a = #"\\" }"#',
+      'let b = "\\(f("}")) }"',
+      "func testA() {}",
+    ];
+    expect(methods(body.join("\n"))).toEqual(["testA"]);
   });
 
-  it("is not thrown off by an apostrophe in a comment", () => {
-    expectWholeBlock("{\n  // this doesn't work yet\n  func testA() {}\n}");
+  it("lists only the methods XCTest runs", () => {
+    const body = [
+      "func testA() async throws { func testInner() {} }",
+      "func testB() -> Void {}",
+      "// func testCommented() {}",
+      "func testWithArgument(_ value: Int) {}",
+      "func testResult() -> Int { 1 }",
+      "static func testStatic() {}",
+      "private func testPrivate() {}",
+      "func helper() {}",
+    ];
+    expect(methods(body.join("\n"))).toEqual(["testA", "testB"]);
   });
 
-  it("is not thrown off by an apostrophe in a string", () => {
-    expectWholeBlock('{\n  let message = "doesn\'t {"\n  func testA() {}\n}');
+  it("lists methods in every #if branch", () => {
+    expect(methods("#if DEBUG\nfunc testA() {}\n#else\nfunc testB() {}\n#endif")).toEqual(["testA", "testB"]);
   });
 
-  it("ignores braces and quotes in comments", () => {
-    expectWholeBlock('{\n  // } "\n  /* } /* " */ } */\n  func testA() {}\n}');
-  });
-
-  it("ignores braces after an escaped quote", () => {
-    expectWholeBlock('{\n  let json = "\\"}"\n  func testA() {}\n}');
-  });
-
-  it("ignores braces in multi-line and raw strings", () => {
-    expectWholeBlock('{\n  let a = """\n  } " }\n  """\n  let b = #"\\" }"#\n  func testA() {}\n}');
-  });
-
-  it("reads strings nested in an interpolation", () => {
-    expectWholeBlock('{\n  let a = "\\(names.map { "}\\($0)" }) }"\n  func testA() {}\n}');
-  });
-
-  it("returns null for a block that never closes", () => {
-    expect(extractCodeBlock("{ func testA() {}", 0)).toBeNull();
+  it("adds methods from the class's extensions in the file", () => {
+    expect(methods("func testA() {}", "extension FooTests {\n  func testB() {}\n}")).toEqual(["testA", "testB"]);
   });
 });
 
