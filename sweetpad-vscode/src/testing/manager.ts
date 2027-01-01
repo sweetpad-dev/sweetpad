@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import type * as sweetpadLib from "@sweetpad/native";
@@ -326,7 +327,8 @@ export class TestingManager {
       const isGone =
         this.testItems.get(item)?.type === "target"
           ? !targetIds.has(id)
-          : item.uri !== undefined && this.index.getTargetsOfFile(item.uri.fsPath).length > 0;
+          : item.uri !== undefined &&
+            (this.index.getTargetsOfFile(item.uri.fsPath).length > 0 || !existsSync(item.uri.fsPath));
       if (isGone) {
         this.controller.items.delete(id);
       }
@@ -379,7 +381,8 @@ export class TestingManager {
   private updateUnassignedClasses(document: vscode.TextDocument): void {
     const file = document.uri.fsPath;
     const getId = (testClass: TestClass) => `${file}:${testClass.name}`;
-    const classes = findTestClassesInFile(file, document.getText());
+    // The editor of a deleted file stays open
+    const classes = existsSync(file) ? findTestClassesInFile(file, document.getText()) : [];
     const ids = new Set(classes.map(getId));
     for (const [id, item] of this.controller.items) {
       if (item.uri?.fsPath === file && !ids.has(id)) {

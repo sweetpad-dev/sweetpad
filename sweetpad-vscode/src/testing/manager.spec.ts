@@ -31,6 +31,12 @@ vi.mock("../common/tasks/run", () => ({ runTask: vi.fn() }));
 /** The files on disk. */
 const disk: Record<string, string> = {};
 
+vi.mock("node:fs", async (importOriginal) => {
+  const original = await importOriginal<typeof import("node:fs")>();
+  const existsSync = (file: string) => (file.startsWith("/repo/") ? file in disk : original.existsSync(file));
+  return { ...original, existsSync };
+});
+
 // The Swift parser is only part of the addon on macOS. This one reads a class or a method per line.
 vi.mock("@sweetpad/native", async (importOriginal) => {
   const swiftTypeDeclarations = (text: string): sweetpadLib.SwiftTypeDeclaration[] => {
@@ -245,15 +251,38 @@ describe("TestingManager test list", () => {
     vi.useFakeTimers();
     try {
       const text = "class FooTests: XCTestCase {\n  func testA()";
+      disk["/repo/Foo.swift"] = text;
       const { manager, listeners } = await startManager([]);
       listeners.open(openDocument("/repo/Foo.swift", text));
       expect(tree(manager.controller.items)).toEqual({ FooTests: { testA: null } });
 
-      disk["/repo/Foo.swift"] = text;
       vi.mocked(getTestTargets).mockResolvedValue([target("AppTests", ["/repo/Foo.swift"])]);
       listeners.refreshSchemesCompleted(undefined);
       await vi.runAllTimersAsync();
       expect(tree(manager.controller.items)).toEqual({ AppTests: { FooTests: { testA: null } } });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("TestingManager deleted files", () => {
+  it.each(["in a target", "in no target"])("drops the tests of an open file %s", async (place) => {
+    vi.useFakeTimers();
+    try {
+      const text = "class FooTests: XCTestCase {\n  func testA()";
+      disk["/repo/Foo.swift"] = text;
+      const { manager, listeners } = await startManager(
+        place === "in a target" ? [target("AppTests", ["/repo/Foo.swift"])] : [],
+      );
+      listeners.open(openDocument("/repo/Foo.swift", text));
+      expect(manager.controller.items.size).toBe(1);
+
+      delete disk["/repo/Foo.swift"];
+      vi.mocked(getTestTargets).mockResolvedValue([]);
+      listeners.delete({ fsPath: "/repo/Foo.swift" });
+      await vi.runAllTimersAsync();
+      expect(tree(manager.controller.items)).toEqual({});
     } finally {
       vi.useRealTimers();
     }
