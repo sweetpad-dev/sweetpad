@@ -108,7 +108,10 @@ export class TestRunReporter {
 
     const marker = line.startsWith("Test ") ? sweetpadLib.testCaseMarker(line) : null;
     if (marker?.className) {
-      this.report({ ...marker, className: marker.className });
+      // A name with parentheses is a Swift Testing function, and its suite can share its name with a class
+      if (!marker.name.endsWith(")")) {
+        this.report({ ...marker, className: marker.className });
+      }
       return;
     }
 

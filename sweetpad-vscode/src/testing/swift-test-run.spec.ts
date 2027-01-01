@@ -55,6 +55,7 @@ function result(id: string, state: BundleTest["result"], failures: string[] = []
     identifier: path.join("/"),
     result: state,
     failures: failures.map((text) => ({ text, location: undefined })),
+    mayBeXCTest: false,
   };
 }
 
@@ -156,6 +157,85 @@ describe("SwiftTestReporter", () => {
     });
   });
 
+  it("leaves a test that failed and then passed to the bundle", () => {
+    const options = {
+      items: [item("AppTests/a()")],
+      output: [
+        "✘ Test a() failed after 0.001 seconds with 1 issue.",
+        "◇ Test a() started.",
+        "✔ Test a() passed after 0.001 seconds.",
+      ],
+    };
+    const failed = result("AppTests/a()", "failed", ["No"]);
+    expect(report({ ...options, results: [failed] }).states).toEqual({ "AppTests/a()": ["No"] });
+    // A retry makes up for the failure
+    const retried = result("AppTests/a()", "passed");
+    expect(report({ ...options, results: [retried] }).states).toEqual({ "AppTests/a()": "passed" });
+  });
+
+  it("leaves a test that failed in one of its repetitions to the bundle", () => {
+    // As a serial run with `-test-iterations 2` prints it
+    const { states } = report({
+      items: [item("AppTests/a()"), item("AppTests/b()", "Display name")],
+      output: [
+        "◇ Test a() started.",
+        "✘ Test a() recorded an issue at MathTests.swift:20:9: Expectation failed: again",
+        "◇ Test a() started (repetition 2).",
+        "✔ Test a() passed after 0.001 seconds.",
+        '✘ Test "Display name" recorded an issue with 1 argument n → 2 at MathTests.swift:9:5: Expectation failed: n',
+        '✔ Test "Display name" passed after 0.001 seconds.',
+      ],
+      results: [result("AppTests/a()", "failed", ["No"]), result("AppTests/b()", "failed", ["No"])],
+    });
+    expect(states).toEqual({ "AppTests/a()": ["No"], "AppTests/b()": ["No"] });
+  });
+
+  it("doesn't pass a test for one of the same name, or for one argument, when canceled", () => {
+    const { states } = report({
+      items: [item("AppTests/A/works()"), item("AppTests/B/works()"), item("AppTests/param(n:)")],
+      output: [
+        "✔ Test works() passed after 0.001 seconds.",
+        "Test case 'param(n:)' passed on 'My Mac - xctest (1)' (0.001 seconds)",
+      ],
+      isCancelled: true,
+    });
+    expect(new Set(Object.values(states))).toEqual(new Set(["skipped"]));
+  });
+
+  it("fails a test that never ends when another one of its name did", () => {
+    const { states } = report({
+      items: [item("AppTests/A/works()"), item("AppTests/B/works()")],
+      output: ["◇ Test works() started.", "✔ Test works() passed after 0.001 seconds.", "◇ Test works() started."],
+      results: [result("AppTests/A/works()", "passed")],
+    });
+    expect(states).toEqual({
+      "AppTests/A/works()": "passed",
+      "AppTests/B/works()": ["The test didn't finish. It may have crashed."],
+    });
+  });
+
+  it("gives a result to the targets of the same name in every project", () => {
+    const second = item("AppTests/a()");
+    const { states } = report({
+      items: [item("AppTests/a()"), { ...second, item: { ...second.item, id: "second" } as vscode.TestItem }],
+      output: [],
+      results: [result("AppTests/a()", "passed")],
+    });
+    expect(states).toEqual({ "AppTests/a()": "passed", second: "passed" });
+  });
+
+  it("doesn't take a method that may be XCTest's for an unlisted test", () => {
+    const { states } = report({
+      items: [item("AppTests"), item("AppTests/a()")],
+      output: [],
+      results: [
+        result("AppTests/a()", "passed"),
+        { ...result("AppTests/FooTests/testA()", "failed"), mayBeXCTest: true },
+      ],
+    });
+    expect(states).toEqual({ "AppTests/a()": "passed" });
+  });
+
   it("shows a crash outside of any test on the target", () => {
     const { states, reporter } = report({
       items: [item("AppTests"), item("AppTests/fine()")],
@@ -222,6 +302,10 @@ describe("SwiftTestReporter", () => {
 
 function failure(name: string) {
   return { name, nodeType: "Failure Message", sourceLocation: { filePath: "/repo/Tests.swift", lineNumber: 8 } };
+}
+
+function testCase(name: string, state: string, url?: string) {
+  return { name, nodeType: "Test Case", nodeIdentifier: name, nodeIdentifierURL: url, result: state };
 }
 
 describe("parseResultBundle", () => {
@@ -308,6 +392,28 @@ describe("parseResultBundle", () => {
         ...result("AppTests/Greeting/param(n:)", "failed"),
         failures: [{ text: "2: n == 1\nn → 2", location: { file: "Tests.swift", line: 7 } }],
       },
+    ]);
+  });
+
+  it("leaves out tests without a result, and marks what it can't tell from XCTest", () => {
+    const json = JSON.stringify({
+      testNodes: [
+        {
+          name: "AppTests",
+          nodeType: "Unit test bundle",
+          children: [
+            testCase("slow()", "unknown", "test://com.apple.xcode/App/AppTests/slow()"),
+            testCase("known()", "Expected Failure", "test://com.apple.xcode/App/AppTests/known()"),
+            testCase("old()", "Passed"),
+            testCase("xctest (1) encountered an error", "Failed"),
+          ],
+        },
+      ],
+    });
+    expect(parseResultBundle(json)).toEqual([
+      result("AppTests/known()", "passed"),
+      { ...result("AppTests/old()", "passed"), mayBeXCTest: true },
+      result("AppTests/xctest (1) encountered an error", "failed"),
     ]);
   });
 });
