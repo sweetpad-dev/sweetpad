@@ -2258,6 +2258,7 @@ dependencies = [
 name = "sweetpad-core"
 version = "0.1.41"
 dependencies = [
+ "libc",
  "serde_json",
  "sweetpad-lib",
 ]

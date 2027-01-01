@@ -793,6 +793,19 @@ describe("CodeLLDB route", () => {
     expect(await createProvider(undefined).firstPass({ ...attach })).toEqual(attach);
   });
 
+  it("hands a test session over with the program it names", async () => {
+    const config = await createProvider(undefined).firstPass({
+      type: "sweetpad-lldb",
+      request: "attach",
+      name: "SweetPad: AppTests",
+      program: "/path/to/xctest",
+      waitFor: true,
+      __sweetpadTestSession: "1",
+    });
+
+    expect(config).toMatchObject({ type: "lldb", request: "attach", program: "/path/to/xctest", waitFor: true });
+  });
+
   it("rewrites the session into a CodeLLDB attach after the pre-launch task", async () => {
     const config = await createProvider({
       type: "simulator",

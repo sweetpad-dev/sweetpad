@@ -18,6 +18,7 @@ import {
   getSimulatorAppPath,
   getSupportedPlatforms,
   getTargets,
+  getTestTargetSettingsViaXcodebuild,
   getXcodeBuildCommand,
   locateBuiltApp,
   parseCliJsonOutput,
@@ -52,6 +53,11 @@ const mockLocateScheme = sweetpadLib.locateScheme as Mock;
 const mockParseScheme = sweetpadLib.parseScheme as Mock;
 const mockConfigurations = sweetpadLib.configurations as Mock;
 const mockDefaultConfiguration = sweetpadLib.defaultConfiguration as Mock;
+
+/** What `xcodebuild -showBuildSettings -json` has for a test target. */
+function testTargetJson(target: string, project: string) {
+  return { target, buildSettings: { PROJECT_FILE_PATH: project, TEST_HOST: `${project}/host` } };
+}
 
 /** `getWorkspaceConfig` reads `getConfiguration("sweetpad").get(key)`. */
 function mockConfig(values: Record<string, unknown>) {
@@ -265,6 +271,31 @@ describe("getBuildSettingsList", () => {
         args: expect.arrayContaining(["-showBuildSettings", "-workspace", "/proj/App.xcworkspace"]),
       }),
     );
+  });
+
+  it("asks xcodebuild for a test target in the project that it's in", async () => {
+    mockConfig({ "build.xcodebuildCommand": "/proj/build.sh", "build.args": ["-quiet"] });
+    const entries = [testTargetJson("Tests", "/proj/A.xcodeproj"), testTargetJson("B", "/proj/B.xcodeproj")];
+    mockExec.mockResolvedValue(`note\n${JSON.stringify([...entries, testTargetJson("Tests", "/proj/B.xcodeproj")])}`);
+
+    const ask = async (project: string | undefined) => {
+      const found = await getTestTargetSettingsViaXcodebuild({
+        workspaceRoot: "/proj",
+        scheme: "App",
+        configuration: "Debug",
+        destination: "platform=macOS",
+        xcworkspace: "/proj/App.xcworkspace",
+        target: "Tests",
+        project,
+      });
+      return found?.settings.TEST_HOST;
+    };
+    await expect(ask("/proj/B.xcodeproj/")).resolves.toBe("/proj/B.xcodeproj/host");
+    await expect(ask(undefined)).resolves.toBe("/proj/A.xcodeproj/host");
+    const { command, args } = mockExec.mock.calls[0][0];
+    expect(command).toBe("/proj/build.sh");
+    expect(args).toEqual(expect.arrayContaining(["build-for-testing", "-showBuildSettings", "-workspace"]));
+    expect(args).not.toContain("-quiet");
   });
 
   it("uses -project for a bare .xcodeproj on the xcodebuild path", async () => {

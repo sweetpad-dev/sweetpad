@@ -355,6 +355,7 @@ pub fn default_configuration(path: String) -> napi::Result<Option<String>> {
 /// either `scheme` or `target` selects what to resolve.
 #[napi(object)]
 pub struct BuildSettingsOptions {
+    /// With a `workspace` too, the member of it to resolve in.
     pub project: Option<String>,
     pub workspace: Option<String>,
     pub scheme: Option<String>,
@@ -1292,6 +1293,13 @@ pub fn test_targets(
         path,
         toolchain: toolchain_of(toolchain),
     })
+}
+
+/// Have macOS check an app that was just built, without running it. Otherwise it does so at the first start, and
+/// a debugger that waits for the app then loses it. Call it before the debugger waits.
+#[napi]
+pub fn check_executable_ahead(executable: String) -> napi::Result<()> {
+    sweetpad_core::first_start::check_ahead(Path::new(&executable)).map_err(to_napi_err)
 }
 
 /// The start or the end of one test in `xcodebuild`'s output.

@@ -59,6 +59,8 @@ extension. [Choosing the debugger](#choosing-the-debugger) explains how SweetPad
 
    ![Breakpoints](/images/debug-breakpoints.png)
 
+To debug a test instead of the app, see [Debug a test](./tests.md#debug-a-test).
+
 ## Choosing the debugger
 
 The `sweetpad.debugger.adapter` setting decides which debugger runs a session:

@@ -33,6 +33,16 @@ the panel runs everything the [testing scheme](#pick-a-scheme-for-testing) tests
 scheme leaves out isn't run, so pick a scheme that includes it. When two targets have a test class of the same name,
 that run isn't parallel, since `xcodebuild` wouldn't say which target a result is from.
 
+## Debug a test
+
+Right-click ▶️ next to a test, a class, a suite or a target and pick **Debug Test**, or use the debug button in the
+**Testing** panel. SweetPad builds the tests, waits for the process that runs them, and stops at your breakpoints in the
+tests and in the code they call. It uses the same debugger as your app; see
+[Choosing the debugger](./debug.md#choosing-the-debugger).
+
+Tests of several targets are debugged one target after the other, and not in parallel. This works on your Mac and on
+simulators, but not on physical devices yet.
+
 ## Tests that inherit from a custom base class
 
 SweetPad reads the inheritance clause to decide what's a test class, so `class FooTests: XCTestCase` is picked up on

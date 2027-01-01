@@ -909,6 +909,44 @@ fn workspace_keys_derived_data_by_the_workspace_not_a_nested_member() {
     );
 }
 
+#[test]
+fn a_project_with_its_workspace_picks_the_member_to_resolve_in() {
+    let (root, ws) = nested_member_workspace("picked-member");
+    let member = |name: &str, product: &str| {
+        let proj = root.join(format!("{name}/Scratch.xcodeproj"));
+        std::fs::create_dir_all(&proj).unwrap();
+        let pbxproj = std::fs::read_to_string(scratch_proj().join("project.pbxproj")).unwrap();
+        let pbxproj = pbxproj.replace(
+            "buildSettings = {",
+            &format!("buildSettings = {{ PICKED_MEMBER = {product};"),
+        );
+        std::fs::write(proj.join("project.pbxproj"), pbxproj).unwrap();
+        proj
+    };
+    let (_first, second) = (member("First", "first"), member("Second", "second"));
+    std::fs::write(
+        ws.join("contents.xcworkspacedata"),
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Workspace version=\"1.0\">\n  <FileRef location=\"group:First/Scratch.xcodeproj\"/>\n  <FileRef location=\"group:Second/Scratch.xcodeproj\"/>\n</Workspace>\n",
+    )
+    .unwrap();
+    let options = |project: Option<PathBuf>| BuildSettingsOptions {
+        project,
+        workspace: Some(ws.clone()),
+        target: Some("Scratch".to_string()),
+        configuration: "Debug".to_string(),
+        sdk: "macosx".to_string(),
+        arch: "arm64".to_string(),
+        ..Default::default()
+    };
+    assert_eq!(resolve_one(options(None))["PICKED_MEMBER"], "first");
+
+    let settings = resolve_one(options(Some(second)));
+    assert_eq!(settings["PICKED_MEMBER"], "second");
+    // The products are still those of the workspace's build
+    let hash = sweetpad_lib::derived_data::container_hash(&ws);
+    assert!(settings["BUILD_DIR"].ends_with(&format!("/DerivedData/Apps-{hash}/Build/Products")));
+}
+
 /// A bare `.xcodeproj` nested one directory below an UNRELATED project's
 /// `.xcworkspace` that does not reference it (`<root>/foreign.xcworkspace` +
 /// `<root>/app/Scratch.xcodeproj`). The workspace's basename differs from the
