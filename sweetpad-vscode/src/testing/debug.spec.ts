@@ -2,7 +2,12 @@ import * as sweetpadLib from "@sweetpad/native";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as vscode from "vscode";
 
-import { getXcodeBuildCommand } from "../common/cli/scripts";
+import {
+  type XcodeBuildSettings,
+  getTestTargetSettingsViaXcodebuild,
+  getXcodeBuildCommand,
+} from "../common/cli/scripts";
+import { getWorkspaceConfig } from "../common/config";
 import { exec } from "../common/exec";
 import type { Destination } from "../destination/types";
 import { TestDebugSession, getTestExecutable } from "./debug";
@@ -14,8 +19,11 @@ vi.mock("../common/logger", () => ({
 vi.mock("../common/cli/scripts", () => ({
   getDeveloperDir: async () => "/Xcode/Contents/Developer",
   getXcodeBuildCommand: vi.fn(() => "xcodebuild"),
+  isXcodeBuildCommandCustomized: () => getXcodeBuildCommand() !== "xcodebuild",
+  getTestTargetSettingsViaXcodebuild: vi.fn(),
 }));
 vi.mock("../common/tasks/shell-env", () => ({ getShellDeveloperDir: async () => undefined, getShellEnv: vi.fn() }));
+vi.mock("../common/config", () => ({ getWorkspaceConfig: vi.fn() }));
 vi.mock("../common/exec", () => ({ exec: vi.fn(async () => "") }));
 vi.mock("@sweetpad/native", () => ({ buildSettings: vi.fn(), checkExecutableAhead: vi.fn() }));
 
@@ -37,6 +45,7 @@ describe("getTestExecutable", () => {
       target: "AppTests",
       container: options.container ?? "/repo/App.xcodeproj",
       xcworkspace: options.xcworkspace ?? "/repo/App.xcworkspace",
+      scheme: "App",
       workspaceRoot: "/repo",
       configuration: "Debug",
       destination: options.destination ?? MAC,
@@ -98,6 +107,50 @@ describe("getTestExecutable", () => {
     } finally {
       vi.mocked(getXcodeBuildCommand).mockReturnValue("xcodebuild");
     }
+  });
+
+  it("asks a script that stands for `xcodebuild`, which can build elsewhere", async () => {
+    vi.mocked(getXcodeBuildCommand).mockReturnValue("/repo/build.sh");
+    const ask = vi.mocked(getTestTargetSettingsViaXcodebuild);
+    const answer = (settings: Record<string, string>) => ({ target: "AppTests", settings }) as XcodeBuildSettings;
+    try {
+      ask.mockResolvedValueOnce(answer({ TEST_HOST: "/tmp/dd/App.app/App" }));
+      await expect(resolve({})).resolves.toBe("/tmp/dd/App.app/App");
+      expect(sweetpadLib.buildSettings).not.toHaveBeenCalled();
+      expect(ask).toHaveBeenCalledWith(
+        expect.objectContaining({ scheme: "App", target: "AppTests", project: "/repo/App.xcodeproj" }),
+      );
+
+      ask.mockResolvedValueOnce(answer({ DEVELOPER_DIR: "/Other.app/Contents/Developer" }));
+      await expect(resolve({})).resolves.toBe(`/Other.app/Contents/Developer/Platforms/MacOSX.platform/${XCTEST}`);
+    } finally {
+      vi.mocked(getXcodeBuildCommand).mockReturnValue("xcodebuild");
+    }
+  });
+
+  it("only asks `xcodebuild` about a project that can't be read when that is on", async () => {
+    const fail = () => {
+      vi.mocked(sweetpadLib.buildSettings).mockImplementationOnce(() => {
+        throw new Error("no target named AppTests");
+      });
+    };
+    const options = {
+      target: "AppTests",
+      container: undefined,
+      scheme: "App",
+      xcworkspace: "/repo/App.xcworkspace",
+      workspaceRoot: "/repo",
+      configuration: "Debug",
+      destination: MAC,
+    };
+    fail();
+    await expect(getTestExecutable(options)).rejects.toThrow("can't be found: no target named AppTests");
+
+    fail();
+    vi.mocked(getWorkspaceConfig).mockReturnValueOnce(true);
+    const settings = { TEST_HOST: "/Products/App.app/App" };
+    vi.mocked(getTestTargetSettingsViaXcodebuild).mockResolvedValueOnce({ settings } as unknown as XcodeBuildSettings);
+    await expect(getTestExecutable(options)).resolves.toBe("/Products/App.app/App");
   });
 
   it("refuses a device", async () => {
@@ -241,12 +294,12 @@ describe("TestDebugSession", () => {
   it.each([false, true])("ends the server of a CodeLLDB that still waits (session stopped: %s)", async (isStopped) => {
     const lines = [
       `${process.pid} 1 /Applications/Visual Studio Code.app/Code Helper`,
-      `  10 ${process.pid} /extensions/vadimcn.vscode-lldb/adapter/codelldb --connect 1`,
-      "  11 10 /Xcode/LLDB.framework/Resources/debugserver --fd=14",
+      `  10 ${process.pid} /extensions/vadimcn.vscode-lldb/adapter/codelldb`,
+      "  11 10 /Xcode/LLDB.framework/Resources/debugserver",
     ];
     const own = [
-      `  20 ${process.pid} /extensions/vadimcn.vscode-lldb/adapter/codelldb --connect 2`,
-      "  21 20 /Xcode/LLDB.framework/Resources/debugserver --fd=14",
+      `  20 ${process.pid} /extensions/vadimcn.vscode-lldb/adapter/codelldb`,
+      "  21 20 /Xcode/LLDB.framework/Resources/debugserver",
     ];
     vi.mocked(exec).mockResolvedValue(lines.join("\n"));
     const kill = vi.spyOn(process, "kill").mockImplementation(() => {
@@ -259,8 +312,8 @@ describe("TestDebugSession", () => {
       receive({ type: "request", command: "attach" });
       await Promise.resolve();
       // A session that was started later
-      const later = `  40 ${process.pid} /extensions/vadimcn.vscode-lldb/adapter/codelldb --connect 3`;
-      const servers = ["  41 40 /Xcode/LLDB.framework/Resources/debugserver --fd=14"];
+      const later = `  40 ${process.pid} /extensions/vadimcn.vscode-lldb/adapter/codelldb`;
+      const servers = ["  41 40 /Xcode/LLDB.framework/Resources/debugserver"];
       vi.mocked(exec).mockResolvedValue([...lines, ...own, later, ...servers].join("\n"));
       cancel();
       await started;
@@ -269,6 +322,27 @@ describe("TestDebugSession", () => {
       }
       await session.stop();
       expect(kill.mock.calls).toEqual([[21, "SIGTERM"]]);
+    } finally {
+      kill.mockRestore();
+      vi.mocked(exec).mockResolvedValue("");
+    }
+  });
+
+  it("leaves CodeLLDB alone when it can't tell which session is which", async () => {
+    const kill = vi.spyOn(process, "kill").mockReturnValue(true);
+    try {
+      const { session, started, cancel, receive } = await startSession("/xctest", "lldb");
+      const pids = [20, 30];
+      const lines = pids.flatMap((pid) => [
+        `${pid} ${process.pid} /adapter/codelldb`,
+        `${pid + 1} ${pid} /debugserver`,
+      ]);
+      vi.mocked(exec).mockResolvedValue(lines.join("\n"));
+      receive({ type: "request", command: "attach" });
+      cancel();
+      await started;
+      await session.stop();
+      expect(kill).not.toHaveBeenCalled();
     } finally {
       kill.mockRestore();
       vi.mocked(exec).mockResolvedValue("");
@@ -285,13 +359,20 @@ describe("TestDebugSession", () => {
       send(message);
       settle(true);
       await started;
-      vi.mocked(exec).mockResolvedValue("   30 1 /Agents/xctest -XCTest\n   31 1 /Agents/xctest -XCTest");
+      vi.mocked(exec).mockResolvedValue("   30 1 /Agents/xctest\n   31 1 /Agents/xctest");
       await session.stop();
       expect(kill.mock.calls).toEqual([[30, "SIGKILL"]]);
 
       kill.mockClear();
-      vi.mocked(exec).mockResolvedValue("   30 1 /usr/bin/something-else");
+      vi.mocked(exec).mockResolvedValue("   30 9 /Agents/xctest\n    9 1 /Runtimes/iOS.simruntime/sbin/launchd_sim");
       await session.stop();
+      expect(kill.mock.calls).toEqual([[30, "SIGKILL"]]);
+
+      kill.mockClear();
+      for (const other of ["   30 1 /Applications/Else", "   30 9 /Agents/xctest\n    9 1 /usr/bin/swift-test", ""]) {
+        vi.mocked(exec).mockResolvedValue(other);
+        await session.stop();
+      }
       expect(kill).not.toHaveBeenCalled();
     } finally {
       kill.mockRestore();

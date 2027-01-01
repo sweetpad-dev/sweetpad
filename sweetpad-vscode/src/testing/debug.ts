@@ -4,7 +4,13 @@ import * as sweetpadLib from "@sweetpad/native";
 import * as vscode from "vscode";
 
 import { detectWorkspaceType, getXcodeBuildDestinationString } from "../build/utils.js";
-import { getDeveloperDir, getXcodeBuildCommand } from "../common/cli/scripts.js";
+import {
+  getDeveloperDir,
+  getTestTargetSettingsViaXcodebuild,
+  getXcodeBuildCommand,
+  isXcodeBuildCommandCustomized,
+} from "../common/cli/scripts.js";
+import { getWorkspaceConfig } from "../common/config.js";
 import { ExtensionError } from "../common/errors.js";
 import { exec } from "../common/exec.js";
 import { commonLogger } from "../common/logger.js";
@@ -48,12 +54,48 @@ export function assertDebuggableDestination(destination: Destination): void {
   getPlatformName(destination);
 }
 
-function resolveTargetSettings(options: sweetpadLib.BuildSettingsOptions): Record<string, string> {
+/**
+ * The settings of `target` that say what runs its tests
+ */
+async function getTargetSettings(options: {
+  target: string;
+  project: string | undefined;
+  scheme: string;
+  xcworkspace: string;
+  workspaceRoot: string;
+  configuration: string;
+  destination: Destination;
+  /** The Xcode of a custom `xcodebuild`. */
+  developerDir: string | undefined;
+}): Promise<Record<string, string>> {
+  const { target, project, xcworkspace, workspaceRoot, developerDir } = options;
+  const destination = getXcodeBuildDestinationString({ destination: options.destination });
+  const viaXcodebuild = async () =>
+    (await getTestTargetSettingsViaXcodebuild({ ...options, destination }))?.settings ?? {};
+
+  // A script can build somewhere else, unlike the `xcodebuild` of another Xcode
+  if (isXcodeBuildCommandCustomized() && !developerDir) {
+    return await viaXcodebuild();
+  }
   try {
-    return sweetpadLib.buildSettings(options)[0]?.settings ?? {};
+    const targets = sweetpadLib.buildSettings({
+      // Several projects of a workspace can have a target of the same name
+      ...(xcworkspace.endsWith(".xcworkspace") ? { workspace: xcworkspace, project } : { project: xcworkspace }),
+      target: target,
+      configuration: options.configuration,
+      destination: destination,
+      workingDirectory: workspaceRoot,
+      keys: ["TEST_HOST", "PRODUCT_TYPE", "PRODUCT_NAME", "BUILT_PRODUCTS_DIR"],
+      xcode: developerDir ?? (await getShellDeveloperDir(workspaceRoot)),
+    });
+    return targets[0]?.settings ?? {};
   } catch (error) {
+    if (getWorkspaceConfig("system.xcodebuildFallback")) {
+      commonLogger.warn("Failed to read the settings of a test target, asking xcodebuild", { target, error });
+      return await viaXcodebuild();
+    }
     const message = error instanceof Error ? error.message : String(error);
-    throw new ExtensionError(`The app that runs the tests of ${options.target} can't be found: ${message}`);
+    throw new ExtensionError(`The app that runs the tests of ${target} can't be found: ${message}`);
   }
 }
 
@@ -64,32 +106,22 @@ function resolveTargetSettings(options: sweetpadLib.BuildSettingsOptions): Recor
 export async function getTestExecutable(options: {
   target: string;
   container: string | undefined;
+  scheme: string;
   xcworkspace: string;
   workspaceRoot: string;
   configuration: string;
   destination: Destination;
 }): Promise<string> {
-  const { target, container, xcworkspace, destination } = options;
+  const { container, xcworkspace, destination } = options;
   const platform = getPlatformName(destination);
 
   // `xcodebuild` can be set to that of another Xcode
-  const customDeveloperDir = /^(.+\/Contents\/Developer)\/usr\/bin\/xcodebuild$/.exec(getXcodeBuildCommand())?.[1];
+  let developerDir = /^(.+\/Contents\/Developer)\/usr\/bin\/xcodebuild$/.exec(getXcodeBuildCommand())?.[1];
 
   // The container of a project that was opened on its own ends with a slash
   const isInProject = container === undefined || path.basename(container).endsWith(".xcodeproj");
   if (isInProject && detectWorkspaceType(xcworkspace) === "xcode") {
-    const settings = resolveTargetSettings({
-      // Several projects of a workspace can have a target of the same name
-      ...(xcworkspace.endsWith(".xcworkspace")
-        ? { workspace: xcworkspace, project: container }
-        : { project: xcworkspace }),
-      target: target,
-      configuration: options.configuration,
-      destination: getXcodeBuildDestinationString({ destination }),
-      workingDirectory: options.workspaceRoot,
-      keys: ["TEST_HOST", "PRODUCT_TYPE", "PRODUCT_NAME", "BUILT_PRODUCTS_DIR"],
-      xcode: customDeveloperDir ?? (await getShellDeveloperDir(options.workspaceRoot)),
-    });
+    const settings = await getTargetSettings({ ...options, project: container, developerDir });
     if (settings.PRODUCT_TYPE === "com.apple.product-type.bundle.ui-testing") {
       const runner = `${settings.PRODUCT_NAME}-Runner`;
       const directory = destination.type === "macOS" ? path.join("Contents", "MacOS") : "";
@@ -98,9 +130,10 @@ export async function getTestExecutable(options: {
     if (settings.TEST_HOST) {
       return path.normalize(settings.TEST_HOST);
     }
+    developerDir ??= settings.DEVELOPER_DIR;
   }
 
-  let developerDir = customDeveloperDir ?? (await getDeveloperDir({ workspaceRoot: options.workspaceRoot }));
+  developerDir ??= await getDeveloperDir({ workspaceRoot: options.workspaceRoot });
   // `DEVELOPER_DIR` can name the app
   if (developerDir?.replace(/\/$/, "").endsWith(".app")) {
     developerDir = path.join(developerDir, "Contents", "Developer");
@@ -111,14 +144,15 @@ export async function getTestExecutable(options: {
   return path.join(developerDir, "Platforms", `${platform}.platform`, "Developer/Library/Xcode/Agents/xctest");
 }
 
-type Process = { pid: number; parentPid: number; command: string };
+type Process = { pid: number; parentPid: number; executable: string };
 
 async function getProcesses(): Promise<Process[]> {
-  const output = await exec({ command: "ps", args: ["-axo", "pid=,ppid=,command="], cwd: null });
-  return [...output.matchAll(/^ *(\d+) +(\d+) +(.*)$/gm)].map(([, pid, parentPid, command]) => ({
+  // Without the arguments, which can have secrets that end up in the log
+  const output = await exec({ command: "ps", args: ["-axwwo", "pid=,ppid=,comm="], cwd: null });
+  return [...output.matchAll(/^ *(\d+) +(\d+) +(.*)$/gm)].map(([, pid, parentPid, executable]) => ({
     pid: Number.parseInt(pid, 10),
     parentPid: Number.parseInt(parentPid, 10),
-    command: command,
+    executable: executable,
   }));
 }
 
@@ -126,7 +160,7 @@ async function getProcesses(): Promise<Process[]> {
 async function getCodelldbPids(): Promise<number[]> {
   const processes = await getProcesses();
   return processes
-    .filter(({ parentPid, command }) => parentPid === process.pid && /\/codelldb( |$)/.test(command))
+    .filter(({ parentPid, executable }) => parentPid === process.pid && path.basename(executable) === "codelldb")
     .map(({ pid }) => pid);
 }
 
@@ -137,7 +171,7 @@ async function getCodelldbPids(): Promise<number[]> {
 async function endWaitingCodelldb(pid: number): Promise<void> {
   // Without its server CodeLLDB quits quietly. VS Code shows an error when CodeLLDB itself is ended.
   for (const server of await getProcesses()) {
-    if (server.parentPid === pid && /\/debugserver( |$)/.test(server.command)) {
+    if (server.parentPid === pid && path.basename(server.executable) === "debugserver") {
       process.kill(server.pid, "SIGTERM");
     }
   }
@@ -158,7 +192,7 @@ export class TestDebugSession {
   /** Resolves once there is a session, or there won't be one. */
   private isSettled: Promise<unknown> = Promise.resolve();
   /** The process of this session, if it's one of CodeLLDB. */
-  private codelldbPids: Promise<number[]> = Promise.resolve([]);
+  private codelldbPid: Promise<number | undefined> = Promise.resolve(undefined);
   private executable: string | undefined;
   /** The process that runs the tests, once the debugger has attached to it. */
   private testPid: number | undefined;
@@ -247,10 +281,13 @@ export class TestDebugSession {
               if (message.type === "request" && message.command === "attach") {
                 timer = setTimeout(onWaiting, session.type === "lldb" ? CODELLDB_TIMEOUT : LLDB_DAP_TIMEOUT);
                 if (session.type === "lldb") {
-                  // Look now, before there can be yet another session
-                  this.codelldbPids = getCodelldbPids().then(
-                    (pids) => pids.filter((pid) => !otherCodelldbPids.includes(pid)),
-                    () => [],
+                  this.codelldbPid = getCodelldbPids().then(
+                    (pids) => {
+                      const added = pids.filter((pid) => !otherCodelldbPids.includes(pid));
+                      // With another session that started meanwhile, there is no telling which one is this
+                      return added.length === 1 ? added[0] : undefined;
+                    },
+                    () => undefined,
                   );
                 }
               }
@@ -289,7 +326,10 @@ export class TestDebugSession {
     }
     if (!this.isAttached) {
       try {
-        await Promise.all((await this.codelldbPids).map(endWaitingCodelldb));
+        const pid = await this.codelldbPid;
+        if (pid !== undefined) {
+          await endWaitingCodelldb(pid);
+        }
       } catch (error) {
         // It may have quit in the meantime
         commonLogger.warn("Failed to end CodeLLDB", { error });
@@ -310,10 +350,16 @@ export class TestDebugSession {
       return;
     }
     try {
-      const name = `/${path.basename(this.executable)}`;
-      const test = (await getProcesses()).find(({ pid }) => pid === this.testPid);
+      const processes = await getProcesses();
+      const test = processes.find(({ pid }) => pid === this.testPid);
       // Something else can have the number by now
-      if (test?.command.includes(name)) {
+      if (!test || path.basename(test.executable) !== path.basename(this.executable)) {
+        return;
+      }
+      // The debugger goes by the name, and could have got one that another command still runs. Without its
+      // `xcodebuild`, that of this run belongs to `launchd`, which is a simulator's own there.
+      const parent = processes.find(({ pid }) => pid === test.parentPid);
+      if (test.parentPid === 1 || (parent && path.basename(parent.executable).startsWith("launchd"))) {
         process.kill(test.pid, "SIGKILL");
       }
     } catch (error) {

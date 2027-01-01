@@ -400,6 +400,48 @@ async function getBuildSettingsViaXcodebuild(options: {
     cwd: cwd ?? options.workspaceRoot,
   });
 
+  return parseBuildSettings(stdout);
+}
+
+/**
+ * The settings of a test target as `xcodebuild` itself sees them, for when the bundled resolver can't tell: a custom
+ * command can change them. Without `sweetpad.build.args` and the custom DerivedData path, which test builds
+ * don't use either.
+ */
+export async function getTestTargetSettingsViaXcodebuild(options: {
+  scheme: string;
+  configuration: string;
+  destination: string;
+  xcworkspace: string;
+  workspaceRoot: string;
+  target: string;
+  /** The project that the target is in, if it's known. */
+  project: string | undefined;
+}): Promise<XcodeBuildSettings | undefined> {
+  const stdout = await exec({
+    command: getXcodeBuildCommand(),
+    args: [
+      // Only the settings of this action include test targets
+      "build-for-testing",
+      "-showBuildSettings",
+      "-json",
+      "-scheme",
+      options.scheme,
+      "-configuration",
+      options.configuration,
+      "-destination",
+      options.destination,
+      ...xcodeContainerArgs(options.xcworkspace),
+    ],
+    cwd: options.workspaceRoot,
+  });
+  const targets = parseBuildSettings(stdout).filter(({ target }) => target === options.target);
+  // Several projects can have a target of the same name
+  const project = options.project?.replace(/\/$/, "");
+  return targets.find(({ settings }) => settings.PROJECT_FILE_PATH === project) ?? targets.at(0);
+}
+
+function parseBuildSettings(stdout: string): XcodeBuildSettings[] {
   // Parse the output - first few lines can be invalid json, so we need to skip them
   const lines = stdout.split("\n");
   for (let i = 0; i < lines.length; i++) {

@@ -39,6 +39,8 @@ vi.mock("./result-bundle", async (importOriginal) => ({
 const debugging: string[] = [];
 /** Whether the debugger attaches. */
 let isAttaching = true;
+/** What the debugger can't start for. */
+let undebuggable: string | undefined;
 
 vi.mock("./debug", () => ({
   assertDebuggableDestination: vi.fn(),
@@ -46,6 +48,9 @@ vi.mock("./debug", () => ({
   TestDebugSession: class {
     hasAttached = isAttaching;
     async start({ executable, run }: { executable: string; run: unknown }) {
+      if (executable === undebuggable) {
+        throw new Error("The debugger didn't start.");
+      }
       debugging.push(`start ${executable}${run ? " with the run" : ""}`);
     }
     async stop() {
@@ -645,6 +650,24 @@ describe("TestingManager test run", () => {
     const { calls, results } = await runTests(manager, { include, debug: true });
     expect(calls.slice(1)).toEqual([["-only-testing:AppTests", "-parallel-testing-enabled", "NO", "NO"]]);
     expect(results.NotBuilt).toMatch(/^errored: .*\/Products\/NotBuilt.*\n\nRun .* to pick a scheme that includes it/);
+  });
+
+  it("goes on after a target that the debugger doesn't start for", async () => {
+    const { manager } = await startManager(targets);
+    undebuggable = "/Products/AppTests";
+    try {
+      const include = [find(manager, "AppTests"), find(manager, "KitTests")];
+      const { calls, results } = await runTests(manager, { include, debug: true });
+      expect(calls.slice(1)).toEqual([["-only-testing:KitTests", "-parallel-testing-enabled", "NO", "NO"]]);
+      expect(results.AppTests).toBe("errored: The debugger didn't start.");
+    } finally {
+      undebuggable = undefined;
+    }
+  });
+
+  it("says so when the scheme builds none of the tests", async () => {
+    const { manager } = await startManager([target("NotBuilt", ["/repo/Foo.swift"])]);
+    await expect(runTests(manager, { debug: true })).rejects.toThrow("built none of the tests");
   });
 
   it("warns when the debugger missed the tests, unless the scheme leaves them out", async () => {

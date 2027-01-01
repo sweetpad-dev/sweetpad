@@ -985,6 +985,14 @@ export class TestingManager {
       }
     }
 
+    const fail = (items: vscode.TestItem[], error: unknown) => {
+      commonLogger.error("Failed to debug tests", { error });
+      for (const item of items) {
+        run.errored(item, new vscode.TestMessage(error instanceof Error ? error.message : String(error)));
+      }
+    };
+
+    const notBuilt: string[] = [];
     for (const { target, container, items } of groups.values()) {
       if (token.isCancellationRequested) {
         break;
@@ -995,28 +1003,34 @@ export class TestingManager {
         if (!existsSync(executable)) {
           if (isEverything) {
             // The scheme doesn't build it
+            commonLogger.log("Nothing to debug the tests of a target in", { target, executable });
+            notBuilt.push(target);
             continue;
           }
           throw new ExtensionError(`The app that runs the tests wasn't built at ${executable}.\n\n${SCHEME_HINT}`);
         }
       } catch (error) {
-        commonLogger.error("Failed to find what runs the tests", { error });
-        for (const item of items) {
-          run.errored(item, new vscode.TestMessage(error instanceof Error ? error.message : String(error)));
-        }
+        fail(items, error);
         continue;
       }
       const session = new TestDebugSession();
       try {
-        await session.start({
-          executable: executable,
-          destination: configuration.destination,
-          name: `SweetPad: ${target}`,
-          folder: vscode.workspace.getWorkspaceFolder(vscode.Uri.file(configuration.workspaceRoot)),
-          // Stopping the session of one target must not keep the others from running
-          run: groups.size === 1 ? run : undefined,
-          token: token,
-        });
+        try {
+          await session.start({
+            executable: executable,
+            destination: configuration.destination,
+            name: `SweetPad: ${target}`,
+            folder: vscode.workspace.getWorkspaceFolder(vscode.Uri.file(configuration.workspaceRoot)),
+            // Stopping the session of one target must not keep the others from running
+            run: groups.size === 1 ? run : undefined,
+            token: token,
+          });
+        } catch (error) {
+          if (!token.isCancellationRequested) {
+            fail(items, error);
+          }
+          continue;
+        }
         const outcome = await this.runBatch({
           ...options,
           items: items,
@@ -1045,6 +1059,11 @@ export class TestingManager {
       } finally {
         await session.stop();
       }
+    }
+    if (notBuilt.length > 0 && notBuilt.length === groups.size) {
+      throw new ExtensionError(
+        `The scheme “${configuration.scheme}” built none of the tests. Run “SweetPad.Testing: Set scheme for testing” to pick another one.`,
+      );
     }
   }
 
