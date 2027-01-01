@@ -1,234 +1,77 @@
 import path from "node:path";
 
-import * as sweetpadLib from "@sweetpad/native";
 import * as vscode from "vscode";
 
 import type { BuildManager } from "../build/manager.js";
+import { isInBuildOutput } from "../build/scheme-watcher.js";
 import {
   askXcodeWorkspacePath,
   detectWorkspaceType,
+  detectXcodeWorkspacesPaths,
+  getCurrentXcodeWorkspacePath,
   getSwiftPMDirectory,
   getWorkspaceRoot,
   getXcodeBuildDestinationString,
   xcodeContainerArgs,
 } from "../build/utils.js";
 import { getSupportedPlatforms, getXcodeBuildCommand } from "../common/cli/scripts.js";
-import { getWorkspaceConfig } from "../common/config.js";
+import { onDidChangeConfiguration } from "../common/config.js";
 import { errorReporting } from "../common/error-reporting.js";
-import { exec } from "../common/exec.js";
 import type { ExecutionScopeService } from "../common/execution-scope.js";
-import { isFileExists } from "../common/files.js";
 import { commonLogger } from "../common/logger.js";
 import { QuickPickCancelledError } from "../common/quick-pick.js";
 import { runTask } from "../common/tasks/run.js";
+import { ExecuteTaskError } from "../common/tasks/types.js";
 import { assertUnreachable } from "../common/types.js";
 import type { WorkspaceContextService } from "../common/workspace-context.js";
 import type { WorkspaceStateService } from "../common/workspace-state.js";
 import type { DestinationsManager } from "../destination/manager.js";
 import type { Destination } from "../destination/types.js";
 import type { ProgressStatusBar } from "../system/status-bar.js";
+import { type TestClass, type TestMethod, TestIndex, findTestClassesInFile } from "./test-index.js";
+import { type TestRunClass, TestRunReporter } from "./test-run.js";
 import { askConfigurationForTesting, askDestinationToTestOn, askSchemeForTesting, askTestingTarget } from "./utils.js";
 
-type TestingInlineError = {
-  fileName: string;
-  lineNumber: number;
-  message: string;
-};
+/** How long to wait for more changes before reading the tests again, in milliseconds. */
+const REFRESH_DELAY = 300;
 
-/**
- * Track the result of each `xcodebuild` test run — which tests have been processed, failed and so on.
- *
- * - methodTestId: the test method ID in the format "ClassName.methodName"
- */
-class XcodebuildTestRunContext {
-  private processedMethodTests = new Set<string>();
-  private failedMethodTests = new Set<string>();
-  private inlineErrorMap = new Map<string, TestingInlineError>();
-  private methodTests: Map<string, vscode.TestItem>;
-
-  constructor(options: { methodTests: Iterable<[string, vscode.TestItem]> }) {
-    this.methodTests = new Map(options.methodTests);
-  }
-
-  getMethodTest(methodTestId: string): vscode.TestItem | undefined {
-    return this.methodTests.get(methodTestId);
-  }
-
-  addProcessedMethodTest(methodTestId: string): void {
-    this.processedMethodTests.add(methodTestId);
-  }
-
-  addFailedMethodTest(methodTestId: string): void {
-    this.failedMethodTests.add(methodTestId);
-  }
-
-  addInlineError(methodTestId: string, error: TestingInlineError): void {
-    this.inlineErrorMap.set(methodTestId, error);
-  }
-
-  getInlineError(methodTestId: string): TestingInlineError | undefined {
-    return this.inlineErrorMap.get(methodTestId);
-  }
-
-  isMethodTestProcessed(methodTestId: string): boolean {
-    return this.processedMethodTests.has(methodTestId);
-  }
-
-  getUnprocessedMethodTests(): vscode.TestItem[] {
-    return [...this.methodTests.values()].filter((test) => !this.processedMethodTests.has(test.id));
-  }
-
-  getOverallStatus(): "passed" | "failed" | "skipped" {
-    // Some tests failed
-    if (this.failedMethodTests.size > 0) {
-      return "failed";
-    }
-
-    // All tests passed
-    if (this.processedMethodTests.size === this.methodTests.size) {
-      return "passed";
-    }
-
-    // Some tests are still unprocessed
-    return "skipped";
-  }
-}
-
-/**
- * Class names whose subclasses hold XCTest test methods. `XCTestCase` is always
- * recognized; `sweetpad.testing.baseClasses` adds project-specific ones, which
- * is the only way to reach a base class declared outside the file — one from
- * another file, a test-support package, a pod or a binary framework.
- */
-function getTestBaseClasses(): Set<string> {
-  return new Set(["XCTestCase", ...(getWorkspaceConfig("testing.baseClasses") ?? [])]);
-}
-
-export type TestClass = {
-  name: string;
-  /** Offset of the `class` keyword. */
-  offset: number;
-  methods: sweetpadLib.SwiftTestMethod[];
-};
-
-/**
- * Find every class in `text` that inherits from one of `baseClasses`, directly or through other classes
- * in `text`, with the test methods in its body and in its extensions in `text`.
- */
-export function findTestClasses(text: string, baseClasses: Set<string>): TestClass[] {
-  // Parsing takes longer than this check, and every open Swift file goes through here on each edit
-  if (!/test/i.test(text)) {
-    return [];
-  }
-
-  const declarations = sweetpadLib.swiftTypeDeclarations(text);
-
-  const known = new Set(baseClasses);
-  let previousSize: number;
-  do {
-    previousSize = known.size;
-    for (const { name, superclass } of declarations) {
-      if (superclass !== undefined && known.has(superclass)) {
-        known.add(name);
-      }
-    }
-  } while (known.size > previousSize);
-
-  const classes = new Map<string, TestClass>();
-  for (const { name, superclass, offset } of declarations) {
-    if (superclass !== undefined && known.has(superclass) && !classes.has(name)) {
-      classes.set(name, { name, offset, methods: [] });
-    }
-  }
-  for (const { name, testMethods } of declarations) {
-    classes.get(name)?.methods.push(...testMethods);
-  }
-  return [...classes.values()];
-}
-
-/**
- * Get all ancestor paths of a childPath that are within the parentPath (including the parentPath).
- */
-function* getAncestorsPaths(options: { parentPath: string; childPath: string }): Generator<string> {
-  const { parentPath, childPath } = options;
-
-  if (!childPath.startsWith(parentPath)) {
-    return;
-  }
-
-  let currentPath = path.dirname(childPath);
-  while (currentPath !== parentPath) {
-    yield currentPath;
-    currentPath = path.dirname(currentPath);
-  }
-  yield parentPath;
-}
-
-type SPMPackage =
-  | { type: "none" } // the folder has no Package.swift
-  | { type: "unreadable" } // `swift package dump-package` failed
-  | { type: "package"; testTargets: { name: string; directory: string }[] };
-
-/**
- * Read the test targets of the package in `directory`
- */
-async function readSPMPackage(directory: string): Promise<SPMPackage> {
-  if (!(await isFileExists(path.join(directory, "Package.swift")))) {
-    return { type: "none" };
-  }
-
-  try {
-    const stdout = await exec({
-      command: "swift",
-      args: ["package", "dump-package"],
-      cwd: directory,
-    });
-    const manifest: { targets?: { name: string; type: string; path?: string | null }[] } = JSON.parse(stdout);
-    return {
-      type: "package",
-      testTargets: (manifest.targets ?? [])
-        .filter((target) => target.type === "test")
-        .map((target) => ({
-          name: target.name,
-          directory: path.join(directory, target.path ?? path.join("Tests", target.name)),
-        })),
-    };
-  } catch (error) {
-    commonLogger.error("Failed to get test target name", {
-      error: error,
-    });
-    return { type: "unreadable" };
-  }
-}
-
-/**
- * Name of the package's test target that holds the file at `testPath`
- */
-function findSPMTestTarget(options: {
-  spmPackage: Exclude<SPMPackage, { type: "none" }>;
-  packagePath: string;
-  testPath: string;
-}): string | undefined {
-  const { spmPackage, packagePath, testPath } = options;
-
-  if (spmPackage.type === "unreadable") {
-    // Assume the default layout: Tests/{targetName}/{testFile}.swift
-    return path.relative(packagePath, testPath).match(/^Tests\/([^/]+)\//)?.[1];
-  }
-
-  const matches = spmPackage.testTargets.filter(
-    (target) => !path.relative(target.directory, testPath).startsWith(".."),
-  );
-  return matches.length === 1 ? matches[0].name : undefined;
-}
+const BUILD_LOCK = "sweetpad.build";
 
 /*
  * Custom data for test items
  */
 type TestItemContext = {
-  type: "class" | "method";
-  spmTarget?: string;
+  type: "target" | "class" | "method";
+  /** The target's name. Undefined for a class in a file that isn't part of a known test target. */
+  target: string | undefined;
 };
+
+type TestingConfiguration = {
+  xcworkspace: string;
+  workspaceRoot: string;
+  scheme: string;
+  configuration: string;
+  destination: Destination;
+};
+
+/** What changed since the tests were read last. */
+type PendingChanges = {
+  /** Files that have different contents. */
+  files: Set<string>;
+  /** Whether the project may have other targets, or other files in them. */
+  project: boolean;
+  /** Whether to read everything again, changed or not. */
+  force: boolean;
+};
+
+function noChanges(): PendingChanges {
+  return { files: new Set(), project: false, force: false };
+}
+
+function isSwiftFile(document: vscode.TextDocument): boolean {
+  // A diff shows the old version of a file under another scheme
+  return document.uri.scheme === "file" && document.fileName.endsWith(".swift");
+}
 
 export class TestingManager {
   controller: vscode.TestController;
@@ -239,28 +82,17 @@ export class TestingManager {
   private buildManager: BuildManager;
   private destinations: DestinationsManager;
 
-  // Inline error messages, usually is between "passed" and "failed" lines. Seems like only macOS apps have this line.
-  // Example output:
-  // "/Users/username/Projects/ControlRoom/ControlRoomTests/SimCtlSubCommandsTests.swift:10: error: -[ControlRoomTests.SimCtlSubCommandsTests testDeleteUnavailable] : failed: caught "NSInternalInconsistencyException", "Failed to delete unavailable device with UDID '00000000-0000-0000-0000-000000000000'."
-  // "/Users/hyzyla/Developer/sweetpad-examples/ControlRoom/ControlRoomTests/Controllers/SimCtl+SubCommandsTests.swift:76: error: -[ControlRoomTests.SimCtlSubCommandsTests testDefaultsForApp] : XCTAssertEqual failed: ("1") is not equal to ("2")"
-  // {filePath}:{lineNumber}: error: -[{classAndTargetName} {methodName}] : {errorMessage}
-  readonly INLINE_ERROR_REGEXP = /(.*):(\d+): error: -\[.* (.*)\] : (.*)/;
-
-  // Find test method status lines
-  // Example output:
-  // "Test Case '-[ControlRoomTests.SimCtlSubCommandsTests testDeleteUnavailable]' started."
-  // "Test Case '-[ControlRoomTests.SimCtlSubCommandsTests testDeleteUnavailable]' passed (0.001 seconds)."
-  // "Test Case '-[ControlRoomTests.SimCtlSubCommandsTests testDeleteUnavailable]' failed (0.001 seconds).")
-  readonly METHOD_STATUS_REGEXP_MACOS = /Test Case '-\[(.*) (.*)\]' (.*)/;
-
-  // "Test case 'terminal23TesMakarenko1ts.testExample1()' failed on 'Clone 1 of iPhone 14 - terminal23 (27767)' (0.154 seconds)"
-  // "Test case 'terminal23TesMakarenko1ts.testExample2()' passed on 'Clone 1 of iPhone 14 - terminal23 (27767)' (0.000 seconds)"
-  // "Test case 'terminal23TesMakarenko1ts.testPerformanceExample()' passed on 'Clone 1 of iPhone 14 - terminal23 (27767)' (0.254 seconds)"
-  readonly METHOD_STATUS_REGEXP_IOS = /Test case '(.*)\.(.*)\(\)' (.*)/;
+  private readonly index = new TestIndex();
+  private pendingChanges = noChanges();
+  private refreshTimer: NodeJS.Timeout | undefined;
+  private refreshing: Promise<void> = Promise.resolve();
+  /** Whether the project was read at least once, so a file that isn't in the index is in no test target. */
+  private isProjectRead = false;
+  private readonly subscriptions: vscode.Disposable[] = [];
 
   // Here we are storign additional data for test items. Weak map garanties that we
   // don't keep the items in memory if they are not used anymore
-  readonly testItems = new WeakMap<vscode.TestItem, TestItemContext>();
+  private readonly testItems = new WeakMap<vscode.TestItem, TestItemContext>();
 
   constructor(options: {
     workspaceContext: WorkspaceContextService;
@@ -280,14 +112,7 @@ export class TestingManager {
   }
 
   async start(): Promise<void> {
-    // Register event listeners for updating test items when documents change or open
-    vscode.workspace.onDidOpenTextDocument((document) => this.updateTestItems(document));
-    vscode.workspace.onDidChangeTextDocument((event) => this.updateTestItems(event.document));
-
-    // Initialize test items for already open documents
-    for (const document of vscode.workspace.textDocuments) {
-      this.updateTestItems(document);
-    }
+    this.watchForChanges();
 
     // Default for profile that is slow due to build step, but should work in most cases
     this.createRunProfile({
@@ -304,6 +129,15 @@ export class TestingManager {
       isDefault: false,
       run: (request, token) => this.runTestsWithoutBuilding(request, token),
     });
+
+    // Puts a refresh button in the Testing panel
+    this.controller.refreshHandler = async () => {
+      this.pendingChanges.force = true;
+      await this.refresh();
+    };
+
+    this.pendingChanges.project = true;
+    await this.refresh();
   }
 
   /**
@@ -341,6 +175,10 @@ export class TestingManager {
   }
 
   dispose() {
+    clearTimeout(this.refreshTimer);
+    for (const subscription of this.subscriptions) {
+      subscription.dispose();
+    }
     this.controller.dispose();
   }
 
@@ -353,75 +191,266 @@ export class TestingManager {
   }
 
   /**
-   * Create a new test item for the given document with additional context data
+   * Keep the list of tests current with the project and its files
    */
-  createTestItem(options: {
-    id: string;
-    label: string;
-    uri: vscode.Uri;
-    type: TestItemContext["type"];
-  }): vscode.TestItem {
-    const testItem = this.controller.createTestItem(options.id, options.label, options.uri);
-    this.testItems.set(testItem, {
-      type: options.type,
-    });
-    return testItem;
+  private watchForChanges(): void {
+    // Another project was selected, or the files that describe this one changed
+    this.buildManager.on("refreshSchemesCompleted", () => this.scheduleRefresh({ project: true }));
+
+    const watcher = vscode.workspace.createFileSystemWatcher("**/*.swift");
+    const onFileChange = (uri: vscode.Uri, options: { project: boolean }) => {
+      // Only below the workspace folder, which can itself be in a directory of such a name
+      if (!isInBuildOutput(`/${vscode.workspace.asRelativePath(uri, false)}`)) {
+        this.scheduleRefresh({ file: uri.fsPath, project: options.project });
+      }
+    };
+    this.subscriptions.push(
+      watcher,
+      watcher.onDidCreate((uri) => onFileChange(uri, { project: true })),
+      watcher.onDidDelete((uri) => onFileChange(uri, { project: true })),
+      watcher.onDidChange((uri) => onFileChange(uri, { project: false })),
+      vscode.workspace.onDidOpenTextDocument((document) => {
+        if (this.index.getTargetsOfFile(document.uri.fsPath).length === 0) {
+          this.updateDocument(document);
+        }
+      }),
+      vscode.workspace.onDidChangeTextDocument((event) => this.updateDocument(event.document)),
+      vscode.workspace.onDidCloseTextDocument((document) => {
+        // Changes that weren't saved are gone
+        if (isSwiftFile(document)) {
+          this.scheduleRefresh({ file: document.uri.fsPath, project: false });
+        }
+      }),
+      onDidChangeConfiguration((event) => {
+        if (event.affectsConfiguration("sweetpad.testing.baseClasses")) {
+          this.updateAllTestItems();
+        }
+      }),
+    );
+  }
+
+  private scheduleRefresh(change: { file?: string; project: boolean }): void {
+    if (change.file !== undefined) {
+      this.pendingChanges.files.add(change.file);
+    }
+    this.pendingChanges.project ||= change.project;
+
+    clearTimeout(this.refreshTimer);
+    this.refreshTimer = setTimeout(() => void this.refresh(), REFRESH_DELAY);
   }
 
   /**
-   * Find all test methods in the given document and update the test items in test controller
+   * Bring the tests up to date with the changes so far, once any refresh already running is done
    */
-  updateTestItems(document: vscode.TextDocument) {
-    // Remove existing test items for this document
-    for (const testItem of this.controller.items) {
-      if (testItem[1].uri?.toString() === document.uri.toString()) {
-        this.controller.items.delete(testItem[0]);
+  private refresh(): Promise<void> {
+    clearTimeout(this.refreshTimer);
+    this.refreshing = this.refreshing.then(async () => {
+      const changes = this.pendingChanges;
+      this.pendingChanges = noChanges();
+      try {
+        await this.readChanges(changes);
+      } catch (error) {
+        commonLogger.error("Failed to read the tests", { error: error, xcworkspace: this.index.xcworkspace });
+      }
+    });
+    return this.refreshing;
+  }
+
+  private async readChanges(changes: PendingChanges): Promise<void> {
+    const { force, project } = changes;
+    const files = [...changes.files].filter((file) => this.index.getTargetsOfFile(file).length > 0);
+    try {
+      await this.index.reloadFiles(files);
+      if (project || force) {
+        await this.index.load({ xcworkspace: await this.findXcodeWorkspacePath(), force });
+      }
+    } finally {
+      // The editor can be ahead of the disk
+      for (const document of vscode.workspace.textDocuments) {
+        const file = document.uri.fsPath;
+        if (isSwiftFile(document) && document.isDirty && this.index.getTargetsOfFile(file).length > 0) {
+          this.index.updateFile(file, document.getText());
+        }
+      }
+
+      if (project || force) {
+        this.isProjectRead = true;
+        this.updateAllTestItems();
+      } else {
+        const targets = new Set(files.flatMap((file) => this.index.getTargetsOfFile(file)));
+        for (const target of targets) {
+          this.updateTarget(target);
+        }
+      }
+    }
+  }
+
+  /**
+   * The project to list tests of: the selected one, or the only one there is. Running a test selects it.
+   */
+  private async findXcodeWorkspacePath(): Promise<string | undefined> {
+    const selected = getCurrentXcodeWorkspacePath(this.workspaceState);
+    if (selected) {
+      return selected;
+    }
+    const found = await detectXcodeWorkspacesPaths();
+    return found.length === 1 ? found[0] : undefined;
+  }
+
+  /**
+   * Take the tests in an open file from the editor, as they are typed
+   */
+  private updateDocument(document: vscode.TextDocument): void {
+    if (!isSwiftFile(document)) {
+      return;
+    }
+    const file = document.uri.fsPath;
+    const targets = this.index.getTargetsOfFile(file);
+    if (targets.length > 0) {
+      this.index.updateFile(file, document.getText());
+      for (const target of targets) {
+        this.updateTarget(target);
+      }
+    } else if (this.isProjectRead) {
+      this.updateUnassignedClasses(document);
+    }
+  }
+
+  private updateAllTestItems(): void {
+    const targets = this.index.getTargets();
+    const targetIds = new Set(targets.map((target) => this.getTargetId(target)));
+    for (const [id, item] of this.controller.items) {
+      const isGone =
+        this.testItems.get(item)?.type === "target"
+          ? !targetIds.has(id)
+          : item.uri !== undefined && this.index.getTargetsOfFile(item.uri.fsPath).length > 0;
+      if (isGone) {
+        this.controller.items.delete(id);
       }
     }
 
-    // Check if this is a Swift file
-    if (!document.fileName.endsWith(".swift")) {
+    for (const target of targets) {
+      this.updateTarget(target);
+    }
+    for (const document of vscode.workspace.textDocuments) {
+      if (isSwiftFile(document) && this.index.getTargetsOfFile(document.uri.fsPath).length === 0) {
+        this.updateUnassignedClasses(document);
+      }
+    }
+  }
+
+  private getTargetId(target: { container: string; name: string }): string {
+    return `${target.container}:${target.name}`;
+  }
+
+  /**
+   * List the tests of `target`, or drop it when it has none
+   */
+  private updateTarget(target: ReturnType<TestIndex["getTargets"]>[number]): void {
+    const id = this.getTargetId(target);
+    const classes = this.index.getTestClasses(target);
+    if (classes.length === 0) {
+      this.controller.items.delete(id);
       return;
     }
 
-    for (const testClass of findTestClasses(document.getText(), getTestBaseClasses())) {
-      const classPosition = document.positionAt(testClass.offset);
+    let item = this.controller.items.get(id);
+    if (!item) {
+      item = this.controller.createTestItem(id, target.name);
+      this.testItems.set(item, { type: "target", target: target.name });
+      this.controller.items.add(item);
+    }
+    const isOnlyContainer = this.index.getTargets().every(({ container }) => container === target.container);
+    item.description = isOnlyContainer ? undefined : path.basename(target.container, ".xcodeproj");
+    this.updateClasses({
+      collection: item.children,
+      target: target.name,
+      classes: classes,
+    });
+  }
 
-      const classTestItem = this.createTestItem({
-        id: testClass.name,
-        label: testClass.name,
-        uri: document.uri,
-        type: "class",
-      });
-      classTestItem.range = new vscode.Range(classPosition, classPosition);
-      this.controller.items.add(classTestItem);
-
-      for (const method of testClass.methods) {
-        const position = document.positionAt(method.offset);
-
-        const testItem = this.createTestItem({
-          id: `${testClass.name}.${method.name}`,
-          label: method.name,
-          uri: document.uri,
-          type: "method",
-        });
-
-        testItem.range = new vscode.Range(position, position);
-        classTestItem.children.add(testItem);
+  /**
+   * List the test classes of a file that isn't part of any test target SweetPad knows. It may still be
+   * possible to run them, in the target the user picks.
+   */
+  private updateUnassignedClasses(document: vscode.TextDocument): void {
+    const file = document.uri.fsPath;
+    const getId = (testClass: TestClass) => `${file}:${testClass.name}`;
+    const classes = findTestClassesInFile(file, document.getText());
+    const ids = new Set(classes.map(getId));
+    for (const [id, item] of this.controller.items) {
+      if (item.uri?.fsPath === file && !ids.has(id)) {
+        this.controller.items.delete(id);
       }
+    }
+    for (const testClass of classes) {
+      const item = this.updateItem({
+        collection: this.controller.items,
+        id: getId(testClass),
+        source: testClass,
+        context: { type: "class", target: undefined },
+      });
+      this.controller.items.add(item);
+      this.updateMethods(item, testClass, undefined);
+    }
+  }
+
+  private updateClasses(options: {
+    collection: vscode.TestItemCollection;
+    target: string;
+    classes: TestClass[];
+  }): void {
+    const { collection, target, classes } = options;
+    const items = classes.map((testClass) =>
+      this.updateItem({ collection, id: testClass.name, source: testClass, context: { type: "class", target } }),
+    );
+    this.replaceItems(collection, items);
+    for (const [i, testClass] of classes.entries()) {
+      this.updateMethods(items[i], testClass, target);
+    }
+  }
+
+  private updateMethods(classItem: vscode.TestItem, testClass: TestClass, target: string | undefined): void {
+    const collection = classItem.children;
+    const items = testClass.methods.map((method) =>
+      this.updateItem({ collection, id: method.name, source: method, context: { type: "method", target } }),
+    );
+    this.replaceItems(collection, items);
+  }
+
+  /**
+   * The item for `source`: the one in `collection` if it has it, so its results stay, otherwise a new one that
+   * is yet to be added
+   */
+  private updateItem(options: {
+    collection: vscode.TestItemCollection;
+    id: string;
+    source: TestMethod;
+    context: TestItemContext;
+  }): vscode.TestItem {
+    const { collection, id, source, context } = options;
+    let item = collection.get(id);
+    // An item can't move to another file
+    if (item?.uri?.fsPath !== source.path) {
+      item = this.controller.createTestItem(id, source.name, vscode.Uri.file(source.path));
+      this.testItems.set(item, context);
+    }
+    const position = new vscode.Position(source.line, source.character);
+    item.range = new vscode.Range(position, position);
+    return item;
+  }
+
+  private replaceItems(collection: vscode.TestItemCollection, items: vscode.TestItem[]): void {
+    // Most edits move tests around without adding any, and replacing them sends everything to the UI again
+    if (collection.size !== items.length || items.some((item) => collection.get(item.id) !== item)) {
+      collection.replace(items);
     }
   }
 
   /**
    * Ask common configuration options for running tests
    */
-  async askTestingConfigurations(): Promise<{
-    xcworkspace: string;
-    workspaceRoot: string;
-    scheme: string;
-    configuration: string;
-    destination: Destination;
-  }> {
+  async askTestingConfigurations(): Promise<TestingConfiguration> {
     // todo: consider to have separate configuration for testing and building. currently we use the
     // configuration for building the project
 
@@ -461,557 +490,364 @@ export class TestingManager {
    * Execute separate command to build the project before running tests
    */
   async buildForTestingCommand() {
-    const { scheme, configuration, destination, xcworkspace, workspaceRoot } = await this.askTestingConfigurations();
-
     // before testing we need to build the project to avoid runnning tests on old code or
     // building every time we run selected tests
-    await this.buildForTesting({
-      workspaceRoot: workspaceRoot,
-      destination: destination,
-      scheme: scheme,
-      configuration: configuration,
-      xcworkspace: xcworkspace,
-    });
+    await this.buildForTesting(await this.askTestingConfigurations(), undefined);
   }
 
   /**
-   * Build the project for testing
+   * Build the project for testing. Resolves to false when the build was canceled.
    */
-  async buildForTesting(options: {
-    scheme: string;
-    configuration: string;
-    destination: Destination;
-    xcworkspace: string;
-    workspaceRoot: string;
-  }) {
+  private async buildForTesting(
+    configuration: TestingConfiguration,
+    token: vscode.CancellationToken | undefined,
+  ): Promise<boolean> {
     this.progress.updateText("Building for testing");
-    const destinationRaw = getXcodeBuildDestinationString({ destination: options.destination });
 
     // todo: add xcodebeautify command to format output
-
-    await runTask(this.execution, {
-      workspaceRoot: options.workspaceRoot,
-      name: "sweetpad.build.build",
-      lock: "sweetpad.build",
-      terminateLocked: true,
-      callback: async (terminal) => {
-        const workspaceType = detectWorkspaceType(options.xcworkspace);
-        const args: string[] = [
-          "build-for-testing",
-          "-destination",
-          destinationRaw,
-          "-allowProvisioningUpdates",
-          "-scheme",
-          options.scheme,
-          "-configuration",
-          options.configuration,
-        ];
-
-        let cwd: string;
-        if (workspaceType === "spm") {
-          cwd = getSwiftPMDirectory(options.xcworkspace);
-        } else if (workspaceType === "xcode") {
-          cwd = options.workspaceRoot;
-          args.push(...xcodeContainerArgs(options.xcworkspace));
-        } else {
-          assertUnreachable(workspaceType);
-        }
-
-        await terminal.execute({
-          command: getXcodeBuildCommand(),
-          args: args,
-          cwd: cwd,
-          closeStdin: true,
-        });
-      },
+    return await this.runXcodebuild({
+      ...configuration,
+      taskName: "sweetpad.build.build",
+      action: "build-for-testing",
+      args: ["-allowProvisioningUpdates"],
+      token: token,
+      onOutputLine: undefined,
     });
   }
 
   /**
-   * Extract error message from the test output and prepare vscode TestMessage object
-   * to display it in the test results.
+   * Run `xcodebuild` as a task, so that its output is there to see. Resolves to false when it was stopped,
+   * through `token` or from the terminal.
    */
-  getMethodError(options: { methodTestId: string; runContext: XcodebuildTestRunContext }) {
-    const { methodTestId, runContext } = options;
+  private async runXcodebuild(
+    options: TestingConfiguration & {
+      taskName: string;
+      action: "build-for-testing" | "test-without-building";
+      args: string[];
+      token: vscode.CancellationToken | undefined;
+      onOutputLine: ((line: string) => void) | undefined;
+    },
+  ): Promise<boolean> {
+    const { token, onOutputLine } = options;
 
-    // Inline error message are usually before the "failed" line
-    const error = runContext.getInlineError(methodTestId);
-    if (error) {
-      // detailed error message with location
-      const testMessage = new vscode.TestMessage(error.message);
-      testMessage.location = new vscode.Location(
-        vscode.Uri.file(error.fileName),
-        new vscode.Position(error.lineNumber - 1, 0),
-      );
-      return testMessage;
-    }
-
-    // just geeric error message, no error location or details
-    // todo: parse .xcresult file to get more detailed error message
-    return new vscode.TestMessage("Test failed (error message is not extracted).");
-  }
-
-  /**
-   * Parse each line of the `xcodebuild` output to update the test run
-   * with the test status and any inline error messages.
-   */
-  async parseOutputLine(options: {
-    line: string;
-    className: string;
-    testRun: vscode.TestRun;
-    runContext: XcodebuildTestRunContext;
-  }) {
-    const { testRun, className, runContext } = options;
-    const line = options.line.trim();
-
-    const methodStatusMatchIOS = line.match(this.METHOD_STATUS_REGEXP_IOS);
-    if (methodStatusMatchIOS) {
-      const [, , methodName, status] = methodStatusMatchIOS;
-      const methodTestId = `${className}.${methodName}`;
-
-      const methodTest = runContext.getMethodTest(methodTestId);
-      if (!methodTest) {
-        return;
-      }
-
-      if (status.startsWith("started")) {
-        testRun.started(methodTest);
-      } else if (status.startsWith("passed")) {
-        testRun.passed(methodTest);
-        runContext.addProcessedMethodTest(methodTestId);
-      } else if (status.startsWith("failed")) {
-        const error = this.getMethodError({
-          methodTestId: methodTestId,
-          runContext: runContext,
-        });
-        testRun.failed(methodTest, error);
-        runContext.addProcessedMethodTest(methodTestId);
-        runContext.addFailedMethodTest(methodTestId);
-      }
-      return;
-    }
-
-    const methodStatusMatchMacOS = line.match(this.METHOD_STATUS_REGEXP_MACOS);
-    if (methodStatusMatchMacOS) {
-      const [, , methodName, status] = methodStatusMatchMacOS;
-      const methodTestId = `${className}.${methodName}`;
-
-      const methodTest = runContext.getMethodTest(methodTestId);
-      if (!methodTest) {
-        return;
-      }
-
-      if (status.startsWith("started")) {
-        testRun.started(methodTest);
-      } else if (status.startsWith("passed")) {
-        testRun.passed(methodTest);
-        runContext.addProcessedMethodTest(methodTestId);
-      } else if (status.startsWith("failed")) {
-        const error = this.getMethodError({
-          methodTestId: methodTestId,
-          runContext: runContext,
-        });
-        testRun.failed(methodTest, error);
-        runContext.addProcessedMethodTest(methodTestId);
-        runContext.addFailedMethodTest(methodTestId);
-      }
-      return;
-    }
-
-    const inlineErrorMatch = line.match(this.INLINE_ERROR_REGEXP);
-    if (inlineErrorMatch) {
-      const [, filePath, lineNumber, methodName, errorMessage] = inlineErrorMatch;
-      const testId = `${className}.${methodName}`;
-      runContext.addInlineError(testId, {
-        fileName: filePath,
-        lineNumber: Number.parseInt(lineNumber, 10),
-        message: errorMessage,
-      });
-      return;
-    }
-  }
-
-  /**
-   * Get list of method tests that should be runned
-   */
-  prepareQueueForRun(request: vscode.TestRunRequest): vscode.TestItem[] {
-    const queue: vscode.TestItem[] = [];
-
-    if (request.include) {
-      // all tests selected by the user
-      queue.push(...request.include);
+    const args = [
+      options.action,
+      "-destination",
+      getXcodeBuildDestinationString({ destination: options.destination }),
+      "-scheme",
+      options.scheme,
+      "-configuration",
+      options.configuration,
+      ...options.args,
+    ];
+    let cwd: string;
+    const workspaceType = detectWorkspaceType(options.xcworkspace);
+    if (workspaceType === "spm") {
+      cwd = getSwiftPMDirectory(options.xcworkspace);
+    } else if (workspaceType === "xcode") {
+      cwd = options.workspaceRoot;
+      args.push(...xcodeContainerArgs(options.xcworkspace));
     } else {
-      // all root test items
-      queue.push(...[...this.controller.items].map(([, item]) => item));
+      assertUnreachable(workspaceType);
     }
 
-    // when class test is runned, all its method tests are runned too, so we need to filter out
-    // methods that should be runned as part of class test
-    return queue.filter((test) => {
-      const [className, methodName] = test.id.split(".");
-      if (!methodName) return true;
-      return !queue.some((t) => t.id === className);
-    });
-  }
-
-  /**
-   * For SPM packages we need to resolve the target name for the test file
-   * from the Package.swift file. For some reason it doesn't use the target name
-   * from xcode project
-   */
-  async resolveSPMTestingTarget(options: { queue: vscode.TestItem[]; workspaceRoot: string }): Promise<void> {
-    // Test targets of each folder looked at so far, so that every manifest is read once per run
-    const packages = new Map<string, SPMPackage>();
-
-    for (const test of options.queue) {
-      const testPath = test.uri?.fsPath;
-      if (!testPath) {
-        continue;
-      }
-
-      // In general all should have context, but check just in case
-      const testContext = this.testItems.get(test);
-      if (!testContext) {
-        continue;
-      }
-
-      // Iterate over all ancestors of the test file path to find SPM file
-      // Example:
-      // /folder1/folder2/folder3/Tests/MyAppTests/MyAppTests.swift
-      // /folder1/folder2/folder3/Tests/MyAppTests/
-      // /folder1/folder2/folder3/Tests
-      // /folder1/folder2/folder3
-      for (const ancestorPath of getAncestorsPaths({
-        parentPath: options.workspaceRoot,
-        childPath: testPath,
-      })) {
-        let spmPackage = packages.get(ancestorPath);
-        if (!spmPackage) {
-          spmPackage = await readSPMPackage(ancestorPath);
-          packages.set(ancestorPath, spmPackage);
+    const cancellation = token?.onCancellationRequested(() => {
+      for (const execution of vscode.tasks.taskExecutions) {
+        // Only one task at a time holds the lock, and that is this one
+        if (execution.task.definition.lockId === BUILD_LOCK) {
+          execution.terminate();
         }
-        if (spmPackage.type === "none") {
-          continue;
-        }
-
-        // The closest package owns the file, even when none of its targets match
-        testContext.spmTarget = findSPMTestTarget({ spmPackage, packagePath: ancestorPath, testPath });
-        break;
       }
-    }
-  }
-
-  /**
-   * Run selected tests after prepraration and configuration
-   */
-  async runTests(options: {
-    request: vscode.TestRunRequest;
-    run: vscode.TestRun;
-    xcworkspace: string;
-    workspaceRoot: string;
-    destination: Destination;
-    scheme: string;
-    configuration: string;
-    token: vscode.CancellationToken;
-  }) {
-    const { xcworkspace, workspaceRoot, scheme, configuration, token, run, request } = options;
-
-    const queue = this.prepareQueueForRun(request);
-
-    await this.resolveSPMTestingTarget({
-      workspaceRoot: workspaceRoot,
-      queue: queue,
     });
-
-    commonLogger.debug("Running tests", {
-      scheme: scheme,
-      xcworkspace: xcworkspace,
-      tests: queue.map((test) => test.id),
-    });
-
-    for (const test of queue) {
-      commonLogger.debug("Running single test from queue", {
-        testId: test.id,
-        testLabel: test.label,
+    let isInterrupted = false;
+    try {
+      await runTask(this.execution, {
+        workspaceRoot: options.workspaceRoot,
+        name: options.taskName,
+        lock: BUILD_LOCK,
+        terminateLocked: true,
+        callback: async (terminal) => {
+          try {
+            await terminal.execute({
+              command: getXcodeBuildCommand(),
+              args: args,
+              cwd: cwd,
+              closeStdin: true,
+              onOutputLine: onOutputLine && (async (output) => onOutputLine(output.value)),
+            });
+          } catch (error) {
+            // Ctrl+C in the terminal. The task itself ends as if nothing was wrong.
+            isInterrupted = error instanceof ExecuteTaskError && error.errorCode === 130;
+            throw error;
+          }
+        },
       });
-
-      if (token.isCancellationRequested) {
-        run.skipped(test);
-        continue;
+    } catch (error) {
+      if (!token?.isCancellationRequested) {
+        throw error;
       }
-
-      const defaultTarget = await askTestingTarget(this, {
-        xcworkspace: xcworkspace,
-        title: "Select a target to run tests",
-      });
-
-      if (test.id.includes(".")) {
-        await this.runMethodTest({
-          workspaceRoot: workspaceRoot,
-          run: run,
-          methodTest: test,
-          xcworkspace: xcworkspace,
-          destination: options.destination,
-          scheme: scheme,
-          configuration: configuration,
-          defaultTarget: defaultTarget,
-        });
-      } else {
-        await this.runClassTest({
-          workspaceRoot: workspaceRoot,
-          run: run,
-          classTest: test,
-          scheme: scheme,
-          configuration: configuration,
-          xcworkspace: xcworkspace,
-          destination: options.destination,
-          defaultTarget: defaultTarget,
-        });
-      }
+    } finally {
+      cancellation?.dispose();
     }
+    return !isInterrupted && !token?.isCancellationRequested;
   }
 
   /**
    * Run selected tests without building the project
    * This is faster but you may need to build manually before running tests
    */
-  async runTestsWithoutBuilding(request: vscode.TestRunRequest, token: vscode.CancellationToken) {
+  async runTestsWithoutBuilding(request: vscode.TestRunRequest, token: vscode.CancellationToken): Promise<void> {
+    // todo: add check if project is already built
+    await this.startTestRun({ request, token, build: false });
+  }
+
+  /**
+   * Build the project and run the selected tests
+   */
+  async buildAndRunTests(request: vscode.TestRunRequest, token: vscode.CancellationToken): Promise<void> {
+    await this.startTestRun({ request, token, build: true });
+  }
+
+  private async startTestRun(options: {
+    request: vscode.TestRunRequest;
+    token: vscode.CancellationToken;
+    build: boolean;
+  }): Promise<void> {
+    const { token } = options;
+    const configuration = await this.askTestingConfigurations();
+
+    // The first run may have just selected the project
+    this.pendingChanges.project ||= this.index.xcworkspace !== configuration.xcworkspace;
+    await this.refresh();
+
+    const request = this.resolveRequest(options.request);
     const run = this.controller.createTestRun(request);
     try {
-      const { scheme, configuration, destination, xcworkspace, workspaceRoot } = await this.askTestingConfigurations();
-
-      // todo: add check if project is already built
-
+      if (options.build) {
+        // before testing we need to build the project to avoid runnning tests on old code or
+        // building every time we run selected tests
+        const isBuilt = await this.buildForTesting(configuration, token);
+        if (!isBuilt) {
+          return;
+        }
+      }
       this.progress.updateText("Running tests");
-      await this.runTests({
-        run: run,
-        request: request,
-        xcworkspace: xcworkspace,
-        workspaceRoot: workspaceRoot,
-        destination: destination,
-        scheme: scheme,
-        configuration: configuration,
-        token: token,
-      });
+      await this.runTests({ request, run, configuration, token });
     } finally {
       run.end();
     }
   }
 
   /**
-   * Build the project and run the selected tests
+   * `request` for the tests as they are listed now. They can have been listed anew since it was made, and VS
+   * Code ignores results of tests that the request doesn't include.
    */
-  async buildAndRunTests(request: vscode.TestRunRequest, token: vscode.CancellationToken) {
-    const run = this.controller.createTestRun(request);
-    try {
-      const { scheme, configuration, destination, xcworkspace, workspaceRoot } = await this.askTestingConfigurations();
+  private resolveRequest(request: vscode.TestRunRequest): vscode.TestRunRequest {
+    const resolve = (item: vscode.TestItem) => this.findListedItem(item) ?? item;
+    const include = request.include?.map(resolve);
+    const exclude = request.exclude?.map(resolve);
+    const isCurrent =
+      (include ?? []).every((item, i) => item === request.include?.[i]) &&
+      (exclude ?? []).every((item, i) => item === request.exclude?.[i]);
+    return isCurrent ? request : new vscode.TestRunRequest(include, exclude, request.profile);
+  }
 
-      // before testing we need to build the project to avoid runnning tests on old code or
-      // building every time we run selected tests
-      await this.buildForTesting({
-        workspaceRoot: workspaceRoot,
-        scheme: scheme,
-        configuration: configuration,
-        destination: destination,
-        xcworkspace: xcworkspace,
+  /**
+   * The item in the tree that stands for the same test as `item`
+   */
+  private findListedItem(item: vscode.TestItem): vscode.TestItem | undefined {
+    const siblings = item.parent ? this.findListedItem(item.parent)?.children : this.controller.items;
+    const listed = siblings?.get(item.id);
+    if (listed || this.testItems.get(item)?.type !== "class") {
+      return listed;
+    }
+    // A class that was listed on its own is under its target once the project is read
+    for (const [, target] of this.controller.items) {
+      const testClass = target.children.get(item.label);
+      if (testClass && testClass.uri?.fsPath === item.uri?.fsPath) {
+        return testClass;
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * The test classes among `items` and everything in them, less what is in `excluded`
+   */
+  private getRunClasses(items: Iterable<vscode.TestItem>, excluded: Set<vscode.TestItem>): TestRunClass[] {
+    const classes = new Map<vscode.TestItem, TestRunClass>();
+    const addClass = (item: vscode.TestItem): TestRunClass => {
+      let testClass = classes.get(item);
+      if (!testClass) {
+        testClass = { item, name: item.label, target: this.testItems.get(item)?.target, methods: new Map() };
+        classes.set(item, testClass);
+      }
+      return testClass;
+    };
+    const visit = (item: vscode.TestItem) => {
+      if (excluded.has(item)) {
+        return;
+      }
+      const type = this.testItems.get(item)?.type;
+      if (type === "class") {
+        addClass(item);
+      } else if (type === "method" && item.parent) {
+        addClass(item.parent).methods.set(item.label, item);
+      }
+      for (const [, child] of item.children) {
+        visit(child);
+      }
+    };
+    for (const item of items) {
+      visit(item);
+    }
+    return [...classes.values()];
+  }
+
+  /**
+   * What `-only-testing:` and `-skip-testing:` call the test: `Target/Class/method`
+   */
+  private getTestIdentifier(item: vscode.TestItem, defaultTarget: string | undefined): string {
+    const context = this.testItems.get(item);
+    const target = context?.target ?? defaultTarget;
+    if (!target) {
+      throw new Error("Test target is not defined");
+    }
+    if (context?.type === "target") {
+      return target;
+    }
+    return [target, ...(context?.type === "method" && item.parent ? [item.parent.label] : []), item.label].join("/");
+  }
+
+  /**
+   * Run selected tests after prepraration and configuration
+   */
+  private async runTests(options: {
+    request: vscode.TestRunRequest;
+    run: vscode.TestRun;
+    configuration: TestingConfiguration;
+    token: vscode.CancellationToken;
+  }): Promise<void> {
+    const { request, configuration } = options;
+    const excluded = new Set(request.exclude);
+
+    // Running a class or a target runs everything in it
+    const included = new Set(request.include);
+    const isIncludedByParent = (item: vscode.TestItem): boolean =>
+      item.parent !== undefined && (included.has(item.parent) || isIncludedByParent(item.parent));
+    const selected = request.include?.filter((item) => !isIncludedByParent(item) && !excluded.has(item));
+
+    let defaultTarget: string | undefined;
+    if (selected?.some((item) => this.testItems.get(item)?.target === undefined)) {
+      defaultTarget =
+        (await askTestingTarget(this, {
+          xcworkspace: configuration.xcworkspace,
+          title: "Select a target to run tests",
+        })) ?? undefined;
+    }
+
+    const skipArgs = [...excluded]
+      .filter((item) => this.testItems.get(item)?.target !== undefined)
+      .map((item) => `-skip-testing:${this.getTestIdentifier(item, undefined)}`);
+
+    if (!selected) {
+      // Everything is what the scheme tests. A target it leaves out is an error to ask for.
+      const items = [...this.controller.items].map(([, item]) => item);
+      await this.runBatch({
+        ...options,
+        items: items,
+        classes: this.getRunClasses(items, excluded),
+        args: skipArgs,
+        isEverything: true,
       });
+      return;
+    }
 
-      await this.runTests({
-        run: run,
-        request: request,
-        xcworkspace: xcworkspace,
-        workspaceRoot: workspaceRoot,
-        destination: destination,
-        scheme: scheme,
-        configuration: configuration,
+    for (const batch of this.splitIntoBatches(selected, excluded)) {
+      const onlyArgs = batch.items.map((item) => `-only-testing:${this.getTestIdentifier(item, defaultTarget)}`);
+      const isFinished = await this.runBatch({
+        ...options,
+        ...batch,
+        args: [...onlyArgs, ...skipArgs],
+        isEverything: false,
+      });
+      if (!isFinished) {
+        break;
+      }
+    }
+  }
+
+  /**
+   * Split the selected tests into as few `xcodebuild` calls as possible, usually one. Classes of the same name
+   * in different targets take a call each: a parallel run prints the class of a test, but not its target.
+   */
+  private splitIntoBatches(
+    items: readonly vscode.TestItem[],
+    excluded: Set<vscode.TestItem>,
+  ): { items: vscode.TestItem[]; classes: TestRunClass[] }[] {
+    const batches: { items: vscode.TestItem[]; targetByClass: Map<string, string | undefined> }[] = [];
+    for (const item of items) {
+      const classes = this.getRunClasses([item], excluded);
+      let batch = batches.find(({ targetByClass }) =>
+        classes.every(({ name, target }) => !targetByClass.has(name) || targetByClass.get(name) === target),
+      );
+      if (!batch) {
+        batch = { items: [], targetByClass: new Map() };
+        batches.push(batch);
+      }
+      batch.items.push(item);
+      for (const { name, target } of classes) {
+        batch.targetByClass.set(name, target);
+      }
+    }
+    return batches.map((batch) => ({ items: batch.items, classes: this.getRunClasses(batch.items, excluded) }));
+  }
+
+  /**
+   * Run one `xcodebuild` call and report the results of its tests. Resolves to false when it was canceled.
+   */
+  private async runBatch(options: {
+    run: vscode.TestRun;
+    configuration: TestingConfiguration;
+    token: vscode.CancellationToken;
+    items: vscode.TestItem[];
+    classes: TestRunClass[];
+    args: string[];
+    isEverything: boolean;
+  }): Promise<boolean> {
+    const { run, configuration, token, items, args, isEverything } = options;
+    commonLogger.debug("Running tests", {
+      scheme: configuration.scheme,
+      xcworkspace: configuration.xcworkspace,
+      args: args,
+    });
+
+    const reporter = new TestRunReporter({ run: run, classes: options.classes });
+    let isCancelled = false;
+    let error: unknown;
+    try {
+      isCancelled = !(await this.runXcodebuild({
+        ...configuration,
+        taskName: "sweetpad.build.test",
+        action: "test-without-building",
+        args: args,
         token: token,
-      });
-    } finally {
-      run.end();
-    }
-  }
-
-  async runClassTest(options: {
-    run: vscode.TestRun;
-    classTest: vscode.TestItem;
-    scheme: string;
-    configuration: string;
-    xcworkspace: string;
-    workspaceRoot: string;
-    destination: Destination;
-    defaultTarget: string | null;
-  }): Promise<void> {
-    const { run, classTest, scheme, configuration, defaultTarget } = options;
-    const className = classTest.id;
-
-    const runContext = new XcodebuildTestRunContext({
-      methodTests: [...classTest.children],
-    });
-
-    const destinationRaw = getXcodeBuildDestinationString({ destination: options.destination });
-
-    // Some test items like SPM packages have a separate target for tests, in other case we use
-    // the same target for all selected tests
-    const testTarget = this.testItems.get(classTest)?.spmTarget ?? defaultTarget;
-    if (!testTarget) {
-      throw new Error("Test target is not defined");
+        onOutputLine: (line) => reporter.readLine(line),
+      }));
+    } catch (e) {
+      error = e;
     }
 
-    run.started(classTest);
+    reporter.end({ isCancelled: isCancelled, isEverything: isEverything });
 
-    try {
-      await runTask(this.execution, {
-        workspaceRoot: options.workspaceRoot,
-        name: "sweetpad.build.test",
-        lock: "sweetpad.build",
-        terminateLocked: true,
-        callback: async (terminal) => {
-          const workspaceType = detectWorkspaceType(options.xcworkspace);
-          const args: string[] = [
-            "test-without-building",
-            "-destination",
-            destinationRaw,
-            "-scheme",
-            scheme,
-            "-configuration",
-            configuration,
-            `-only-testing:${testTarget}/${classTest.id}`,
-          ];
-
-          let cwd: string;
-          if (workspaceType === "spm") {
-            cwd = getSwiftPMDirectory(options.xcworkspace);
-          } else if (workspaceType === "xcode") {
-            cwd = options.workspaceRoot;
-            args.push(...xcodeContainerArgs(options.xcworkspace));
-          } else {
-            assertUnreachable(workspaceType);
-          }
-
-          await terminal.execute({
-            command: getXcodeBuildCommand(),
-            args: args,
-            cwd: cwd,
-            closeStdin: true,
-            onOutputLine: async (output) => {
-              await this.parseOutputLine({
-                line: output.value,
-                testRun: run,
-                className: className,
-                runContext: runContext,
-              });
-            },
-          });
-        },
-      });
-    } catch (error) {
-      console.error("Test class failed due to an error", error);
-      // Handle any errors during test execution
-      const errorMessage = `Test class failed due to an error: ${error instanceof Error ? error.message : "Test failed"}`;
-      run.failed(classTest, new vscode.TestMessage(errorMessage));
-
-      // Mark all unprocessed child tests as failed
-      for (const methodTest of runContext.getUnprocessedMethodTests()) {
-        run.failed(methodTest, new vscode.TestMessage("Test failed due to an error."));
-      }
-    } finally {
-      // Mark any unprocessed tests as skipped
-      for (const methodTest of runContext.getUnprocessedMethodTests()) {
-        run.skipped(methodTest);
-      }
-
-      // Determine the overall status of the test class
-      const overallStatus = runContext.getOverallStatus();
-      if (overallStatus === "failed") {
-        run.failed(classTest, new vscode.TestMessage("One or more tests failed."));
-      } else if (overallStatus === "passed") {
-        run.passed(classTest);
-      } else if (overallStatus === "skipped") {
-        run.skipped(classTest);
+    // A failed test makes `xcodebuild` fail too. Without one, something else went wrong.
+    if (error !== undefined && !reporter.hasFailures()) {
+      commonLogger.error("Failed to run tests", { error: error });
+      const message = reporter.getError() ?? (error instanceof Error ? error.message : String(error));
+      for (const item of items) {
+        run.errored(item, new vscode.TestMessage(message));
       }
     }
-  }
-
-  async runMethodTest(options: {
-    run: vscode.TestRun;
-    methodTest: vscode.TestItem;
-    xcworkspace: string;
-    workspaceRoot: string;
-    scheme: string;
-    configuration: string;
-    destination: Destination;
-    defaultTarget: string | null;
-  }): Promise<void> {
-    const { run: testRun, methodTest, scheme, configuration, defaultTarget } = options;
-    const [className, methodName] = methodTest.id.split(".");
-
-    const runContext = new XcodebuildTestRunContext({
-      methodTests: [[methodTest.id, methodTest]],
-    });
-
-    // Some test items like SPM packages have a separate target for tests, in other case we use
-    // the same target for all selected tests
-    const testTarget = this.testItems.get(methodTest)?.spmTarget ?? defaultTarget;
-
-    if (!testTarget) {
-      throw new Error("Test target is not defined");
-    }
-
-    const destinationRaw = getXcodeBuildDestinationString({ destination: options.destination });
-
-    // Run "xcodebuild" command as a task to see the test output
-    await runTask(this.execution, {
-      workspaceRoot: options.workspaceRoot,
-      name: "sweetpad.build.test",
-      lock: "sweetpad.build",
-      terminateLocked: true,
-      callback: async (terminal) => {
-        try {
-          const workspaceType = detectWorkspaceType(options.xcworkspace);
-          const args: string[] = [
-            "test-without-building",
-            "-destination",
-            destinationRaw,
-            "-scheme",
-            scheme,
-            "-configuration",
-            configuration,
-            `-only-testing:${testTarget}/${className}/${methodName}`,
-          ];
-
-          let cwd: string;
-          if (workspaceType === "spm") {
-            cwd = getSwiftPMDirectory(options.xcworkspace);
-          } else if (workspaceType === "xcode") {
-            cwd = options.workspaceRoot;
-            args.push(...xcodeContainerArgs(options.xcworkspace));
-          } else {
-            assertUnreachable(workspaceType);
-          }
-          await terminal.execute({
-            command: getXcodeBuildCommand(),
-            args: args,
-            cwd: cwd,
-            closeStdin: true,
-            onOutputLine: async (output) => {
-              await this.parseOutputLine({
-                line: output.value,
-                testRun: testRun,
-                className: className,
-                runContext: runContext,
-              });
-            },
-          });
-        } catch (error) {
-          // todo: ??? can we extract error message from error object?
-          const errorMessage = error instanceof Error ? error.message : "Test failed";
-          testRun.failed(methodTest, new vscode.TestMessage(errorMessage));
-        } finally {
-          if (!runContext.isMethodTestProcessed(methodTest.id)) {
-            testRun.skipped(methodTest);
-          }
-        }
-      },
-    });
+    return !isCancelled;
   }
 }

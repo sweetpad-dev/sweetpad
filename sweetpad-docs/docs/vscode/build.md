@@ -77,7 +77,7 @@ schemes.
 
 SweetPad detects `Package.swift` at the workspace root and exposes the package's products as schemes, and the same Build &
 Run / Build / Test flow works without an Xcode project. Configurations default to `Debug` and `Release`. Tests
-declared with `XCTest` or Swift Testing show up in the Testing panel as usual.
+declared with `XCTest` show up in the Testing panel as usual.
 
 You can mix and match: if a folder contains more than one of `Package.swift`, `.xcworkspace`, or `.xcodeproj`,
 SweetPad asks which one to use the first time you build and remembers your choice. Switch later with

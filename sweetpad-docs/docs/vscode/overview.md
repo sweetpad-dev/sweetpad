@@ -28,8 +28,8 @@ project, and run your app on a simulator in about five minutes. This page is the
   extension, on the Simulator and on physical iOS devices.
 - 📋 **Logs from devices and simulators** stream `os_log`, `Logger`, `print`, and `NSLog` into the build
   terminal so you don't have to keep Console.app open.
-- 🧪 **[Tests](./tests.md)** show up in VS Code's native Testing panel with gutter ▶️ buttons; supports
-  XCTest and Swift Testing.
+- 🧪 **[Tests](./tests.md)** show up in VS Code's native Testing panel with gutter ▶️ buttons, for
+  tests written with XCTest.
 - ✍️ **[Format on save](./format.md)** with `swift-format` (Xcode's bundled copy by default) or any
   other Swift formatter you prefer.
 - 💡 **[Autocomplete](./autocomplete.md)** via SourceKit-LSP, including inline compiler diagnostics in

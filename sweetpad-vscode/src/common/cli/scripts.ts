@@ -634,6 +634,14 @@ export async function getTargets(options: { xcworkspace: string }): Promise<stri
   assertUnreachable(workspaceType);
 }
 
+/**
+ * The test targets of the project and of its local packages, with the Swift files each one compiles.
+ * Unlike the lists above, fails when the project can't be read.
+ */
+export async function getTestTargets(options: { xcworkspace: string }): Promise<sweetpadLib.TestTarget[]> {
+  return await sweetpadLib.testTargets(options.xcworkspace, await manifestToolchain(options.xcworkspace));
+}
+
 export async function getBuildConfigurations(options: { xcworkspace: string }): Promise<XcodeConfiguration[]> {
   return listConfigurationNames(options.xcworkspace).map((name) => ({ name }));
 }

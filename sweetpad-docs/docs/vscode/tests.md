@@ -4,20 +4,35 @@ sidebar_position: 5
 
 # Tests
 
-SweetPad wires Swift test targets into VSCode's native Testing UI, so XCTest and Swift Testing tests behave like any
-other VSCode tests. Click the gutter ▶️ next to a test, browse them in the **Testing** panel, or jump straight to a
-failure from the Problems list.
+SweetPad wires Swift test targets into VSCode's native Testing UI, so XCTest tests behave like any other VSCode tests.
+Click the gutter ▶️ next to a test, or browse them in the **Testing** panel.
 
 ![Tests](/images/test-menu-run.png)
 
 ## Run a test
 
-1. Open a Swift file containing an `XCTestCase` subclass or a `@Test` function (Swift Testing).
-2. Click the green ▶️ in the gutter next to a test method, or open the **Testing** panel from the activity bar to
-   browse the full test hierarchy.
-3. SweetPad builds the test target, runs the test on your active destination, and reports pass/fail inline.
+1. Open the **Testing** panel from the activity bar. It lists every test target of the selected project and its local
+   Swift packages, with their `XCTestCase` classes and test methods.
+2. Click ▶️ next to a method, a class or a whole target, or in the gutter of an open Swift file.
+3. SweetPad builds the scheme for testing, runs the tests on your active destination, and reports pass/fail inline.
 
-The first run for a target builds the test bundle (this can take a moment). Subsequent runs reuse the build.
+The first run builds the test bundle (this can take a moment). Subsequent runs reuse the build.
+
+The list follows your files as you edit, add and delete them. If it misses something, such as a file outside the
+workspace folder, press **Refresh Tests** at the top of the panel. In a workspace with several projects, the list stays
+empty until you select one in the **Build** panel or run a test.
+
+:::note
+
+Tests written with Swift Testing (`@Test`) aren't listed yet.
+
+:::
+
+## Run several tests at once
+
+Selecting a target, or several tests, runs them in a single `xcodebuild` call. The **Run Tests** button at the top of
+the panel runs everything the [testing scheme](#pick-a-scheme-for-testing) tests, the way ⌘U does in Xcode. A target the
+scheme leaves out isn't run, so pick a scheme that includes it.
 
 ## Tests that inherit from a custom base class
 
@@ -30,17 +45,15 @@ its own. If your tests inherit from a shared base instead, as in `class FooTests
 }
 ```
 
-SweetPad follows a longer chain as long as its classes are in the same file. For a chain such as
-`FooTests: UITestCase: BaseTestCase: XCTestCase`, list each base class that is declared in another file.
+SweetPad follows a longer chain as long as its classes are in the same test target. For a chain such as
+`FooTests: UITestCase: BaseTestCase: XCTestCase`, list only the base classes declared outside it, for example in a
+test-support package.
 
-## Pick a different test target
+## Files outside a test target
 
-If your project has multiple test targets (for example one for the app and a separate one for an SPM module), pin the
-one SweetPad should use:
-
-- Run `> SweetPad.Testing: Select testing target` from the command palette and pick a scheme.
-
-That choice is remembered per-workspace.
+SweetPad reads which target a test belongs to from your project and `Package.swift` files. A test class in an open file
+that isn't part of any test target is listed on its own. Running it asks which target to use and remembers your choice
+per-workspace. To change it, run `> SweetPad.Testing: Select testing target` from the command palette.
 
 ## Pick a scheme for testing
 
@@ -76,7 +89,7 @@ If you only want to verify the test target compiles (e.g. as part of a pre-commi
 
 - `> SweetPad.Testing: Build for testing (without running tests)`
 
-To run already-built tests without rebuilding:
+To run everything in the testing scheme without rebuilding:
 
 - `> SweetPad.Testing: Test without building`
 

@@ -176,6 +176,24 @@ pub struct PackageMember {
     /// Every local manifest target, test targets included. Remote scheme-file
     /// entries keep this empty: remote targets are not project-owned targets.
     pub targets: Vec<String>,
+    /// Where the local manifest puts each test target's sources.
+    pub test_targets: Vec<ManifestTestTarget>,
+}
+
+/// One test target as its manifest declares it: where its sources are, before
+/// anything is looked up on disk.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ManifestTestTarget {
+    pub name: String,
+    /// The target's directory, relative to the package. `None` leaves it to
+    /// SwiftPM's conventions ([`crate::test_targets`]).
+    pub path: Option<String>,
+    /// Paths whose sources the target doesn't compile, relative to its
+    /// directory: its `exclude` and the resources it copies as they are.
+    pub exclude: Vec<String>,
+    /// The files and directories the target takes its sources from, relative
+    /// to its directory. `None` takes the whole directory.
+    pub sources: Option<Vec<String>>,
 }
 
 /// `(len, mtime_nanos)` of a `Package.swift` — changed either way means the
@@ -188,7 +206,7 @@ type Stamp = (u64, u128);
 /// manifest, and only this catches an unedited one whose names this code
 /// derives differently — `products`, for one, counts implicit executables that
 /// a plain read of `dump-package` does not.
-const CACHE_SCHEMA: u64 = 2;
+const CACHE_SCHEMA: u64 = 3;
 
 /// What one manifest says, before a role turns it into schemes.
 #[derive(Debug, Clone)]
@@ -200,7 +218,7 @@ struct ManifestNames {
     /// The products that run: the declared executables and the implicit ones
     /// behind `executableTarget`s.
     executables: Vec<String>,
-    test_targets: Vec<String>,
+    test_targets: Vec<ManifestTestTarget>,
     targets: Vec<String>,
     /// Absolute directories of the manifest's `.package(path:)` dependencies.
     path_deps: Vec<PathBuf>,
@@ -302,7 +320,12 @@ fn cached_manifest(
         name: entry.get("name")?.as_str()?.to_string(),
         products: string_list(entry, "products")?,
         executables: string_list(entry, "executables")?,
-        test_targets: string_list(entry, "testTargets")?,
+        test_targets: entry
+            .get("testTargets")?
+            .as_array()?
+            .iter()
+            .filter_map(manifest_test_target)
+            .collect(),
         targets: string_list(entry, "targets")?,
         path_deps: string_list(entry, "pathDependencies")?
             .into_iter()
@@ -322,7 +345,16 @@ fn cache_entry(current: Stamp, names: &ManifestNames) -> Value {
         "name": names.name,
         "products": names.products,
         "executables": names.executables,
-        "testTargets": names.test_targets,
+        // In the shape `dump-package` writes them, so one reader takes both.
+        "testTargets": names.test_targets
+            .iter()
+            .map(|target| serde_json::json!({
+                "name": target.name,
+                "path": target.path,
+                "exclude": target.exclude,
+                "sources": target.sources,
+            }))
+            .collect::<Vec<_>>(),
         "targets": names.targets,
         "pathDependencies": names.path_deps
             .iter()
@@ -351,7 +383,7 @@ fn schemes_for(dir: &Path, role: PackageRole, names: &ManifestNames) -> Vec<Stri
     let mut out = files;
     out.extend(uncovered);
     if role == PackageRole::WorkspaceMember || opened_in_xcode {
-        out.extend(names.test_targets.iter().cloned());
+        out.extend(names.test_targets.iter().map(|target| target.name.clone()));
     }
     out.sort();
     out.dedup();
@@ -468,6 +500,7 @@ pub fn resolve(roots: &[(PathBuf, PackageRole)], toolchain: &Toolchain) -> Vec<P
                 path: dir,
                 role,
                 targets: names.targets,
+                test_targets: names.test_targets,
             });
         }
         level = next;
@@ -552,6 +585,7 @@ pub fn resolved_remote_members(
                 role: PackageRole::Dependency,
                 schemes,
                 targets: Vec::new(),
+                test_targets: Vec::new(),
             })
         })
         .collect()
@@ -589,6 +623,8 @@ pub struct PackageNames {
     /// Every local manifest target, test targets included. Remote scheme-file
     /// entries keep this empty: remote targets are not project-owned targets.
     pub targets: Vec<String>,
+    /// Where the manifest puts each test target's sources.
+    pub test_targets: Vec<ManifestTestTarget>,
 }
 
 /// What the package in `dir` offers when opened on its own. The manifest is
@@ -636,6 +672,7 @@ fn standalone_names(dir: &Path, names: ManifestNames) -> PackageNames {
         name: names.name,
         schemes,
         targets: names.targets,
+        test_targets: names.test_targets,
     }
 }
 
@@ -714,7 +751,14 @@ fn read_manifest(manifest: &Value) -> ManifestNames {
             .to_string(),
         products: products_with_implicit_executables(manifest),
         executables: executable_products(manifest),
-        test_targets: names_in(manifest, "targets", is_test_target),
+        test_targets: manifest
+            .get("targets")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter(|target| is_test_target(target))
+            .filter_map(manifest_test_target)
+            .collect(),
         targets: names_in(manifest, "targets", |_| true),
         path_deps: path_dependencies(manifest),
     }
@@ -821,6 +865,37 @@ fn path_dependencies(manifest: &Value) -> Vec<PathBuf> {
         .filter_map(|entry| entry.get("path")?.as_str())
         .map(PathBuf::from)
         .collect()
+}
+
+/// The fields of a manifest target that say where its sources are.
+fn manifest_test_target(target: &Value) -> Option<ManifestTestTarget> {
+    let mut exclude = string_list(target, "exclude").unwrap_or_default();
+    exclude.extend(copied_resources(target));
+    Some(ManifestTestTarget {
+        name: target.get("name")?.as_str()?.to_string(),
+        path: target
+            .get("path")
+            .and_then(Value::as_str)
+            .map(str::to_string),
+        exclude,
+        sources: string_list(target, "sources"),
+    })
+}
+
+/// The paths a target declares as `.copy` resources: `{"rule": {"copy": {}},
+/// "path": "Fixtures"}`, or `"rule": "copy"` in older dumps.
+fn copied_resources(target: &Value) -> impl Iterator<Item = String> + '_ {
+    target
+        .get("resources")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|resource| match resource.get("rule") {
+            Some(Value::Object(rule)) => rule.contains_key("copy"),
+            Some(Value::String(rule)) => rule == "copy",
+            _ => false,
+        })
+        .filter_map(|resource| Some(resource.get("path")?.as_str()?.to_string()))
 }
 
 /// A manifest target is a test target when its `type` is the `test` tag —
@@ -1149,7 +1224,38 @@ mod tests {
             "targets": [{"name": "Core"}, {"name": "CoreTests", "type": {"test": {}}}],
         });
         let names = read_manifest(&m);
-        assert_eq!(names.test_targets, vec!["CoreTests"]);
+        assert_eq!(names.test_targets.len(), 1);
+        assert_eq!(names.test_targets[0].name, "CoreTests");
+    }
+
+    #[test]
+    fn a_test_target_keeps_where_its_sources_are() {
+        let names = read_manifest(&serde_json::json!({
+            "name": "MyLib",
+            "targets": [{
+                "name": "CoreTests",
+                "type": "test",
+                "path": "Checks",
+                "exclude": ["README.md"],
+                "sources": ["Unit"],
+                "resources": [
+                    {"path": "Fixtures", "rule": {"copy": {}}},
+                    {"path": "Strings", "rule": {"process": {}}},
+                ],
+            }],
+        }));
+        let expected = ManifestTestTarget {
+            name: "CoreTests".to_string(),
+            path: Some("Checks".to_string()),
+            exclude: vec!["README.md".to_string(), "Fixtures".to_string()],
+            sources: Some(vec!["Unit".to_string()]),
+        };
+        assert_eq!(names.test_targets, std::slice::from_ref(&expected));
+
+        // The cache gives back the same.
+        let entries = BTreeMap::from([("/pkg".to_string(), cache_entry((10, 99), &names))]);
+        let hit = cached_manifest(&entries, Path::new("/pkg"), (10, 99)).unwrap();
+        assert_eq!(hit.test_targets, [expected]);
     }
 
     #[test]
@@ -1175,7 +1281,7 @@ mod tests {
 
         let hit = cached_manifest(&entries, Path::new("/pkg"), (10, 99)).unwrap();
         assert_eq!(hit.products, vec!["LibA", "MyPlugin"]);
-        assert_eq!(hit.test_targets, vec!["LibATests"]);
+        assert_eq!(hit.test_targets, names.test_targets);
         assert!(cached_manifest(&entries, Path::new("/pkg"), (11, 99)).is_none());
         assert!(cached_manifest(&entries, Path::new("/pkg"), (10, 100)).is_none());
         assert!(cached_manifest(&entries, Path::new("/other"), (10, 99)).is_none());

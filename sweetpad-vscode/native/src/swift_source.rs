@@ -111,44 +111,64 @@ pub fn type_declarations(_source: &str) -> Result<Vec<TypeDeclaration>, &'static
     Err("this build of the addon has no Swift parser")
 }
 
-/// Converts ascending UTF-8 offsets into `text` to the UTF-16 ones JavaScript strings use.
-pub struct Utf16Offsets<'a> {
+/// Converts ascending UTF-8 offsets into `text` to editor positions.
+pub struct Positions<'a> {
     text: &'a str,
-    utf8: usize,
-    utf16: usize,
+    offset: usize,
+    line: u32,
+    character: u32,
 }
 
-impl<'a> Utf16Offsets<'a> {
+impl<'a> Positions<'a> {
     pub fn new(text: &'a str) -> Self {
         Self {
             text,
-            utf8: 0,
-            utf16: 0,
+            offset: 0,
+            line: 0,
+            character: 0,
         }
     }
 
-    pub fn convert(&mut self, utf8: usize) -> u32 {
-        if utf8 < self.utf8 {
+    /// The zero-based line and UTF-16 column at `offset`. Lines end where the editor ends them: at a line
+    /// feed, a carriage return, or both.
+    pub fn at(&mut self, offset: usize) -> (u32, u32) {
+        if offset < self.offset {
             *self = Self::new(self.text);
         }
-        let skipped = self.text.get(self.utf8..utf8).unwrap_or_default();
-        self.utf16 += skipped.encode_utf16().count();
-        self.utf8 = utf8;
-        u32::try_from(self.utf16).unwrap_or(u32::MAX)
+        let mut skipped = self
+            .text
+            .get(self.offset..offset)
+            .unwrap_or_default()
+            .chars()
+            .peekable();
+        while let Some(c) = skipped.next() {
+            if c == '\n' || (c == '\r' && skipped.peek() != Some(&'\n')) {
+                self.line += 1;
+                self.character = 0;
+            } else {
+                self.character += u32::from(c > '\u{FFFF}') + 1;
+            }
+        }
+        self.offset = offset;
+        (self.line, self.character)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::Utf16Offsets;
+    use super::Positions;
 
     #[test]
-    fn utf16_offsets_count_code_units() {
-        let text = "aé😀b";
-        let mut offsets = Utf16Offsets::new(text);
-        assert_eq!(offsets.convert(0), 0);
-        assert_eq!(offsets.convert(text.find('😀').unwrap()), 2);
-        assert_eq!(offsets.convert(text.find('b').unwrap()), 4);
-        assert_eq!(offsets.convert(1), 1);
+    fn positions_count_utf16_units_and_every_line_ending() {
+        let text = "aé😀b\nc\r\nd\re";
+        let mut positions = Positions::new(text);
+        let mut at = |c: char| positions.at(text.find(c).unwrap());
+        assert_eq!(at('a'), (0, 0));
+        assert_eq!(at('😀'), (0, 2));
+        assert_eq!(at('b'), (0, 4));
+        assert_eq!(at('c'), (1, 0));
+        assert_eq!(at('d'), (2, 0));
+        assert_eq!(at('e'), (3, 0));
+        assert_eq!(at('é'), (0, 1));
     }
 }

@@ -32,7 +32,8 @@ export async function buildForTestingCommand(deps: AppDeps): Promise<void> {
 
 export async function testWithoutBuildingCommand(deps: AppDeps, ...items: vscode.TestItem[]): Promise<void> {
   deps.progressStatusBar.updateText("Running tests without building");
-  const request = new vscode.TestRunRequest(items, [], undefined, undefined);
+  // From the command palette there are no items, which stands for every test
+  const request = new vscode.TestRunRequest(items.length > 0 ? items : undefined, [], undefined, undefined);
   const tokenSource = new vscode.CancellationTokenSource();
   await deps.testingManager.runTestsWithoutBuilding(request, tokenSource.token);
 }
