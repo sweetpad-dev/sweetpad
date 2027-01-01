@@ -291,6 +291,17 @@ describe.runIf(process.platform === "darwin")("findSwiftTests in parsed files", 
     expect(Object.keys(outline(parseTests(src.join("\n"))))).toEqual(["one(value:)", "two(_:with:)"]);
   });
 
+  it("keeps the backticks of a raw identifier, and not those of a keyword", () => {
+    const src = [
+      "@Test func `default`() {}",
+      "struct `raw suite` { @Test(arguments: [1]) func `1 digit`(`in`: Int, `the value` b: Int) {} }",
+    ];
+    expect(outline(parseTests(src.join("\n")))).toEqual({
+      "default()": "",
+      "`raw suite`": { "`1 digit`(in:`the value`:)": "" },
+    });
+  });
+
   it("reads display names", () => {
     const src = [
       '@Suite("My \\"suite\\"", .serialized) struct S {',

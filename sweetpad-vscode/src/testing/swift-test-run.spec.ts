@@ -48,9 +48,14 @@ function report(options: {
   return { states, reporter };
 }
 
-function result(id: string, state: BundleTest["result"], messages: string[] = []): BundleTest {
+function result(id: string, state: BundleTest["result"], failures: string[] = []): BundleTest {
   const [target, ...path] = id.split("/");
-  return { target, identifier: path.join("/"), result: state, messages };
+  return {
+    target,
+    identifier: path.join("/"),
+    result: state,
+    failures: failures.map((text) => ({ text, location: undefined })),
+  };
 }
 
 describe("SwiftTestReporter", () => {
@@ -111,6 +116,74 @@ describe("SwiftTestReporter", () => {
     });
   });
 
+  it("waits for the bundle with tests that take arguments, and with failures", () => {
+    const location = { file: "/repo/Tests/Helpers.swift", line: 7 };
+    const { states } = report({
+      items: [item("AppTests/param(n:)"), item("AppTests/named()", "A name")],
+      output: [
+        "Test case 'param(n:)' failed on 'My Mac - xctest (1)' (0.001 seconds)",
+        "Test case 'param(n:)' passed on 'My Mac - xctest (1)' (0.001 seconds)",
+        '\u200B✘ Test "A name" failed after 0.001 seconds with 1 issue.',
+      ],
+      results: [
+        result("AppTests/param(n:)", "failed", ["1: No"]),
+        { ...result("AppTests/named()", "failed"), failures: [{ text: "n == 1\nn → 2", location }] },
+      ],
+    });
+    expect(states).toEqual({
+      "AppTests/param(n:)": ["1: No"],
+      "AppTests/named()": ["/repo/Tests/Helpers.swift:7: n == 1\nn → 2"],
+    });
+  });
+
+  it("keeps what the output said when the bundle blames a crash on every test", () => {
+    const { states } = report({
+      items: [item("AppTests/fine()"), item("AppTests/crashes()"), item("AppTests/`raw name`()")],
+      output: [
+        "◇ Test fine() started.",
+        "◇ Test crashes() started.",
+        '✔ Test "raw name" passed after 0.001 seconds.',
+        "✔ Test fine() passed after 0.001 seconds.",
+        "Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.",
+        "◇ Test fine() started.",
+      ],
+      results: [result("AppTests/fine()", "failed", ["Test crashed with signal trap."])],
+    });
+    expect(states).toEqual({
+      "AppTests/fine()": "passed",
+      "AppTests/`raw name`()": "passed",
+      "AppTests/crashes()": ["The test didn't finish. It may have crashed."],
+    });
+  });
+
+  it("shows a crash outside of any test on the target", () => {
+    const { states, reporter } = report({
+      items: [item("AppTests"), item("AppTests/fine()")],
+      output: [],
+      results: [result("AppTests/xctest (1) encountered an error", "failed", ["Early unexpected exit"])],
+      isEverything: true,
+    });
+    expect(states).toEqual({
+      AppTests: ["xctest (1) encountered an error", "Early unexpected exit"],
+      "AppTests/fine()": "skipped",
+    });
+    expect(reporter.hasFailures()).toBe(true);
+  });
+
+  it("finds the file of a failure that only has its name", () => {
+    const at = { text: "No", location: { file: "MathTests.swift", line: 1 } };
+    const elsewhere = { text: "No", location: { file: "Helpers.swift", line: 1 } };
+    const { states } = report({
+      items: [item("AppTests/a()"), item("AppTests/b()")],
+      output: [],
+      results: [
+        { ...result("AppTests/a()", "failed"), failures: [at] },
+        { ...result("AppTests/b()", "failed"), failures: [elsewhere] },
+      ],
+    });
+    expect(states).toEqual({ "AppTests/a()": ["/repo/Tests/MathTests.swift:1: No"], "AppTests/b()": ["No"] });
+  });
+
   it("shows a failure in a test that isn't listed on its suite", () => {
     const { states } = report({
       items: [item("AppTests"), item("AppTests/A"), item("AppTests/A/works()")],
@@ -148,7 +221,7 @@ describe("SwiftTestReporter", () => {
 });
 
 function failure(name: string) {
-  return { name, nodeType: "Failure Message" };
+  return { name, nodeType: "Failure Message", sourceLocation: { filePath: "/repo/Tests.swift", lineNumber: 8 } };
 }
 
 describe("parseResultBundle", () => {
@@ -207,7 +280,13 @@ describe("parseResultBundle", () => {
                       result: "Failed",
                       children: [
                         { name: "1", nodeType: "Arguments", result: "Passed" },
-                        { name: "2", nodeType: "Arguments", result: "Failed", children: [failure("n == 1\nn → 2")] },
+                        {
+                          name: "2",
+                          nodeType: "Arguments",
+                          result: "Failed",
+                          // Without the location of its own
+                          children: [{ name: "Tests.swift:8: n == 1\nn → 2", nodeType: "Failure Message" }],
+                        },
                       ],
                     },
                   ],
@@ -218,10 +297,17 @@ describe("parseResultBundle", () => {
         },
       ],
     });
+    const location = { file: "/repo/Tests.swift", line: 7 };
     expect(parseResultBundle(json)).toEqual([
       result("AppTests/free()", "passed"),
-      result("AppTests/Greeting/named()", "failed", ["Expectation failed: Bool(false)\nfalse → ()"]),
-      result("AppTests/Greeting/param(n:)", "failed", ["2: n == 1\nn → 2"]),
+      {
+        ...result("AppTests/Greeting/named()", "failed"),
+        failures: [{ text: "Expectation failed: Bool(false)\nfalse → ()", location }],
+      },
+      {
+        ...result("AppTests/Greeting/param(n:)", "failed"),
+        failures: [{ text: "2: n == 1\nn → 2", location: { file: "Tests.swift", line: 7 } }],
+      },
     ]);
   });
 });

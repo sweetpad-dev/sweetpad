@@ -337,7 +337,7 @@ describe("TestingManager deleted files", () => {
 /** A test in a result bundle, by its path: `Target/Suite/function()`. */
 function bundleTest(id: string, result: BundleTest["result"]): BundleTest {
   const [targetName, ...identifier] = id.split("/");
-  return { target: targetName, identifier: identifier.join("/"), result, messages: [] };
+  return { target: targetName, identifier: identifier.join("/"), result, failures: [] };
 }
 
 describe("TestingManager test run", () => {

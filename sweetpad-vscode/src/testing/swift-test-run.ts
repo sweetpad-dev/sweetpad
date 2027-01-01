@@ -18,6 +18,13 @@ export type SwiftTestItem = {
   isTest: boolean;
 };
 
+/** Why a test failed. */
+export type TestFailure = {
+  text: string;
+  /** The file, with its full path or only by name, and a zero-based line. */
+  location: { file: string; line: number } | undefined;
+};
+
 type Result = "passed" | "failed" | "skipped";
 
 /** A Swift Testing test in a result bundle. */
@@ -26,7 +33,7 @@ export type BundleTest = {
   /** As `-only-testing:` takes it, without the target: `Suite/function()`. */
   identifier: string;
   result: Result;
-  messages: string[];
+  failures: TestFailure[];
 };
 
 /** A node of what `xcresulttool get test-results tests` prints. */
@@ -36,17 +43,33 @@ type BundleNode = {
   nodeIdentifier?: string;
   nodeIdentifierURL?: string;
   result?: string;
+  sourceLocation?: { filePath: string; lineNumber: number };
   children?: BundleNode[];
 };
 
+// How Xcode puts the location in a message when it doesn't give it on its own
+// "MathTests.swift:12: Expectation failed: 1 == 2"
+const LOCATION_REGEXP = /^([^/:]+\.swift):(\d+): ([\s\S]*)$/;
+
 /** The failures in `node`, each with the argument it is about if the test takes any. */
-function getFailureMessages(node: BundleNode, argument: string | undefined): string[] {
+function getFailures(node: BundleNode, argument: string | undefined): TestFailure[] {
   return (node.children ?? []).flatMap((child) => {
     const name = child.name ?? "";
     if (child.nodeType === "Failure Message") {
-      return [argument === undefined ? name : `${argument}: ${name}`];
+      const [, fileName, lineNumber, rest] = name.match(LOCATION_REGEXP) ?? [];
+      const text = rest ?? name;
+      const { filePath, lineNumber: line } = child.sourceLocation ?? {
+        filePath: fileName,
+        lineNumber: Number.parseInt(lineNumber, 10),
+      };
+      return [
+        {
+          text: argument === undefined ? text : `${argument}: ${text}`,
+          location: filePath === undefined ? undefined : { file: filePath, line: line - 1 },
+        },
+      ];
     }
-    return getFailureMessages(child, child.nodeType === "Arguments" ? name : argument);
+    return getFailures(child, child.nodeType === "Arguments" ? name : argument);
   });
 }
 
@@ -58,22 +81,24 @@ export function parseResultBundle(json: string): BundleTest[] {
 
   const visit = (node: BundleNode, target: string | undefined) => {
     if (node.nodeType === "Test Case") {
-      // Only the URL of an XCTest method is without parentheses
-      if (target === undefined || !node.nodeIdentifier || !node.nodeIdentifierURL?.endsWith(")")) {
+      // Only the URL of an XCTest method is without parentheses. What went wrong outside of any test, such as a
+      // crash of the test process, has no URL.
+      const isSwiftTest = node.nodeIdentifierURL === undefined || node.nodeIdentifierURL.endsWith(")");
+      if (target === undefined || !node.nodeIdentifier || !isSwiftTest) {
         return;
       }
       const result = node.result === "Failed" ? "failed" : node.result === "Skipped" ? "skipped" : "passed";
-      const messages = getFailureMessages(node, undefined);
+      const failures = getFailures(node, undefined);
       const key = `${target}/${node.nodeIdentifier}`;
       // Overloads share an identifier
       const overload = tests.get(key);
       if (overload) {
-        overload.messages.push(...messages);
+        overload.failures.push(...failures);
         if (result === "failed" || overload.result === "skipped") {
           overload.result = result;
         }
       } else {
-        tests.set(key, { target, identifier: node.nodeIdentifier, result, messages });
+        tests.set(key, { target, identifier: node.nodeIdentifier, result, failures });
       }
       return;
     }
@@ -111,22 +136,13 @@ export async function readResultBundle(bundlePath: string): Promise<BundleTest[]
   }
 }
 
-// Issues, which a serial run prints before the "failed" line of their test. A parallel run doesn't print them.
-// Example output:
-// "✘ Test adds() recorded an issue at MathTests.swift:9:5: Expectation failed: 2 * 2 == 5"
-// "✘ Test "Adds numbers" recorded an issue with 1 argument value → 2 at MathTests.swift:9:5: Expectation failed: value == 1"
-// {symbol} Test {functionOrDisplayName} recorded an issue[ with {arguments}] at {fileName}:{lineNumber}:{column}: {errorMessage}
-const ISSUE_REGEXP = /^\P{L}* Test (?:"(.*?)"|(\S+)) recorded an issue (?:with .*? )?at (.+?):(\d+):\d+: (.*)/u;
-
-type Issue = { fileName: string; line: number; text: string };
-
 /**
  * Follow the output of an `xcodebuild` test run for the tests of Swift Testing, and report each one's result to
  * VS Code.
  *
- * A serial run's output names a test without its suite and target, and a parallel run's without its target and
- * its failures. So a result is reported as it comes when it can only be about one test, and the rest once the
- * result bundle is there.
+ * A serial run's output names a test without its suite and target, and a parallel run's without its target. So
+ * the output only serves to show progress, for the tests it can't confuse, and the rest comes from the result
+ * bundle. That has the full paths of failures too, which the output doesn't.
  */
 export class SwiftTestReporter {
   private readonly run: vscode.TestRun;
@@ -135,17 +151,17 @@ export class SwiftTestReporter {
   private readonly testsByName = new Map<string, SwiftTestItem[]>();
   private readonly startedItems = new Set<vscode.TestItem>();
   private readonly results = new Map<vscode.TestItem, Result>();
-  /** What the output said of tests that share a name. */
-  private readonly ambiguousResults: { candidates: SwiftTestItem[]; result: Result }[] = [];
-  /** By the name that the output has for the test. */
-  private readonly issues = new Map<string, Issue[]>();
+  /** What the output said that is up to the result bundle. */
+  private readonly unsettledResults: { candidates: SwiftTestItem[]; result: Result }[] = [];
 
   constructor(options: { run: vscode.TestRun; items: SwiftTestItem[] }) {
     this.run = options.run;
     this.items = options.items;
     for (const test of options.items.filter(({ isTest }) => isTest)) {
-      // The label is the display name, if there is one
-      for (const name of new Set([test.path.at(-1) ?? "", test.item.label])) {
+      const functionName = test.path.at(-1) ?? "";
+      // The label is the display name, if there is one. A raw identifier counts as one in a serial run.
+      const rawName = functionName.match(/^`(.*)`\(/)?.[1] ?? functionName;
+      for (const name of new Set([functionName, rawName, test.item.label])) {
         this.testsByName.set(name, [...(this.testsByName.get(name) ?? []), test]);
       }
     }
@@ -159,15 +175,6 @@ export class SwiftTestReporter {
       return;
     }
 
-    const issue = line.trim().match(ISSUE_REGEXP);
-    if (issue) {
-      const [, displayName, functionName, fileName, lineNumber, text] = issue;
-      const name = displayName ?? functionName;
-      const found = { fileName, line: Number.parseInt(lineNumber, 10) - 1, text };
-      this.issues.set(name, [...(this.issues.get(name) ?? []), found]);
-      return;
-    }
-
     const marker = sweetpadLib.testCaseMarker(line);
     // An XCTest method has a class, and no parentheses
     if (!marker || (marker.className !== undefined && marker.className !== null && !marker.name.endsWith(")"))) {
@@ -178,64 +185,47 @@ export class SwiftTestReporter {
       (test) => !suite || test.path.slice(0, -1).join("/") === suite,
     );
     const { status } = marker;
-    if (candidates.length !== 1) {
-      if (status !== "started") {
-        this.ambiguousResults.push({ candidates, result: status });
+    const item = candidates.length === 1 ? candidates[0].item : undefined;
+    if (status === "started") {
+      // After a crash, the tests that had ended start again too
+      if (item && !this.results.has(item)) {
+        this.startedItems.add(item);
+        this.run.started(item);
       }
       return;
     }
-
-    const [test] = candidates;
-    if (status === "started") {
-      this.startedItems.add(test.item);
-      this.run.started(test.item);
-    } else if (status !== "failed") {
-      this.report(test, status, []);
-    } else if (this.getIssues(test).length > 0) {
-      const texts = this.getIssues(test).map(({ text }) => text);
-      this.report(test, status, texts);
+    // A parallel run has a line for each argument of a test. Overloads have one each in any run, and differ only
+    // in the types of their arguments.
+    if (item && status !== "failed" && candidates[0].path.at(-1)?.endsWith("()")) {
+      this.report(candidates[0], status, []);
+    } else {
+      // A test can run several times, and have passed before
+      if (item) {
+        this.results.delete(item);
+      }
+      this.unsettledResults.push({ candidates, result: status });
     }
   }
 
-  private getIssues(test: SwiftTestItem): Issue[] {
-    return this.issues.get(test.item.label) ?? this.issues.get(test.path.at(-1) ?? "") ?? [];
-  }
-
-  private report(test: SwiftTestItem, result: Result, texts: string[]): void {
+  private report(test: SwiftTestItem, result: Result, failures: TestFailure[]): void {
     const { item } = test;
-    if (this.results.get(item) === result) {
-      return;
-    }
     this.results.set(item, result);
     if (result === "passed") {
       this.run.passed(item);
     } else if (result === "skipped") {
       this.run.skipped(item);
     } else {
-      const issues = [...this.getIssues(test)];
-      const messages = texts.map((text) => this.createMessage(item, text, issues));
+      const messages = failures.map(({ text, location }) => {
+        const message = new vscode.TestMessage(text);
+        const isFullPath = location !== undefined && path.isAbsolute(location.file);
+        const uri = isFullPath ? vscode.Uri.file(location.file) : item.uri;
+        if (location && uri && path.basename(uri.fsPath) === path.basename(location.file)) {
+          message.location = new vscode.Location(uri, new vscode.Position(location.line, 0));
+        }
+        return message;
+      });
       this.run.failed(item, messages.length > 0 ? messages : new vscode.TestMessage("Test failed."));
     }
-  }
-
-  /**
-   * The message for a failure, where the output said it happened. Takes that out of `issues`.
-   */
-  private createMessage(item: vscode.TestItem, text: string, issues: Issue[]): vscode.TestMessage {
-    const message = new vscode.TestMessage(text);
-    const [firstLine] = text.split("\n");
-    const index = issues.findIndex((issue) => issue.text === firstLine || firstLine.endsWith(`: ${issue.text}`));
-    if (index !== -1) {
-      const [issue] = issues.splice(index, 1);
-      // The output has only the name of the file
-      const uri = [item, ...this.items.map((other) => other.item)].find(
-        (other) => other.uri && path.basename(other.uri.fsPath) === issue.fileName,
-      )?.uri;
-      if (uri) {
-        message.location = new vscode.Location(uri, new vscode.Position(issue.line, 0));
-      }
-    }
-    return message;
   }
 
   hasFailures(): boolean {
@@ -249,12 +239,15 @@ export class SwiftTestReporter {
   end(options: { results: BundleTest[] | undefined; isCancelled: boolean; isEverything: boolean }): void {
     const { results, isCancelled, isEverything } = options;
     const itemsByPath = new Map(this.items.map((test) => [[test.target, ...test.path].join("/"), test]));
-    const unlisted = new Map<SwiftTestItem, string[]>();
+    const unlisted = new Map<SwiftTestItem, TestFailure[]>();
 
-    for (const { target, identifier, result, messages } of results ?? []) {
+    for (const { target, identifier, result, failures } of results ?? []) {
       const test = itemsByPath.get(`${target}/${identifier}`);
       if (test) {
-        this.report(test, result, messages);
+        // After a crash, the bundle can have tests that passed as crashed, or not at all
+        if (!this.results.has(test.item)) {
+          this.report(test, result, failures);
+        }
       } else if (result === "failed") {
         // The suite or the target stands in for a test that isn't listed
         let parentPath = `${target}/${identifier}`;
@@ -263,25 +256,26 @@ export class SwiftTestReporter {
         }
         const parent = itemsByPath.get(parentPath);
         if (parent) {
-          unlisted.set(parent, [...(unlisted.get(parent) ?? []), `${identifier} failed.`, ...messages]);
+          const failure = {
+            text: identifier.endsWith(")") ? `${identifier} failed.` : identifier,
+            location: undefined,
+          };
+          unlisted.set(parent, [...(unlisted.get(parent) ?? []), failure, ...failures]);
         }
       }
     }
-    for (const [parent, messages] of unlisted) {
-      this.report(parent, "failed", messages);
+    for (const [parent, failures] of unlisted) {
+      this.report(parent, "failed", failures);
     }
 
-    if (!results) {
-      // Without the bundle, a failure counts for every test it can be about
-      const byFailure = this.ambiguousResults.toSorted(
-        (a, b) => Number(b.result === "failed") - Number(a.result === "failed"),
-      );
-      for (const { candidates, result } of byFailure) {
-        for (const test of candidates) {
-          if (!this.results.has(test.item)) {
-            const texts = this.getIssues(test).map(({ text }) => text);
-            this.report(test, result, texts);
-          }
+    // Without a word from the bundle, a failure counts for every test it can be about
+    const leftOver = this.unsettledResults
+      .filter(({ candidates }) => !candidates.some(({ item }) => this.results.has(item)))
+      .toSorted((a, b) => Number(b.result === "failed") - Number(a.result === "failed"));
+    for (const { candidates, result } of leftOver) {
+      for (const test of candidates) {
+        if (!this.results.has(test.item)) {
+          this.report(test, result, []);
         }
       }
     }

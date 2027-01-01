@@ -225,8 +225,13 @@ extension AttributeSyntax {
 extension TokenSyntax {
   fileprivate var offset: Int { positionAfterSkippingLeadingTrivia.utf8Offset }
 
-  /// The name without the backticks that let it be a keyword.
-  fileprivate var identifierText: String { identifier?.name ?? text }
+  /// The name without the backticks that let it be a keyword. They are part of a raw identifier, such as
+  /// `` `adds two numbers` ``, in what Xcode calls a test too.
+  fileprivate var identifierText: String {
+    let name = identifier?.name ?? text
+    let isPlain = name.first?.isNumber == false && name.allSatisfy { $0.isLetter || $0.isNumber || $0 == "_" }
+    return text.hasPrefix("`") && !isPlain ? text : name
+  }
 }
 
 /// `XCTestCase` for `XCTest.XCTestCase`, `Base` for `Base<Int>`. Nil for a type that isn't a plain name.
