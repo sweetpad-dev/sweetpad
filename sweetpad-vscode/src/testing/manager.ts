@@ -1,4 +1,6 @@
 import { existsSync } from "node:fs";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import type * as sweetpadLib from "@sweetpad/native";
@@ -20,6 +22,7 @@ import { getSupportedPlatforms, getXcodeBuildCommand } from "../common/cli/scrip
 import { onDidChangeConfiguration } from "../common/config.js";
 import { errorReporting } from "../common/error-reporting.js";
 import type { ExecutionScopeService } from "../common/execution-scope.js";
+import { removeDirectory } from "../common/files.js";
 import { commonLogger } from "../common/logger.js";
 import { QuickPickCancelledError } from "../common/quick-pick.js";
 import { runTask } from "../common/tasks/run.js";
@@ -30,7 +33,8 @@ import type { WorkspaceStateService } from "../common/workspace-state.js";
 import type { DestinationsManager } from "../destination/manager.js";
 import type { Destination } from "../destination/types.js";
 import type { ProgressStatusBar } from "../system/status-bar.js";
-import { type TestClass, type TestMethod, TestIndex, findTestClassesInFile } from "./test-index.js";
+import { type SwiftTestItem, SwiftTestReporter, readResultBundle } from "./swift-test-run.js";
+import { type SwiftSuite, TestIndex, type Tests, findTestsInFile } from "./test-index.js";
 import { type TestRunClass, TestRunReporter, getRuntimeClassName } from "./test-run.js";
 import { askConfigurationForTesting, askDestinationToTestOn, askSchemeForTesting, askTestingTarget } from "./utils.js";
 
@@ -43,11 +47,14 @@ const BUILD_LOCK = "sweetpad.build";
  * Custom data for test items
  */
 type TestItemContext = {
-  type: "target" | "class" | "method";
-  /** The target's name. Undefined for a class in a file that isn't part of a known test target. */
+  /** A class and its methods are XCTest's, a suite and its tests Swift Testing's. */
+  type: "target" | "class" | "method" | "suite" | "test";
+  /** The target's name. Undefined for a test in a file that isn't part of a known test target. */
   target: string | undefined;
   /** The types a class is nested in, outermost first. */
   enclosingTypes?: sweetpadLib.SwiftEnclosingType[];
+  /** The name of a suite or its test, after the suites it is in, outermost first. */
+  path?: string[];
 };
 
 type TestingConfiguration = {
@@ -316,7 +323,7 @@ export class TestingManager {
         this.updateTarget(target);
       }
     } else if (this.isProjectRead) {
-      this.updateUnassignedClasses(document);
+      this.updateUnassignedTests(document);
     }
   }
 
@@ -339,7 +346,7 @@ export class TestingManager {
     }
     for (const document of vscode.workspace.textDocuments) {
       if (isSwiftFile(document) && this.index.getTargetsOfFile(document.uri.fsPath).length === 0) {
-        this.updateUnassignedClasses(document);
+        this.updateUnassignedTests(document);
       }
     }
   }
@@ -353,8 +360,8 @@ export class TestingManager {
    */
   private updateTarget(target: ReturnType<TestIndex["getTargets"]>[number]): void {
     const id = this.getTargetId(target);
-    const classes = this.index.getTestClasses(target);
-    if (classes.length === 0) {
+    const tests = this.index.getTests(target);
+    if (tests.classes.length === 0 && tests.suites.length === 0 && tests.tests.length === 0) {
       this.controller.items.delete(id);
       return;
     }
@@ -367,87 +374,151 @@ export class TestingManager {
     }
     const isOnlyContainer = this.index.getTargets().every(({ container }) => container === target.container);
     item.description = isOnlyContainer ? undefined : path.basename(target.container, ".xcodeproj");
-    this.updateClasses({
-      collection: item.children,
-      target: target.name,
-      classes: classes,
-    });
+    this.replaceItems(
+      item.children,
+      this.updateItems({ collection: item.children, idPrefix: "", target: target.name, tests: tests }),
+    );
   }
 
   /**
-   * List the test classes of a file that isn't part of any test target SweetPad knows. It may still be
-   * possible to run them, in the target the user picks.
+   * List the tests of a file that isn't part of any test target SweetPad knows. It may still be possible to
+   * run them, in the target the user picks.
    */
-  private updateUnassignedClasses(document: vscode.TextDocument): void {
+  private updateUnassignedTests(document: vscode.TextDocument): void {
     const file = document.uri.fsPath;
-    const getId = (testClass: TestClass) => `${file}:${testClass.name}`;
     // The editor of a deleted file stays open
-    const classes = existsSync(file) ? findTestClassesInFile(file, document.getText()) : [];
-    const ids = new Set(classes.map(getId));
+    const tests = existsSync(file) ? findTestsInFile(file, document.getText()) : { classes: [], suites: [], tests: [] };
+    const items = this.updateItems({
+      collection: this.controller.items,
+      idPrefix: this.getUnassignedIdPrefix(file),
+      target: undefined,
+      tests: tests,
+    });
+    const ids = new Set(items.map((item) => item.id));
     for (const [id, item] of this.controller.items) {
       if (item.uri?.fsPath === file && !ids.has(id)) {
         this.controller.items.delete(id);
       }
     }
-    for (const testClass of classes) {
-      const item = this.updateItem({
-        collection: this.controller.items,
-        id: getId(testClass),
-        source: testClass,
-        context: { type: "class", target: undefined, enclosingTypes: testClass.enclosingTypes },
-      });
+    for (const item of items) {
       this.controller.items.add(item);
-      this.updateMethods(item, testClass, undefined);
     }
   }
 
-  private updateClasses(options: {
-    collection: vscode.TestItemCollection;
-    target: string;
-    classes: TestClass[];
-  }): void {
-    const { collection, target, classes } = options;
-    const items = classes.map((testClass) =>
-      this.updateItem({
-        collection,
-        id: testClass.name,
-        source: testClass,
-        context: { type: "class", target, enclosingTypes: testClass.enclosingTypes },
-      }),
-    );
-    this.replaceItems(collection, items);
-    for (const [i, testClass] of classes.entries()) {
-      this.updateMethods(items[i], testClass, target);
-    }
-  }
-
-  private updateMethods(classItem: vscode.TestItem, testClass: TestClass, target: string | undefined): void {
-    const collection = classItem.children;
-    const items = testClass.methods.map((method) =>
-      this.updateItem({ collection, id: method.name, source: method, context: { type: "method", target } }),
-    );
-    this.replaceItems(collection, items);
+  /** What is in front of the id an item would have under its target. */
+  private getUnassignedIdPrefix(file: string): string {
+    return `${file}:`;
   }
 
   /**
-   * The item for `source`: the one in `collection` if it has it, so its results stay, otherwise a new one that
-   * is yet to be added
+   * The items for `tests`, with everything in them. `collection` is where they are, or are to be added.
+   */
+  private updateItems(options: {
+    collection: vscode.TestItemCollection;
+    idPrefix: string;
+    target: string | undefined;
+    tests: Tests;
+  }): vscode.TestItem[] {
+    const { collection, idPrefix, target, tests } = options;
+    const classItems = tests.classes.map((testClass) => {
+      const classItem = this.updateItem({
+        collection,
+        id: `${idPrefix}${testClass.name}`,
+        name: testClass.name,
+        displayName: undefined,
+        file: testClass.path,
+        position: testClass,
+        context: { type: "class", target, enclosingTypes: testClass.enclosingTypes },
+      });
+      const methodItems = testClass.methods.map((method) =>
+        this.updateItem({
+          collection: classItem.children,
+          id: method.name,
+          name: method.name,
+          displayName: undefined,
+          file: method.path,
+          position: method,
+          context: { type: "method", target },
+        }),
+      );
+      this.replaceItems(classItem.children, methodItems);
+      return classItem;
+    });
+    return [...classItems, ...this.updateSwiftItems({ collection, idPrefix, target, parent: tests, parentPath: [] })];
+  }
+
+  /**
+   * The items for the suites and the tests of Swift Testing that are directly in `parent`
+   */
+  private updateSwiftItems(options: {
+    collection: vscode.TestItemCollection;
+    idPrefix: string;
+    target: string | undefined;
+    parent: Pick<SwiftSuite, "suites" | "tests">;
+    parentPath: string[];
+  }): vscode.TestItem[] {
+    const { collection, idPrefix, target, parent, parentPath } = options;
+    const suiteItems = parent.suites.map((suite) => {
+      const suitePath = [...parentPath, suite.name];
+      const suiteItem = this.updateItem({
+        collection,
+        // A test class can have the same name
+        id: `${idPrefix}${suite.name}/`,
+        name: suite.name,
+        displayName: suite.displayName,
+        file: suite.path,
+        position: suite.position,
+        context: { type: "suite", target, path: suitePath },
+      });
+      const children = this.updateSwiftItems({
+        collection: suiteItem.children,
+        idPrefix: "",
+        target,
+        parent: suite,
+        parentPath: suitePath,
+      });
+      this.replaceItems(suiteItem.children, children);
+      return suiteItem;
+    });
+    const testItems = parent.tests.map((test) =>
+      this.updateItem({
+        collection,
+        id: `${idPrefix}${test.name}`,
+        name: test.name,
+        displayName: test.displayName,
+        file: test.path,
+        position: test,
+        context: { type: "test", target, path: [...parentPath, test.name] },
+      }),
+    );
+    return [...suiteItems, ...testItems];
+  }
+
+  /**
+   * The item with the given id: the one in `collection` if it has it, so its results stay, otherwise a new one
+   * that is yet to be added
    */
   private updateItem(options: {
     collection: vscode.TestItemCollection;
     id: string;
-    source: TestMethod;
+    name: string;
+    displayName: string | undefined;
+    file: string;
+    position: { line: number; character: number } | undefined;
     context: TestItemContext;
   }): vscode.TestItem {
-    const { collection, id, source, context } = options;
+    const { collection, id, name, displayName, file, position, context } = options;
+    const label = displayName ?? name;
     let item = collection.get(id);
     // An item can't move to another file
-    if (item?.uri?.fsPath !== source.path) {
-      item = this.controller.createTestItem(id, source.name, vscode.Uri.file(source.path));
+    if (item?.uri?.fsPath !== file) {
+      item = this.controller.createTestItem(id, label, vscode.Uri.file(file));
     }
     this.testItems.set(item, context);
-    const position = new vscode.Position(source.line, source.character);
-    item.range = new vscode.Range(position, position);
+    item.label = label;
+    item.description = displayName === undefined ? undefined : name;
+    const start = position && new vscode.Position(position.line, position.character);
+    item.range = start && new vscode.Range(start, start);
     return item;
   }
 
@@ -676,14 +747,16 @@ export class TestingManager {
   private findListedItem(item: vscode.TestItem): vscode.TestItem | undefined {
     const siblings = item.parent ? this.findListedItem(item.parent)?.children : this.controller.items;
     const listed = siblings?.get(item.id);
-    if (listed || this.testItems.get(item)?.type !== "class") {
+    if (listed || item.parent || !item.uri) {
       return listed;
     }
-    // A class that was listed on its own is under its target once the project is read
+    // A test that was listed on its own is under its target once the project is read
+    const file = item.uri.fsPath;
+    const id = item.id.slice(this.getUnassignedIdPrefix(file).length);
     for (const [, target] of this.controller.items) {
-      const testClass = target.children.get(item.label);
-      if (testClass && testClass.uri?.fsPath === item.uri?.fsPath) {
-        return testClass;
+      const assigned = target.children.get(id);
+      if (assigned && assigned.uri?.fsPath === file) {
+        return assigned;
       }
     }
     return undefined;
@@ -723,7 +796,42 @@ export class TestingManager {
   }
 
   /**
-   * What `-only-testing:` and `-skip-testing:` call the test: `Target/Class/method`
+   * What Swift Testing runs of `items`: its tests, and the suites and the targets they are in, less what is in
+   * `excluded`
+   */
+  private getRunSwiftItems(options: {
+    items: Iterable<vscode.TestItem>;
+    excluded: Set<vscode.TestItem>;
+    defaultTarget: string | undefined;
+  }): SwiftTestItem[] {
+    const { excluded, defaultTarget } = options;
+    const found: SwiftTestItem[] = [];
+    const visit = (item: vscode.TestItem) => {
+      const context = this.testItems.get(item);
+      const target = context?.target ?? defaultTarget;
+      if (excluded.has(item) || !context || !target) {
+        return;
+      }
+      if (context.type === "target" || context.type === "suite" || context.type === "test") {
+        found.push({
+          item: item,
+          target: target,
+          path: context.path ?? [],
+          isTest: context.type === "test",
+        });
+      }
+      for (const [, child] of item.children) {
+        visit(child);
+      }
+    };
+    for (const item of options.items) {
+      visit(item);
+    }
+    return found.some(({ isTest }) => isTest) ? found : [];
+  }
+
+  /**
+   * What `-only-testing:` and `-skip-testing:` call the test: `Target/Class/method`, `Target/Suite/function()`
    */
   private getTestIdentifier(item: vscode.TestItem, defaultTarget: string | undefined): string {
     const context = this.testItems.get(item);
@@ -733,6 +841,9 @@ export class TestingManager {
     }
     if (context?.type === "target") {
       return target;
+    }
+    if (context?.path) {
+      return [target, ...context.path].join("/");
     }
     const classItem = context?.type === "method" && item.parent ? item.parent : item;
     const className = getRuntimeClassName({
@@ -784,6 +895,7 @@ export class TestingManager {
         ...options,
         items: items,
         classes: classes,
+        swiftItems: this.getRunSwiftItems({ items, excluded, defaultTarget }),
         args: isAmbiguous ? [...skipArgs, "-parallel-testing-enabled", "NO"] : skipArgs,
         isEverything: true,
       });
@@ -795,6 +907,7 @@ export class TestingManager {
       const isFinished = await this.runBatch({
         ...options,
         ...batch,
+        swiftItems: this.getRunSwiftItems({ items: batch.items, excluded, defaultTarget }),
         args: [...onlyArgs, ...skipArgs],
         isEverything: false,
       });
@@ -839,10 +952,11 @@ export class TestingManager {
     token: vscode.CancellationToken;
     items: vscode.TestItem[];
     classes: TestRunClass[];
+    swiftItems: SwiftTestItem[];
     args: string[];
     isEverything: boolean;
   }): Promise<boolean> {
-    const { run, configuration, token, items, args, isEverything } = options;
+    const { run, configuration, token, items, swiftItems, args, isEverything } = options;
     commonLogger.debug("Running tests", {
       scheme: configuration.scheme,
       xcworkspace: configuration.xcworkspace,
@@ -850,25 +964,46 @@ export class TestingManager {
     });
 
     const reporter = new TestRunReporter({ run: run, classes: options.classes });
+    const swiftReporter = new SwiftTestReporter({ run: run, items: swiftItems });
     let isCancelled = false;
     let error: unknown;
+    // Swift Testing's output leaves out which suite a test is in, and the result bundle doesn't
+    const bundleDirectory =
+      swiftItems.length > 0 ? await mkdtemp(path.join(tmpdir(), "sweetpad-test-results-")) : undefined;
+    const bundlePath = bundleDirectory && path.join(bundleDirectory, "Tests.xcresult");
     try {
-      isCancelled = !(await this.runXcodebuild({
-        ...configuration,
-        taskName: "sweetpad.build.test",
-        action: "test-without-building",
-        args: args,
-        token: token,
-        onOutputLine: (line) => reporter.readLine(line),
-      }));
-    } catch (e) {
-      error = e;
+      try {
+        isCancelled = !(await this.runXcodebuild({
+          ...configuration,
+          taskName: "sweetpad.build.test",
+          action: "test-without-building",
+          args: bundlePath ? [...args, "-resultBundlePath", bundlePath] : args,
+          token: token,
+          onOutputLine: (line) => {
+            reporter.readLine(line);
+            if (bundlePath) {
+              swiftReporter.readLine(line);
+            }
+          },
+        }));
+      } catch (e) {
+        error = e;
+      }
+
+      reporter.end({ isCancelled: isCancelled, isEverything: isEverything });
+      swiftReporter.end({
+        results: bundlePath && !isCancelled ? await readResultBundle(bundlePath) : undefined,
+        isCancelled: isCancelled,
+        isEverything: isEverything,
+      });
+    } finally {
+      if (bundleDirectory) {
+        await removeDirectory(bundleDirectory);
+      }
     }
 
-    reporter.end({ isCancelled: isCancelled, isEverything: isEverything });
-
     // A failed test makes `xcodebuild` fail too. Without one, something else went wrong.
-    if (error !== undefined && !reporter.hasFailures()) {
+    if (error !== undefined && !reporter.hasFailures() && !swiftReporter.hasFailures()) {
       commonLogger.error("Failed to run tests", { error: error });
       let message = reporter.getError() ?? (error instanceof Error ? error.message : String(error));
       if (/a member of the specified test plan or scheme/.test(message)) {

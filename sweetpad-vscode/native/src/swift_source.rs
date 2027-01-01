@@ -14,6 +14,38 @@ pub struct TypeDeclaration {
     pub test_methods: Vec<TestMethod>,
 }
 
+/// What Swift Testing can run.
+pub struct Suite {
+    /// The type's name, after those of the types it is nested in, outermost first.
+    pub path: Vec<String>,
+    /// The name its `@Suite` attribute gives it.
+    pub display_name: Option<String>,
+    /// UTF-8 offset of the keyword that declares it.
+    pub offset: usize,
+}
+
+pub struct TestFunction {
+    /// The types it is in, outermost first.
+    pub suite: Vec<String>,
+    /// With the argument labels, as in `adds(_:to:)`.
+    pub name: String,
+    /// The name its `@Test` attribute gives it.
+    pub display_name: Option<String>,
+    /// UTF-8 offset of the `func` keyword.
+    pub offset: usize,
+}
+
+/// What a file declares, in source order.
+#[derive(Default)]
+pub struct Declarations {
+    /// Classes and extensions.
+    pub types: Vec<TypeDeclaration>,
+    /// Every type that can hold Swift Testing tests, whether or not it does.
+    pub suites: Vec<Suite>,
+    /// The functions with the `@Test` attribute.
+    pub test_functions: Vec<TestFunction>,
+}
+
 pub struct EnclosingType {
     /// `class`, `struct` or `enum`.
     pub kind: &'static str,
@@ -26,20 +58,22 @@ pub struct TestMethod {
     pub offset: usize,
 }
 
-/// The classes and extensions in `source`, in source order.
+/// What `source` declares.
 #[cfg(swift_source)]
 #[expect(
     clippy::unnecessary_wraps,
     reason = "a build without the Swift parser returns an error"
 )]
-pub fn type_declarations(source: &str) -> Result<Vec<TypeDeclaration>, &'static str> {
+pub fn declarations(source: &str) -> Result<Declarations, &'static str> {
     use std::ffi::c_void;
 
     #[derive(Default)]
     struct Collected {
-        declarations: Vec<TypeDeclaration>,
+        declarations: Declarations,
         /// What is around the next class.
         enclosing_types: Vec<EnclosingType>,
+        /// What is around the next suite or test function.
+        suite: Vec<String>,
     }
 
     type Emit = unsafe extern "C" fn(
@@ -47,8 +81,8 @@ pub fn type_declarations(source: &str) -> Result<Vec<TypeDeclaration>, &'static 
         kind: u8,
         name: *const u8,
         name_length: isize,
-        superclass: *const u8,
-        superclass_length: isize,
+        detail: *const u8,
+        detail_length: isize,
         offset: isize,
     );
 
@@ -77,36 +111,53 @@ pub fn type_declarations(source: &str) -> Result<Vec<TypeDeclaration>, &'static 
         kind: u8,
         name: *const u8,
         name_length: isize,
-        superclass: *const u8,
-        superclass_length: isize,
+        detail: *const u8,
+        detail_length: isize,
         offset: isize,
     ) {
         // SAFETY: `context` is the value passed below, which nothing else touches during the call, and
         // the strings are valid for as long as this runs.
-        let (collected, name, superclass) = unsafe {
+        let (collected, name, detail) = unsafe {
             (
                 &mut *context.cast::<Collected>(),
                 text(name, name_length),
-                text(superclass, superclass_length),
+                text(detail, detail_length),
             )
         };
         let offset = offset.unsigned_abs();
+        let detail = (!detail.is_empty()).then_some(detail);
         let mut enclosing = |kind, name| {
             collected.enclosing_types.push(EnclosingType { kind, name });
         };
         // `DeclarationKind` in SwiftSource.swift.
         match kind {
             2 => {
-                if let Some(declaration) = collected.declarations.last_mut() {
+                if let Some(declaration) = collected.declarations.types.last_mut() {
                     declaration.test_methods.push(TestMethod { name, offset });
                 }
             }
             3 => enclosing("class", name),
             4 => enclosing("struct", name),
             5 => enclosing("enum", name),
-            _ => collected.declarations.push(TypeDeclaration {
+            6 => collected.suite.push(name),
+            7 => {
+                let mut path = std::mem::take(&mut collected.suite);
+                path.push(name);
+                collected.declarations.suites.push(Suite {
+                    path,
+                    display_name: detail,
+                    offset,
+                });
+            }
+            8 => collected.declarations.test_functions.push(TestFunction {
+                suite: std::mem::take(&mut collected.suite),
                 name,
-                superclass: (!superclass.is_empty()).then_some(superclass),
+                display_name: detail,
+                offset,
+            }),
+            _ => collected.declarations.types.push(TypeDeclaration {
+                name,
+                superclass: detail,
                 is_extension: kind == 1,
                 enclosing_types: std::mem::take(&mut collected.enclosing_types),
                 offset,
@@ -130,7 +181,7 @@ pub fn type_declarations(source: &str) -> Result<Vec<TypeDeclaration>, &'static 
 }
 
 #[cfg(not(swift_source))]
-pub fn type_declarations(_source: &str) -> Result<Vec<TypeDeclaration>, &'static str> {
+pub fn declarations(_source: &str) -> Result<Declarations, &'static str> {
     Err("this build of the addon has no Swift parser")
 }
 
