@@ -1,6 +1,4 @@
 import { existsSync } from "node:fs";
-import { mkdtemp } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 
 import type * as sweetpadLib from "@sweetpad/native";
@@ -18,11 +16,10 @@ import {
   getXcodeBuildDestinationString,
   xcodeContainerArgs,
 } from "../build/utils.js";
-import { getSupportedPlatforms, getXcodeBuildCommand } from "../common/cli/scripts.js";
+import { getSupportedPlatforms, getXcodeBuildCommand, getXcodeVersionInstalled } from "../common/cli/scripts.js";
 import { onDidChangeConfiguration } from "../common/config.js";
 import { errorReporting } from "../common/error-reporting.js";
 import type { ExecutionScopeService } from "../common/execution-scope.js";
-import { removeDirectory } from "../common/files.js";
 import { commonLogger } from "../common/logger.js";
 import { QuickPickCancelledError } from "../common/quick-pick.js";
 import { runTask } from "../common/tasks/run.js";
@@ -33,7 +30,8 @@ import type { WorkspaceStateService } from "../common/workspace-state.js";
 import type { DestinationsManager } from "../destination/manager.js";
 import type { Destination } from "../destination/types.js";
 import type { ProgressStatusBar } from "../system/status-bar.js";
-import { type SwiftTestItem, SwiftTestReporter, readResultBundle } from "./swift-test-run.js";
+import { ResultBundlePath, readResultBundle } from "./result-bundle.js";
+import { type SwiftTestItem, SwiftTestReporter } from "./swift-test-run.js";
 import { type SwiftSuite, TestIndex, type Tests, findTestsInFile } from "./test-index.js";
 import { type TestRunClass, TestRunReporter, getRuntimeClassName } from "./test-run.js";
 import { askConfigurationForTesting, askDestinationToTestOn, askSchemeForTesting, askTestingTarget } from "./utils.js";
@@ -944,6 +942,20 @@ export class TestingManager {
   }
 
   /**
+   * From Xcode 26 on, `xcodebuild` collects a system-wide diagnosis after a failure before it exits, which can
+   * take ten minutes. Older versions don't, and may not know the option.
+   */
+  private async getDiagnosticsArgs(workspaceRoot: string): Promise<string[]> {
+    try {
+      const { major } = await getXcodeVersionInstalled({ workspaceRoot });
+      return major >= 26 ? ["-collect-test-diagnostics", "never"] : [];
+    } catch (error) {
+      commonLogger.debug("Failed to read the Xcode version", { error });
+      return [];
+    }
+  }
+
+  /**
    * Run one `xcodebuild` call and report the results of its tests. Resolves to false when it was canceled.
    */
   private async runBatch(options: {
@@ -967,40 +979,30 @@ export class TestingManager {
     const swiftReporter = new SwiftTestReporter({ run: run, items: swiftItems });
     let isCancelled = false;
     let error: unknown;
-    // Swift Testing's output leaves out which suite a test is in, and the result bundle doesn't
-    const bundleDirectory =
-      swiftItems.length > 0 ? await mkdtemp(path.join(tmpdir(), "sweetpad-test-results-")) : undefined;
-    const bundlePath = bundleDirectory && path.join(bundleDirectory, "Tests.xcresult");
+    const bundlePath = new ResultBundlePath();
     try {
-      try {
-        isCancelled = !(await this.runXcodebuild({
-          ...configuration,
-          taskName: "sweetpad.build.test",
-          action: "test-without-building",
-          args: bundlePath ? [...args, "-resultBundlePath", bundlePath] : args,
-          token: token,
-          onOutputLine: (line) => {
-            reporter.readLine(line);
-            if (bundlePath) {
-              swiftReporter.readLine(line);
-            }
-          },
-        }));
-      } catch (e) {
-        error = e;
-      }
-
-      reporter.end({ isCancelled: isCancelled, isEverything: isEverything });
-      swiftReporter.end({
-        results: bundlePath && !isCancelled ? await readResultBundle(bundlePath) : undefined,
-        isCancelled: isCancelled,
-        isEverything: isEverything,
-      });
-    } finally {
-      if (bundleDirectory) {
-        await removeDirectory(bundleDirectory);
-      }
+      isCancelled = !(await this.runXcodebuild({
+        ...configuration,
+        taskName: "sweetpad.build.test",
+        action: "test-without-building",
+        args: [...args, ...(await this.getDiagnosticsArgs(configuration.workspaceRoot))],
+        token: token,
+        onOutputLine: (line) => {
+          reporter.readLine(line);
+          swiftReporter.readLine(line);
+          bundlePath.readLine(line);
+        },
+      }));
+    } catch (e) {
+      error = e;
     }
+
+    // Swift Testing's output leaves out which suite a test is in, and that of a parallel run why an XCTest test
+    // failed. The result bundle has both.
+    const needsResults = !isCancelled && (swiftItems.length > 0 || reporter.needsResults());
+    const results = needsResults ? await readResultBundle(bundlePath.value) : undefined;
+    reporter.end({ results, isCancelled, isEverything });
+    swiftReporter.end({ results, isCancelled, isEverything });
 
     // A failed test makes `xcodebuild` fail too. Without one, something else went wrong.
     if (error !== undefined && !reporter.hasFailures() && !swiftReporter.hasFailures()) {

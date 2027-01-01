@@ -12,7 +12,7 @@ import { runTask } from "../common/tasks/run";
 import type { CommandOptions, TaskTerminal } from "../common/tasks/types";
 import type { Destination } from "../destination/types";
 import { TestingManager } from "./manager";
-import { type BundleTest, readResultBundle } from "./swift-test-run";
+import { type BundleTest, readResultBundle } from "./result-bundle";
 
 vi.mock("../common/logger", () => ({
   commonLogger: { log: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
@@ -29,7 +29,7 @@ vi.mock("../common/cli/scripts", async (importOriginal) => ({
 
 vi.mock("../common/tasks/run", () => ({ runTask: vi.fn() }));
 
-vi.mock("./swift-test-run", async (importOriginal) => ({
+vi.mock("./result-bundle", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   readResultBundle: vi.fn(),
 }));
@@ -337,7 +337,14 @@ describe("TestingManager deleted files", () => {
 /** A test in a result bundle, by its path: `Target/Suite/function()`. */
 function bundleTest(id: string, result: BundleTest["result"]): BundleTest {
   const [targetName, ...identifier] = id.split("/");
-  return { target: targetName, identifier: identifier.join("/"), result, failures: [], mayBeXCTest: false };
+  return {
+    target: targetName,
+    identifier: identifier.join("/"),
+    result,
+    duration: undefined,
+    failures: [],
+    framework: undefined,
+  };
 }
 
 describe("TestingManager test run", () => {
@@ -370,7 +377,8 @@ describe("TestingManager test run", () => {
         calls.push(
           (args ?? []).filter((arg) => arg !== null && /^(-(only|skip|parallel)-testing|NO$)/.test(arg)) as string[],
         );
-        for (const value of options.output ?? []) {
+        const bundleLines = ["Test session results, code coverage, and logs:", "\t/DerivedData/Logs/Test/App.xcresult"];
+        for (const value of [...(options.output ?? []), ...(options.bundle ? bundleLines : [])]) {
           await onOutputLine?.({ value, type: "stdout" });
         }
       };
@@ -381,13 +389,15 @@ describe("TestingManager test run", () => {
     });
 
     const results: Record<string, string> = {};
-    const record = (state: string) => (item: vscode.TestItem, message?: vscode.TestMessage) => {
-      const labels = [];
-      for (let current: vscode.TestItem | undefined = item; current; current = current.parent) {
-        labels.unshift(current.label);
-      }
-      results[labels.join("/")] = message?.message ? `${state}: ${message.message as string}` : state;
-    };
+    const record =
+      (state: string) => (item: vscode.TestItem, details?: vscode.TestMessage | vscode.TestMessage[] | number) => {
+        const labels = [];
+        for (let current: vscode.TestItem | undefined = item; current; current = current.parent) {
+          labels.unshift(current.label);
+        }
+        const messages = typeof details === "object" ? [details].flat() : [];
+        results[labels.join("/")] = [state, ...messages.map(({ message }) => message as string)].join(": ");
+      };
     const end = vi.fn();
     vi.mocked(manager.controller.createTestRun).mockReturnValue({
       started: record("started"),
@@ -461,6 +471,25 @@ describe("TestingManager test run", () => {
     expect(calls).toEqual([[]]);
   });
 
+  it("reads why a test failed from the bundle only when the output doesn't say", async () => {
+    const { manager } = await startManager(targets);
+    const include = [find(manager, "AppTests", "FooTests", "testA")];
+    const failed = bundleTest("AppTests/FooTests/testA()", "failed");
+    const bundle = [{ ...failed, failures: [{ text: "XCTAssertTrue failed", location: undefined }] }];
+
+    const parallel = ["Test case 'FooTests.testA()' failed on 'My Mac - xctest (1)' (0.001 seconds)"];
+    const { results } = await runTests(manager, { include, output: parallel, bundle });
+    expect(results).toEqual({ "AppTests/FooTests/testA": "failed: XCTAssertTrue failed" });
+
+    vi.mocked(readResultBundle).mockClear();
+    const serial = [
+      "/repo/Foo.swift:2: error: -[AppTests.FooTests testA] : XCTAssertTrue failed",
+      "Test Case '-[AppTests.FooTests testA]' failed (0.001 seconds).",
+    ];
+    await runTests(manager, { include, output: serial, bundle });
+    expect(readResultBundle).not.toHaveBeenCalled();
+  });
+
   it("doesn't add an error to tests that failed", async () => {
     const { manager } = await startManager(targets);
     const { results } = await runTests(manager, {
@@ -468,7 +497,10 @@ describe("TestingManager test run", () => {
       output: ["Test Case '-[AppTests.FooTests testA]' failed (0.001 seconds)."],
       error: new Error("Command returned non-zero exit code"),
     });
-    expect(results).toEqual({ "AppTests/FooTests/testA": "failed", "AppTests/FooTests/testB": "skipped" });
+    expect(results).toEqual({
+      "AppTests/FooTests/testA": "failed: Test failed.",
+      "AppTests/FooTests/testB": "skipped",
+    });
   });
 
   it("shows why no test ran on what was selected", async () => {

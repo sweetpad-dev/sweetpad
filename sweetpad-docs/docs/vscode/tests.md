@@ -14,7 +14,8 @@ any other VSCode tests. Click the gutter ▶️ next to a test, or browse them i
 1. Open the **Testing** panel from the activity bar. It lists every test target of the selected project and its local
    Swift packages, with their `XCTestCase` classes, their Swift Testing suites, and the tests in them.
 2. Click ▶️ next to a test, a class, a suite or a whole target, or in the gutter of an open Swift file.
-3. SweetPad builds the scheme for testing, runs the tests on your active destination, and reports pass/fail inline.
+3. SweetPad builds the scheme for testing, runs the tests on your active destination, and reports pass/fail and how long each
+   test took inline.
 
 The first run builds the test bundle (this can take a moment). Subsequent runs reuse the build.
 

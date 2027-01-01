@@ -1,6 +1,8 @@
 import * as sweetpadLib from "@sweetpad/native";
 import * as vscode from "vscode";
 
+import { type BundleTest, type TestFailure, createTestMessage } from "./result-bundle.js";
+
 /**
  * A test class in a run, with the methods of it that are to run.
  */
@@ -62,12 +64,23 @@ function parseClassName(marker: { module?: string; className: string }): { modul
   return { module: names[0], name: names.at(-1) ?? marker.className };
 }
 
+/**
+ * How long a test took by the line of the output that ends it, in milliseconds
+ */
+export function getDuration(marker: sweetpadLib.TestCaseMarker): number | undefined {
+  return typeof marker.seconds === "number" ? marker.seconds * 1000 : undefined;
+}
+
 // Assertion failures, printed before the "failed" line of their test. A parallel run doesn't print them.
 // Example output:
 // "/Users/username/Projects/ControlRoom/ControlRoomTests/SimCtlSubCommandsTests.swift:10: error: -[ControlRoomTests.SimCtlSubCommandsTests testDeleteUnavailable] : failed: caught "NSInternalInconsistencyException", "Failed to delete unavailable device with UDID '00000000-0000-0000-0000-000000000000'."
 // "/Users/hyzyla/Developer/sweetpad-examples/ControlRoom/ControlRoomTests/Controllers/SimCtl+SubCommandsTests.swift:76: error: -[ControlRoomTests.SimCtlSubCommandsTests testDefaultsForApp] : XCTAssertEqual failed: ("1") is not equal to ("2")"
 // {filePath}:{lineNumber}: error: -[{moduleAndClassName} {methodName}] : {errorMessage}
 const INLINE_ERROR_REGEXP = /^(.*?):(\d+): error: -\[(\S+ \S+)\] : (.*)/;
+
+// Why the process of a serial run crashed. Neither a parallel run's output nor the result bundle has it.
+// "AppTests/CrashTests.swift:7: Fatal error: Index out of range"
+const CRASH_REGEXP = /^(?:(.+):(\d+): )?(Fatal error: .*)/;
 
 // Why `xcodebuild` ran no tests, or stopped halfway. The reason can go on for a few lines, up to an empty one.
 // Example output:
@@ -89,6 +102,14 @@ export class TestRunReporter {
   private readonly startedItems = new Set<vscode.TestItem>();
   private readonly finishedItems = new Set<vscode.TestItem>();
   private readonly failedItems = new Set<vscode.TestItem>();
+  /** Failed tests the output gave no reason for, which leaves it to the result bundle. */
+  private readonly unexplainedFailures = new Map<
+    vscode.TestItem,
+    { testClass: TestRunClass; name: string; duration: number | undefined }[]
+  >();
+  /** Why the process crashed, by the test that had started last. */
+  private readonly crashes = new Map<vscode.TestItem, TestFailure>();
+  private lastStartedItem: vscode.TestItem | undefined;
   private readonly seenTargets = new Set<string | undefined>();
   private readonly errorLines: string[] = [];
   private isReadingError = false;
@@ -110,7 +131,7 @@ export class TestRunReporter {
     if (marker?.className) {
       // A name with parentheses is a Swift Testing function, and its suite can share its name with a class
       if (!marker.name.endsWith(")")) {
-        this.report({ ...marker, className: marker.className });
+        this.report({ ...marker, className: marker.className, duration: getDuration(marker) });
       }
       return;
     }
@@ -124,6 +145,14 @@ export class TestRunReporter {
         new vscode.Position(Number.parseInt(lineNumber, 10) - 1, 0),
       );
       this.messages.set(testId, [...(this.messages.get(testId) ?? []), message]);
+      return;
+    }
+
+    const crash = line.match(CRASH_REGEXP);
+    if (crash && this.lastStartedItem) {
+      const [, file, lineNumber, text] = crash;
+      const location = file === undefined ? undefined : { file, line: Number.parseInt(lineNumber, 10) - 1 };
+      this.crashes.set(this.lastStartedItem, { text, location });
       return;
     }
 
@@ -142,8 +171,9 @@ export class TestRunReporter {
     module?: string;
     className: string;
     name: string;
+    duration: number | undefined;
   }): void {
-    const { status, className, name } = marker;
+    const { status, className, name, duration } = marker;
 
     const { module, name: unqualifiedName } = parseClassName(marker);
     const classes = this.classes.get(unqualifiedName) ?? [];
@@ -151,10 +181,7 @@ export class TestRunReporter {
     const candidates = classesInModule.length > 0 ? classesInModule : classes;
 
     const testId = `${marker.module === undefined ? "" : `${marker.module}.`}${className} ${name}`;
-    // todo: parse .xcresult file to get more detailed error message
-    const messages = this.messages.get(testId) ?? [
-      new vscode.TestMessage("Test failed (error message is not extracted)."),
-    ];
+    const messages = this.messages.get(testId) ?? [];
     if (status !== "started") {
       this.messages.delete(testId);
     }
@@ -167,17 +194,22 @@ export class TestRunReporter {
         this.reportUnlisted({ testClass, name, status, messages });
       } else if (status === "started") {
         this.startedItems.add(item);
+        this.lastStartedItem = item;
         this.run.started(item);
       } else if (status === "failed") {
         this.finishedItems.add(item);
         this.failedItems.add(item);
-        this.run.failed(item, messages);
+        this.run.failed(item, messages, duration);
+        if (messages.length === 0) {
+          this.unexplainedFailures.set(item, [{ testClass, name, duration }]);
+        }
       } else if (candidates.length > 1 && this.failedItems.has(item)) {
         // The output doesn't say whose test this is, and the one of the same name has failed
       } else if (status === "passed") {
         this.finishedItems.add(item);
         this.failedItems.delete(item);
-        this.run.passed(item);
+        this.unexplainedFailures.delete(item);
+        this.run.passed(item, duration);
       } else {
         this.finishedItems.add(item);
         this.run.skipped(item);
@@ -199,6 +231,10 @@ export class TestRunReporter {
       this.finishedItems.add(testClass.item);
       this.failedItems.add(testClass.item);
       this.run.failed(testClass.item, [new vscode.TestMessage(`${name} failed.`), ...messages]);
+      if (messages.length === 0) {
+        const others = this.unexplainedFailures.get(testClass.item) ?? [];
+        this.unexplainedFailures.set(testClass.item, [...others, { testClass, name, duration: undefined }]);
+      }
     } else if (status === "passed" && testClass.methods.size === 0 && !this.failedItems.has(testClass.item)) {
       this.finishedItems.add(testClass.item);
       this.run.passed(testClass.item);
@@ -217,26 +253,84 @@ export class TestRunReporter {
   }
 
   /**
-   * Settle the tests the output said nothing more about. `isEverything` is a run of whatever the scheme has,
-   * in which a target that never came up is one the scheme leaves out.
+   * Whether the output left something open that the result bundle may know
    */
-  end(options: { isCancelled: boolean; isEverything: boolean }): void {
+  needsResults(): boolean {
+    const classes = [...this.classes.values()].flat();
+    return (
+      this.unexplainedFailures.size > 0 ||
+      classes.some(({ methods }) => [...methods.values()].some((item) => !this.finishedItems.has(item)))
+    );
+  }
+
+  /**
+   * Settle what the output left open, from `results` of the result bundle when there are any. `isEverything` is
+   * a run of whatever the scheme has, in which a target that never came up is one the scheme leaves out.
+   */
+  end(options: { results: BundleTest[] | undefined; isCancelled: boolean; isEverything: boolean }): void {
+    const resultsByName = new Map<string, BundleTest[]>();
+    for (const result of options.results ?? []) {
+      const separator = result.identifier.lastIndexOf("/");
+      if (result.framework !== "Swift Testing" && separator !== -1) {
+        const { name } = parseClassName({ className: result.identifier.slice(0, separator).replaceAll("/", ".") });
+        const key = `${name}/${result.identifier.slice(separator + 1).replace(/\(\)$/, "")}`;
+        resultsByName.set(key, [...(resultsByName.get(key) ?? []), result]);
+      }
+    }
+    const findResult = (testClass: TestRunClass, method: string): BundleTest | undefined => {
+      const results = (resultsByName.get(`${testClass.name}/${method}`) ?? []).filter(
+        ({ target }) => testClass.target === undefined || testClass.target === target,
+      );
+      // Classes nested in different types can have the same name
+      return results.find(({ result }) => result === "failed") ?? results[0];
+    };
+
+    for (const [item, failures] of this.unexplainedFailures) {
+      for (const { testClass, name, duration } of failures) {
+        const messages = findResult(testClass, name)?.failures.map((failure) => createTestMessage(failure, item)) ?? [];
+        // VS Code adds them to the messages it has
+        this.run.failed(item, messages.length > 0 ? messages : new vscode.TestMessage("Test failed."), duration);
+      }
+    }
+
     for (const testClass of [...this.classes.values()].flat()) {
       if (options.isEverything && !this.seenTargets.has(testClass.target)) {
         continue;
       }
-      const items = testClass.methods.size > 0 ? testClass.methods.values() : [testClass.item];
-      for (const item of items) {
-        if (this.finishedItems.has(item)) {
-          continue;
-        }
-        if (this.startedItems.has(item) && !options.isCancelled) {
-          this.failedItems.add(item);
-          this.run.failed(item, new vscode.TestMessage("The test didn't finish. It may have crashed."));
-        } else {
-          this.run.skipped(item);
-        }
+      if (testClass.methods.size === 0) {
+        this.settle(testClass.item, undefined, options);
+      }
+      for (const [name, item] of testClass.methods) {
+        this.settle(item, findResult(testClass, name), options);
       }
     }
+  }
+
+  private settle(item: vscode.TestItem, result: BundleTest | undefined, options: { isCancelled: boolean }): void {
+    if (this.finishedItems.has(item)) {
+      return;
+    }
+    if (result?.result === "passed") {
+      this.run.passed(item, result.duration);
+    } else if (result?.result === "skipped") {
+      this.run.skipped(item);
+    } else if (result?.result === "failed" || (this.startedItems.has(item) && !options.isCancelled)) {
+      this.failedItems.add(item);
+      this.run.failed(item, this.getUnfinishedMessages(item, result), result?.duration);
+    } else {
+      this.run.skipped(item);
+    }
+  }
+
+  /** Why a test failed that the output doesn't say the end of. */
+  private getUnfinishedMessages(item: vscode.TestItem, result: BundleTest | undefined): vscode.TestMessage[] {
+    const crash = this.crashes.get(item);
+    if (crash) {
+      return [createTestMessage(crash, item)];
+    }
+    const messages = result?.failures.map((failure) => createTestMessage(failure, item)) ?? [];
+    return this.startedItems.has(item)
+      ? [new vscode.TestMessage("The test didn't finish. It may have crashed."), ...messages]
+      : messages;
   }
 }
