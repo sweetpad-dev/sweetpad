@@ -525,9 +525,9 @@ export class TestingManager {
 
   /**
    * List the arguments that a test ran with. They take the place of those it had, unless the run was only for
-   * some of these.
+   * some of these, or didn't get to all.
    */
-  private listArguments(test: SwiftTestItem, testArguments: BundleArgument[]): vscode.TestItem[] {
+  private listArguments(test: SwiftTestItem, testArguments: BundleArgument[], isComplete: boolean): vscode.TestItem[] {
     const { item: testItem, argumentItems } = test;
     const items = testArguments.map(({ id, name, urls }) => {
       const item = testItem.children.get(id) ?? this.controller.createTestItem(id, name, testItem.uri);
@@ -537,7 +537,7 @@ export class TestingManager {
       return item;
     });
     const others = [...testItem.children].map(([, item]) => item).filter((item) => !items.includes(item));
-    this.replaceItems(testItem.children, argumentItems ? [...others, ...items] : items);
+    this.replaceItems(testItem.children, argumentItems || !isComplete ? [...others, ...items] : items);
     return items;
   }
 
@@ -1200,7 +1200,7 @@ export class TestingManager {
     const swiftReporter = new SwiftTestReporter({
       run: run,
       items: swiftItems,
-      listArguments: (test, testArguments) => this.listArguments(test, testArguments),
+      listArguments: (...listed) => this.listArguments(...listed),
     });
     let isCancelled = false;
     let error: unknown;

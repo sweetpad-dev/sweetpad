@@ -702,11 +702,52 @@ describe("TestingManager test run", () => {
       expect((await runTests(manager, { include: [test], exclude: [two] })).calls).toEqual([only]);
     });
 
+    it("doesn't take the word of the bundle for a test that passed before another one crashed", async () => {
+      const { manager, even } = await startAndRun();
+      const { results } = await runTests(manager, {
+        include: [find(manager, "AppTests")],
+        output: [
+          "◇ Test even(n:) started.",
+          "✔ Test even(n:) with 2 test cases passed after 0.001 seconds.",
+          "◇ Test works() started.",
+          "Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.",
+          "◇ Test even(n:) started.",
+        ],
+        // It can leave out arguments too
+        bundle: [{ ...even, arguments: [argument("a1", "1", "failed")] }],
+      });
+      expect(results).toMatchObject({
+        "AppTests/MathTests/even(n:)": "passed",
+        "AppTests/MathTests/even(n:)/1": "passed",
+        "AppTests/MathTests/even(n:)/2": "skipped",
+        "AppTests/MathTests/works()": "failed: The test didn't finish. It may have crashed.",
+      });
+    });
+
+    it("leaves an overload that hadn't ended before a crash to the bundle", async () => {
+      const { manager, even } = await startAndRun();
+      const { results } = await runTests(manager, {
+        include: [find(manager, "AppTests")],
+        output: [
+          "◇ Test even(n:) started.",
+          "◇ Test even(n:) started.",
+          "✔ Test even(n:) with 2 test cases passed after 0.001 seconds.",
+          "Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.",
+        ],
+        bundle: [{ ...even, arguments: [argument("a2", "2", "failed")] }],
+      });
+      expect(results["AppTests/MathTests/even(n:)/2"]).toBe("failed: 2: No");
+    });
+
     it("says so when the test doesn't have the argument anymore, and drops it with the next full run", async () => {
       const { manager, even } = await startAndRun();
       const two = find(manager, "AppTests", "MathTests", "even(n:)", "2");
-      const { results } = await runTests(manager, { include: [two], bundle: [] });
-      expect(results["AppTests/MathTests/even(n:)/2"]).toMatch(/^errored: The test didn't run with this argument/);
+      // What a serial run prints for it, and a parallel one
+      const serial = ["◇ Test even(n:) started.", "✔ Test even(n:) with 0 test cases passed after 0.001 seconds."];
+      for (const output of [serial, []]) {
+        const { results } = await runTests(manager, { include: [two], output, bundle: [] });
+        expect(results["AppTests/MathTests/even(n:)/2"]).toMatch(/^errored: The test didn't run with this argument/);
+      }
 
       await runTests(manager, {
         include: [find(manager, "AppTests")],

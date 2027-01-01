@@ -24,13 +24,24 @@ export type SwiftTestItem = {
   argumentItems: vscode.TestItem[] | undefined;
 };
 
-/** Lists the arguments a test ran with under its item, and returns their items in the same order. */
-export type ListArguments = (test: SwiftTestItem, testArguments: BundleArgument[]) => vscode.TestItem[];
+/**
+ * Lists the arguments a test ran with under its item, and returns their items in the same order. `isComplete` is
+ * whether these are all it has.
+ */
+export type ListArguments = (
+  test: SwiftTestItem,
+  testArguments: BundleArgument[],
+  isComplete: boolean,
+) => vscode.TestItem[];
 
 // An issue fails its test. When a test is repeated, a serial run says no more than that of a repetition that failed.
 // "✘ Test adds() recorded an issue at MathTests.swift:9:5: Expectation failed: 1 == 2"
 // "✘ Test "Adds numbers" recorded an issue with 1 argument value → 2 at MathTests.swift:9:5: Expectation failed: value == 1"
 const ISSUE_REGEXP = / Test (?:"(.*?)"|(\S+)) recorded an issue /;
+
+// The test process is gone, and another one runs what is left.
+// "Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches."
+const CRASH_REGEXP = /^\s*Restarting after unexpected exit, crash, or test timeout/;
 
 const MISSING_ARGUMENT_MESSAGE =
   "The test didn't run with this argument. Run the whole test to list the arguments it has now.";
@@ -61,6 +72,12 @@ export class SwiftTestReporter {
   /** How many tests of a name that several share have started and not ended, by what the output calls them. */
   private readonly sharedNames = new Map<string, { candidates: SwiftTestItem[]; running: number }>();
 
+  /** How often each test started and passed, with all of its arguments. Overloads are one test here. */
+  private readonly serialCounts = new Map<vscode.TestItem, { started: number; passed: number }>();
+  /** Tests that were done when another one crashed. The result bundle can blame the crash on them. */
+  private readonly passedBeforeCrash = new Set<vscode.TestItem>();
+  private hasCrashed = false;
+
   constructor(options: { run: vscode.TestRun; items: SwiftTestItem[]; listArguments: ListArguments }) {
     this.run = options.run;
     this.listArguments = options.listArguments;
@@ -79,6 +96,15 @@ export class SwiftTestReporter {
    * Read one line of the output
    */
   readLine(line: string): void {
+    if (CRASH_REGEXP.test(line)) {
+      this.hasCrashed = true;
+      for (const [item, { started, passed }] of this.serialCounts) {
+        if (passed > 0 && passed === started && !this.failedItems.has(item)) {
+          this.passedBeforeCrash.add(item);
+        }
+      }
+      return;
+    }
     if (!line.includes("Test ")) {
       return;
     }
@@ -100,6 +126,12 @@ export class SwiftTestReporter {
     );
     const { status } = marker;
     const item = candidates.length === 1 ? candidates[0].item : undefined;
+    if (item) {
+      const counts = this.serialCounts.get(item) ?? { started: 0, passed: 0 };
+      this.serialCounts.set(item, counts);
+      counts.started += status === "started" ? 1 : 0;
+      counts.passed += status === "passed" ? 1 : 0;
+    }
     if (status === "started") {
       // After a crash, the tests that had ended start again too
       if (item && !this.results.has(item)) {
@@ -145,7 +177,7 @@ export class SwiftTestReporter {
     const { failures, duration, arguments: testArguments } = details;
     this.results.set(test.item, result);
 
-    const argumentItems = testArguments.length > 0 ? this.listArguments(test, testArguments) : [];
+    const argumentItems = testArguments.length > 0 ? this.listArguments(test, testArguments, !this.hasCrashed) : [];
     if (!test.argumentItems) {
       const hasReason = testArguments.some((argument) => argument.result === "failed");
       this.reportItem(test.item, result, { failures, duration, hasReason });
@@ -232,7 +264,12 @@ export class SwiftTestReporter {
       if (tests) {
         // After a crash, the bundle can have tests that passed as crashed, or not at all
         for (const test of tests.filter(({ item }) => !this.results.has(item))) {
-          this.report(test, result, bundleTest);
+          if (this.passedBeforeCrash.has(test.item)) {
+            const passed = bundleTest.arguments.map((argument) => ({ ...argument, result: "passed" as const }));
+            this.report(test, "passed", { ...bundleTest, arguments: passed });
+          } else {
+            this.report(test, result, bundleTest);
+          }
         }
       } else if (result === "failed" && (framework !== undefined || !identifier.endsWith(")"))) {
         // The suite or the target stands in for a test that isn't listed
@@ -252,6 +289,20 @@ export class SwiftTestReporter {
     }
     for (const [parent, failures] of unlisted) {
       this.report(parent, "failed", { failures, duration: undefined, arguments: [] });
+    }
+
+    // A test also passes without the arguments to run it with, when it doesn't have them anymore.
+    const isWithoutArguments = (test: SwiftTestItem) =>
+      test.argumentItems !== undefined &&
+      results !== undefined &&
+      !this.hasCrashed &&
+      !this.results.has(test.item) &&
+      !this.failedItems.has(test.item) &&
+      this.unsettledResults.some(({ candidates, result }) => result === "passed" && candidates.includes(test));
+    const withoutArguments = isCancelled ? [] : this.items.filter(isWithoutArguments);
+    for (const test of withoutArguments) {
+      this.results.set(test.item, "skipped");
+      this.reportMissing(test.argumentItems ?? []);
     }
 
     // Without a word from the bundle, a failure counts for every test it can be about, as long as all of them ran.
