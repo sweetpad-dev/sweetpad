@@ -44,7 +44,8 @@ let undebuggable: string | undefined;
 
 vi.mock("./debug", () => ({
   assertDebuggableDestination: vi.fn(),
-  getTestExecutable: async (options: { target: string }) => `/Products/${options.target}`,
+  getTestExecutable: async (options: { target: string }) =>
+    options.target === "Hostless" ? undefined : `/Products/${options.target}`,
   TestDebugSession: class {
     hasAttached = isAttaching;
     async start({ executable, run }: { executable: string; run: unknown }) {
@@ -821,6 +822,19 @@ describe("TestingManager test run", () => {
     const exclude = [find(manager, "NotBuilt", "FooTests", "testA")];
     const { calls } = await runTests(manager, { exclude, debug: true });
     expect(calls.slice(1)).toEqual([["-only-testing:AppTests", "-parallel-testing-enabled", "NO", "NO"]]);
+  });
+
+  it("leaves it to Xcode to refuse a target that has no app on a device", async () => {
+    const { manager } = await startManager([target("Hostless", ["/repo/Foo.swift"])]);
+    debugging.length = 0;
+    const include = [find(manager, "Hostless")];
+    const { calls } = await runTests(manager, { include, debug: true });
+    expect(calls.slice(1)).toEqual([["-only-testing:Hostless", "-parallel-testing-enabled", "NO", "NO"]]);
+    expect(debugging).toEqual(["stop"]);
+
+    await expect(runTests(manager, { debug: true, leftOut: ["Hostless"] })).rejects.toThrow(
+      "tests none of the targets",
+    );
   });
 
   it("goes on after a selected target that isn't built", async () => {

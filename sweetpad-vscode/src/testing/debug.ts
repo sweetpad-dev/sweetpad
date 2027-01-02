@@ -16,6 +16,7 @@ import { exec } from "../common/exec.js";
 import { commonLogger } from "../common/logger.js";
 import { getShellDeveloperDir } from "../common/tasks/shell-env.js";
 import { TEST_SESSION_FIELD } from "../debugger/provider.js";
+import { quoteLldbArgument, quotePythonString } from "../debugger/utils.js";
 import type { Destination } from "../destination/types.js";
 
 /** What lldb-dap prints once it waits for the process. */
@@ -30,9 +31,13 @@ const LLDB_DAP_TIMEOUT = 60_000;
 const CODELLDB_SERVER_TIMEOUT = 1000;
 /** How long CodeLLDB has to quit without its server, in milliseconds. */
 const CODELLDB_EXIT_TIMEOUT = 1000;
+/** How long the debugger waits for the tests to start on a device, in seconds. The end of the run ends it too. */
+const DEVICE_ATTACH_TIMEOUT = 24 * 60 * 60;
 
-/** The platform folder in Xcode with the process that runs tests without an app on the destination. */
-function getPlatformName(destination: Destination): string {
+/**
+ * The platform folder in Xcode with the process that runs tests without an app on the destination. Devices have none.
+ */
+function getPlatformName(destination: Destination): string | undefined {
   switch (destination.type) {
     case "macOS":
       return "MacOSX";
@@ -44,8 +49,10 @@ function getPlatformName(destination: Destination): string {
       return "AppleTVSimulator";
     case "visionOSSimulator":
       return "XRSimulator";
+    case "iOSDevice":
+      return undefined;
     default:
-      throw new ExtensionError("Tests can be debugged on this Mac and on simulators, but not on devices yet.");
+      throw new ExtensionError("Tests can be debugged on this Mac, on simulators and on iPhones and iPads.");
   }
 }
 
@@ -54,6 +61,37 @@ function getPlatformName(destination: Destination): string {
  */
 export function assertDebuggableDestination(destination: Destination): void {
   getPlatformName(destination);
+  if (destination.type === "iOSDevice" && !destination.supportsDevicectl) {
+    throw new ExtensionError(
+      `Tests can be debugged on devices with iOS 17 and later. ${destination.name} has iOS ${destination.osVersion}.`,
+    );
+  }
+}
+
+/**
+ * The fields of a debug configuration that attach to the next process of `executable` on a device. LLDB's own
+ * `waitFor` only looks at this Mac.
+ */
+function getDeviceAttachFields(options: { executable: string; udid: string }): Partial<vscode.DebugConfiguration> {
+  const { executable, udid } = options;
+  const attachCommands = [
+    `device select ${udid}`,
+    `device process attach --waitfor --name ${quoteLldbArgument(path.basename(executable))}`,
+  ].map((command) => `script lldb.debugger.HandleCommand(${quotePythonString(command)})`);
+  // What lldb-dap prints itself when it's the one that waits
+  attachCommands.splice(1, 0, `script print("Waiting to attach to the tests")`);
+  return {
+    initCommands: [
+      "platform select remote-ios",
+      // Without Xcode's copy of the system libraries, LLDB reads their symbols from the device, for minutes
+      "settings set target.memory-module-load-level minimal",
+    ],
+    attachCommands: attachCommands,
+    // The stop that comes with attaching, which would show up as one of the tests
+    postRunCommands: ["process handle SIGSTOP --pass false --stop false --notify false"],
+    // For lldb-dap, in seconds. It gives up after 30, and installing a large app takes longer.
+    timeout: DEVICE_ATTACH_TIMEOUT,
+  };
 }
 
 /**
@@ -103,7 +141,8 @@ async function getTargetSettings(options: {
 
 /**
  * The executable that runs the tests of `target`: its app, the runner that Xcode makes for UI tests, or Xcode's
- * own `xctest`. `container` is the project or the package that the target is in, if it's known.
+ * own `xctest`. Undefined on a device when the tests have no app, which Xcode then refuses to run. `container` is the
+ * project or the package that the target is in, if it's known.
  */
 export async function getTestExecutable(options: {
   target: string;
@@ -113,9 +152,8 @@ export async function getTestExecutable(options: {
   workspaceRoot: string;
   configuration: string;
   destination: Destination;
-}): Promise<string> {
+}): Promise<string | undefined> {
   const { container, xcworkspace, destination } = options;
-  const platform = getPlatformName(destination);
 
   // `xcodebuild` can be set to that of another Xcode
   let developerDir = /^(.+\/Contents\/Developer)\/usr\/bin\/xcodebuild$/.exec(getXcodeBuildCommand())?.[1];
@@ -135,6 +173,10 @@ export async function getTestExecutable(options: {
     developerDir ??= settings.DEVELOPER_DIR;
   }
 
+  const platform = getPlatformName(destination);
+  if (platform === undefined) {
+    return undefined;
+  }
   developerDir ??= await getDeveloperDir({ workspaceRoot: options.workspaceRoot });
   // `DEVELOPER_DIR` can name the app
   if (developerDir?.replace(/\/$/, "").endsWith(".app")) {
@@ -215,6 +257,7 @@ export class TestDebugSession {
   /** The process of this session, if it's one of CodeLLDB. */
   private codelldbPid: Promise<number | undefined> = Promise.resolve(undefined);
   private executable: string | undefined;
+  private isOnDevice = false;
   /** The process that runs the tests, once the debugger has attached to it. */
   private testPid: number | undefined;
   private isStopped = false;
@@ -250,6 +293,7 @@ export class TestDebugSession {
     }
 
     this.executable = executable;
+    this.isOnDevice = destination.type === "iOSDevice";
     const otherCodelldbPids = await getCodelldbPids();
     if (token.isCancellationRequested) {
       return;
@@ -265,7 +309,9 @@ export class TestDebugSession {
       request: "attach",
       name: name,
       program: executable,
-      waitFor: true,
+      ...(destination.type === "iOSDevice"
+        ? getDeviceAttachFields({ executable, udid: destination.udid })
+        : { waitFor: true }),
       [TEST_SESSION_FIELD]: this.id,
     };
     // `testRun` is newer than the oldest VS Code that SweetPad supports, which ignores it
@@ -370,7 +416,8 @@ export class TestDebugSession {
    * the next session could attach to it instead of the new tests.
    */
   private async endTests(): Promise<void> {
-    if (this.testPid === undefined || this.executable === undefined) {
+    // On a device the number means nothing here, and the tests end with the session
+    if (this.testPid === undefined || this.executable === undefined || this.isOnDevice) {
       return;
     }
     try {

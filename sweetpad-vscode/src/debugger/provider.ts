@@ -140,6 +140,12 @@ class DynamicDebugConfigurationProvider implements vscode.DebugConfigurationProv
     });
     commonLogger.log("Resolved debug route", { adapter, route });
 
+    const isDeviceTest = config[TEST_SESSION_FIELD] !== undefined && config.attachCommands !== undefined;
+    if (isDeviceTest && route.kind !== "sweetpad") {
+      // The `device` commands are only in Xcode's LLDB, and CodeLLDB comes with its own
+      throw unavailableRouteError({ why: "device-tests-need-cli", cli: cli });
+    }
+
     switch (route.kind) {
       case "sweetpad": {
         const resolved = buildDapConfig(config, { task: task, selection: selection, folder: folder });

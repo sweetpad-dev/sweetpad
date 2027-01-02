@@ -806,6 +806,28 @@ describe("CodeLLDB route", () => {
     expect(config).toMatchObject({ type: "lldb", request: "attach", program: "/path/to/xctest", waitFor: true });
   });
 
+  it.each([true, false])(
+    "asks for the CLI to debug tests on a device (CodeLLDB installed: %s)",
+    async (isInstalled) => {
+      if (!isInstalled) {
+        (vscode.extensions.getExtension as Mock).mockReturnValue(undefined);
+      }
+      const config = await createProvider(undefined).firstPass({
+        type: "sweetpad-lldb",
+        request: "attach",
+        name: "SweetPad: AppTests",
+        program: "/path/to/MyApp.app/MyApp",
+        attachCommands: ["device select 1234"],
+        __sweetpadTestSession: "1",
+      });
+
+      expect(config).toBeUndefined();
+      const [message, ...buttons] = (vscode.window.showErrorMessage as Mock).mock.calls[0];
+      expect(message).toContain("Debugging tests on a device needs the SweetPad CLI.");
+      expect(buttons).not.toContain("Install CodeLLDB");
+    },
+  );
+
   it("rewrites the session into a CodeLLDB attach after the pre-launch task", async () => {
     const config = await createProvider({
       type: "simulator",

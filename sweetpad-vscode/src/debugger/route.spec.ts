@@ -161,6 +161,16 @@ describe("unavailableRouteError", () => {
     expect(error.message).toContain("Old iPhone (16.7)");
     expect(labels(error)).toEqual(["Install CodeLLDB"]);
   });
+
+  it("asks for the CLI, or for the setting that allows it, to debug tests on a device", () => {
+    const error = unavailableRouteError({ why: "device-tests-need-cli", cli: NO_DAP });
+    expect(error.message).toContain("sweetpad self-update");
+    expect(labels(error)).toEqual(["Update SweetPad CLI"]);
+
+    const refused = unavailableRouteError({ why: "device-tests-need-cli", cli: undefined });
+    expect(refused.message).toContain('Set "sweetpad.debugger.adapter" to "auto"');
+    expect(labels(refused)).toEqual(["Open settings"]);
+  });
 });
 
 describe("deviceNeedingCodelldb", () => {

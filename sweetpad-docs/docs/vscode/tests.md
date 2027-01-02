@@ -41,8 +41,13 @@ Right-click ▶️ next to a test, a class, a suite or a target and pick **Debug
 tests and in the code they call. It uses the same debugger as your app; see
 [Choosing the debugger](./debug.md#choosing-the-debugger).
 
-Tests of several targets are debugged one target after the other, and not in parallel. This works on your Mac and on
-simulators, but not on physical devices yet.
+Tests of several targets are debugged one target after the other, and not in parallel. This works on your Mac, on
+simulators, and on iPhones and iPads with iOS 17 or later.
+
+On a device, keep the screen unlocked. The test target needs a host application, since Xcode can't run tests on a device
+without one, and you need the SweetPad CLI, since CodeLLDB can't wait for tests there. If stopping and reading variables
+is slow, run any app on the device from Xcode once. Xcode then copies the device's system libraries to your Mac, and the
+debugger no longer reads them from the device.
 
 ## See what a test printed
 
