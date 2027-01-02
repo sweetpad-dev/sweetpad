@@ -181,8 +181,12 @@ pub fn run(ctx: &mut Context, action: &Action) -> CommandResult {
             target,
         } => {
             let sims = simctl::list()?;
-            let sim =
-                resolve::select_simulator(ctx, &sims, target.as_deref(), "the TARGET argument")?;
+            let sim = &resolve::select_own_simulator(
+                ctx,
+                &sims,
+                target.as_deref(),
+                "the TARGET argument",
+            )?;
             simctl::push(&sim.udid, bundle_id, &payload.display().to_string())?;
             Ok(Rendered::data(report("pushed payload to", sim)))
         }
@@ -193,15 +197,23 @@ pub fn run(ctx: &mut Context, action: &Action) -> CommandResult {
             target,
         } => {
             let sims = simctl::list()?;
-            let sim =
-                resolve::select_simulator(ctx, &sims, target.as_deref(), "the TARGET argument")?;
+            let sim = &resolve::select_own_simulator(
+                ctx,
+                &sims,
+                target.as_deref(),
+                "the TARGET argument",
+            )?;
             simctl::privacy(&sim.udid, action, service, bundle_id)?;
             Ok(Rendered::data(report("changed privacy on", sim)))
         }
         Action::StatusBar { clear, target } => {
             let sims = simctl::list()?;
-            let sim =
-                resolve::select_simulator(ctx, &sims, target.as_deref(), "the TARGET argument")?;
+            let sim = &resolve::select_own_simulator(
+                ctx,
+                &sims,
+                target.as_deref(),
+                "the TARGET argument",
+            )?;
             simctl::status_bar(&sim.udid, *clear)?;
             Ok(Rendered::data(report(
                 if *clear {
@@ -218,15 +230,23 @@ pub fn run(ctx: &mut Context, action: &Action) -> CommandResult {
             target,
         } => {
             let sims = simctl::list()?;
-            let sim =
-                resolve::select_simulator(ctx, &sims, target.as_deref(), "the TARGET argument")?;
+            let sim = &resolve::select_own_simulator(
+                ctx,
+                &sims,
+                target.as_deref(),
+                "the TARGET argument",
+            )?;
             simctl::location(&sim.udid, *latitude, *longitude)?;
             Ok(Rendered::data(report("set the location on", sim)))
         }
         Action::MediaAdd { paths, target } => {
             let sims = simctl::list()?;
-            let sim =
-                resolve::select_simulator(ctx, &sims, target.as_deref(), "the TARGET argument")?;
+            let sim = &resolve::select_own_simulator(
+                ctx,
+                &sims,
+                target.as_deref(),
+                "the TARGET argument",
+            )?;
             let paths: Vec<String> = paths.iter().map(|p| p.display().to_string()).collect();
             simctl::media_add(&sim.udid, &paths)?;
             Ok(Rendered::data(report("added media to", sim)))
@@ -293,7 +313,7 @@ fn record(
     output: Option<&std::path::Path>,
 ) -> CommandResult {
     let sims = simctl::list()?;
-    let sim = resolve::select_simulator(ctx, &sims, target, "the TARGET argument")?;
+    let sim = &resolve::select_own_simulator(ctx, &sims, target, "the TARGET argument")?;
     let path = output.map_or_else(
         || {
             let mut p = default_screenshot_path(&sim.name);
@@ -388,9 +408,7 @@ fn boot(ctx: &mut Context, target: Option<&str>, wait: bool) -> CommandResult {
     let sims = simctl::list()?;
 
     let sim = if let Some(t) = target {
-        simctl::find(&sims, t).ok_or_else(|| {
-            CliError::new(format!("no simulator matching {t:?}")).kind(ErrorKind::TargetResolution)
-        })?
+        &resolve::select_own_simulator(ctx, &sims, Some(t), "the TARGET argument")?
     } else {
         // Disambiguate identical labels (name + OS clones) and map back by
         // position, so the picker can never boot the wrong twin.
@@ -423,7 +441,7 @@ fn boot(ctx: &mut Context, target: Option<&str>, wait: bool) -> CommandResult {
 
 fn shutdown(ctx: &mut Context, target: Option<&str>) -> CommandResult {
     let sims = simctl::list()?;
-    let sim = resolve::select_simulator(ctx, &sims, target, "the TARGET argument")?;
+    let sim = &resolve::select_own_simulator(ctx, &sims, target, "the TARGET argument")?;
     if !sim.is_booted() {
         return Ok(Rendered::data(SimAction::already(
             sim,
@@ -460,7 +478,7 @@ fn screenshot(
     clipboard: bool,
 ) -> CommandResult {
     let sims = simctl::list()?;
-    let sim = resolve::select_simulator(ctx, &sims, target, "the TARGET argument")?;
+    let sim = &resolve::select_own_simulator(ctx, &sims, target, "the TARGET argument")?;
 
     let path = output.map_or_else(
         || default_screenshot_path(&sim.name),
@@ -502,7 +520,7 @@ pub(crate) fn copy_png_to_clipboard(path: &std::path::Path) -> Result<(), CliErr
 
 fn appearance(ctx: &mut Context, mode: Appearance, target: Option<&str>) -> CommandResult {
     let sims = simctl::list()?;
-    let sim = resolve::select_simulator(ctx, &sims, target, "the TARGET argument")?;
+    let sim = &resolve::select_own_simulator(ctx, &sims, target, "the TARGET argument")?;
     simctl::set_appearance(&sim.udid, mode.as_str())?;
     Ok(Rendered::data(SimAppearance {
         udid: sim.udid.clone(),

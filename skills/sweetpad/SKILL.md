@@ -24,7 +24,7 @@ projects. This skill covers the everyday flows and how to discover the rest.
 - Success is `{"schema":N,"ok":true,"data":{…}}` on stdout. Errors are
   `{"schema":1,"ok":false,"error":{"code":…,"message":…}}` on stdout, where
   `code` is one of: `generic`, `usage_error`, `build_failure`,
-  `target_resolution`, `tool_missing`, `user_cancel`.
+  `target_resolution`, `tool_missing`, `user_cancel`, `simulator_busy`.
 - A failing test run exits 3 with `ok: false`. Read the available test summary
   from `data` in the same envelope. A completed diagnostic report such as
   `doctor` can have `ok: true` and exit nonzero when it finds problems.
@@ -78,6 +78,28 @@ Target one with `--on <ref>`: a fuzzy name (`"iPhone 16 Pro"`), `booted`, `mac`,
 alias. `--mac` means `--on mac` on `build`, `test`, and the `app` verbs.
 `--destination "<raw>"` is the escape hatch for an exact xcodebuild
 specifier.
+
+### When another checkout is using the simulator
+
+Another agent may be working in its own worktree on the same Mac. Then `test`,
+`run` and the `app` verbs that install or launch stop before building, with exit
+4 and `code: "simulator_busy"`. `error.commands` holds the command line for each
+way on:
+
+- `--if-busy create` makes a second simulator for your checkout and keeps using
+  it. Choose it when the other checkout has its app open, or when you'll run
+  often. It starts empty, without sign-ins or test data.
+- `--if-busy wait` waits up to 10 minutes and then runs, in the same command.
+  Choose it when the other checkout is running tests. Start it in the background
+  if you're told when a background command ends, otherwise with your longest
+  timeout. Don't check on it repeatedly.
+- `--if-busy take` is offered once the other checkout has been quiet for 10
+  minutes. It may still be using its app.
+
+An app you leave open keeps the simulator for your checkout. Before you finish
+your task, run `sweetpad app stop`, unless the user wants the app left open. Do
+it right away when a warning says another checkout is waiting. If another
+checkout has the simulator by then, it stops nothing and says so; you're done.
 
 ## Build
 

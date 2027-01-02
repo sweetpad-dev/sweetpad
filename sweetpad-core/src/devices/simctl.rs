@@ -262,9 +262,54 @@ pub fn parse_app_pids(ps: &str, udid: &str, app_dir: &str, executable: &str) -> 
         .collect()
 }
 
+/// Whether `ps -o pid=,comm=` output shows an app installed on the simulator
+/// `udid` running. The system's own apps live outside the installed-app
+/// container. An app's extensions don't count, since the system keeps a widget
+/// alive after the app itself closed, and neither does a UI test runner, which
+/// a tool that taps through the app may leave behind.
+#[must_use]
+pub fn app_is_open(ps: &str, udid: &str) -> bool {
+    ps.lines().any(|line| {
+        let Some((_, under)) = line.split_once("/CoreSimulator/Devices/") else {
+            return false;
+        };
+        let Some((device, path)) = under.split_once('/') else {
+            return false;
+        };
+        device.eq_ignore_ascii_case(udid)
+            && path.contains("/Containers/Bundle/Application/")
+            && !path.contains(".appex/")
+            && !path.contains("-Runner.app/")
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_an_installed_app_counts_as_open() {
+        let app = |udid: &str, rest: &str| {
+            format!(
+                "  501 /Users/me/Library/Developer/CoreSimulator/Devices/{udid}/data/Containers/\
+                 Bundle/Application/4E1C/{rest}\n"
+            )
+        };
+        assert!(app_is_open(&app("F13C", "My App.app/My App"), "f13c"));
+        assert!(!app_is_open(&app("F13C", "My App.app/My App"), "ABCD"));
+        assert!(!app_is_open(
+            &app("F13C", "My App.app/PlugIns/Widget.appex/Widget"),
+            "F13C"
+        ));
+        assert!(!app_is_open(
+            &app("F13C", "AppUITests-Runner.app/AppUITests-Runner"),
+            "F13C"
+        ));
+        assert!(!app_is_open(
+            "  77 /Library/Developer/CoreSimulator/Volumes/iOS/SpringBoard.app/SpringBoard\n",
+            "F13C"
+        ));
+    }
 
     const SAMPLE: &str = r#"{
       "devices": {

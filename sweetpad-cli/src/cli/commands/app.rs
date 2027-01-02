@@ -27,7 +27,7 @@ use crate::cli::state::LastLaunchedApp;
 use crate::cli::xcodebuild::{self, AppBundle};
 use crate::cli::{
     CliError, CliResult, CommandResult, Context, ErrorContext, ErrorKind, Render, Rendered,
-    buildlog, devicectl, exits, oslog, process, pymobiledevice3, rawmode, simctl,
+    buildlog, devicectl, exits, oslog, process, pymobiledevice3, rawmode, sim_hold, simctl,
 };
 
 /// The `app run` flags — also the top-level `sweetpad run`'s, so the flagship
@@ -115,6 +115,9 @@ pub struct RunArgs {
         requires = "hot"
     )]
     pub hot_selfcheck: Option<std::path::PathBuf>,
+
+    #[command(flatten)]
+    pub if_busy: sim_hold::IfBusyArgs,
 
     #[command(flatten)]
     pub launch: LaunchArgs,
@@ -446,6 +449,8 @@ pub enum Action {
         #[command(flatten)]
         stage: StageTargetArgs,
         #[command(flatten)]
+        if_busy: sim_hold::IfBusyArgs,
+        #[command(flatten)]
         xcodebuild: XcodebuildArgs,
     },
     /// Launch an already-installed app.
@@ -454,6 +459,8 @@ pub enum Action {
         target: crate::cli::BuildTargetArgs,
         #[command(flatten)]
         stage: StageTargetArgs,
+        #[command(flatten)]
+        if_busy: sim_hold::IfBusyArgs,
         #[command(flatten)]
         launch: LaunchArgs,
         /// Where the build put its products, for a build that ran with
@@ -471,6 +478,8 @@ pub enum Action {
         #[command(flatten)]
         stage: StageTargetArgs,
         #[command(flatten)]
+        if_busy: sim_hold::IfBusyArgs,
+        #[command(flatten)]
         launch: LaunchArgs,
         #[command(flatten)]
         batch: DebugBatchArgs,
@@ -487,6 +496,8 @@ pub enum Action {
         target: crate::cli::BuildTargetArgs,
         #[command(flatten)]
         stage: StageTargetArgs,
+        #[command(flatten)]
+        if_busy: sim_hold::IfBusyArgs,
         #[command(flatten)]
         launch: LaunchArgs,
         /// Give up after this many seconds if the app neither crashes nor
@@ -777,6 +788,7 @@ pub fn run(ctx: &mut Context, action: &Action) -> CommandResult {
     match action {
         Action::Run(args) => {
             ctx.targeting = args.target.clone().into();
+            ctx.targeting.if_busy = args.if_busy.if_busy;
             settle_mode(ctx, args.mac, args.device, args.device_id.as_deref())?;
             let (hot, hot_mode) = hot_settings(ctx, args);
             let passthrough =
@@ -798,15 +810,18 @@ pub fn run(ctx: &mut Context, action: &Action) -> CommandResult {
                     hot_entitlements: args.hot_entitlements.as_deref(),
                     launch: &args.launch,
                     passthrough: &passthrough,
+                    uses: Uses::App("sweetpad run"),
                 },
             )
         }
         Action::Install {
             target,
             stage,
+            if_busy,
             xcodebuild,
         } => {
             ctx.targeting = target.clone().into();
+            ctx.targeting.if_busy = if_busy.if_busy;
             settle_stage_mode(ctx, stage)?;
             simple(
                 ctx,
@@ -819,10 +834,12 @@ pub fn run(ctx: &mut Context, action: &Action) -> CommandResult {
         Action::Launch {
             target,
             stage,
+            if_busy,
             launch,
             derived_data_path,
         } => {
             ctx.targeting = target.clone().into();
+            ctx.targeting.if_busy = if_busy.if_busy;
             settle_stage_mode(ctx, stage)?;
             // Planned with, never passed on: `launch` spawns no xcodebuild.
             let located: Vec<String> = derived_data_path
@@ -834,11 +851,13 @@ pub fn run(ctx: &mut Context, action: &Action) -> CommandResult {
         Action::Debug {
             target,
             stage,
+            if_busy,
             launch,
             batch,
             xcodebuild,
         } => {
             ctx.targeting = target.clone().into();
+            ctx.targeting.if_busy = if_busy.if_busy;
             settle_stage_mode(ctx, stage)?;
             let passthrough =
                 ctx.xcodebuild_args(xcodebuild::Action::Build, &xcodebuild.passthrough)?;
@@ -847,11 +866,13 @@ pub fn run(ctx: &mut Context, action: &Action) -> CommandResult {
         Action::Diagnose {
             target,
             stage,
+            if_busy,
             launch,
             timeout,
             xcodebuild,
         } => {
             ctx.targeting = target.clone().into();
+            ctx.targeting.if_busy = if_busy.if_busy;
             settle_stage_mode(ctx, stage)?;
             let passthrough =
                 ctx.xcodebuild_args(xcodebuild::Action::Build, &xcodebuild.passthrough)?;
@@ -931,7 +952,7 @@ fn settle_stage_mode(ctx: &mut Context, stage: &StageTargetArgs) -> Result<(), C
 /// rather than going through the build plan.
 fn open_url(ctx: &mut Context, url: &str, simulator: Option<&str>) -> CommandResult {
     let sims = simctl::list()?;
-    let sim = resolve::select_simulator(ctx, &sims, simulator, "--simulator <name|udid>")?;
+    let sim = resolve::select_own_simulator(ctx, &sims, simulator, "--simulator <name|udid>")?;
     if !sim.is_booted() {
         ctx.out
             .step("Booting simulator", || simctl::boot(&sim.udid))?;
@@ -987,6 +1008,22 @@ struct RunOpts<'a> {
     launch: &'a LaunchArgs,
     /// Extra xcodebuild arguments (after `--`), passed through verbatim.
     passthrough: &'a [String],
+    /// What the verb does to a simulator.
+    uses: Uses,
+}
+
+/// What a verb does to the simulator it resolves, which decides whether it may
+/// land on one another checkout is using ([`sim_hold`]). Each carries the name
+/// the other checkout's messages call it by.
+#[derive(Clone, Copy)]
+enum Uses {
+    /// Opens an app, which holds the simulator for as long as it stays open.
+    App(&'static str),
+    /// Changes what is installed, and is done with it.
+    Briefly(&'static str),
+    /// Looks at, stops or removes what is there, which disturbs no one else
+    /// enough to ask.
+    Nothing,
 }
 
 /// Where the app runs.
@@ -1029,6 +1066,9 @@ struct RunPlan {
     private_logs: bool,
     /// Extra xcodebuild arguments (after `--`), passed through verbatim.
     passthrough: Vec<String>,
+    /// The simulator this run holds for its checkout, when sweetpad keeps
+    /// track of it.
+    held: Option<simctl::Simulator>,
     /// The project's `[linux]` table (see [`xcodebuild::BuildPlan::linux`]).
     linux: crate::cli::config::LinuxDefaults,
 }
@@ -1414,6 +1454,7 @@ fn plan(ctx: &mut Context, opts: &RunOpts) -> Result<RunPlan, CliError> {
         added_ignore_persistence: false,
         private_logs: false,
         passthrough: opts.passthrough.to_vec(),
+        held: None,
         linux,
     };
     plan.private_logs = matches!(plan.target, Target::Mac)
@@ -1458,7 +1499,60 @@ fn plan(ctx: &mut Context, opts: &RunOpts) -> Result<RunPlan, CliError> {
         && opts.device_id.is_none()
         && !matches!(plan.target, Target::SpmRun(_));
     resolve::remember(ctx, &plan.resolved, &bt, picker_sourced);
+    settle_simulator(ctx, &mut plan, opts.uses)?;
     Ok(plan)
+}
+
+/// Point the plan at the simulator its checkout uses in place of the resolved
+/// one, and claim it when the verb puts something there. Runs after
+/// [`resolve::remember`], so the remembered destination stays the simulator
+/// that was picked.
+fn settle_simulator(ctx: &Context, plan: &mut RunPlan, uses: Uses) -> Result<(), CliError> {
+    let Target::Simulator(udid) = &plan.target else {
+        return Ok(());
+    };
+    let (what, app) = match uses {
+        Uses::App(what) => (what, true),
+        Uses::Briefly(what) => (what, false),
+        Uses::Nothing => {
+            plan.destination = resolve::own_destination(
+                ctx,
+                &plan.resolved.container.key(),
+                std::mem::take(&mut plan.destination),
+            );
+            if let Some(own) = DestinationSpec::parse(&plan.destination).id {
+                plan.target = Target::Simulator(own);
+            }
+            return Ok(());
+        }
+    };
+    let claimed = sim_hold::claim(
+        ctx,
+        &sim_hold::Request {
+            container: &plan.resolved.container,
+            udid,
+            what,
+            app,
+        },
+    )?;
+    if let Some(sim) = claimed {
+        if !sim.udid.eq_ignore_ascii_case(udid) {
+            plan.destination = sim.destination();
+            plan.target = Target::Simulator(sim.udid.clone());
+        }
+        plan.held = Some(sim);
+    }
+    Ok(())
+}
+
+impl RunPlan {
+    /// What a launch that returns with its app open says about the simulator
+    /// it keeps.
+    fn left_open(&self) -> Option<sim_hold::LeftOpen> {
+        self.held
+            .as_ref()
+            .map(|sim| sim_hold::LeftOpen::new(&self.resolved.container.key(), sim))
+    }
 }
 
 /// Add what the plan's scheme launches the app with, as Xcode's Run applies
@@ -1836,6 +1930,29 @@ struct RunReport {
     /// they are produced, so a follow-up hint cannot land above the launch it
     /// refers to.
     notes: Vec<String>,
+    /// The simulator the open app keeps for this checkout.
+    left_open: Option<sim_hold::LeftOpen>,
+}
+
+/// Say how to give back the simulator an open app keeps. Only without a
+/// terminal: a person sees their app, and an agent forgets it.
+fn note_left_open(out: &Output, left_open: Option<&sim_hold::LeftOpen>) {
+    if let Some(left) = left_open.filter(|_| !out.is_interactive()) {
+        for line in left.lines() {
+            out.note(&line);
+        }
+    }
+}
+
+/// `report` with what [`note_left_open`] says, for a caller reading JSON.
+fn with_left_open(
+    mut report: serde_json::Value,
+    left_open: Option<&sim_hold::LeftOpen>,
+) -> serde_json::Value {
+    if let Some(left) = left_open {
+        report["simulatorHold"] = left.json();
+    }
+    report
 }
 
 impl Render for RunReport {
@@ -1843,16 +1960,20 @@ impl Render for RunReport {
         for note in &self.notes {
             out.note(note);
         }
+        note_left_open(out, self.left_open.as_ref());
     }
 
     fn json(&self) -> serde_json::Value {
-        serde_json::json!({
-            "built": true,
-            "bundleId": self.bundle_id,
-            "destination": self.destination,
-            "pid": self.pid,
-            "detached": self.detached,
-        })
+        with_left_open(
+            serde_json::json!({
+                "built": true,
+                "bundleId": self.bundle_id,
+                "destination": self.destination,
+                "pid": self.pid,
+                "detached": self.detached,
+            }),
+            self.left_open.as_ref(),
+        )
     }
 }
 
@@ -1883,6 +2004,7 @@ fn deploy_detached(ctx: &Context, plan: &RunPlan) -> Result<RunReport, CliError>
         bundle_id: app.bundle_id,
         pid: Some(pid),
         detached: true,
+        left_open: None,
     })
 }
 
@@ -1909,6 +2031,7 @@ fn deploy(ctx: &Context, plan: &RunPlan) -> Result<RunReport, CliError> {
             bundle_id: product.clone(),
             pid: None,
             detached: false,
+            left_open: None,
         });
     }
 
@@ -1964,6 +2087,7 @@ fn deploy(ctx: &Context, plan: &RunPlan) -> Result<RunReport, CliError> {
         bundle_id: app.bundle_id,
         pid,
         detached: false,
+        left_open: plan.left_open(),
     })
 }
 
@@ -4472,9 +4596,28 @@ fn simple(
     // that scheme's app, not whatever launched last.
     if matches!(stage, Stage::Stop)
         && let Some(last) = matching_last_launch(ctx, stage_target)
-        && let Some(result) = stop_recorded(ctx, &last)
     {
-        return result;
+        let held = last
+            .simulator_udid
+            .as_deref()
+            .zip(resolve::container(ctx).ok());
+        if let Some((udid, container)) = &held
+            && let Some(other) = sim_hold::elsewhere(ctx, container, udid)
+        {
+            return Ok(Rendered::data(stopped_nothing(
+                &other,
+                &last.bundle_identifier,
+                udid,
+            )));
+        }
+        if let Some(result) = stop_recorded(ctx, &last) {
+            if result.is_ok()
+                && let Some((udid, container)) = &held
+            {
+                sim_hold::release(&container.key(), udid);
+            }
+            return result;
+        }
     }
 
     // Every stage plans with the project's `[xcodebuild] args`, not only the
@@ -4496,11 +4639,28 @@ fn simple(
         hot_entitlements: None,
         launch,
         passthrough: &passthrough,
+        uses: match stage {
+            Stage::Install => Uses::Briefly("sweetpad app install"),
+            Stage::Launch => Uses::App("sweetpad app launch"),
+            Stage::Uninstall | Stage::Stop => Uses::Nothing,
+        },
     };
     let plan = plan(ctx, &opts)?;
     let app = plan.app_bundle()?;
+    if let (Stage::Stop | Stage::Uninstall, Target::Simulator(udid)) = (stage, &plan.target)
+        && let Some(other) = sim_hold::elsewhere(ctx, &plan.resolved.container, udid)
+    {
+        if matches!(stage, Stage::Uninstall) {
+            return Err(other.not_uninstalled(udid));
+        }
+        return Ok(Rendered::data(stopped_nothing(
+            &other,
+            &app.bundle_id,
+            udid,
+        )));
+    }
 
-    let report = match &plan.target {
+    let mut report = match &plan.target {
         Target::Simulator(udid) => simple_on_simulator(ctx, stage, &plan, &app, udid)?,
         Target::Device(id) => simple_on_device(ctx, stage, &plan, &app, id)?,
         // A macOS app needs no install step — it runs in place out of
@@ -4518,6 +4678,10 @@ fn simple(
     };
     if matches!(stage, Stage::Launch) {
         record_last_launched(ctx, &plan);
+        report.left_open = plan.left_open();
+    }
+    if let (Stage::Stop, Target::Simulator(udid)) = (stage, &plan.target) {
+        sim_hold::release(&plan.resolved.container.key(), udid);
     }
     Ok(Rendered::data(report))
 }
@@ -4697,6 +4861,7 @@ fn launch_mac(
         udid: None,
         pid: pid.try_into().ok(),
         detail: log.map(|p| format!("output → {}", p.display())),
+        left_open: None,
     })
 }
 
@@ -4818,6 +4983,7 @@ fn stop_mac(ctx: &Context, executable: &Path, bundle_id: &str) -> Result<AppStag
         udid: None,
         pid: pids.first().copied(),
         detail: None,
+        left_open: None,
     })
 }
 
@@ -4827,6 +4993,7 @@ fn lldb_run_opts<'a>(
     stage_target: &'a StageTargetArgs,
     launch: &'a LaunchArgs,
     passthrough: &'a [String],
+    what: &'static str,
 ) -> RunOpts<'a> {
     RunOpts {
         device: stage_target.device || stage_target.device_id.is_some(),
@@ -4842,6 +5009,7 @@ fn lldb_run_opts<'a>(
         hot_entitlements: None,
         launch,
         passthrough,
+        uses: Uses::App(what),
     }
 }
 
@@ -4895,7 +5063,7 @@ fn debug(
         )
         .kind(ErrorKind::Usage));
     }
-    let opts = lldb_run_opts(stage_target, launch, passthrough);
+    let opts = lldb_run_opts(stage_target, launch, passthrough, "sweetpad app debug");
     let mut plan = plan(ctx, &opts)?;
     // lldb copies the app's log text onto its stderr in full.
     plan.private_logs = false;
@@ -5135,6 +5303,23 @@ fn stage_report(
         udid: Some(udid.to_string()),
         pid: None,
         detail,
+        left_open: None,
+    }
+}
+
+/// What `app stop` reports when another checkout is on the simulator and this
+/// one isn't. Not an error: the caller's own app is no longer there, which is
+/// all it asked for.
+fn stopped_nothing(other: &sim_hold::Elsewhere, bundle_id: &str, udid: &str) -> AppStageReport {
+    let state = other.state();
+    AppStageReport {
+        action: "none",
+        note: format!("Stopped nothing: this checkout isn't using the simulator. {state}"),
+        bundle_id: bundle_id.to_string(),
+        udid: Some(udid.to_string()),
+        pid: None,
+        detail: Some(state),
+        left_open: None,
     }
 }
 
@@ -5158,6 +5343,7 @@ fn stop_recorded(ctx: &Context, last: &LastLaunchedApp) -> Option<CommandResult>
                             udid: Some(udid.clone()),
                             pid: None,
                             detail: None,
+                            left_open: None,
                         })
                     }),
             )
@@ -5185,6 +5371,7 @@ fn stop_recorded(ctx: &Context, last: &LastLaunchedApp) -> Option<CommandResult>
                             udid: None,
                             pid: None,
                             detail: None,
+                            left_open: None,
                         })
                     }),
             )
@@ -5333,6 +5520,7 @@ fn simple_logs(
         hot_entitlements: None,
         launch: &LaunchArgs::default(),
         passthrough: &project_xcodebuild_args(ctx)?,
+        uses: Uses::Nothing,
     };
     let plan = plan(ctx, &opts)?;
     let app = plan.app_bundle()?;
@@ -5889,7 +6077,7 @@ fn diagnose(
     timeout_secs: u64,
     passthrough: &[String],
 ) -> CommandResult {
-    let opts = lldb_run_opts(stage_target, launch, passthrough);
+    let opts = lldb_run_opts(stage_target, launch, passthrough, "sweetpad app diagnose");
     let mut plan = plan(ctx, &opts)?;
     // lldb copies the app's log text onto its stderr in full.
     plan.private_logs = false;
@@ -6200,21 +6388,27 @@ struct AppStageReport {
     udid: Option<String>,
     pid: Option<i32>,
     detail: Option<String>,
+    /// The simulator a launched app keeps for this checkout.
+    left_open: Option<sim_hold::LeftOpen>,
 }
 
 impl Render for AppStageReport {
     fn human(&self, out: &Output) {
         out.note(&self.note);
+        note_left_open(out, self.left_open.as_ref());
     }
 
     fn json(&self) -> serde_json::Value {
-        serde_json::json!({
-            "action": self.action,
-            "bundleId": self.bundle_id,
-            "udid": self.udid,
-            "pid": self.pid,
-            "detail": self.detail,
-        })
+        with_left_open(
+            serde_json::json!({
+                "action": self.action,
+                "bundleId": self.bundle_id,
+                "udid": self.udid,
+                "pid": self.pid,
+                "detail": self.detail,
+            }),
+            self.left_open.as_ref(),
+        )
     }
 }
 
@@ -6343,6 +6537,7 @@ fn screenshot(ctx: &mut Context, args: &ScreenshotArgs) -> CommandResult {
         hot_entitlements: None,
         launch: &LaunchArgs::default(),
         passthrough: &project_xcodebuild_args(ctx)?,
+        uses: Uses::Nothing,
     };
     let plan = plan(ctx, &opts)?;
     match &plan.target {
@@ -6625,6 +6820,7 @@ fn sample(ctx: &mut Context, args: &SampleArgs) -> CommandResult {
         hot_entitlements: None,
         launch: &LaunchArgs::default(),
         passthrough: &project_xcodebuild_args(ctx)?,
+        uses: Uses::Nothing,
     };
     let plan = plan(ctx, &opts)?;
     match &plan.target {
@@ -6852,6 +7048,7 @@ fn container(ctx: &mut Context, stage: &StageTargetArgs, kind: ContainerKind) ->
         hot_entitlements: None,
         launch: &LaunchArgs::default(),
         passthrough: &project_xcodebuild_args(ctx)?,
+        uses: Uses::Nothing,
     };
     let plan = plan(ctx, &opts)?;
     match &plan.target {
@@ -7358,6 +7555,7 @@ fn resolve_ui_app(ctx: &mut Context, pid: Option<i32>) -> Result<MacShot, CliErr
         hot_entitlements: None,
         launch: &LaunchArgs::default(),
         passthrough: &project_xcodebuild_args(ctx)?,
+        uses: Uses::Nothing,
     };
     let plan = plan(ctx, &opts)?;
     match &plan.target {

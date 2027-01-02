@@ -67,6 +67,7 @@ pub mod scaffold;
 pub mod sdk_bundle;
 pub mod sdk_import;
 pub mod signals;
+pub(crate) mod sim_hold;
 pub mod simctl;
 pub mod state;
 pub mod swbuild;
@@ -288,6 +289,8 @@ pub struct Targeting {
     /// device list where a destination is settled.
     pub on: Option<String>,
     pub sdk: Option<String>,
+    /// `--if-busy`, for the verbs that have it, or `SWEETPAD_IF_BUSY`.
+    pub if_busy: Option<sim_hold::IfBusy>,
 }
 
 /// Normalize clap's `env = …` fallback: an exported-but-empty `SWEETPAD_*`
@@ -323,6 +326,7 @@ impl From<ContainerArgs> for Targeting {
             destination: None,
             on: None,
             sdk: None,
+            if_busy: None,
         }
     }
 }
@@ -341,6 +345,7 @@ fn scrub_empty_env() {
         "SWEETPAD_DESTINATION",
         "SWEETPAD_ON",
         "SWEETPAD_SDK",
+        "SWEETPAD_IF_BUSY",
         "DEVELOPER_DIR",
     ] {
         if std::env::var_os(key).is_some_and(|v| v.is_empty()) {
@@ -460,6 +465,7 @@ impl Targeting {
             destination,
             on,
             sdk: var("SWEETPAD_SDK"),
+            if_busy: sim_hold::from_env(),
         }
     }
 }
@@ -1200,6 +1206,17 @@ pub fn run(argv: &[String]) -> ExitCode {
         }
     }
 
+    // The language server outlives many commands and says nothing of its own.
+    if !matches!(resource, Resource::Bsp { .. }) {
+        let stopping = matches!(
+            &resource,
+            Resource::App {
+                action: Some(commands::app::Action::Stop { .. })
+            }
+        );
+        sim_hold::on_command(&ctx, stopping);
+    }
+
     let result = match resource {
         // Scheme/project/app carry their targeting per action (a sibling like
         // `project new` or `app open-url` consumes none), so their `run`s set
@@ -1283,6 +1300,7 @@ pub fn run(argv: &[String]) -> ExitCode {
         Resource::Help { topic } => commands::help_topics::run(&mut ctx, topic.as_deref()),
         Resource::Completions { .. } => unreachable!("handled above"),
     };
+    sim_hold::on_finish();
 
     let code = render_result(&ctx, result);
     // A failure's own message is the last thing it prints; the tip waits for
@@ -2054,6 +2072,9 @@ pub enum ErrorKind {
     TargetResolution,
     ToolMissing,
     UserCancel,
+    /// Another checkout is using the simulator. Exit 4, like a destination
+    /// that couldn't be settled, with a code of its own.
+    SimulatorBusy,
 }
 
 impl ErrorKind {
@@ -2064,7 +2085,7 @@ impl ErrorKind {
             ErrorKind::Generic => 1,
             ErrorKind::Usage => 2,
             ErrorKind::BuildFailure => 3,
-            ErrorKind::TargetResolution => 4,
+            ErrorKind::TargetResolution | ErrorKind::SimulatorBusy => 4,
             ErrorKind::ToolMissing => 5,
             ErrorKind::UserCancel => 6,
         }
@@ -2081,6 +2102,7 @@ impl ErrorKind {
             ErrorKind::TargetResolution => "target_resolution",
             ErrorKind::ToolMissing => "tool_missing",
             ErrorKind::UserCancel => "user_cancel",
+            ErrorKind::SimulatorBusy => "simulator_busy",
         }
     }
 }
@@ -2112,11 +2134,10 @@ pub struct CliError {
     /// as `tip`. Boxed, like `blocker`, to keep every `Result<_, CliError>`
     /// small.
     tip: Option<Box<str>>,
-    /// How past a blocked build, which no edit to the code fixes: the flag to
-    /// pass or the place to build. The headline says it too; the error object
-    /// carries it as `blocker`, so a caller tells a blocked build from a
-    /// broken one without reading the message.
-    blocker: Option<Box<str>>,
+    /// Fields of the failure's own for the error object: a blocked build's
+    /// `blocker` (see [`blocker`](CliError::blocker)), or the choices a busy
+    /// simulator leaves. Boxed, like `tip`, to keep this small.
+    details: Option<Box<serde_json::Map<String, serde_json::Value>>>,
 }
 
 impl std::fmt::Display for CliError {
@@ -2139,7 +2160,7 @@ impl CliError {
             diagnostics: Vec::new(),
             shown: false,
             tip: None,
-            blocker: None,
+            details: None,
         }
     }
 
@@ -2186,7 +2207,7 @@ impl CliError {
             diagnostics: self.diagnostics,
             shown: self.shown,
             tip: self.tip,
-            blocker: self.blocker,
+            details: self.details,
         }
     }
 
@@ -2223,11 +2244,33 @@ impl CliError {
         self
     }
 
-    /// Mark this failure as a blocked build, with the way past it (see the
-    /// field). It survives [`context`](CliError::context).
+    /// Mark this failure as a blocked build, which no edit to the code fixes,
+    /// with the way past it: the flag to pass or the place to build. The
+    /// headline says it too; the error object carries it as `blocker`, so a
+    /// caller tells a blocked build from a broken one without reading the
+    /// message. It survives [`context`](CliError::context).
     #[must_use]
     pub fn blocker(mut self, blocker: Option<String>) -> Self {
-        self.blocker = blocker.map(String::into_boxed_str);
+        match blocker {
+            Some(blocker) => {
+                self.details
+                    .get_or_insert_default()
+                    .insert("blocker".into(), blocker.into());
+            }
+            None => {
+                if let Some(details) = &mut self.details {
+                    details.remove("blocker");
+                }
+            }
+        }
+        self
+    }
+
+    /// Add `details` to the error object as fields of its own. They survive
+    /// [`context`](CliError::context).
+    #[must_use]
+    pub fn details(mut self, details: serde_json::Map<String, serde_json::Value>) -> Self {
+        self.details.get_or_insert_default().extend(details);
         self
     }
 
@@ -2255,8 +2298,8 @@ impl CliError {
             if let Some(tip) = &self.tip {
                 map.insert("tip".into(), tip.as_ref().into());
             }
-            if let Some(blocker) = &self.blocker {
-                map.insert("blocker".into(), blocker.as_ref().into());
+            if let Some(details) = &self.details {
+                map.extend(details.as_ref().clone());
             }
         }
         value

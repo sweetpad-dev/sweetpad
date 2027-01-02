@@ -134,6 +134,8 @@ variable set to the empty string means unset):
   SWEETPAD_ON               human destination reference (see 'help
                             destinations'); overrides SWEETPAD_DESTINATION
   SWEETPAD_SDK              -sdk override
+  SWEETPAD_IF_BUSY          wait, create or take, when another checkout is
+                            using the simulator (the --if-busy flag)
   DEVELOPER_DIR             the Xcode every spawned tool uses (the
                             --developer-dir flag; a sweetpad.toml
                             developer_dir pins it per project)
@@ -238,7 +240,7 @@ EXIT CODES
       like '--yes' for 'derived-data purge')
   3   build or test failure
   4   target resolution failed (unknown/missing scheme, destination,
-      simulator, device, …)
+      simulator, device, …), or another checkout is using the simulator
   5   a required tool is missing (xcodebuild, simctl, …)
   6   cancelled by the user (a declined prompt, or Ctrl-C while a run session
       builds)
