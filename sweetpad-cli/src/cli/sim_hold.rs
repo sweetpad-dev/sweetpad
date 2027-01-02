@@ -847,11 +847,14 @@ fn ask(ctx: &Context, busy: &Busy) -> Result<IfBusy, CliError> {
         .with_prompt("What next?")
         .items(&items)
         .default(0)
-        .interact()
+        .interact_opt()
         .map_err(|e| {
             CliError::new(format!("selection cancelled: {e}")).kind(ErrorKind::UserCancel)
         })?;
-    Ok(choices[picked])
+    // `None` is Esc, which plain `interact` ignores.
+    picked.map(|i| choices[i]).ok_or_else(|| {
+        CliError::new("cancelled; nothing was built or run").kind(ErrorKind::UserCancel)
+    })
 }
 
 /// A simulator another checkout is using, and what to say about it.
