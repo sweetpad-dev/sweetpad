@@ -56,9 +56,9 @@ impl TestName {
 }
 
 /// Settle every name against the scheme's tests (see [`TestName::settle`]).
-pub fn settle(names: &mut [TestName], listed: &[String]) {
+pub fn settle(names: &mut [TestName], listed: &Listing) {
     for name in names {
-        name.settle(listed);
+        name.settle(&listed.tests);
     }
 }
 
@@ -87,13 +87,29 @@ impl NameCheck {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Unmatched {
     pub typed: String,
+    /// What `xcodebuild` was given for it ([`TestName::passed`]).
+    passed: Vec<String>,
     pub why: Why,
+}
+
+impl Unmatched {
+    pub fn new(name: &TestName) -> Self {
+        Self {
+            typed: name.typed.clone(),
+            passed: name.passed.clone(),
+            why: Why::Unknown(None),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Why {
     /// No test has this name; the closest one that exists, if any is close.
     Unknown(Option<String>),
+    /// The one test it can be has `()` after its name, and this is it. A
+    /// Swift Testing test was named without them. An XCTest method may be,
+    /// so then the test plan leaves it out.
+    Bare(String),
     /// The test exists, and the scheme's test plan or `--skip-testing` left
     /// it out.
     LeftOut,
@@ -107,6 +123,10 @@ impl Unmatched {
                 format!("'{typed}' matched no test; did you mean '{close}'?")
             }
             Why::Unknown(None) => format!("'{typed}' matched no test"),
+            Why::Bare(called) => format!(
+                "'{typed}' matched no test; did you mean '{called}'? If it's an XCTest method, \
+                 the test plan leaves it out"
+            ),
             Why::LeftOut => format!(
                 "'{typed}' ran no test: it exists, but the test plan or '--skip-testing' leaves \
                  it out"
@@ -117,6 +137,7 @@ impl Unmatched {
     pub fn suggestion(&self) -> Option<&str> {
         match &self.why {
             Why::Unknown(close) => close.as_deref(),
+            Why::Bare(called) => Some(called),
             Why::LeftOut => None,
         }
     }
@@ -130,18 +151,17 @@ pub fn check(names: &[TestName], ran: &[&str]) -> NameCheck {
         if ran.iter().any(|test| selects(&name.typed, test)) {
             continue;
         }
-        let corrected = ran
-            .iter()
-            .find(|test| name.passed.iter().any(|passed| selects(passed, test)));
+        let corrected = ran.iter().find(|test| {
+            name.passed.iter().any(|passed| selects(passed, test))
+                    // Another name, such as its suite's, ran it.
+                    || (!name.typed.ends_with(')') && without_arguments(test) == name.typed)
+        });
         if let Some(test) = corrected {
             result
                 .corrected
                 .push((name.typed.clone(), (*test).to_string()));
         } else {
-            result.unmatched.push(Unmatched {
-                typed: name.typed.clone(),
-                why: Why::Unknown(None),
-            });
+            result.unmatched.push(Unmatched::new(name));
         }
     }
     result
@@ -149,30 +169,23 @@ pub fn check(names: &[TestName], ran: &[&str]) -> NameCheck {
 
 /// Say of each unmatched name whether it exists and what it was close to,
 /// from the scheme's own list of tests.
-pub fn explain(unmatched: &mut [Unmatched], listed: &[String]) {
+pub fn explain(unmatched: &mut [Unmatched], listed: &Listing) {
     for name in unmatched {
-        name.why = if listed.iter().any(|test| selects(&name.typed, test)) {
-            Why::LeftOut
-        } else {
-            Why::Unknown(closest(&name.typed, listed))
-        };
+        name.why = listed.why(name);
     }
 }
 
 /// The names that fit none of the scheme's tests, each explained. For the
 /// check before a run, once [`settle`] has corrected what it can.
-pub fn missing(names: &[TestName], listed: &[String]) -> Vec<Unmatched> {
+pub fn missing(names: &[TestName], listed: &Listing) -> Vec<Unmatched> {
     let mut unmatched: Vec<Unmatched> = names
         .iter()
         .filter(|name| {
-            !listed.iter().any(|test| {
+            !listed.tests.iter().any(|test| {
                 selects(&name.typed, test) || name.passed.iter().any(|p| selects(p, test))
             })
         })
-        .map(|name| Unmatched {
-            typed: name.typed.clone(),
-            why: Why::Unknown(None),
-        })
+        .map(Unmatched::new)
         .collect();
     explain(&mut unmatched, listed);
     unmatched
@@ -194,12 +207,18 @@ fn selects(name: &str, test: &str) -> bool {
 /// Whether the last part of a `Target/…/name` is spelled like a function that
 /// can't be an XCTest method, with no argument list yet.
 fn reads_like_a_function(name: &str) -> bool {
-    name.split_once('/').is_some_and(|(_, rest)| {
-        let last = rest.rsplit('/').next().unwrap_or(rest);
+    name.rsplit_once('/').is_some_and(|(_, last)| {
         last.starts_with(|c: char| c.is_lowercase() || c == '_')
-            && !last.starts_with("test")
+            && !can_be_xctest(name)
             && last.chars().all(|c| c.is_alphanumeric() || c == '_')
     })
+}
+
+/// Whether `name` can be an XCTest method's: those start with `test`.
+fn can_be_xctest(name: &str) -> bool {
+    name.rsplit('/')
+        .next()
+        .is_some_and(|last| last.starts_with("test"))
 }
 
 /// A test's name without its argument list: `T/Suite/add` for
@@ -245,33 +264,72 @@ fn closest(name: &str, listed: &[String]) -> Option<String> {
         .map(|(_, candidate)| candidate.to_string())
 }
 
-/// Every test in the JSON `xcodebuild -enumerate-tests` writes, the ones its
-/// flags leave out included. `None` when it couldn't list them: with nothing
-/// built it still exits 0, and says so only under `errors`.
-pub fn parse_listing(json: &str) -> Option<Vec<String>> {
-    let root: serde_json::Value = serde_json::from_str(json).ok()?;
-    if root
-        .get("errors")
-        .and_then(serde_json::Value::as_array)
-        .is_some_and(|errors| !errors.is_empty())
-    {
-        return None;
-    }
-    let mut tests = Vec::new();
-    for plan in root.get("values")?.as_array()? {
-        for list in ["enabledTests", "disabledTests"] {
-            let listed = plan.get(list).and_then(serde_json::Value::as_array);
-            tests.extend(
-                listed
-                    .into_iter()
-                    .flatten()
-                    .filter_map(|t| t.get("identifier")?.as_str().map(str::to_string)),
-            );
+/// The scheme's tests, as `xcodebuild -enumerate-tests` lists them: `()`
+/// after an XCTest method as after a Swift Testing test.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Listing {
+    tests: Vec<String>,
+    /// The ones the listing's own `-only-testing:` names select, which tells
+    /// the two frameworks apart: `T/Class/testOne` selects an XCTest method
+    /// and no Swift Testing test.
+    selected: Vec<String>,
+}
+
+impl Listing {
+    /// Read the JSON `xcodebuild -enumerate-tests` writes. `None` when it
+    /// couldn't list them: with nothing built it still exits 0, and says so
+    /// only under `errors`.
+    pub fn parse(json: &str) -> Option<Self> {
+        let root: serde_json::Value = serde_json::from_str(json).ok()?;
+        if root
+            .get("errors")
+            .and_then(serde_json::Value::as_array)
+            .is_some_and(|errors| !errors.is_empty())
+        {
+            return None;
         }
+        let plans = root.get("values")?.as_array()?;
+        let listed = |lists: &[&str]| {
+            let mut tests: Vec<String> = plans
+                .iter()
+                .flat_map(|plan| lists.iter().filter_map(|list| plan.get(*list)?.as_array()))
+                .flatten()
+                .filter_map(|test| test.get("identifier")?.as_str().map(str::to_string))
+                .collect();
+            tests.sort();
+            tests.dedup();
+            tests
+        };
+        let tests = listed(&["enabledTests", "disabledTests"]);
+        (!tests.is_empty()).then(|| Self {
+            tests,
+            selected: listed(&["enabledTests"]),
+        })
     }
-    tests.sort();
-    tests.dedup();
-    (!tests.is_empty()).then_some(tests)
+
+    /// Why nothing ran for `name`.
+    fn why(&self, name: &Unmatched) -> Why {
+        // `selects` takes a name with `()` for a test listed without, which
+        // `xcodebuild` doesn't for one added at run time.
+        let exists = |spelling: &str| {
+            let under = format!("{spelling}/");
+            self.tests
+                .iter()
+                .any(|test| test == spelling || test.starts_with(&under))
+        };
+        if exists(&name.typed) || name.passed.iter().any(|passed| exists(passed)) {
+            return Why::LeftOut;
+        }
+        let called = format!("{}()", name.typed);
+        if can_be_xctest(&name.typed) && self.tests.contains(&called) {
+            return if self.selected.contains(&called) {
+                Why::LeftOut
+            } else {
+                Why::Bare(called)
+            };
+        }
+        Why::Unknown(closest(&name.typed, &self.tests))
+    }
 }
 
 #[cfg(test)]
@@ -284,8 +342,13 @@ mod tests {
 
     /// What `xcodebuild -enumerate-tests` lists on Xcode 27: `()` after an
     /// XCTest method, and none after one added at run time.
-    fn listed() -> Vec<String> {
-        owned(&[
+    fn listed() -> Listing {
+        selecting(&[])
+    }
+
+    /// [`listed`], listed by names that select `selected`.
+    fn selecting(selected: &[&str]) -> Listing {
+        let tests = owned(&[
             "AppTests/LegacyTests/testOne()",
             "AppTests/DynamicTests/describes_something",
             "AppTests/SessionTests/logout()",
@@ -293,7 +356,19 @@ mod tests {
             "AppTests/SessionTests/add(x:)",
             "AppTests/SessionTests/Inner/deep()",
             "AppTests/bare()",
-        ])
+        ]);
+        Listing {
+            tests,
+            selected: owned(selected),
+        }
+    }
+
+    /// Why nothing ran for `typed`.
+    fn why(typed: &str, listed: &Listing) -> Unmatched {
+        let mut unmatched = [Unmatched::new(&TestName::new(typed))];
+        explain(&mut unmatched, listed);
+        let [name] = unmatched;
+        name
     }
 
     #[test]
@@ -359,25 +434,54 @@ mod tests {
                 Some("AppTests/SessionTests/logout()"),
             ),
             ("AppTests/SesionTests", Some("AppTests/SessionTests")),
+            (
+                "AppTests/DynamicTests/describes_something()",
+                Some("AppTests/DynamicTests/describes_something"),
+            ),
             ("AppTests/Payments", None),
         ] {
-            let mut unmatched = [Unmatched {
-                typed: typed.to_string(),
-                why: Why::Unknown(None),
-            }];
-            explain(&mut unmatched, &listed());
-            assert_eq!(unmatched[0].suggestion(), close, "{typed}");
+            assert_eq!(why(typed, &listed()).suggestion(), close, "{typed}");
         }
     }
 
     #[test]
     fn a_test_the_plan_leaves_out_is_not_called_misspelled() {
-        let mut unmatched = [Unmatched {
-            typed: "AppTests/SessionTests/logout()".to_string(),
-            why: Why::Unknown(None),
-        }];
-        explain(&mut unmatched, &listed());
-        assert_eq!(unmatched[0].why, Why::LeftOut);
+        for typed in [
+            "AppTests/SessionTests/logout()",
+            "AppTests/SessionTests/logout",
+            "AppTests/LegacyTests",
+        ] {
+            assert_eq!(why(typed, &listed()).why, Why::LeftOut, "{typed}");
+        }
+    }
+
+    #[test]
+    fn an_xctest_method_left_out_is_told_from_a_test_missing_its_parentheses() {
+        // Both are listed with `()`, and only the XCTest one is selected by
+        // its name without them.
+        let listed = selecting(&["AppTests/LegacyTests/testOne()"]);
+        assert_eq!(
+            why("AppTests/LegacyTests/testOne", &listed).why,
+            Why::LeftOut
+        );
+        assert_eq!(
+            why("AppTests/SessionTests/testLogin", &listed).why,
+            Why::Bare("AppTests/SessionTests/testLogin()".to_string())
+        );
+    }
+
+    #[test]
+    fn a_test_its_suites_name_ran_is_corrected() {
+        let names = ["AppTests/SessionTests", "AppTests/SessionTests/testLogin"].map(TestName::new);
+        let found = check(&names, &["AppTests/SessionTests/testLogin()"]);
+        assert!(found.unmatched.is_empty(), "{found:?}");
+        assert_eq!(
+            found.corrected,
+            [(
+                "AppTests/SessionTests/testLogin".to_string(),
+                "AppTests/SessionTests/testLogin()".to_string()
+            )]
+        );
     }
 
     #[test]
@@ -409,10 +513,16 @@ mod tests {
         let json = r#"{"errors":[],"values":[{"testPlan":"App",
             "disabledTests":[{"identifier":"T/S/b()"}],
             "enabledTests":[{"identifier":"T/S/a()"}]}]}"#;
-        assert_eq!(parse_listing(json), Some(owned(&["T/S/a()", "T/S/b()"])));
+        assert_eq!(
+            Listing::parse(json),
+            Some(Listing {
+                tests: owned(&["T/S/a()", "T/S/b()"]),
+                selected: owned(&["T/S/a()"]),
+            })
+        );
         // What an unbuilt project gets, with exit 0.
         let unbuilt = r#"{"errors":["xctest (1) encountered an error"],
             "values":[{"enabledTests":[{"identifier":"T"}],"disabledTests":[]}]}"#;
-        assert_eq!(parse_listing(unbuilt), None);
+        assert_eq!(Listing::parse(unbuilt), None);
     }
 }

@@ -328,10 +328,10 @@ echo '{"result":"Failed","totalTestCount":2,"passedTests":1,"failedTests":1,"tes
     assert_eq!(diagnostic["error"], envelope["error"]);
 }
 
-/// Run `sweetpad test` against an app whose one suite holds the Swift Testing
-/// test `logout()` and the XCTest method `testOne`, with a stub `xcodebuild`
-/// that selects as Xcode 27 does: a wrong name runs nothing and passes.
-/// Returns the output and every `xcodebuild` command line.
+/// Run `sweetpad test` against an app with the Swift Testing tests `logout()`
+/// and `testLogin()` and the XCTest methods `testOne` and `testTwo`, with a
+/// stub `xcodebuild` that selects as Xcode 27 does: a wrong name runs nothing
+/// and passes. Returns the output and every `xcodebuild` command line.
 fn test_names_run(tag: &str, args: &[&str]) -> (Output, Vec<String>) {
     test_names_run_with(tag, "", "", args)
 }
@@ -344,6 +344,18 @@ fn test_names_run_with(
     user_testing: &str,
     args: &[&str],
 ) -> (Output, Vec<String>) {
+    let (home, cwd) = test_names_stubs(tag, project_testing, user_testing);
+    let project = project();
+    let mut full = build_args(&project);
+    full[0] = "test";
+    full.extend(args);
+    let out = command_in(&home, &cwd, &full).output().unwrap();
+    let calls = std::fs::read_to_string(cwd.join("calls.txt")).unwrap_or_default();
+    (out, calls.lines().map(str::to_string).collect())
+}
+
+/// The home and working directory of a [`test_names_run_with`].
+fn test_names_stubs(tag: &str, project_testing: &str, user_testing: &str) -> (TempDir, TempDir) {
     use std::os::unix::fs::PermissionsExt;
 
     let home = tmp(&format!("{tag}-home"));
@@ -362,28 +374,45 @@ fn test_names_run_with(
     }
     let bin = cwd.join("bin");
     std::fs::create_dir(&bin).unwrap();
+    let calls = cwd.join("calls.txt");
     std::fs::write(
         bin.join("xcodebuild"),
         r#"#!/bin/sh
-case "$*" in *-only-testing*) echo "$*" >> calls.txt ;; *-enumerate-tests*) echo "$*" >> calls.txt ;; esac
-bundle= list= ran=
+case "$*" in *-only-testing* | *-enumerate-tests*) echo "$*" >> "CALLS" ;; esac
+bundle= list= ran= skipped=' '
 while [ "$#" -gt 0 ]; do
     case "$1" in
     -resultBundlePath) bundle=$2; shift ;;
     -test-enumeration-output-path) list=$2; shift ;;
     '-only-testing:AppTests/S/logout()') ran="$ran logout" ;;
+    '-only-testing:AppTests/S/testLogin()') ran="$ran login" ;;
     -only-testing:AppTests/L/testOne | '-only-testing:AppTests/L/testOne()') ran="$ran one" ;;
+    -only-testing:AppTests/L/testTwo | '-only-testing:AppTests/L/testTwo()') ran="$ran two" ;;
+    -skip-testing:AppTests/L/testTwo) skipped=' two ' ;;
     esac
     shift
 done
+selected=' '
+for t in $ran; do
+    case "$skipped" in *" $t "*) ;; *) selected="$selected$t " ;; esac
+done
+echo '/src/App/App.swift:3:1: warning: unused'
 if [ -n "$list" ]; then
-    echo '{"errors":[],"values":[{"enabledTests":[{"identifier":"AppTests/S/logout()"},{"identifier":"AppTests/L/testOne()"}],"disabledTests":[]}]}' > "$list"
-    echo '** TEST SUCCEEDED **'
-    exit 0
+    on= off=
+    for t in logout:S/logout login:S/testLogin one:L/testOne two:L/testTwo; do
+        entry="{\"identifier\":\"AppTests/${t#*:}()\"}"
+        case "$selected" in
+        *" ${t%%:*} "*) on="$on${on:+,}$entry" ;;
+        *) off="$off${off:+,}$entry" ;;
+        esac
+    done
+    echo "{\"errors\":[],\"values\":[{\"enabledTests\":[$on],\"disabledTests\":[$off]}]}" > "$list"
+elif [ -n "$bundle" ]; then
+    mkdir -p "$bundle" && echo "$selected" > "$bundle/ran"
 fi
-[ -n "$bundle" ] && mkdir -p "$bundle" && echo "$ran" > "$bundle/ran"
 echo '** TEST SUCCEEDED **'
-"#,
+"#
+        .replace("CALLS", calls.to_str().unwrap()),
     )
     .unwrap();
     std::fs::write(
@@ -400,7 +429,9 @@ case "$1 $2 $3 $4" in
     for t in $ran; do
         case $t in
         logout) id='S/logout()' url='S/logout()' ;;
+        login) id='S/testLogin()' url='S/testLogin()' ;;
         one) id='L/testOne()' url='L/testOne' ;;
+        two) id='L/testTwo()' url='L/testTwo' ;;
         esac
         cases="$cases$sep{\"nodeType\":\"Test Case\",\"nodeIdentifier\":\"$id\",\"nodeIdentifierURL\":\"test://com.apple.xcode/App/AppTests/$url\",\"result\":\"Passed\"}"
         sep=,
@@ -414,30 +445,7 @@ esac
     for tool in ["xcodebuild", "xcrun"] {
         std::fs::set_permissions(bin.join(tool), std::fs::Permissions::from_mode(0o755)).unwrap();
     }
-    let project = project();
-    let mut full = vec![
-        "test",
-        "--project",
-        project.to_str().unwrap(),
-        "--scheme",
-        "SweetpadCIMac",
-        "--configuration",
-        "Debug",
-        "--destination",
-        "platform=macOS",
-    ];
-    full.extend(args);
-    // The stub writes its calls beside itself, whatever directory it runs in.
-    let stub = std::fs::read_to_string(bin.join("xcodebuild")).unwrap();
-    let calls = cwd.join("calls.txt");
-    std::fs::write(
-        bin.join("xcodebuild"),
-        stub.replace("calls.txt", calls.to_str().unwrap()),
-    )
-    .unwrap();
-    let out = command_in(&home, &cwd, &full).output().unwrap();
-    let calls = std::fs::read_to_string(&calls).unwrap_or_default();
-    (out, calls.lines().map(str::to_string).collect())
+    (home, cwd)
 }
 
 #[test]
@@ -605,10 +613,113 @@ fn a_run_of_only_wrong_names_says_which_test_was_meant() {
 }
 
 #[test]
+fn a_run_of_no_tests_still_reports_the_names_as_data() {
+    for (tag, extra) in [("after", &[][..]), ("before", &["--check-names"])] {
+        let mut args = vec!["--only-testing", "AppTests/S/logot", "-o", "json"];
+        args.extend(extra);
+        let (out, _) = test_names_run(&format!("names-data-{tag}"), &args);
+        assert_eq!(out.status.code(), Some(3), "{tag}: {out:?}");
+        let envelope: Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(envelope["ok"], false, "{tag}");
+        let data = &envelope["data"];
+        assert_eq!(data["passed"], false, "{tag}");
+        assert_eq!(data["total"], 0, "{tag}");
+        assert_eq!(
+            data["unmatchedNames"][0]["suggestion"], "AppTests/S/logout()",
+            "{tag}"
+        );
+    }
+}
+
+#[test]
+fn a_right_name_whose_test_was_skipped_is_not_called_misspelled() {
+    for (spelling, extra) in [
+        ("AppTests/L/testTwo", &[][..]),
+        ("AppTests/L/testTwo()", &[]),
+        ("AppTests/L/testTwo", &["--check-names"]),
+    ] {
+        let mut args = vec![
+            "--only-testing",
+            "AppTests/L/testOne",
+            "--only-testing",
+            spelling,
+            "--skip-testing",
+            "AppTests/L/testTwo",
+        ];
+        args.extend(extra);
+        let (out, _) = test_names_run("names-skipped", &args);
+        assert_eq!(out.status.code(), Some(0), "{args:?}: {out:?}");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(
+            stderr.contains(&format!("'{spelling}' ran no test: it exists")),
+            "{args:?}: {stderr}"
+        );
+        assert!(!stderr.contains("did you mean"), "{args:?}: {stderr}");
+    }
+}
+
+#[test]
+fn a_swift_test_named_like_an_xctest_method_gets_its_full_name() {
+    let names = [
+        "--only-testing",
+        "AppTests/L/testOne",
+        "--only-testing",
+        "AppTests/S/testLogin",
+    ];
+    let (out, _) = test_names_run("names-login", &names);
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("did you mean 'AppTests/S/testLogin()'?"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn checking_names_first_records_the_build_it_made() {
+    let (home, cwd) = test_names_stubs("names-record", "", "");
+    let project = project();
+    let read = || {
+        let args = [
+            "build",
+            "diagnostics",
+            "--project",
+            project.to_str().unwrap(),
+            "-o",
+            "json",
+        ];
+        let out = command_in(&home, &cwd, &args).output().unwrap();
+        let record: Value = serde_json::from_slice(&out.stdout).unwrap();
+        record["data"].clone()
+    };
+    for (name, code) in [("AppTests/S/logot", 3), ("AppTests/S/logout", 0)] {
+        // The record of a build that failed before this one.
+        let stub = std::fs::read_to_string(cwd.join("bin/xcodebuild")).unwrap();
+        write_stub(&cwd, BROKEN, 65);
+        let out = command_in(&home, &cwd, &build_args(&project))
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(3), "{out:?}");
+        assert_eq!(read()["ok"], false);
+        std::fs::write(cwd.join("bin/xcodebuild"), stub).unwrap();
+
+        let mut args = build_args(&project);
+        args[0] = "test";
+        args.extend(["--check-names", "--only-testing", name]);
+        let out = command_in(&home, &cwd, &args).output().unwrap();
+        assert_eq!(out.status.code(), Some(code), "{name}: {out:?}");
+        let record = read();
+        assert_eq!(record["ok"], true, "{name}: {record}");
+        // The run after the check prints the same warning again.
+        assert_eq!(record["warnings"], 1, "{name}: {record}");
+    }
+}
+
+#[test]
 fn checking_names_first_stops_before_a_run_with_nothing_to_run() {
     let (out, calls) = test_names_run(
         "names-first",
-        &["--check-names", "--only-testing", "AppTests/L/testTwo"],
+        &["--check-names", "--only-testing", "AppTests/L/testThree"],
     );
     assert_eq!(out.status.code(), Some(3), "{out:?}");
     assert!(

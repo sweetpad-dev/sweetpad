@@ -5121,9 +5121,20 @@ with no tests at all fails either way, as before.
 The tree holds only what ran, so the closest real name comes from
 `test-without-building -enumerate-tests`. That costs about what starting the
 tests does (1.5 s on a Mac, 3 to 16 s on a simulator), so it is read only once a
-name is known to be wrong. It also tells a misspelled name from a test the test
-plan leaves out. A failed run may have died before reaching a test, so there a
-name is reported only when the list says no such test exists.
+name is known to be wrong. It also tells a misspelled name from a test that
+`--skip-testing` or the test plan leaves out. A failed run may have died before
+reaching a test, so there a name is reported only when the list says it can't
+select one.
+
+The list writes `()` after an XCTest method too, so the spelling doesn't say
+whether `testLogin` is an XCTest method that was left out or a Swift Testing test
+missing its `()`. So the listing is given the wrong names as `-only-testing:`,
+without the run's `-skip-testing:`: `enabledTests` then holds the XCTest method
+and not the Swift Testing test. An XCTest method the plan unticks is in
+`disabledTests` either way, so the warning for a missing `()` allows for it.
+
+A run of no tests is an error with the run's usual data beside it, every count
+zero, so `unmatchedNames` is there for whoever reads it after any run.
 
 **A missing `()` is added.** A name that reads like a function's is passed both
 as typed and with `()`. The spelling that isn't the test's own matches nothing
@@ -5139,7 +5150,9 @@ provided both got the same coverage setting. With the list, a name that can only
 mean one test is replaced by that test's full name, which also settles
 `testLogin()` and `add(x:)`. If no name fits, or any doesn't under
 `--strict-names`, no test runs. The listing ends on `** TEST SUCCEEDED **`,
-which is reported as the build it was. With nothing built, listing exits 0 and
+which is reported as the build it was. That build is recorded for `build
+diagnostics` right away, since no run may follow, and a warning both calls print
+is kept once. With nothing built, listing exits 0 and
 says so only under `errors`.
 
 **Two settings make the warnings errors.** Under `[testing]`, `strict_names`

@@ -18,7 +18,7 @@ use sweetpad_core::xcodebuild_args::{self, has_flag};
 
 use crate::cli::output::Output;
 use crate::cli::resolve::Container;
-use crate::cli::test_names::{self, NameCheck, TestName, Unmatched, Why};
+use crate::cli::test_names::{self, Listing, NameCheck, TestName, Why};
 use crate::cli::{
     CliError, CommandResult, Context, ErrorKind, Render, Rendered, exits, resolve, simctl, swiftpm,
     xcodebuild,
@@ -709,16 +709,73 @@ impl Render for TestReport {
             "failures": failures,
             "lineCoverage": self.coverage,
             "resultBundle": self.result_bundle,
-            "correctedNames": self.names.corrected.iter().map(|(typed, correct)| {
-                serde_json::json!({ "name": typed, "correct": correct })
-            }).collect::<Vec<_>>(),
-            "unmatchedNames": self.names.unmatched.iter().map(|name| {
-                serde_json::json!({
-                    "name": name.typed,
-                    "suggestion": name.suggestion(),
-                    "message": name.message(),
-                })
-            }).collect::<Vec<_>>(),
+            "correctedNames": corrected_json(&self.names),
+            "unmatchedNames": unmatched_json(&self.names),
+        })
+    }
+}
+
+fn corrected_json(names: &NameCheck) -> serde_json::Value {
+    names
+        .corrected
+        .iter()
+        .map(|(typed, correct)| serde_json::json!({ "name": typed, "correct": correct }))
+        .collect()
+}
+
+fn unmatched_json(names: &NameCheck) -> serde_json::Value {
+    names
+        .unmatched
+        .iter()
+        .map(|name| {
+            serde_json::json!({
+                "name": name.typed,
+                "suggestion": name.suggestion(),
+                "message": name.message(),
+            })
+        })
+        .collect()
+}
+
+/// A run that passed without running a test, or stopped before one. The error
+/// is the whole human report; the JSON has the counts and the names, so what
+/// reads them after a run finds them here too.
+struct NoTestsReport {
+    names: NameCheck,
+    error: String,
+    result_bundle: Option<String>,
+}
+
+impl NoTestsReport {
+    fn failed(names: NameCheck, error: String, bundle: Option<&Path>) -> Rendered {
+        Rendered::Failed {
+            error: CliError::new(error.clone()).kind(ErrorKind::BuildFailure),
+            payload: Box::new(Self {
+                names,
+                error,
+                result_bundle: bundle.map(|b| b.display().to_string()),
+            }),
+        }
+    }
+}
+
+impl Render for NoTestsReport {
+    fn human(&self, out: &Output) {
+        out.error(&CliError::new(self.error.clone()).kind(ErrorKind::BuildFailure));
+    }
+
+    fn json(&self) -> serde_json::Value {
+        serde_json::json!({
+            "passed": false,
+            "total": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "failures": [],
+            "lineCoverage": null,
+            "resultBundle": self.result_bundle,
+            "correctedNames": corrected_json(&self.names),
+            "unmatchedNames": unmatched_json(&self.names),
         })
     }
 }
@@ -934,15 +991,16 @@ fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
     let mut build_diagnostics = Vec::new();
     if args.check_names && !names.is_empty() {
         let (built, tests) = listing_plan.build_and_list(&ctx.out)?;
+        // Recorded here too, since no run may follow to record it.
+        if built.parsed && manifest.is_none() {
+            xcodebuild::record_build(
+                &resolved.container,
+                Some(&target.scheme),
+                built.passed,
+                &built.diagnostics,
+            );
+        }
         if !built.passed {
-            if built.parsed && manifest.is_none() {
-                xcodebuild::record_build(
-                    &resolved.container,
-                    Some(&target.scheme),
-                    false,
-                    &built.diagnostics,
-                );
-            }
             return Err(never_ran(&resolved, &plan, built));
         }
         build_diagnostics = built.diagnostics;
@@ -955,11 +1013,12 @@ fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
                 .any(|arg| arg.starts_with("-only-testing"));
             let nothing_to_run = missing.len() == names.len() && !more;
             if nothing_to_run || (strictness.names == Some(true) && !missing.is_empty()) {
-                let messages: Vec<String> = missing.iter().map(Unmatched::message).collect();
-                return Err(
-                    CliError::new(format!("ran no tests: {}", messages.join("; ")))
-                        .kind(ErrorKind::BuildFailure),
-                );
+                let names = NameCheck {
+                    corrected: Vec::new(),
+                    unmatched: missing,
+                };
+                let error = format!("ran no tests: {}", names.messages().join("; "));
+                return Ok(NoTestsReport::failed(names, error, None));
             }
             for name in &missing {
                 ctx.out.note(&name.message());
@@ -980,6 +1039,10 @@ fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
     // The check before the run did the compiling, so its warnings are the
     // build's.
     if !build_diagnostics.is_empty() {
+        // Both calls print the warnings that aren't a compiler's.
+        outcome
+            .diagnostics
+            .retain(|diagnostic| !build_diagnostics.contains(diagnostic));
         build_diagnostics.append(&mut outcome.diagnostics);
         outcome.diagnostics = build_diagnostics;
     }
@@ -1044,7 +1107,7 @@ fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
     {
         if let Some(cases) = &summary.test_cases {
             let ran: Vec<&str> = cases.iter().map(|c| c.identifier.as_str()).collect();
-            let list = || listed.take().or_else(|| listing_plan.list_built());
+            let list = |wrong: &[String]| listed.take().or_else(|| listing_plan.list_built(wrong));
             check_names(&names, &ran, outcome.passed, list)
         } else {
             ctx.out.warn(
@@ -1072,11 +1135,11 @@ fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
         } else {
             names.messages().join("; ")
         };
-        return Err(CliError::new(format!(
+        let error = format!(
             "no tests ran; {why} (result bundle: {})",
             evidence.display()
-        ))
-        .kind(ErrorKind::BuildFailure));
+        );
+        return Ok(NoTestsReport::failed(names, error, Some(evidence)));
     }
     // The scratch run is the project's latest real result: promote it to the
     // retained slot.
@@ -1277,13 +1340,14 @@ fn check_names(
     names: &[TestName],
     ran: &[&str],
     passed: bool,
-    list: impl FnOnce() -> Option<Vec<String>>,
+    list: impl FnOnce(&[String]) -> Option<Listing>,
 ) -> NameCheck {
     let mut found = test_names::check(names, ran);
     if found.unmatched.is_empty() {
         return found;
     }
-    match list() {
+    let wrong: Vec<String> = found.unmatched.iter().map(|n| n.typed.clone()).collect();
+    match list(&wrong) {
         Some(tests) => {
             test_names::explain(&mut found.unmatched, &tests);
             if !passed {
@@ -2928,6 +2992,7 @@ fn spm_test(ctx: &mut Context, resolved: &resolve::Resolved, args: &RunArgs) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::cli::test_names::Unmatched;
     use crate::cli::testdir::TempDir;
     use std::fmt::Write as _;
     use std::path::PathBuf;
@@ -3040,18 +3105,32 @@ mod tests {
     }
 
     #[test]
+    fn a_failed_run_reports_only_names_no_test_has() {
+        // The run died in `testOne`, before `testTwo`.
+        let names = ["T/L/testOne", "T/L/testTwo", "T/L/testTree"].map(TestName::new);
+        let list = |wrong: &[String]| {
+            assert_eq!(wrong, ["T/L/testTwo", "T/L/testTree"]);
+            Listing::parse(
+                r#"{"values":[{"enabledTests":[{"identifier":"T/L/testTwo()"}],
+                    "disabledTests":[{"identifier":"T/L/testOne()"}]}]}"#,
+            )
+        };
+        let found = check_names(&names, &["T/L/testOne"], false, list);
+        let wrong: Vec<&str> = found.unmatched.iter().map(|n| n.typed.as_str()).collect();
+        assert_eq!(wrong, ["T/L/testTree"]);
+
+        // With no list there is no telling.
+        let found = check_names(&names, &["T/L/testOne"], false, |_| None);
+        assert!(found.unmatched.is_empty());
+    }
+
+    #[test]
     fn each_strict_setting_fails_or_suggests_only_its_own_kind_of_name() {
         let names = NameCheck {
             corrected: vec![("T/S/a".into(), "T/S/a()".into())],
             unmatched: vec![
-                Unmatched {
-                    typed: "T/S/b".into(),
-                    why: Why::Unknown(None),
-                },
-                Unmatched {
-                    typed: "T/S/c".into(),
-                    why: Why::LeftOut,
-                },
+                Unmatched::new(&TestName::new("T/S/b")),
+                Unmatched::new(&TestName::new("T/S/c")),
             ],
         };
         for (strict_names, parentheses, error, tips) in [

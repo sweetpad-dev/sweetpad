@@ -14,6 +14,7 @@ use sweetpad_lib::destination::DestinationSpec;
 
 use crate::cli::output::Output;
 use crate::cli::resolve::Container;
+use crate::cli::test_names::Listing;
 use crate::cli::{CliError, ErrorContext, ErrorKind, buildlog, process};
 
 /// The `xcodebuild` action a [`BuildPlan`] runs.
@@ -692,17 +693,27 @@ impl TestPlan<'_> {
     ///
     /// Builds as [`run`](Self::run) would, so the run after it has nothing
     /// left to compile.
-    pub fn build_and_list(
+    pub(crate) fn build_and_list(
         &self,
         out: &Output,
-    ) -> Result<(TestRunOutcome, Option<Vec<String>>), CliError> {
+    ) -> Result<(TestRunOutcome, Option<Listing>), CliError> {
         self.listing(self.args(), |args| self.run_with(out, &args, true))
     }
 
-    /// [`build_and_list`](Self::build_and_list) for tests that are already
-    /// built, quietly. `None` when they can't be listed.
-    #[must_use]
-    pub fn list_built(&self) -> Option<Vec<String>> {
+    /// The tests this plan could run, for tests that are already built,
+    /// quietly. `names` are the `-only-testing:` names to list them by (see
+    /// [`Listing`]), in place of the plan's own and its `-skip-testing:` ones.
+    /// `None` when they can't be listed.
+    pub(crate) fn list_built(&self, names: &[String]) -> Option<Listing> {
+        let listing = TestPlan {
+            only_testing: names,
+            skip_testing: &[],
+            ..*self
+        };
+        listing.list_as_built()
+    }
+
+    fn list_as_built(&self) -> Option<Listing> {
         let mut args = self.args();
         args[0] = "test-without-building".into();
         let (ok, tests) = self
@@ -722,7 +733,7 @@ impl TestPlan<'_> {
         &self,
         mut args: Vec<String>,
         run: impl FnOnce(Vec<String>) -> Result<T, CliError>,
-    ) -> Result<(T, Option<Vec<String>>), CliError> {
+    ) -> Result<(T, Option<Listing>), CliError> {
         let file = self.result_bundle.with_extension("tests.json");
         let _ = std::fs::remove_file(&file);
         let _ = std::fs::remove_dir_all(self.result_bundle);
@@ -741,7 +752,7 @@ impl TestPlan<'_> {
         let ran = run(args);
         let listed = std::fs::read_to_string(&file)
             .ok()
-            .and_then(|json| crate::cli::test_names::parse_listing(&json));
+            .and_then(|json| Listing::parse(&json));
         let _ = std::fs::remove_file(&file);
         let _ = std::fs::remove_dir_all(self.result_bundle);
         Ok((ran?, listed))
