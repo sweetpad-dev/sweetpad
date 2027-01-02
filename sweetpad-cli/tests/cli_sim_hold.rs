@@ -164,9 +164,11 @@ impl World {
         std::fs::write(
             self.dir.join("state/sweetpad/state.toml"),
             format!(
-                "[projects.{key:?}.last_launched_app]\nkind = \"simulator\"\n\
-                 app_path = {app:?}\nbundle_identifier = \"com.example.App\"\n\
-                 simulator_udid = \"{udid}\"\n"
+                "[projects.\"{}\".last_launched_app]\nkind = \"simulator\"\n\
+                 app_path = \"{}\"\nbundle_identifier = \"com.example.App\"\n\
+                 simulator_udid = \"{udid}\"\n",
+                key.display(),
+                app.display()
             ),
         )
         .unwrap();
