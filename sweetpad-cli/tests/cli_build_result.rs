@@ -333,10 +333,33 @@ echo '{"result":"Failed","totalTestCount":2,"passedTests":1,"failedTests":1,"tes
 /// that selects as Xcode 27 does: a wrong name runs nothing and passes.
 /// Returns the output and every `xcodebuild` command line.
 fn test_names_run(tag: &str, args: &[&str]) -> (Output, Vec<String>) {
+    test_names_run_with(tag, "", "", args)
+}
+
+/// [`test_names_run`] with a `[testing]` table in `sweetpad.toml` and one in
+/// the user's own config, each left out when empty.
+fn test_names_run_with(
+    tag: &str,
+    project_testing: &str,
+    user_testing: &str,
+    args: &[&str],
+) -> (Output, Vec<String>) {
     use std::os::unix::fs::PermissionsExt;
 
     let home = tmp(&format!("{tag}-home"));
     let cwd = tmp(&format!("{tag}-cwd"));
+    if !project_testing.is_empty() {
+        let text = format!(
+            "project = {:?}\n[testing]\n{project_testing}\n",
+            project().display().to_string()
+        );
+        std::fs::write(cwd.join("sweetpad.toml"), text).unwrap();
+    }
+    if !user_testing.is_empty() {
+        std::fs::create_dir(home.join("sweetpad")).unwrap();
+        let text = format!("[defaults.testing]\n{user_testing}\n");
+        std::fs::write(home.join("sweetpad/config.toml"), text).unwrap();
+    }
     let bin = cwd.join("bin");
     std::fs::create_dir(&bin).unwrap();
     std::fs::write(
@@ -446,9 +469,7 @@ fn a_wrong_name_beside_a_right_one_warns_last_and_fails_only_when_strict() {
     assert_eq!(out.status.code(), Some(0), "{out:?}");
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(
-        stderr.trim_end().ends_with(
-            "warning: 'AppTests/S/logot' matched no test; did you mean 'AppTests/S/logout()'?"
-        ),
+        stderr.ends_with(&format!("{UNMATCHED}{NAMES_TIP}")),
         "{stderr}"
     );
 
@@ -463,6 +484,112 @@ fn a_wrong_name_beside_a_right_one_warns_last_and_fails_only_when_strict() {
         envelope["data"]["unmatchedNames"][0]["suggestion"],
         "AppTests/S/logout()"
     );
+}
+
+const UNMATCHED: &str =
+    "warning: 'AppTests/S/logot' matched no test; did you mean 'AppTests/S/logout()'?\n";
+const CORRECTED: &str =
+    "warning: 'AppTests/S/logout' ran as 'AppTests/S/logout()'; use that name next time\n";
+const NAMES_TIP: &str =
+    "tip: to make this an error, set strict_names = true under [testing] in sweetpad.toml\n";
+const PARENTHESES_TIP: &str = "tip: to make a missing '()' an error, set strict_parentheses = \
+                               true under [testing] in sweetpad.toml\n";
+
+/// Each setting fails its own kind of name. A tip suggests only what is not
+/// set, and only on a run that passed.
+#[test]
+fn the_strict_settings_fail_the_run_and_end_their_own_tip() {
+    let both = [
+        "--only-testing",
+        "AppTests/S/logout",
+        "--only-testing",
+        "AppTests/S/logot",
+    ];
+    let warnings = format!("{CORRECTED}{UNMATCHED}");
+    for (tag, project, user, flags, code, end) in [
+        (
+            "none",
+            "",
+            "",
+            &[][..],
+            0,
+            format!("{warnings}{NAMES_TIP}{PARENTHESES_TIP}"),
+        ),
+        // The tips keep the warnings company on stderr.
+        (
+            "json",
+            "",
+            "",
+            &["-o", "json"],
+            0,
+            format!("{warnings}{NAMES_TIP}{PARENTHESES_TIP}"),
+        ),
+        (
+            "names",
+            "strict_names = true",
+            "",
+            &[],
+            3,
+            format!("{warnings}error: 1 '--only-testing' name matched no test\n"),
+        ),
+        (
+            "parentheses",
+            "strict_parentheses = true",
+            "",
+            &[],
+            3,
+            format!("{warnings}error: 1 '--only-testing' name was missing its parentheses\n"),
+        ),
+        (
+            "both",
+            "strict_names = true\nstrict_parentheses = true",
+            "",
+            &[],
+            3,
+            format!(
+                "{warnings}error: 1 '--only-testing' name matched no test, and 1 was missing \
+                 its parentheses\n"
+            ),
+        ),
+        (
+            "off-once",
+            "strict_names = true\nstrict_parentheses = true",
+            "",
+            &["--no-strict-names"],
+            0,
+            warnings.clone(),
+        ),
+        (
+            "set-off",
+            "strict_names = false",
+            "",
+            &[],
+            0,
+            format!("{warnings}{PARENTHESES_TIP}"),
+        ),
+        // The user's own config beats the committed file.
+        (
+            "user",
+            "strict_names = true",
+            "strict_names = false\nstrict_parentheses = false",
+            &[],
+            0,
+            warnings.clone(),
+        ),
+    ] {
+        let mut args = both.to_vec();
+        args.extend(flags);
+        let (out, _) = test_names_run_with(&format!("strict-{tag}"), project, user, &args);
+        assert_eq!(out.status.code(), Some(code), "{tag}: {out:?}");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(stderr.ends_with(&end), "{tag}: {stderr}");
+        if flags.contains(&"json") {
+            serde_json::from_slice::<Value>(&out.stdout).unwrap();
+        }
+    }
+
+    let (out, _) = test_names_run("strict-conflict", &["--strict-names", "--no-strict-names"]);
+    assert_eq!(out.status.code(), Some(2), "{out:?}");
 }
 
 #[test]

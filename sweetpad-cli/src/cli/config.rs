@@ -61,6 +61,14 @@ pub struct TestingDefaults {
     /// Default test target: `test run` narrows to `-only-testing:<target>`
     /// when no explicit `--only-testing` selector is given.
     pub target: Option<String>,
+    /// Fail a run when an `--only-testing` name matches no test (CLI_DESIGN
+    /// §9y). Default false, which warns; `--no-strict-names` turns it off for
+    /// one run.
+    pub strict_names: Option<bool>,
+    /// Fail a run when an `--only-testing` name had to be corrected, as one
+    /// without its `()` is. Default false, which warns; `--no-strict-names`
+    /// turns this off too.
+    pub strict_parentheses: Option<bool>,
 }
 
 /// The `[feedback]` table. Unset means on.
@@ -126,6 +134,12 @@ impl Config {
                 over.testing.destination.as_ref(),
             );
             layer(&mut merged.testing.target, over.testing.target.as_ref());
+            let testing = &mut merged.testing;
+            testing.strict_names = over.testing.strict_names.or(testing.strict_names);
+            testing.strict_parentheses = over
+                .testing
+                .strict_parentheses
+                .or(testing.strict_parentheses);
         }
         merged
     }
@@ -241,7 +255,14 @@ fn layer(base: &mut Option<String>, over: Option<&String>) {
 /// The keys a `[defaults]` / `[projects."…"]` table accepts.
 const DEFAULTS_KEYS: [&str; 5] = ["scheme", "configuration", "destination", "sdk", "testing"];
 /// The keys a `[….testing]` sub-table accepts.
-const TESTING_KEYS: [&str; 4] = ["scheme", "configuration", "destination", "target"];
+const TESTING_KEYS: [&str; 6] = [
+    "scheme",
+    "configuration",
+    "destination",
+    "target",
+    "strict_names",
+    "strict_parentheses",
+];
 
 /// Walk the raw document and report every key serde would silently drop.
 fn lint(raw: &toml::Value) -> Vec<String> {
@@ -1223,6 +1244,40 @@ mod tests {
         assert_eq!(d.testing.scheme.as_deref(), Some("AppTests"));
         // A testing field left unset stays None (test resolution falls back to build).
         assert_eq!(d.testing.destination, None);
+    }
+
+    #[test]
+    fn strict_testing_keys_layer_and_lint_clean() {
+        let cfg = Config::parse(
+            r#"
+            [defaults.testing]
+            strict_names = true
+            strict_parentheses = true
+            [projects."/work/App.xcodeproj".testing]
+            strict_names = false
+            "#,
+        )
+        .unwrap();
+        let unknown: Vec<&String> = cfg
+            .warnings
+            .iter()
+            .filter(|w| w.contains("key '"))
+            .collect();
+        assert!(unknown.is_empty(), "{unknown:?}");
+        let testing = cfg.for_project("/work/App.xcodeproj").testing;
+        assert_eq!(testing.strict_names, Some(false));
+        assert_eq!(testing.strict_parentheses, Some(true));
+
+        let text = "[testing]\nstrict_names = true\nstrict_parentheses = false\nstrict = true\n";
+        let pf: ProjectFile = toml::from_str(text).unwrap();
+        assert_eq!(pf.testing.strict_names, Some(true));
+        assert_eq!(pf.testing.strict_parentheses, Some(false));
+        let mut warnings = Vec::new();
+        lint_project_file(&toml::from_str(text).unwrap(), &mut warnings);
+        assert_eq!(
+            warnings,
+            ["sweetpad.toml: unknown key 'strict' in [testing]"]
+        );
     }
 
     /// Lay `root` out like the reported case: a git root holding the file, a

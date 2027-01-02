@@ -93,7 +93,7 @@ sweetpad run [--on X] [--hot]     the flagship loop (= app run)
 sweetpad build [--clean|--watch|--show-command] [-- XCODEBUILD_ARGS]
 sweetpad build diagnostics        last build's errors/warnings, no rebuild
 sweetpad test [--failed|--retry-flaky N|--coverage|--junit P|--watch]
-              [--check-names|--strict-names]   wrong --only-testing names, §9y
+              [--check-names|--[no-]strict-names]   wrong --only-testing names, §9y
 sweetpad test build               compile the test targets, run none, §9p
 sweetpad test attachments         export the last run's screenshots/dumps, §9l
 sweetpad test output              what the last run's tests printed, §9l
@@ -589,7 +589,8 @@ App/
 - Keys: `workspace`/`project` (which container this file belongs to, relative
   to the file — `workspace` wins if both are set), `scheme`, `configuration`,
   `destination`, `sdk`, `developer_dir`, a `[testing]` sub-table
-  (`scheme`/`configuration`/`destination`/`target`), plus the tool defaults
+  (`scheme`/`configuration`/`destination`/`target`, and §9y's
+  `strict_names`/`strict_parentheses`), plus the tool defaults
   that previously had flags but no home:
 
 ```toml
@@ -3418,8 +3419,8 @@ from the testing context, so it compiles what `test run` would run.
 error in a target the filter leaves out still fails the build. A filter would
 promise a narrowing that never happens. The run flags (`--only-testing`,
 `--skip-testing`, `--failed`, `--result-bundle`, `--junit`, `--retry-flaky`,
-`--coverage`, `--check-names`, `--strict-names`) are resource-global, so they
-parse after `build`; they are refused
+`--coverage`, `--check-names`, `--strict-names`, `--no-strict-names`) are
+resource-global, so they parse after `build`; they are refused
 by name as a usage error (exit 2), not dropped. The verb redeclares them hidden,
 so `test build --help` leaves them out.
 
@@ -5141,9 +5142,21 @@ mean one test is replaced by that test's full name, which also settles
 which is reported as the build it was. With nothing built, listing exits 0 and
 says so only under `errors`.
 
+**Two settings make the warnings errors.** Under `[testing]`, `strict_names`
+fails a run over a name that matched no test, and `strict_parentheses` over one
+that had to be corrected, by `()` or by `--check-names`. They are separate
+because the second kind did run its test. Both exit 3. The user's config beats
+`sweetpad.toml`, as for every other key. `--strict-names` is `strict_names` for
+one run, and `--no-strict-names` turns both off. A Swift
+package ignores the settings and refuses the flags that ask for a check.
+
+A run that passed with a warning ends on a tip naming the setting for it, once
+per kind. Setting the key either way ends the tip, so a project that wants
+warnings can say so.
+
 `--failed` names its tests itself, so a test deleted since is a warning even
-under `--strict-names`. `--skip-testing` names and arguments after `--` are not
-checked.
+under `--strict-names` or the settings, and gets no tip. `--skip-testing` names
+and arguments after `--` are not checked.
 
 ## 10. Testing
 

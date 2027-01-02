@@ -234,6 +234,12 @@ impl Output {
         let _ = writeln!(std::io::stderr(), "{prefix} {s}");
     }
 
+    /// A `tip:` line to stderr that goes with a [`warn`](Output::warn), and
+    /// like it is never muted.
+    pub fn tip(&self, s: &str) {
+        let _ = writeln!(std::io::stderr(), "tip: {s}");
+    }
+
     /// A prominent (non-dimmed, yellow) status line to stderr — e.g. the running
     /// app exiting. Stands out from the dim session notes.
     pub fn alert(&self, s: &str) {

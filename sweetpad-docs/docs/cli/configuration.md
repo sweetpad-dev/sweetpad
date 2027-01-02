@@ -61,6 +61,8 @@ Then five tables:
 |                           | `private_logs`    | Whether a macOS build's logs show [private values](app-lifecycle.md#private-values-on-macos). Default true. |
 | `[format]`                | `tool`            | `"swift-format"` or `"swiftlint"`.                             |
 | `[testing]`               | `scheme`, `configuration`, `destination`, `target` | Test-only overrides, layered over the build values. |
+|                           | `strict_names`    | Fail a run when an `--only-testing` name [matches no test](./testing.md#when-a-name-matches-no-test). Default false. |
+|                           | `strict_parentheses` | Fail a run when an `--only-testing` name was missing its `()`. Default false. |
 | `[xcodebuild]`            | `args`            | Arguments added to every command that builds.                  |
 | `[linux]`                 | `apple_manifests` | On Linux, [evaluate package manifests as on a Mac](./linux/reference.md#evaluate-manifests-as-on-a-mac). Default false. |
 |                           | `apple_manifests_skip` | The packages to keep evaluating as on Linux.              |

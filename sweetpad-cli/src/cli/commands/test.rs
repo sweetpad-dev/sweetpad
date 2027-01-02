@@ -54,6 +54,11 @@ pub struct TestArgs {
     #[arg(long, global = true)]
     pub strict_names: bool,
 
+    /// Only warn about --only-testing names in this run (overrides both
+    /// 'strict_names' and 'strict_parentheses' under '[testing]').
+    #[arg(long, conflicts_with = "strict_names", global = true)]
+    pub no_strict_names: bool,
+
     /// Rerun only the tests that failed in the previous run (read from the
     /// retained result bundle).
     #[arg(long, conflicts_with = "only_testing", global = true)]
@@ -131,6 +136,8 @@ pub struct BuildArgs {
     #[arg(long, hide = true)]
     pub strict_names: bool,
     #[arg(long, hide = true)]
+    pub no_strict_names: bool,
+    #[arg(long, hide = true)]
     pub failed: bool,
     #[arg(long, hide = true)]
     pub result_bundle: Option<PathBuf>,
@@ -160,6 +167,8 @@ pub struct HiddenRunArgs {
     pub check_names: bool,
     #[arg(long, hide = true)]
     pub strict_names: bool,
+    #[arg(long, hide = true)]
+    pub no_strict_names: bool,
     #[arg(long, hide = true)]
     pub failed: bool,
     #[arg(long, hide = true)]
@@ -234,6 +243,7 @@ struct RunArgs<'a> {
     skip_testing: &'a [String],
     check_names: bool,
     strict_names: bool,
+    no_strict_names: bool,
     failed: bool,
     result_bundle: Option<&'a Path>,
     junit: Option<&'a Path>,
@@ -300,6 +310,7 @@ pub fn run(ctx: &mut Context, args: &TestArgs, action: Option<&Action>) -> Comma
         skip_testing: &args.skip_testing,
         check_names: args.check_names,
         strict_names: args.strict_names,
+        no_strict_names: args.no_strict_names,
         failed: args.failed,
         result_bundle: args.result_bundle.as_deref(),
         junit: args.junit.as_deref(),
@@ -403,6 +414,7 @@ fn read_refused_flags(args: &TestArgs, typed: impl Fn(&str) -> bool) -> Vec<&'st
             ("--skip-testing", !args.skip_testing.is_empty()),
             ("--check-names", args.check_names),
             ("--strict-names", args.strict_names),
+            ("--no-strict-names", args.no_strict_names),
             ("--failed", args.failed),
             ("--junit", args.junit.is_some()),
             ("--watch", args.watch),
@@ -428,6 +440,7 @@ fn run_only_flags(args: &TestArgs) -> Vec<&'static str> {
         ("--skip-testing", !args.skip_testing.is_empty()),
         ("--check-names", args.check_names),
         ("--strict-names", args.strict_names),
+        ("--no-strict-names", args.no_strict_names),
         ("--failed", args.failed),
         ("--result-bundle", args.result_bundle.is_some()),
         ("--junit", args.junit.is_some()),
@@ -460,8 +473,10 @@ struct TestReport {
     result_bundle: String,
     /// What the run's tests say about the names it was given.
     names: NameCheck,
-    /// '--strict-names' failed the run over [`NameCheck::unmatched`].
-    strict: bool,
+    /// The settings to suggest for what `names` warns about.
+    tips: Vec<&'static str>,
+    /// Why `names` fails a run whose tests passed.
+    strict_error: Option<String>,
 }
 
 /// launchd's account of the exit behind a failure (CLI_DESIGN §9m), with the
@@ -645,8 +660,11 @@ impl Render for TestReport {
         for message in self.names.messages() {
             out.warn(&message);
         }
-        if self.strict {
-            out.error(&strict_error(self.names.unmatched.len()));
+        for tip in &self.tips {
+            out.tip(tip);
+        }
+        if let Some(message) = &self.strict_error {
+            out.error(&strict_error(message));
         }
     }
 
@@ -851,6 +869,7 @@ fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
             .collect()
     };
     let only = passed_names(&names);
+    let strictness = Strictness::of(ctx, &resolved.container, args);
 
     // The run writes into a scratch sibling; it replaces the retained slot
     // only once it actually holds test results — a rerun that dies in its
@@ -935,7 +954,7 @@ fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
                 .iter()
                 .any(|arg| arg.starts_with("-only-testing"));
             let nothing_to_run = missing.len() == names.len() && !more;
-            if nothing_to_run || (args.strict_names && !args.failed && !missing.is_empty()) {
+            if nothing_to_run || (strictness.names == Some(true) && !missing.is_empty()) {
                 let messages: Vec<String> = missing.iter().map(Unmatched::message).collect();
                 return Err(
                     CliError::new(format!("ran no tests: {}", messages.join("; ")))
@@ -1074,8 +1093,13 @@ fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
     }
     let summary = summary.unwrap_or_default();
     let passed = outcome.passed;
-    // A '--failed' name was not typed: its test was deleted or renamed since.
-    let strict = args.strict_names && !args.failed && passed && !names.unmatched.is_empty();
+    let strict = passed.then(|| strictness.error(&names)).flatten();
+    // A name from '[testing] target' was not typed either.
+    let tips = if passed && strict.is_none() && !args.only_testing.is_empty() {
+        strictness.tips(&names)
+    } else {
+        Vec::new()
+    };
 
     let coverage = args
         .coverage
@@ -1130,10 +1154,12 @@ fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
         for message in names.messages() {
             ctx.out.warn(&message);
         }
+        for tip in &tips {
+            ctx.out.tip(tip);
+        }
     }
-    let wrong = names.unmatched.len();
     let report = TestReport {
-        passed: passed && !strict,
+        passed: passed && strict.is_none(),
         summary,
         terminations,
         exits_command,
@@ -1141,25 +1167,99 @@ fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
         coverage,
         result_bundle: bundle.display().to_string(),
         names,
-        strict,
+        tips,
+        strict_error: strict.clone(),
     };
-    if strict {
+    if let Some(message) = strict {
         return Ok(Rendered::Failed {
             payload: Box::new(report),
-            error: strict_error(wrong),
+            error: strict_error(&message),
         });
     }
     Ok(test_result(report, passed))
 }
 
-/// The error '--strict-names' fails a run with when `wrong` names matched no
-/// test. The names themselves are in the warnings and the report.
-fn strict_error(wrong: usize) -> CliError {
-    CliError::new(format!(
-        "{wrong} '--only-testing' name{} matched no test",
-        if wrong == 1 { "" } else { "s" }
-    ))
-    .kind(ErrorKind::BuildFailure)
+/// Whether a name that matched no test, or one that had to be corrected, fails
+/// the run. `None` where nothing says, which only warns.
+#[derive(Debug, Clone, Copy, Default)]
+struct Strictness {
+    names: Option<bool>,
+    parentheses: Option<bool>,
+}
+
+impl Strictness {
+    fn of(ctx: &Context, container: &Container, args: &RunArgs) -> Self {
+        // A '--failed' name was not typed: its test was deleted or renamed
+        // since.
+        if args.no_strict_names || args.failed {
+            return Self {
+                names: Some(false),
+                parentheses: Some(false),
+            };
+        }
+        Self {
+            names: args
+                .strict_names
+                .then_some(true)
+                .or_else(|| resolve::testing_setting(ctx, container, |t| t.strict_names)),
+            parentheses: resolve::testing_setting(ctx, container, |t| t.strict_parentheses),
+        }
+    }
+
+    /// What fails a run whose tests passed. The names themselves are in the
+    /// warnings and the report.
+    fn error(self, names: &NameCheck) -> Option<String> {
+        let count = |strict: Option<bool>, names: usize| {
+            if strict == Some(true) { names } else { 0 }
+        };
+        let plural = |n: usize| if n == 1 { "" } else { "s" };
+        let wrong = count(self.names, names.unmatched.len());
+        let bare = count(self.parentheses, names.corrected.len());
+        let were_bare = if bare == 1 {
+            "was missing its parentheses"
+        } else {
+            "were missing their parentheses"
+        };
+        match (wrong, bare) {
+            (0, 0) => None,
+            (wrong, 0) => Some(format!(
+                "{wrong} '--only-testing' name{} matched no test",
+                plural(wrong)
+            )),
+            (0, bare) => Some(format!(
+                "{bare} '--only-testing' name{} {were_bare}",
+                plural(bare)
+            )),
+            (wrong, bare) => Some(format!(
+                "{wrong} '--only-testing' name{} matched no test, and {bare} {were_bare}",
+                plural(wrong)
+            )),
+        }
+    }
+
+    /// The settings that would have failed a run that only warned, leaving out
+    /// the ones already set either way.
+    fn tips(self, names: &NameCheck) -> Vec<&'static str> {
+        let mut tips = Vec::new();
+        if self.names.is_none() && !names.unmatched.is_empty() {
+            tips.push(
+                "to make this an error, set strict_names = true under [testing] in \
+                 sweetpad.toml",
+            );
+        }
+        if self.parentheses.is_none() && !names.corrected.is_empty() {
+            tips.push(
+                "to make a missing '()' an error, set strict_parentheses = true under \
+                 [testing] in sweetpad.toml",
+            );
+        }
+        tips
+    }
+}
+
+/// The error for a [`Strictness::error`] message.
+fn strict_error(message: &str) -> CliError {
+    CliError::new(message).kind(ErrorKind::BuildFailure)
 }
 
 /// Every `-only-testing:` value `names` come to.
@@ -2940,6 +3040,58 @@ mod tests {
     }
 
     #[test]
+    fn each_strict_setting_fails_or_suggests_only_its_own_kind_of_name() {
+        let names = NameCheck {
+            corrected: vec![("T/S/a".into(), "T/S/a()".into())],
+            unmatched: vec![
+                Unmatched {
+                    typed: "T/S/b".into(),
+                    why: Why::Unknown(None),
+                },
+                Unmatched {
+                    typed: "T/S/c".into(),
+                    why: Why::LeftOut,
+                },
+            ],
+        };
+        for (strict_names, parentheses, error, tips) in [
+            (None, None, None, 2),
+            (Some(false), Some(false), None, 0),
+            (
+                Some(true),
+                None,
+                Some("2 '--only-testing' names matched no test"),
+                1,
+            ),
+            (
+                None,
+                Some(true),
+                Some("1 '--only-testing' name was missing its parentheses"),
+                1,
+            ),
+            (
+                Some(true),
+                Some(true),
+                Some("2 '--only-testing' names matched no test, and 1 was missing its parentheses"),
+                0,
+            ),
+        ] {
+            let strictness = Strictness {
+                names: strict_names,
+                parentheses,
+            };
+            assert_eq!(strictness.error(&names).as_deref(), error, "{strictness:?}");
+            assert_eq!(strictness.tips(&names).len(), tips, "{strictness:?}");
+        }
+        let all = Strictness {
+            names: Some(true),
+            parentheses: Some(true),
+        };
+        assert_eq!(all.error(&NameCheck::default()), None);
+        assert!(Strictness::default().tips(&NameCheck::default()).is_empty());
+    }
+
+    #[test]
     fn test_build_refuses_the_flags_that_only_shape_a_run() {
         // They are resource-global, so they parse after `build`; each one has
         // to be named rather than dropped. `--only-testing` especially, since
@@ -2948,6 +3100,8 @@ mod tests {
         assert_eq!(run_only_flags(&args), ["--only-testing"]);
         let (args, _) = parse_test(&["build", "--xctestrun", "Tests.xctestrun"]);
         assert_eq!(run_only_flags(&args), ["--xctestrun"]);
+        let (args, _) = parse_test(&["build", "--no-strict-names"]);
+        assert_eq!(run_only_flags(&args), ["--no-strict-names"]);
 
         let (args, _) = parse_test(&[
             "build",
@@ -2984,6 +3138,12 @@ mod tests {
             assert_eq!(
                 read_refused_flags(&args, |_| true),
                 ["--failed", "--junit"],
+                "{verb}"
+            );
+            let (args, _) = parse_test(&[verb, "--no-strict-names"]);
+            assert_eq!(
+                read_refused_flags(&args, |_| true),
+                ["--no-strict-names"],
                 "{verb}"
             );
             let (args, _) = parse_test(&["--coverage", verb, "--", "-quiet"]);
@@ -4031,7 +4191,8 @@ mod tests {
             coverage: None,
             result_bundle: "/tmp/ExitProbe.xcresult".into(),
             names: NameCheck::default(),
-            strict: false,
+            tips: Vec::new(),
+            strict_error: None,
         }
     }
 
@@ -4388,7 +4549,8 @@ mod tests {
             coverage: None,
             result_bundle: "/tmp/App.xcresult".into(),
             names: NameCheck::default(),
-            strict: false,
+            tips: Vec::new(),
+            strict_error: None,
         }
     }
 
