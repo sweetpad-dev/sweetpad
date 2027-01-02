@@ -218,7 +218,8 @@ export class TestRunReporter {
   }
 
   /**
-   * A test that isn't listed under its class, such as one it inherits. The class itself stands in for it.
+   * A test that isn't listed under its class, such as one it inherits from a class in another module. The class itself
+   * stands in for it.
    */
   private reportUnlisted(options: {
     testClass: TestRunClass;

@@ -23,8 +23,9 @@ The list follows your files as you edit, add and delete them. If it misses somet
 workspace folder, press **Refresh Tests** at the top of the panel. In a workspace with several projects, the list stays
 empty until you select one in the **Build** panel or run a test.
 
-A Swift Testing test or suite with a display name, as in `@Test("Adds numbers")`, is listed under that name. A test with
-arguments is listed once, and its failures say which argument they are about.
+A Swift Testing test or suite with a display name, as in `@Test("Adds numbers")`, is listed under that name. Once a
+test with arguments has run, each argument has its own row under it, with its own result. Click ▶️ next to a row to run
+or debug the test with just that argument. Running the whole test updates the rows.
 
 ## Run several tests at once
 
@@ -54,9 +55,10 @@ its own. If your tests inherit from a shared base instead, as in `class FooTests
 }
 ```
 
-SweetPad follows a longer chain as long as its classes are in the same test target. For a chain such as
-`FooTests: UITestCase: BaseTestCase: XCTestCase`, list only the base classes declared outside it, for example in a
-test-support package.
+A class also lists the tests it inherits, each with the name of the class it comes from, and they run on the class they
+are listed under. SweetPad finds them, and follows a longer chain, as long as the classes are in the same test target.
+For a chain such as `FooTests: UITestCase: BaseTestCase: XCTestCase`, list only the base classes declared outside it,
+for example in a test-support package.
 
 ## Files outside a test target
 

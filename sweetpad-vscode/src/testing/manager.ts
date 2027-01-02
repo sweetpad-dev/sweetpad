@@ -32,7 +32,7 @@ import type { DestinationsManager } from "../destination/manager.js";
 import type { Destination } from "../destination/types.js";
 import type { ProgressStatusBar } from "../system/status-bar.js";
 import { TestDebugSession, assertDebuggableDestination, getTestExecutable } from "./debug.js";
-import { ResultBundlePath, readResultBundle } from "./result-bundle.js";
+import { type BundleArgument, ResultBundlePath, readResultBundle } from "./result-bundle.js";
 import { type SwiftTestItem, SwiftTestReporter } from "./swift-test-run.js";
 import { type SwiftSuite, TestIndex, type Tests, findTestsInFile } from "./test-index.js";
 import { type TestRunClass, TestRunReporter, getRuntimeClassName } from "./test-run.js";
@@ -50,14 +50,19 @@ const SCHEME_HINT = "Run “SweetPad.Testing: Set scheme for testing” to pick 
  * Custom data for test items
  */
 type TestItemContext = {
-  /** A class and its methods are XCTest's, a suite and its tests Swift Testing's. */
-  type: "target" | "class" | "method" | "suite" | "test";
+  /**
+   * A class and its methods are XCTest's. A suite, its tests and their arguments are Swift Testing's, and only a
+   * run tells which arguments there are.
+   */
+  type: "target" | "class" | "method" | "suite" | "test" | "argument";
   /** The target's name. Undefined for a test in a file that isn't part of a known test target. */
   target: string | undefined;
   /** The types a class is nested in, outermost first. */
   enclosingTypes?: sweetpadLib.SwiftEnclosingType[];
-  /** The name of a suite or its test, after the suites it is in, outermost first. */
+  /** The name of a suite or its test, after the suites it is in, outermost first. An argument has its test's. */
   path?: string[];
+  /** What `-only-testing:` takes to run a test with this argument. Empty when Xcode doesn't say. */
+  urls?: string[];
 };
 
 type TestingConfiguration = {
@@ -85,6 +90,13 @@ function noChanges(): PendingChanges {
 function isSwiftFile(document: vscode.TextDocument): boolean {
   // A diff shows the old version of a file under another scheme
   return document.uri.scheme === "file" && document.fileName.endsWith(".swift");
+}
+
+/** A suite or a test of Swift Testing goes by its display name, next to which is the one in the code. */
+function getSwiftLabel({ name, displayName }: { name: string; displayName: string | undefined }) {
+  return displayName === undefined
+    ? { label: name, description: undefined }
+    : { label: displayName, description: name };
 }
 
 function getRootItem(item: vscode.TestItem): vscode.TestItem {
@@ -439,8 +451,8 @@ export class TestingManager {
       const classItem = this.updateItem({
         collection,
         id: `${idPrefix}${testClass.name}`,
-        name: testClass.name,
-        displayName: undefined,
+        label: testClass.name,
+        description: undefined,
         file: testClass.path,
         position: testClass,
         context: { type: "class", target, enclosingTypes: testClass.enclosingTypes },
@@ -449,8 +461,8 @@ export class TestingManager {
         this.updateItem({
           collection: classItem.children,
           id: method.name,
-          name: method.name,
-          displayName: undefined,
+          label: method.name,
+          description: method.inheritedFrom,
           file: method.path,
           position: method,
           context: { type: "method", target },
@@ -479,8 +491,7 @@ export class TestingManager {
         collection,
         // A test class can have the same name
         id: `${idPrefix}${suite.name}/`,
-        name: suite.name,
-        displayName: suite.displayName,
+        ...getSwiftLabel(suite),
         file: suite.path,
         position: suite.position,
         context: { type: "suite", target, path: suitePath },
@@ -495,18 +506,39 @@ export class TestingManager {
       this.replaceItems(suiteItem.children, children);
       return suiteItem;
     });
-    const testItems = parent.tests.map((test) =>
-      this.updateItem({
+    const testItems = parent.tests.map((test) => {
+      const testItem = this.updateItem({
         collection,
         id: `${idPrefix}${test.name}`,
-        name: test.name,
-        displayName: test.displayName,
+        ...getSwiftLabel(test),
         file: test.path,
         position: test,
         context: { type: "test", target, path: [...parentPath, test.name] },
-      }),
-    );
+      });
+      for (const [, argumentItem] of testItem.children) {
+        argumentItem.range = testItem.range;
+      }
+      return testItem;
+    });
     return [...suiteItems, ...testItems];
+  }
+
+  /**
+   * List the arguments that a test ran with. They take the place of those it had, unless the run was only for
+   * some of these, or didn't get to all.
+   */
+  private listArguments(test: SwiftTestItem, testArguments: BundleArgument[], isComplete: boolean): vscode.TestItem[] {
+    const { item: testItem, argumentItems } = test;
+    const items = testArguments.map(({ id, name, urls }) => {
+      const item = testItem.children.get(id) ?? this.controller.createTestItem(id, name, testItem.uri);
+      this.testItems.set(item, { ...this.testItems.get(testItem), type: "argument", target: test.target, urls });
+      item.label = name;
+      item.range = testItem.range;
+      return item;
+    });
+    const others = [...testItem.children].map(([, item]) => item).filter((item) => !items.includes(item));
+    this.replaceItems(testItem.children, argumentItems || !isComplete ? [...others, ...items] : items);
+    return items;
   }
 
   /**
@@ -516,14 +548,13 @@ export class TestingManager {
   private updateItem(options: {
     collection: vscode.TestItemCollection;
     id: string;
-    name: string;
-    displayName: string | undefined;
+    label: string;
+    description: string | undefined;
     file: string;
     position: { line: number; character: number } | undefined;
     context: TestItemContext;
   }): vscode.TestItem {
-    const { collection, id, name, displayName, file, position, context } = options;
-    const label = displayName ?? name;
+    const { collection, id, label, description, file, position, context } = options;
     let item = collection.get(id);
     // An item can't move to another file
     if (item?.uri?.fsPath !== file) {
@@ -531,7 +562,7 @@ export class TestingManager {
     }
     this.testItems.set(item, context);
     item.label = label;
-    item.description = displayName === undefined ? undefined : name;
+    item.description = description;
     const start = position && new vscode.Position(position.line, position.character);
     item.range = start && new vscode.Range(start, start);
     return item;
@@ -837,19 +868,32 @@ export class TestingManager {
   }): SwiftTestItem[] {
     const { excluded, defaultTarget } = options;
     const found: SwiftTestItem[] = [];
-    const visit = (item: vscode.TestItem) => {
+    const findContext = (item: vscode.TestItem) => {
       const context = this.testItems.get(item);
       const target = context?.target ?? defaultTarget;
-      if (excluded.has(item) || !context || !target) {
+      return context && target ? { ...context, target } : undefined;
+    };
+    const visit = (item: vscode.TestItem) => {
+      const context = findContext(item);
+      if (excluded.has(item) || !context) {
         return;
       }
-      if (context.type === "target" || context.type === "suite" || context.type === "test") {
-        found.push({
-          item: item,
-          target: target,
-          path: context.path ?? [],
-          isTest: context.type === "test",
-        });
+      const { type, path: testPath = [], target } = context;
+      if (type === "argument" && item.parent) {
+        // Only when it was selected on its own
+        const test = found.find((other) => other.item === item.parent);
+        if (test) {
+          test.argumentItems?.push(item);
+        } else {
+          found.push({ item: item.parent, target, path: testPath, isTest: true, argumentItems: [item] });
+        }
+        return;
+      }
+      if (type === "target" || type === "suite" || type === "test") {
+        found.push({ item, target, path: testPath, isTest: type === "test", argumentItems: undefined });
+      }
+      if (type === "test") {
+        return;
       }
       for (const [, child] of item.children) {
         visit(child);
@@ -859,6 +903,17 @@ export class TestingManager {
       visit(item);
     }
     return found.some(({ isTest }) => isTest) ? found : [];
+  }
+
+  /**
+   * The arguments that have `xcodebuild` run `items` and nothing else
+   */
+  private getOnlyArgs(items: vscode.TestItem[], defaultTarget: string | undefined): string[] {
+    const names = items.flatMap((item) => {
+      const urls = this.testItems.get(item)?.urls ?? [];
+      return urls.length > 0 ? urls : [this.getTestIdentifier(item, defaultTarget)];
+    });
+    return [...new Set(names)].map((name) => `-only-testing:${name}`);
   }
 
   /**
@@ -943,12 +998,11 @@ export class TestingManager {
     }
 
     for (const batch of this.splitIntoBatches(selected, excluded)) {
-      const onlyArgs = batch.items.map((item) => `-only-testing:${this.getTestIdentifier(item, defaultTarget)}`);
       const outcome = await this.runBatch({
         ...options,
         ...batch,
         swiftItems: this.getRunSwiftItems({ items: batch.items, excluded, defaultTarget }),
-        args: [...onlyArgs, ...skipArgs],
+        args: [...this.getOnlyArgs(batch.items, defaultTarget), ...skipArgs],
         isEverything: false,
       });
       if (outcome === "canceled") {
@@ -1037,7 +1091,7 @@ export class TestingManager {
           classes: this.getRunClasses(items, excluded),
           swiftItems: this.getRunSwiftItems({ items, excluded, defaultTarget }),
           args: [
-            ...items.map((item) => `-only-testing:${this.getTestIdentifier(item, defaultTarget)}`),
+            ...this.getOnlyArgs(items, defaultTarget),
             // `xcodebuild` refuses those of a target that the scheme leaves out
             ...this.getSkipArgs([...excluded].filter((item) => this.testItems.get(item)?.target === target)),
             // There is one process to attach to, and it can stop for as long as it takes
@@ -1072,7 +1126,11 @@ export class TestingManager {
 
   private getSkipArgs(excluded: vscode.TestItem[]): string[] {
     return excluded
-      .filter((item) => this.testItems.get(item)?.target !== undefined)
+      .filter((item) => {
+        const context = this.testItems.get(item);
+        // To `xcodebuild`, skipping one argument is skipping the whole test
+        return context?.target !== undefined && context.type !== "argument";
+      })
       .map((item) => `-skip-testing:${this.getTestIdentifier(item, undefined)}`);
   }
 
@@ -1139,7 +1197,11 @@ export class TestingManager {
     });
 
     const reporter = new TestRunReporter({ run: run, classes: options.classes });
-    const swiftReporter = new SwiftTestReporter({ run: run, items: swiftItems });
+    const swiftReporter = new SwiftTestReporter({
+      run: run,
+      items: swiftItems,
+      listArguments: (...listed) => this.listArguments(...listed),
+    });
     let isCancelled = false;
     let error: unknown;
     const bundlePath = new ResultBundlePath();
