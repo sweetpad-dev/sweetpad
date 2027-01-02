@@ -10,7 +10,7 @@ import {
 import { getWorkspaceConfig } from "../common/config";
 import { exec } from "../common/exec";
 import type { Destination } from "../destination/types";
-import { TestDebugSession, getTestExecutable } from "./debug";
+import { TestDebugSession, assertDebuggableDestination, getTestExecutable } from "./debug";
 
 vi.mock("../common/logger", () => ({
   commonLogger: { log: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
@@ -29,7 +29,13 @@ vi.mock("@sweetpad/native", () => ({ buildSettings: vi.fn(), checkExecutableAhea
 
 const MAC = { type: "macOS", name: "My Mac", arch: "arm64" } as unknown as Destination;
 const SIMULATOR = { type: "iOSSimulator", udid: "1234", name: "iPhone 17" } as unknown as Destination;
-const DEVICE = { type: "iOSDevice", udid: "1234", name: "My iPhone" } as unknown as Destination;
+const DEVICE = {
+  type: "iOSDevice",
+  udid: "1234",
+  name: "My iPhone",
+  osVersion: "27.2",
+  supportsDevicectl: true,
+} as unknown as Destination;
 
 const XCTEST = "Developer/Library/Xcode/Agents/xctest";
 
@@ -153,8 +159,22 @@ describe("getTestExecutable", () => {
     await expect(getTestExecutable(options)).resolves.toBe("/Products/App.app/App");
   });
 
-  it("refuses a device", async () => {
-    await expect(resolve({ destination: DEVICE })).rejects.toThrow("not on devices yet");
+  it("is an app on a device, which has no xctest", async () => {
+    const settings = { TEST_HOST: "/Products/Debug-iphoneos/App.app/App" };
+    await expect(resolve({ settings, destination: DEVICE })).resolves.toBe("/Products/Debug-iphoneos/App.app/App");
+    await expect(resolve({ destination: DEVICE })).resolves.toBeUndefined();
+  });
+});
+
+describe("assertDebuggableDestination", () => {
+  it("takes this Mac, simulators, and devices that devicectl reaches", () => {
+    for (const destination of [MAC, SIMULATOR, DEVICE]) {
+      expect(() => assertDebuggableDestination(destination)).not.toThrow();
+    }
+    const old = { ...DEVICE, osVersion: "16.7", supportsDevicectl: false } as unknown as Destination;
+    expect(() => assertDebuggableDestination(old)).toThrow("iOS 17 and later. My iPhone has iOS 16.7.");
+    const watch = { type: "watchOSDevice" } as unknown as Destination;
+    expect(() => assertDebuggableDestination(watch)).toThrow("on simulators and on iPhones and iPads");
   });
 });
 
@@ -241,6 +261,36 @@ describe("TestDebugSession", () => {
     check.mockClear();
     await startSession("/App.app/App", "sweetpad-lldb", SIMULATOR);
     expect(check).not.toHaveBeenCalled();
+  });
+
+  it("has the debugger wait on the device that the tests run on", async () => {
+    const kill = vi.spyOn(process, "kill").mockReturnValue(true);
+    try {
+      const { session, started, settle, send } = await startSession("/App.app/My App", "sweetpad-lldb", DEVICE);
+      const configuration = vi.mocked(vscode.debug.startDebugging).mock.calls[0][1] as vscode.DebugConfiguration;
+      expect(configuration).toMatchObject({
+        program: "/App.app/My App",
+        initCommands: ["platform select remote-ios", "settings set target.memory-module-load-level minimal"],
+        attachCommands: [
+          "script lldb.debugger.HandleCommand('device select 1234')",
+          `script print("Waiting to attach to the tests")`,
+          `script lldb.debugger.HandleCommand('device process attach --waitfor --name "My App"')`,
+        ],
+      });
+      expect(configuration.waitFor).toBeUndefined();
+      send({ type: "event", event: "output", body: { output: "Waiting to attach to the tests\n" } });
+      await started;
+
+      // A process of this Mac can have the same number
+      send({ type: "event", event: "process", body: { systemProcessId: 30 } });
+      settle(true);
+      vi.mocked(exec).mockResolvedValue("   30 1 /App.app/My App");
+      await session.stop();
+      expect(kill).not.toHaveBeenCalled();
+    } finally {
+      kill.mockRestore();
+      vi.mocked(exec).mockResolvedValue("");
+    }
   });
 
   it("doesn't wait for the debugger of a canceled run", async () => {

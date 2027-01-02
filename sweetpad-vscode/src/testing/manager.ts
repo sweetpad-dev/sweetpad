@@ -1100,10 +1100,10 @@ export class TestingManager {
       if (token.isCancellationRequested) {
         break;
       }
-      let executable: string;
+      let executable: string | undefined;
       try {
         executable = await getTestExecutable({ ...configuration, target, container });
-        if (!existsSync(executable)) {
+        if (executable !== undefined && !existsSync(executable)) {
           if (isEverything) {
             // The scheme doesn't build it
             commonLogger.log("Nothing to debug the tests of a target in", { target, executable });
@@ -1119,15 +1119,18 @@ export class TestingManager {
       const session = new TestDebugSession();
       try {
         try {
-          await session.start({
-            executable: executable,
-            destination: configuration.destination,
-            name: `SweetPad: ${target}`,
-            folder: vscode.workspace.getWorkspaceFolder(vscode.Uri.file(configuration.workspaceRoot)),
-            // Stopping the session of one target must not keep the others from running
-            run: groups.size === 1 ? run : undefined,
-            token: token,
-          });
+          // Without one there is nothing to wait for, and `xcodebuild` says why the tests can't run
+          if (executable !== undefined) {
+            await session.start({
+              executable: executable,
+              destination: configuration.destination,
+              name: `SweetPad: ${target}`,
+              folder: vscode.workspace.getWorkspaceFolder(vscode.Uri.file(configuration.workspaceRoot)),
+              // Stopping the session of one target must not keep the others from running
+              run: groups.size === 1 ? run : undefined,
+              token: token,
+            });
+          }
         } catch (error) {
           if (!token.isCancellationRequested) {
             fail(items, error);

@@ -50,7 +50,9 @@ export type UnavailableRouteReason =
   /** "sweetpad": the CLI is missing or has no `dap`. */
   | { why: "cli-unusable"; cli: SweetpadCliStatus }
   /** "codelldb": CodeLLDB is missing. */
-  | { why: "codelldb-missing" };
+  | { why: "codelldb-missing" }
+  /** The tests run on a device, which CodeLLDB can't wait on. `cli` is undefined when the setting is "codelldb". */
+  | { why: "device-tests-need-cli"; cli: SweetpadCliStatus | undefined };
 
 export type DebugRoute =
   | { kind: "sweetpad"; cliPath: string }
@@ -121,6 +123,16 @@ export function unavailableRouteError(reason: UnavailableRouteReason): Extension
         `The "sweetpad.debugger.adapter" setting is "codelldb", but the CodeLLDB extension is not installed.`,
         { actions: [installCodelldbAction(), openSettingsAction()] },
       );
+    case "device-tests-need-cli": {
+      const message = "Debugging tests on a device needs the SweetPad CLI.";
+      if (reason.cli === undefined) {
+        return new ExtensionError(`${message} Set "sweetpad.debugger.adapter" to "auto" or "sweetpad".`, {
+          actions: [openSettingsAction()],
+        });
+      }
+      const { problem, fix } = cliProblem(reason.cli);
+      return new ExtensionError(`${message} ${problem} ${fix}.`, { actions: [cliAction(reason.cli)] });
+    }
   }
 }
 
