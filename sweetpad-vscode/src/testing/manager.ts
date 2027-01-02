@@ -31,10 +31,12 @@ import type { WorkspaceStateService } from "../common/workspace-state.js";
 import type { DestinationsManager } from "../destination/manager.js";
 import type { Destination } from "../destination/types.js";
 import type { ProgressStatusBar } from "../system/status-bar.js";
+import { type ReportedFile, RunCoverage, isCoverageSupported, loadCoverageDetails } from "./coverage.js";
 import { TestDebugSession, assertDebuggableDestination, getTestExecutable } from "./debug.js";
 import { type BundleArgument, ResultBundlePath, readResultBundle } from "./result-bundle.js";
 import { type SwiftTestItem, SwiftTestReporter } from "./swift-test-run.js";
 import { type SwiftSuite, TestIndex, type Tests, findTestsInFile } from "./test-index.js";
+import { TestOutput, readProcessOutputs } from "./test-output.js";
 import { type TestRunClass, TestRunReporter, getRuntimeClassName } from "./test-run.js";
 import { askConfigurationForTesting, askDestinationToTestOn, askSchemeForTesting, askTestingTarget } from "./utils.js";
 
@@ -42,6 +44,9 @@ import { askConfigurationForTesting, askDestinationToTestOn, askSchemeForTesting
 const REFRESH_DELAY = 300;
 
 const BUILD_LOCK = "sweetpad.build";
+
+/** What makes `xcodebuild` build for code coverage, and measure it. */
+const COVERAGE_ARGS = ["-enableCodeCoverage", "YES"];
 
 /** What to do about a target that the scheme leaves out. */
 const SCHEME_HINT = "Run “SweetPad.Testing: Set scheme for testing” to pick a scheme that includes it.";
@@ -168,6 +173,16 @@ export class TestingManager {
       run: (request, token) => this.debugTests(request, token),
     });
 
+    if (isCoverageSupported()) {
+      const profile = this.createRunProfile({
+        name: "Build and Run Tests with Coverage",
+        kind: vscode.TestRunProfileKind.Coverage,
+        isDefault: true,
+        run: (request, token) => this.runTestsWithCoverage(request, token),
+      });
+      profile.loadDetailedCoverage = (_run, coverage) => loadCoverageDetails(coverage);
+    }
+
     // Puts a refresh button in the Testing panel
     this.controller.refreshHandler = async () => {
       this.pendingChanges.force = true;
@@ -186,8 +201,8 @@ export class TestingManager {
     kind: vscode.TestRunProfileKind;
     isDefault?: boolean;
     run: (request: vscode.TestRunRequest, token: vscode.CancellationToken) => Promise<void>;
-  }) {
-    this.controller.createRunProfile(
+  }): vscode.TestRunProfile {
+    return this.controller.createRunProfile(
       options.name,
       options.kind,
       async (request, token) => {
@@ -620,7 +635,7 @@ export class TestingManager {
   async buildForTestingCommand() {
     // before testing we need to build the project to avoid runnning tests on old code or
     // building every time we run selected tests
-    await this.buildForTesting(await this.askTestingConfigurations(), undefined);
+    await this.buildForTesting(await this.askTestingConfigurations(), { token: undefined, coverage: false });
   }
 
   /**
@@ -628,7 +643,7 @@ export class TestingManager {
    */
   private async buildForTesting(
     configuration: TestingConfiguration,
-    token: vscode.CancellationToken | undefined,
+    options: { token: vscode.CancellationToken | undefined; coverage: boolean },
   ): Promise<boolean> {
     this.progress.updateText("Building for testing");
 
@@ -637,8 +652,8 @@ export class TestingManager {
       ...configuration,
       taskName: "sweetpad.build.build",
       action: "build-for-testing",
-      args: ["-allowProvisioningUpdates"],
-      token: token,
+      args: ["-allowProvisioningUpdates", ...(options.coverage ? COVERAGE_ARGS : [])],
+      token: options.token,
       onOutputLine: undefined,
     });
   }
@@ -738,21 +753,28 @@ export class TestingManager {
    */
   async runTestsWithoutBuilding(request: vscode.TestRunRequest, token: vscode.CancellationToken): Promise<void> {
     // todo: add check if project is already built
-    await this.startTestRun({ request, token, build: false, debug: false });
+    await this.startTestRun({ request, token, build: false, debug: false, coverage: false });
   }
 
   /**
    * Build the project and run the selected tests
    */
   async buildAndRunTests(request: vscode.TestRunRequest, token: vscode.CancellationToken): Promise<void> {
-    await this.startTestRun({ request, token, build: true, debug: false });
+    await this.startTestRun({ request, token, build: true, debug: false, coverage: false });
   }
 
   /**
    * Build the project and run the selected tests in a debugger
    */
   async debugTests(request: vscode.TestRunRequest, token: vscode.CancellationToken): Promise<void> {
-    await this.startTestRun({ request, token, build: true, debug: true });
+    await this.startTestRun({ request, token, build: true, debug: true, coverage: false });
+  }
+
+  /**
+   * Build the project and run the selected tests, and show which code they ran
+   */
+  async runTestsWithCoverage(request: vscode.TestRunRequest, token: vscode.CancellationToken): Promise<void> {
+    await this.startTestRun({ request, token, build: true, debug: false, coverage: true });
   }
 
   private async startTestRun(options: {
@@ -760,6 +782,7 @@ export class TestingManager {
     token: vscode.CancellationToken;
     build: boolean;
     debug: boolean;
+    coverage: boolean;
   }): Promise<void> {
     const { token, debug } = options;
     const configuration = await this.askTestingConfigurations();
@@ -777,16 +800,40 @@ export class TestingManager {
       if (options.build) {
         // before testing we need to build the project to avoid runnning tests on old code or
         // building every time we run selected tests
-        const isBuilt = await this.buildForTesting(configuration, token);
+        const isBuilt = await this.buildForTesting(configuration, { token, coverage: options.coverage });
         if (!isBuilt) {
           return;
         }
       }
       this.progress.updateText("Running tests");
-      await this.runTests({ request, run, configuration, token, debug });
+      const coverage = options.coverage
+        ? new RunCoverage({ isListed: (file) => this.isListedInCoverage(file) })
+        : undefined;
+      await this.runTests({ request, run, configuration, token, debug, coverage });
+      if (coverage && !token.isCancellationRequested) {
+        this.progress.updateText("Reading code coverage");
+        await coverage.report(run);
+        if (coverage.isEmpty) {
+          void vscode.window.showWarningMessage("SweetPad: Xcode reported no code coverage for your files.");
+        }
+      }
     } finally {
       run.end();
     }
+  }
+
+  /**
+   * Whether a file is the user's own code, and not that of a dependency, of the build or of a test
+   */
+  private isListedInCoverage({ path: file, isInTests }: ReportedFile): boolean {
+    const relativePath = `/${vscode.workspace.asRelativePath(vscode.Uri.file(file), false)}`;
+    return (
+      !isInBuildOutput(relativePath) &&
+      !relativePath.includes("/SourcePackages/") &&
+      // The tests of a package have its code in them
+      !(isInTests && this.index.getTargetsOfFile(file).length > 0) &&
+      existsSync(file)
+    );
   }
 
   /**
@@ -949,6 +996,7 @@ export class TestingManager {
     configuration: TestingConfiguration;
     token: vscode.CancellationToken;
     debug: boolean;
+    coverage: RunCoverage | undefined;
   }): Promise<void> {
     const { request, configuration, debug } = options;
     const excluded = new Set(request.exclude);
@@ -1022,6 +1070,7 @@ export class TestingManager {
     excluded: Set<vscode.TestItem>;
     defaultTarget: string | undefined;
     isEverything: boolean;
+    coverage: RunCoverage | undefined;
   }): Promise<void> {
     const { run, configuration, token, excluded, defaultTarget, isEverything } = options;
     // Several projects can have a target of the same name
@@ -1186,10 +1235,11 @@ export class TestingManager {
     swiftItems: SwiftTestItem[];
     args: string[];
     isEverything: boolean;
+    coverage: RunCoverage | undefined;
     /** Whether the scheme may leave out the target, which is then no error. */
     canBeLeftOut?: boolean;
   }): Promise<"finished" | "failed" | "canceled" | "left out"> {
-    const { run, configuration, token, items, swiftItems, args, isEverything, canBeLeftOut } = options;
+    const { run, configuration, token, items, swiftItems, args, isEverything, coverage, canBeLeftOut } = options;
     commonLogger.debug("Running tests", {
       scheme: configuration.scheme,
       xcworkspace: configuration.xcworkspace,
@@ -1197,6 +1247,7 @@ export class TestingManager {
     });
 
     const reporter = new TestRunReporter({ run: run, classes: options.classes });
+    const output = new TestOutput({ run: run, classes: options.classes, swiftItems: swiftItems });
     const swiftReporter = new SwiftTestReporter({
       run: run,
       items: swiftItems,
@@ -1210,16 +1261,28 @@ export class TestingManager {
         ...configuration,
         taskName: "sweetpad.build.test",
         action: "test-without-building",
-        args: [...args, ...(await this.getDiagnosticsArgs(configuration.workspaceRoot))],
+        args: [
+          ...args,
+          ...(coverage ? COVERAGE_ARGS : []),
+          ...(await this.getDiagnosticsArgs(configuration.workspaceRoot)),
+        ],
         token: token,
         onOutputLine: (line) => {
           reporter.readLine(line);
           swiftReporter.readLine(line);
+          output.readLine(line);
           bundlePath.readLine(line);
         },
       }));
     } catch (e) {
       error = e;
+    }
+
+    if (!isCancelled) {
+      coverage?.addBundle(bundlePath.value);
+      if (output.needsProcessOutputs()) {
+        output.addProcessOutputs(await readProcessOutputs(bundlePath.value));
+      }
     }
 
     // Swift Testing's output leaves out which suite a test is in, and that of a parallel run why an XCTest test

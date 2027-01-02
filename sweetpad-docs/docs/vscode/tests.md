@@ -44,6 +44,25 @@ tests and in the code they call. It uses the same debugger as your app; see
 Tests of several targets are debugged one target after the other, and not in parallel. This works on your Mac and on
 simulators, but not on physical devices yet.
 
+## See what a test printed
+
+Select a test in the **Test Results** panel to see its own output: what it printed or logged, and what Xcode said about
+it. Select the run to see the output of all tests. In a parallel run, the output of the tests comes once they are done.
+
+Swift Testing runs tests at the same time in one process, and then nothing tells which of them printed a line. Such
+lines are only in the output of the run. To see them with their test, run that test alone or give its suite the
+`.serialized` trait.
+
+## See which code your tests run
+
+Right-click ▶️ next to a test, a class, a suite or a target and pick **Run Test with Coverage**, or use the coverage
+button in the **Testing** panel. SweetPad builds and runs the tests with Xcode's code coverage turned on. The **Test
+Coverage** view then lists your files with how much of each ran, and an open file shows which lines did. Dependencies
+and the tests themselves are left out.
+
+Xcode builds your code differently for coverage, so the first run with coverage, and the first one without it
+afterwards, can take longer. This needs VS Code 1.88 or newer.
+
 ## Tests that inherit from a custom base class
 
 SweetPad reads the inheritance clause to decide what's a test class, so `class FooTests: XCTestCase` is picked up on
