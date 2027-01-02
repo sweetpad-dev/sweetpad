@@ -34,6 +34,7 @@ import type { DestinationsManager } from "../destination/manager";
 import type { Destination } from "../destination/types";
 import type { ProgressStatusBar } from "../system/status-bar";
 import { type SweetpadCliStatus, getSweetpadCliStatus } from "./cli";
+import { ensureCodelldbStarts } from "./codelldb";
 import { registerDebugConfigurationProvider } from "./provider";
 
 // Only the spawning entry point is replaced; the addon reads the JSON it returns.
@@ -53,6 +54,10 @@ vi.mock("../common/logger", () => ({
 
 vi.mock("./cli", () => ({
   getSweetpadCliStatus: vi.fn(),
+}));
+
+vi.mock("./codelldb", () => ({
+  ensureCodelldbStarts: vi.fn(async () => "codelldb"),
 }));
 
 vi.mock("../common/tasks/shell-env", () => ({
@@ -764,6 +769,46 @@ describe("sweetpad dap route", () => {
     expect(descriptor.command).toBe("/opt/homebrew/bin/sweetpad");
     expect(descriptor.args).toEqual(["dap"]);
     expect(descriptor.options).toEqual({ cwd: WORKSPACE_ROOT, env: { PATH: "/usr/bin:/opt/homebrew/bin" } });
+  });
+});
+
+describe("a CodeLLDB that can't start", () => {
+  beforeEach(() => {
+    useCodelldb(true);
+  });
+
+  it("ends the session when there is nothing to debug with yet", async () => {
+    useSettings({});
+    (getSweetpadCliStatus as Mock).mockResolvedValue(CLI_MISSING);
+    vi.mocked(ensureCodelldbStarts).mockResolvedValueOnce("canceled");
+    expect(await createProvider(undefined).firstPass({ ...ATTACH_WITH_TASK })).toBeUndefined();
+  });
+
+  it("goes over to the CLI when the user chooses it", async () => {
+    useSettings({ "debugger.adapter": "codelldb" });
+    useSelection({});
+    (getSweetpadCliStatus as Mock).mockResolvedValue(CLI_READY);
+    vi.mocked(ensureCodelldbStarts).mockImplementationOnce(async ({ getCli }) => {
+      expect(await getCli()).toEqual(CLI_READY);
+      useSettings({ "debugger.adapter": "auto" });
+      return "sweetpad";
+    });
+    const config = await createProvider(undefined).session({ ...ATTACH_WITH_TASK });
+    expect(config?.type).toBe("sweetpad-lldb");
+    expect(config?.scheme).toBe("MyApp");
+  });
+
+  it("doesn't offer the CLI for a device that it can't debug", async () => {
+    useSettings({});
+    useSelection({ destination: OLD_DEVICE });
+    (getSweetpadCliStatus as Mock).mockResolvedValue(CLI_READY);
+    let cli: SweetpadCliStatus | undefined = CLI_MISSING;
+    vi.mocked(ensureCodelldbStarts).mockImplementationOnce(async ({ getCli }) => {
+      cli = await getCli();
+      return "codelldb";
+    });
+    await createProvider(undefined).firstPass({ ...ATTACH_WITH_TASK });
+    expect(cli).toBeUndefined();
   });
 });
 

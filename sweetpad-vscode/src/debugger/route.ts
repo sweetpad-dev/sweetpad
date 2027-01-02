@@ -160,7 +160,7 @@ function cliProblem(cli: SweetpadCliStatus): { problem: string; fix: string } {
  * Install or update the CLI through the Tools view's installer. `brew install` also upgrades a
  * formula that is installed but outdated.
  */
-function cliAction(cli: SweetpadCliStatus): ErrorMessageAction {
+export function cliAction(cli: SweetpadCliStatus): ErrorMessageAction {
   return {
     label: cli.kind === "no-dap" ? "Update SweetPad CLI" : "Install SweetPad CLI",
     callback: () => void vscode.commands.executeCommand("sweetpad.tools.install", SWEETPAD_CLI_TOOL_ID),
@@ -174,7 +174,7 @@ function installCodelldbAction(): ErrorMessageAction {
   };
 }
 
-function openSettingsAction(): ErrorMessageAction {
+export function openSettingsAction(): ErrorMessageAction {
   return {
     label: "Open settings",
     callback: () => void vscode.commands.executeCommand("workbench.action.openSettings", "sweetpad.debugger"),
