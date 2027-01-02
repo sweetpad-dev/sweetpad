@@ -814,7 +814,7 @@ export class TestingManager {
         this.progress.updateText("Reading code coverage");
         await coverage.report(run);
         if (coverage.isEmpty) {
-          void vscode.window.showWarningMessage("SweetPad: Xcode measured no code coverage in this test run.");
+          void vscode.window.showWarningMessage("SweetPad: Xcode reported no code coverage for your files.");
         }
       }
     } finally {

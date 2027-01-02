@@ -22,6 +22,10 @@ const GLUED_REGEXP = /(?<=.)(?=[◇✔✘➜] (?:Test|Suite) |Test Case '-\[)/u;
 // "Test case 'FooTests.testA()' passed on 'My Mac - xctest (87762)' (0.000 seconds)"
 const PARALLEL_REGEXP = /^Test (?:suite|case) '.*' .* on '/;
 
+// What a test does with one argument, which isn't a test of its own
+// "◇ Test case passing 1 argument value → 10 to param(_:) started."
+const ARGUMENT_REGEXP = /[◇✔✘➜] Test case passing .* to (?:"(.*)"|(\S+)) (?:started|passed|failed|skipped)/u;
+
 // The rest of what Swift Testing says about an issue: "↳ Comment"
 const ISSUE_DETAIL_REGEXP = /^\s*↳ /;
 
@@ -83,6 +87,11 @@ class OutputReader {
     if (issue) {
       this.issueItem = this.findSwiftItem(issue[1] ?? issue[2]);
       return this.issueItem;
+    }
+
+    const argument = line.match(ARGUMENT_REGEXP);
+    if (argument) {
+      return this.findSwiftItem(argument[1] ?? argument[2]);
     }
 
     const marker = line.includes("Test ") ? sweetpadLib.testCaseMarker(line) : null;
