@@ -49,7 +49,8 @@ In a terminal it asks instead.
 | `take`      | Uses it anyway. Allowed once its app is the only thing holding it and its checkout has run no `sweetpad` command for 10 minutes. |
 
 Once a checkout has its own simulator, `app logs`, `app open-url` and the `sweetpad sim` commands mean
-that one too. `sim delete`, `sim erase` and `sim clone` take a name as it is.
+that one too, also when you leave the target out and only the usual one is booted. `sim delete`,
+`sim erase` and `sim clone` take a name as it is, and default to the booted one.
 
 Tests hold a simulator while they run. `sweetpad run` and `app launch` hold it for as long as the app
 stays open, and `sweetpad app stop` gives it back. If another checkout has the simulator by then,
