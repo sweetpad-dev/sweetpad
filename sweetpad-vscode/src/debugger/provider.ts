@@ -14,6 +14,7 @@ import { getShellEnv } from "../common/tasks/shell-env";
 import { checkUnreachable } from "../common/types";
 import type { IosDeployDebugserverContext } from "../common/workspace-state";
 import { getSweetpadCliStatus } from "./cli";
+import { ensureCodelldbStarts } from "./codelldb";
 import {
   DEBUGGING_LAUNCH_TASK_LABEL,
   type DapSelection,
@@ -119,7 +120,7 @@ class DynamicDebugConfigurationProvider implements vscode.DebugConfigurationProv
   private async resolveRoute(
     folder: vscode.WorkspaceFolder | undefined,
     config: vscode.DebugConfiguration,
-  ): Promise<vscode.DebugConfiguration> {
+  ): Promise<vscode.DebugConfiguration | undefined> {
     const adapter = getDebuggerAdapterSetting();
     const cli = adapter === "codelldb" ? undefined : await getSweetpadCliStatus();
 
@@ -152,8 +153,21 @@ class DynamicDebugConfigurationProvider implements vscode.DebugConfigurationProv
         resolved[ROUTE_FIELD] = "sweetpad";
         return resolved;
       }
-      case "codelldb":
-        return this.resolveCodelldbRoute(config);
+      case "codelldb": {
+        const choice = await ensureCodelldbStarts({
+          folder: folder,
+          // With a CLI that is ready, "auto" comes here only for a device that the CLI can't debug
+          getCli: async () => (cli?.kind === "ready" ? undefined : (cli ?? (await getSweetpadCliStatus()))),
+        });
+        switch (choice) {
+          case "codelldb":
+            return this.resolveCodelldbRoute(config);
+          case "sweetpad":
+            return await this.resolveRoute(folder, config);
+          case "canceled":
+            return undefined;
+        }
+      }
       case "unavailable":
         throw unavailableRouteError(route.reason);
     }

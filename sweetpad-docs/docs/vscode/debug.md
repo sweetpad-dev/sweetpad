@@ -34,19 +34,22 @@ extension. [Choosing the debugger](#choosing-the-debugger) explains how SweetPad
    ![Select SweetPad LLDB](/images/debug-select-sweetpad-lldb.png)  
    ![Update launch.json](/images/debug-update-launch-json.png)
 
-2. **Using CodeLLDB? Configure its LLDB backend.** Skip this step when the SweetPad CLI is installed. Otherwise point
-   CodeLLDB at Xcode's bundled LLDB by adding the following to your `settings.json`:
+2. **Without the SweetPad CLI, set up CodeLLDB.** Skip this step when the CLI is installed. CodeLLDB's own debugger
+   can't show Swift variables, so CodeLLDB needs the one in Xcode. Which setup works depends on your Xcode:
 
-   ```json title="settings.json"
-   {
-     "lldb.library": "/Applications/Xcode.app/Contents/SharedFrameworks/LLDB.framework/Versions/A/LLDB"
-   }
-   ```
+   - **Xcode 27.0 to 27.3:** install the [SweetPad CLI](../cli/getting-started.md) instead. CodeLLDB 1.12 and later
+     can't start with the debugger in these versions
+     ([vadimcn/codelldb#1414](https://github.com/vadimcn/codelldb/issues/1414)).
+   - **Xcode 26 and older:** add this to your `settings.json`, with the path of your Xcode:
 
-   That's the default path for a stock Xcode install. Adjust it if your Xcode lives somewhere else.
+     ```json title="settings.json"
+     {
+       "lldb.library": "/Applications/Xcode.app/Contents/SharedFrameworks/LLDB.framework/Versions/A/LLDB"
+     }
+     ```
 
-   Alternatively, run **LLDB: Use Alternate Backend** from the command palette and type "lldb" to let CodeLLDB locate
-   the library for you.
+   If CodeLLDB can't start with the debugger in `lldb.library`, SweetPad says so and lists the other ways to debug on
+   your Mac: the SweetPad CLI, another Xcode's debugger, or CodeLLDB's own.
 
 3. **Start debugging (`F5`).**  
    Press **F5**. SweetPad builds the app, launches it in the Simulator, and attaches LLDB to the running process.
