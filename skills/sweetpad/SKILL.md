@@ -239,6 +239,16 @@ failure's `app terminated:` line in its `<failure>` body;
 `--retry-flaky <N>` retries each failing test up to N times before calling it
 failed.
 
+Name a Swift Testing test with its parentheses:
+`--only-testing 'MyAppTests/LoginTests/logout()'`. After a run, read
+`unmatchedNames` (names that matched no test, so nothing ran for them, each with
+a `suggestion`) and `correctedNames` (names to spell as `correct` next time). A
+wrong name beside a right one is only a warning unless you pass
+`--strict-names`, which exits 3. Under `[testing]` in `sweetpad.toml`,
+`strict_names = true` does the same for every run, and `strict_parentheses =
+true` exits 3 for a name in `correctedNames`, after running its test.
+`--no-strict-names` turns both off for one run.
+
 Each failure's `messages` lists every failure the test recorded, in order;
 `message` is only the first. When one of them is Xcode's report that the app
 or the test runner went away (`<bundle id> crashed`, `… application <bundle id>

@@ -93,6 +93,7 @@ sweetpad run [--on X] [--hot]     the flagship loop (= app run)
 sweetpad build [--clean|--watch|--show-command] [-- XCODEBUILD_ARGS]
 sweetpad build diagnostics        last build's errors/warnings, no rebuild
 sweetpad test [--failed|--retry-flaky N|--coverage|--junit P|--watch]
+              [--check-names|--[no-]strict-names]   wrong --only-testing names, §9y
 sweetpad test build               compile the test targets, run none, §9p
 sweetpad test attachments         export the last run's screenshots/dumps, §9l
 sweetpad test output              what the last run's tests printed, §9l
@@ -588,7 +589,8 @@ App/
 - Keys: `workspace`/`project` (which container this file belongs to, relative
   to the file — `workspace` wins if both are set), `scheme`, `configuration`,
   `destination`, `sdk`, `developer_dir`, a `[testing]` sub-table
-  (`scheme`/`configuration`/`destination`/`target`), plus the tool defaults
+  (`scheme`/`configuration`/`destination`/`target`, and §9y's
+  `strict_names`/`strict_parentheses`), plus the tool defaults
   that previously had flags but no home:
 
 ```toml
@@ -3417,7 +3419,8 @@ from the testing context, so it compiles what `test run` would run.
 error in a target the filter leaves out still fails the build. A filter would
 promise a narrowing that never happens. The run flags (`--only-testing`,
 `--skip-testing`, `--failed`, `--result-bundle`, `--junit`, `--retry-flaky`,
-`--coverage`) are resource-global, so they parse after `build`; they are refused
+`--coverage`, `--check-names`, `--strict-names`, `--no-strict-names`) are
+resource-global, so they parse after `build`; they are refused
 by name as a usage error (exit 2), not dropped. The verb redeclares them hidden,
 so `test build --help` leaves them out.
 
@@ -5101,6 +5104,77 @@ several. The package writer is
 checked against a `productbuild` golden (`fixtures/pkg/regen.sh`), the
 stapling formats against `stapler`'s output, and the signing against
 Apple's `codesign` as §9w describes.
+
+## 9y. v9 — wrong `--only-testing` names
+
+`xcodebuild` ignores an `-only-testing:` name that matches no test. It exits 0
+and prints `** TEST SUCCEEDED **`, whether the name was the only one or sat
+beside a right one. Only a wrong target fails (exit 70). Everything below was
+measured on Xcode 27.3.
+
+**Checked after every run.** A run given names reads the test tree, which has a
+case for every test that ran, disabled and skipped ones included, and none for a
+name that matched nothing. Each such name is a warning, printed after the
+report so it is the last thing read. `--strict-names` makes it exit 3. A run
+with no tests at all fails either way, as before.
+
+The tree holds only what ran, so the closest real name comes from
+`test-without-building -enumerate-tests`. That costs about what starting the
+tests does (1.5 s on a Mac, 3 to 16 s on a simulator), so it is read only once a
+name is known to be wrong. It also tells a misspelled name from a test that
+`--skip-testing` or the test plan leaves out. A failed run may have died before
+reaching a test, so there a name is reported only when the list says it can't
+select one.
+
+The list writes `()` after an XCTest method too, so the spelling doesn't say
+whether `testLogin` is an XCTest method that was left out or a Swift Testing test
+missing its `()`. So the listing is given the wrong names as `-only-testing:`, in
+place of every filter the run had, those after `--` included: `enabledTests` then holds the XCTest method
+and not the Swift Testing test. An XCTest method the plan unticks is in
+`disabledTests` either way, so the warning for a missing `()` allows for it.
+
+A run of no tests is an error with the run's usual data beside it, every count
+zero, so `unmatchedNames` is there for whoever reads it after any run.
+
+**A missing `()` is added.** A name that reads like a function's is passed both
+as typed and with `()`. The spelling that isn't the test's own matches nothing
+and does no harm beside the right one, with one exception: given both spellings
+of an XCTest method, `xcodebuild` runs it twice. XCTest's test methods start with
+`test`, so such a name is passed only as typed. Passing just the `()` form would
+run an XCTest method once, but a test added at run time, as Quick adds them,
+then doesn't run at all.
+
+One kind of name still runs twice: `helper`, a method of a test class that isn't
+a test. XCTest runs it when it is named outright, and nothing short of the
+scheme's list tells it from a Swift Testing function, so only `--check-names`
+gets it right, by passing a name the list doesn't have just as typed.
+
+**`--check-names` also checks first.** `test -enumerate-tests` builds and writes
+the scheme's tests as JSON, and the run after it has nothing left to compile,
+provided both got the same coverage setting. With the list, a name that can only
+mean one test is replaced by that test's full name, which also settles
+`testLogin()` and `add(x:)`. If no name fits, or any doesn't under
+`--strict-names`, no test runs. The listing ends on `** TEST SUCCEEDED **`,
+which is reported as the build it was. That build is recorded for `build
+diagnostics` right away, since no run may follow, and a warning both calls print
+is shown and kept once. With nothing built, listing exits 0 and
+says so only under `errors`.
+
+**Two settings make the warnings errors.** Under `[testing]`, `strict_names`
+fails a run over a name that matched no test, and `strict_parentheses` over one
+that had to be corrected, by `()` or by `--check-names`. They are separate
+because the second kind did run its test. Both exit 3. The user's config beats
+`sweetpad.toml`, as for every other key. `--strict-names` is `strict_names` for
+one run, and `--no-strict-names` turns both off. A Swift
+package ignores the settings and refuses the flags that ask for a check.
+
+A run that passed with a warning ends on a tip naming the setting for it, once
+per kind. Setting the key either way ends the tip, so a project that wants
+warnings can say so.
+
+`--failed` names its tests itself, so a test deleted since is a warning even
+under `--strict-names` or the settings, and gets no tip. `--skip-testing` names
+and arguments after `--` are not checked.
 
 ## 10. Testing
 

@@ -185,6 +185,51 @@ The failure lines at the end of a run use the same `Target/Class/method` form, s
 of them into `--only-testing`. A Swift Testing test keeps its parentheses, as in
 `SweetpadCIAppTests/GreetingSuite/suiteGreeting()`. Without them xcodebuild selects nothing.
 
+### When a name matches no test
+
+xcodebuild ignores a name that matches no test and still reports success. SweetPad checks every
+`--only-testing` name after the run and ends with a warning for each wrong one, with the closest real
+name when there is one:
+
+```console
+warning: 'AppTests/SessionTests/logot()' matched no test; did you mean 'AppTests/SessionTests/logout()'?
+```
+
+If you leave out the parentheses of a Swift Testing test, SweetPad runs it anyway and gives you the
+full name for next time:
+
+```console
+warning: 'AppTests/SessionTests/logout' ran as 'AppTests/SessionTests/logout()'; use that name next time
+```
+
+A Swift Testing test whose own name starts with `test`, or one that takes arguments, like `add(x:)`,
+isn't corrected this way. You get the warning with its full name instead.
+
+After the warnings, a tip names the setting that turns each kind into an error. To keep wrong names
+out of CI, set them in `sweetpad.toml`:
+
+```toml
+[testing]
+strict_names = true        # a name that matched no test
+strict_parentheses = true  # a name SweetPad had to correct
+```
+
+Either one fails the run with exit code `3`, even if every test passed. With `strict_parentheses` the
+corrected test still runs first. Both are off by default, and you can also set them in your own
+`config.toml`.
+
+These flags change the check for one run:
+
+- **`--strict-names`** does what `strict_names = true` does.
+- **`--no-strict-names`** turns both settings off, so wrong names only warn.
+- **`--check-names`** also checks the names before any test runs. It builds, asks Xcode for the list
+  of tests, and corrects any name that can only mean one test. If no name matches, it stops there.
+  Xcode may have to start the simulator to list the tests, so this adds a few seconds or more.
+
+A run where no test ran at all always fails, with or without these flags. With `-o json`, the same
+information is in `correctedNames` and `unmatchedNames`. Swift packages don't get this check, because
+`swift test` leaves no result bundle to read.
+
 ## Watching, retrying, and measuring
 
 Three flags cover most of what you'd otherwise script by hand.

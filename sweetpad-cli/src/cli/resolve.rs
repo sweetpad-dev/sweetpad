@@ -529,25 +529,29 @@ pub fn resolve_testing(ctx: &Context) -> Result<Resolved, CliError> {
     })
 }
 
+/// A `[….testing]` setting from the config file, else the committed
+/// `sweetpad.toml`.
+pub fn testing_setting<T>(
+    ctx: &Context,
+    container: &Container,
+    pick: impl Fn(&crate::cli::config::TestingDefaults) -> Option<T>,
+) -> Option<T> {
+    pick(&ctx.config.for_project(&container.key()).testing)
+        .or_else(|| pick(&ctx.project_file(container).testing))
+}
+
 /// The pinned default test target (config `[….testing] target`, then the
 /// committed `sweetpad.toml`, then `context select target --testing`) —
 /// `test run` narrows to it when no explicit `--only-testing` selector is
 /// given.
 #[must_use]
 pub fn testing_target(ctx: &Context, container: &Container) -> Option<String> {
-    let key = container.key();
-    ctx.config
-        .for_project(&key)
-        .testing
-        .target
-        .clone()
-        .or_else(|| ctx.project_file(container).testing.target.clone())
-        .or_else(|| {
-            ctx.state
-                .projects
-                .get(&key)
-                .and_then(|s| s.testing.target.clone())
-        })
+    testing_setting(ctx, container, |testing| testing.target.clone()).or_else(|| {
+        ctx.state
+            .projects
+            .get(&container.key())
+            .and_then(|s| s.testing.target.clone())
+    })
 }
 
 /// Helper for commands: a value is required but unresolved, and we cannot
