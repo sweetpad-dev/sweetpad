@@ -743,6 +743,39 @@ pub fn select_simulator<'a>(
         .ok_or_else(|| CliError::new("simulator not found").kind(ErrorKind::TargetResolution))
 }
 
+/// [`select_simulator`], meaning the simulator created for this checkout where
+/// there is one (§9z), as `--on` does: by the usual one's name, and as the
+/// default. A UDID or a created simulator's full name is taken literally.
+pub fn select_own_simulator(
+    ctx: &Context,
+    sims: &[crate::cli::simctl::Simulator],
+    target: Option<&str>,
+    how: &str,
+) -> Result<crate::cli::simctl::Simulator, CliError> {
+    let key = container_silently(ctx).map_or_else(
+        || {
+            let cwd = std::env::current_dir().unwrap_or_default();
+            cwd.to_string_lossy().into_owned()
+        },
+        |c| c.key(),
+    );
+    let (mine, usual) = without_created(ctx, &key, sims);
+    let named = target.and_then(|t| crate::cli::simctl::find(sims, t));
+    if let Some(s) = named
+        && (target.is_some_and(|t| t.eq_ignore_ascii_case(&s.udid)) || !usual.contains(s))
+    {
+        return Ok(s.clone());
+    }
+    let mut booted = mine.iter().filter(|s| s.is_booted());
+    if target.is_none()
+        && let (Some(own), None) = (booted.next(), booted.next())
+    {
+        return Ok(own.clone());
+    }
+    let sim = select_simulator(ctx, &usual, target, how)?;
+    Ok(crate::cli::sim_hold::own_copy(ctx, &key, sims, sim).unwrap_or_else(|| sim.clone()))
+}
+
 /// The error for "several simulators fit and nobody can be asked". Naming the
 /// candidates is the point: "defaults to the booted one" holds right up until
 /// two are booted, and without the count that reads as the command being
@@ -872,7 +905,7 @@ pub fn resolve_on(
         )
     };
     let all = sims;
-    let (mine, sims) = without_created(key, sims);
+    let (mine, sims) = without_created(ctx, key, sims);
 
     if lower == "booted" {
         let mut booted: Vec<&crate::cli::simctl::Simulator> =
@@ -1013,10 +1046,11 @@ pub fn resolve_on(
     }
 }
 
-/// `sims` with the ones sweetpad created for a checkout taken out, and those
-/// created for the checkout of the project at `key`. Named like the simulator
-/// they stand in for, they would otherwise make every short name ambiguous.
+/// The simulators this checkout had created, and `sims` without any that
+/// sweetpad created. Named like the simulator they stand in for, those would
+/// otherwise make every short name ambiguous.
 fn without_created(
+    ctx: &Context,
     key: &str,
     sims: &[crate::cli::simctl::Simulator],
 ) -> (
@@ -1027,7 +1061,7 @@ fn without_created(
     if created.is_empty() {
         return (Vec::new(), sims.to_vec());
     }
-    let own = crate::cli::sim_hold::created_for_checkout(key);
+    let own = crate::cli::sim_hold::created_for_checkout(ctx, key);
     let mine = sims.iter().filter(|s| own.contains(&s.udid));
     let usual = sims.iter().filter(|s| !created.contains(&s.udid));
     (mine.cloned().collect(), usual.cloned().collect())
@@ -1037,11 +1071,15 @@ fn without_created(
 /// of the one it names, when there is one and the destination wasn't typed
 /// with a UDID (§9z).
 pub(crate) fn own_destination(ctx: &Context, key: &str, destination: String) -> String {
-    if !cfg!(target_os = "macos") || crate::cli::sim_hold::created_for_checkout(key).is_empty() {
+    if !cfg!(target_os = "macos") || crate::cli::sim_hold::created_for_checkout(ctx, key).is_empty()
+    {
         return destination;
     }
     let spec = DestinationSpec::parse(&destination);
-    let typed_udid = spec.id.is_some() && ctx.targeting.destination.is_some();
+    let typed_udid = spec
+        .id
+        .as_deref()
+        .is_some_and(|id| crate::cli::sim_hold::named_exactly(ctx, key, id));
     if typed_udid || spec.is_macos() || spec.is_device() {
         return destination;
     }
@@ -1886,7 +1924,7 @@ pub fn pick_destination(
     if !cfg!(target_os = "macos") {
         return pick_linux_destination(ctx, platforms);
     }
-    let (_, usual) = without_created(key, sims);
+    let (_, usual) = without_created(ctx, key, sims);
     let sims = &usual;
     let filtered: Vec<&crate::cli::simctl::Simulator> = sims
         .iter()

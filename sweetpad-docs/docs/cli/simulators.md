@@ -48,8 +48,12 @@ In a terminal it asks instead.
 | `create`    | Makes a second simulator of the same model and OS. From then on, `--on "iPhone 17"` means that one in this checkout. |
 | `take`      | Uses it anyway. Allowed once its app is the only thing holding it and its checkout has run no `sweetpad` command for 10 minutes. |
 
+Once a checkout has its own simulator, `app logs`, `app open-url` and the `sweetpad sim` commands mean
+that one too. `sim delete`, `sim erase` and `sim clone` take a name as it is.
+
 Tests hold a simulator while they run. `sweetpad run` and `app launch` hold it for as long as the app
-stays open, and `sweetpad app stop` gives it back. To choose once, set `if_busy` under `[simulator]`
+stays open, and `sweetpad app stop` gives it back. If another checkout has the simulator by then,
+`app stop` leaves its app alone. To choose once, set `if_busy` under `[simulator]`
 in [`sweetpad.toml`](./configuration.md), or `SWEETPAD_IF_BUSY` in the environment. `if_busy = "off"`
 turns this off.
 

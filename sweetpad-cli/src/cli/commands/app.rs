@@ -952,7 +952,7 @@ fn settle_stage_mode(ctx: &mut Context, stage: &StageTargetArgs) -> Result<(), C
 /// rather than going through the build plan.
 fn open_url(ctx: &mut Context, url: &str, simulator: Option<&str>) -> CommandResult {
     let sims = simctl::list()?;
-    let sim = resolve::select_simulator(ctx, &sims, simulator, "--simulator <name|udid>")?;
+    let sim = resolve::select_own_simulator(ctx, &sims, simulator, "--simulator <name|udid>")?;
     if !sim.is_booted() {
         ctx.out
             .step("Booting simulator", || simctl::boot(&sim.udid))?;
@@ -4596,15 +4596,28 @@ fn simple(
     // that scheme's app, not whatever launched last.
     if matches!(stage, Stage::Stop)
         && let Some(last) = matching_last_launch(ctx, stage_target)
-        && let Some(result) = stop_recorded(ctx, &last)
     {
-        if result.is_ok()
-            && let Some(udid) = &last.simulator_udid
-            && let Ok(container) = resolve::container(ctx)
+        let held = last
+            .simulator_udid
+            .as_deref()
+            .zip(resolve::container(ctx).ok());
+        if let Some((udid, container)) = &held
+            && let Some(other) = sim_hold::elsewhere(ctx, container, udid)
         {
-            sim_hold::release(&container.key(), udid);
+            return Ok(Rendered::data(stopped_nothing(
+                &other,
+                &last.bundle_identifier,
+                udid,
+            )));
         }
-        return result;
+        if let Some(result) = stop_recorded(ctx, &last) {
+            if result.is_ok()
+                && let Some((udid, container)) = &held
+            {
+                sim_hold::release(&container.key(), udid);
+            }
+            return result;
+        }
     }
 
     // Every stage plans with the project's `[xcodebuild] args`, not only the
@@ -4634,6 +4647,18 @@ fn simple(
     };
     let plan = plan(ctx, &opts)?;
     let app = plan.app_bundle()?;
+    if let (Stage::Stop | Stage::Uninstall, Target::Simulator(udid)) = (stage, &plan.target)
+        && let Some(other) = sim_hold::elsewhere(ctx, &plan.resolved.container, udid)
+    {
+        if matches!(stage, Stage::Uninstall) {
+            return Err(other.not_uninstalled(udid));
+        }
+        return Ok(Rendered::data(stopped_nothing(
+            &other,
+            &app.bundle_id,
+            udid,
+        )));
+    }
 
     let mut report = match &plan.target {
         Target::Simulator(udid) => simple_on_simulator(ctx, stage, &plan, &app, udid)?,
@@ -5278,6 +5303,22 @@ fn stage_report(
         udid: Some(udid.to_string()),
         pid: None,
         detail,
+        left_open: None,
+    }
+}
+
+/// What `app stop` reports when another checkout is on the simulator and this
+/// one isn't. Not an error: the caller's own app is no longer there, which is
+/// all it asked for.
+fn stopped_nothing(other: &sim_hold::Elsewhere, bundle_id: &str, udid: &str) -> AppStageReport {
+    let state = other.state();
+    AppStageReport {
+        action: "none",
+        note: format!("Stopped nothing: this checkout isn't using the simulator. {state}"),
+        bundle_id: bundle_id.to_string(),
+        udid: Some(udid.to_string()),
+        pid: None,
+        detail: Some(state),
         left_open: None,
     }
 }

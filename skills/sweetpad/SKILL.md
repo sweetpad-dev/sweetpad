@@ -98,7 +98,8 @@ way on:
 
 An app you leave open keeps the simulator for your checkout. Before you finish
 your task, run `sweetpad app stop`, unless the user wants the app left open. Do
-it right away when a warning says another checkout is waiting.
+it right away when a warning says another checkout is waiting. If another
+checkout has the simulator by then, it stops nothing and says so; you're done.
 
 ## Build
 

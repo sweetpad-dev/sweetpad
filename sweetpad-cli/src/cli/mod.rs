@@ -1300,6 +1300,7 @@ pub fn run(argv: &[String]) -> ExitCode {
         Resource::Help { topic } => commands::help_topics::run(&mut ctx, topic.as_deref()),
         Resource::Completions { .. } => unreachable!("handled above"),
     };
+    sim_hold::on_finish();
 
     let code = render_result(&ctx, result);
     // A failure's own message is the last thing it prints; the tip waits for

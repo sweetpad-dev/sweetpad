@@ -91,11 +91,14 @@ enum Policy {
     Off,
 }
 
-fn policy(ctx: &Context, container: &Container) -> Policy {
-    if let Some(choice) = ctx.targeting.if_busy {
+/// `container` is the command's project, `None` for a command that found none.
+/// A verb without the flag still follows the environment, so `app logs` looks
+/// where `run` went.
+fn policy(ctx: &Context, container: Option<&Container>) -> Policy {
+    if let Some(choice) = ctx.targeting.if_busy.or_else(from_env) {
         return Policy::Do(choice);
     }
-    match ctx.project_file(container).simulator.if_busy.as_deref() {
+    match container.and_then(|c| ctx.project_file(c).simulator.if_busy.as_deref()) {
         Some("wait") => Policy::Do(IfBusy::Wait),
         Some("create") => Policy::Do(IfBusy::Create),
         Some("take") => Policy::Do(IfBusy::Take),
@@ -103,6 +106,15 @@ fn policy(ctx: &Context, container: &Container) -> Policy {
         // Any other value was warned about when the file loaded.
         _ => Policy::Ask,
     }
+}
+
+/// Whether this command goes to the usual simulator even where its checkout had
+/// one created: by `take`, or because nothing is tracked.
+fn on_the_usual_one(ctx: &Context) -> bool {
+    matches!(
+        policy(ctx, crate::cli::resolve::container_silently(ctx).as_ref()),
+        Policy::Off | Policy::Do(IfBusy::Take)
+    )
 }
 
 /// The values `[simulator] if_busy` takes.
@@ -116,12 +128,17 @@ struct Use {
     /// The simulator's name, for the messages.
     name: String,
     checkout: PathBuf,
-    /// When this checkout last ran a `sweetpad` command, in epoch seconds.
+    /// When this checkout's last `sweetpad` command ended, in epoch seconds,
+    /// or started, for one still running.
     last_used: f64,
     /// Whether one of its commands opens an app, which then holds the
     /// simulator for as long as it stays open.
     app: bool,
+    /// Its commands that put something on the simulator, which hold it.
     commands: Vec<Running>,
+    /// The locks of its other running commands, like a build. They don't hold
+    /// the simulator, but its checkout isn't quiet while one runs.
+    active: Vec<String>,
 }
 
 /// A `sweetpad` command, alive for as long as it holds `lock`.
@@ -171,19 +188,56 @@ struct Holder {
     last_used: f64,
     /// Its running command; `None` when only its app is open.
     command: Option<Running>,
+    /// Whether it is running a command that doesn't use the simulator.
+    active: bool,
 }
 
 impl Holder {
     /// The seconds until this may be taken over, 0 when it may be now, `None`
     /// while a command is running on it.
     fn takeable_in(&self, now: f64) -> Option<f64> {
-        self.command
-            .is_none()
+        (self.command.is_none() && !self.active)
             .then(|| (self.last_used + QUIET_SECS - now).max(0.0))
     }
 
     fn takeable(&self, now: f64) -> bool {
         self.takeable_in(now) == Some(0.0)
+    }
+
+    /// Who is using the simulator `name` and since when, in one line.
+    fn state(&self, name: &str, now: f64) -> String {
+        let who = label(&self.checkout);
+        let path = self.checkout.display();
+        match &self.command {
+            Some(c) => format!(
+                "{name} is in use by {who}: '{}' started there {} ago ({path})",
+                c.what,
+                span(now - c.started)
+            ),
+            None if self.active => format!(
+                "{name} is in use by {who}: its app is open, and a sweetpad command is running \
+                 there ({path})"
+            ),
+            None => format!(
+                "{name} is in use by {who}: its app is open, and its last sweetpad command was \
+                 {} ago ({path})",
+                span(now - self.last_used)
+            ),
+        }
+    }
+
+    /// The `holder` field of an error about a busy simulator.
+    fn json(&self, now: f64) -> serde_json::Value {
+        let idle = if self.active {
+            0.0
+        } else {
+            now - self.last_used
+        };
+        serde_json::json!({
+            "checkout": self.checkout,
+            "command": self.command.as_ref().map(|c| &c.what),
+            "idleSeconds": idle.max(0.0).floor(),
+        })
     }
 }
 
@@ -223,15 +277,26 @@ impl Records {
     /// Forget what has ended: commands whose process is gone, and uses with
     /// neither a command nor an open app left. `app_open` is `None` when the
     /// processes couldn't be listed, which ends nothing. An app whose checkout
-    /// is `gone` holds nothing: nobody is left there to stop it.
+    /// is `gone` holds nothing: nobody is left there to stop it. A command that
+    /// was killed couldn't say when it [`ended`](Self::ended), so it counts as
+    /// ending `now`.
     fn prune(
         &mut self,
         alive: &dyn Fn(&str) -> bool,
         app_open: &dyn Fn(&str) -> Option<bool>,
         gone: &dyn Fn(&Path) -> bool,
+        now: f64,
     ) {
+        let locks: BTreeSet<String> = self
+            .uses
+            .iter()
+            .flat_map(|u| u.commands.iter().map(|c| &c.lock).chain(&u.active))
+            .cloned()
+            .collect();
+        for lock in locks.iter().filter(|lock| !alive(lock)) {
+            self.ended(lock, now);
+        }
         for u in &mut self.uses {
-            u.commands.retain(|c| alive(&c.lock));
             // A running command may not have opened its app yet.
             if u.app
                 && u.commands.is_empty()
@@ -242,6 +307,25 @@ impl Records {
         }
         self.uses.retain(|u| u.app || !u.commands.is_empty());
         self.waiting.retain(|w| alive(&w.lock));
+    }
+
+    /// Record that the command holding `lock` ended at `now`, which is when
+    /// its checkout starts being quiet.
+    fn ended(&mut self, lock: &str, now: f64) {
+        for u in &mut self.uses {
+            let before = u.commands.len() + u.active.len();
+            u.commands.retain(|c| c.lock != lock);
+            u.active.retain(|l| l != lock);
+            if u.commands.len() + u.active.len() == before {
+                continue;
+            }
+            u.last_used = now;
+            for c in self.created.iter_mut().filter(|c| c.udid == u.udid) {
+                c.last_used = now;
+            }
+        }
+        self.waiting.retain(|w| w.lock != lock);
+        self.uses.retain(|u| u.app || !u.commands.is_empty());
     }
 
     /// The other checkout using `udid`, one with a running command first.
@@ -258,6 +342,7 @@ impl Records {
                 checkout: u.checkout.clone(),
                 last_used: u.last_used,
                 command: u.commands.last().cloned(),
+                active: !u.active.is_empty(),
             })
     }
 
@@ -523,7 +608,7 @@ pub(crate) fn claim(ctx: &Context, request: &Request) -> Result<Option<Simulator
     if !cfg!(target_os = "macos") {
         return Ok(None);
     }
-    let policy = policy(ctx, request.container);
+    let policy = policy(ctx, Some(request.container));
     if policy == Policy::Off {
         return Ok(None);
     }
@@ -537,8 +622,9 @@ pub(crate) fn claim(ctx: &Context, request: &Request) -> Result<Option<Simulator
     else {
         return Ok(None);
     };
-    let me = checkout_of(&request.container.key());
-    let exact = named_exactly(ctx, &base.udid);
+    let key = request.container.key();
+    let me = checkout_of(&key);
+    let exact = named_exactly(ctx, &key, &base.udid);
     // A simulator named by its UDID is the one the caller wants, so only a
     // typed `--if-busy` stands between them.
     let warn_only = exact && !crate::cli::flag_typed("--if-busy");
@@ -650,7 +736,7 @@ fn attempt(
     store.update(|records| {
         let now = now();
         let lock = command_lock(store)?;
-        records.prune(&|name| store.alive(name), &apps, &is_gone);
+        records.prune(&|name| store.alive(name), &apps, &is_gone, now);
         store.sweep();
         let claim = Claim::new(sim, me, request, lock, now);
         let holder = records.holder(&sim.udid, me);
@@ -691,20 +777,31 @@ enum Step {
 }
 
 /// Whether the command line or the environment names this simulator by its
-/// UDID.
-fn named_exactly(ctx: &Context, udid: &str) -> bool {
+/// UDID, or by an alias for it in the project at `key`.
+pub(crate) fn named_exactly(ctx: &Context, key: &str, udid: &str) -> bool {
     let t = &ctx.targeting;
-    t.on.as_deref()
-        .is_some_and(|on| on.eq_ignore_ascii_case(udid))
-        || t.destination.as_deref().is_some_and(|d| {
-            sweetpad_lib::destination::DestinationSpec::parse(d)
-                .id
-                .is_some_and(|id| id.eq_ignore_ascii_case(udid))
-        })
+    let alias = |on: &str| {
+        ctx.state
+            .projects
+            .get(key)
+            .and_then(|p| p.destination_aliases.get(on))
+            .cloned()
+    };
+    t.on.as_deref().is_some_and(|on| {
+        on.eq_ignore_ascii_case(udid) || alias(on).is_some_and(|a| a.eq_ignore_ascii_case(udid))
+    }) || t.destination.as_deref().is_some_and(|d| {
+        sweetpad_lib::destination::DestinationSpec::parse(d)
+            .id
+            .is_some_and(|id| id.eq_ignore_ascii_case(udid))
+    })
 }
 
-/// The live simulator created for `me` in place of `base`.
+/// The live simulator created for `me` in place of `base`. Nothing stands in
+/// for one that was itself created.
 fn own_in(records: &Records, me: &Path, sims: &[Simulator], base: &Simulator) -> Option<Simulator> {
+    if records.created.iter().any(|c| c.udid == base.udid) {
+        return None;
+    }
     let created = records.created_for(me, base)?;
     sims.iter().find(|s| s.udid == created.udid).cloned()
 }
@@ -718,11 +815,8 @@ pub(crate) fn own_copy(
     sims: &[Simulator],
     base: &Simulator,
 ) -> Option<Simulator> {
-    if ctx.targeting.if_busy == Some(IfBusy::Take) {
-        return None;
-    }
     let records = Store::open()?.read().ok()?;
-    own_in(&records, &checkout_of(key), sims, base)
+    own_in(&records, &checkout_of(key), sims, base).filter(|_| !on_the_usual_one(ctx))
 }
 
 /// The simulators sweetpad created, which a name or a platform word never
@@ -734,10 +828,11 @@ pub(crate) fn created() -> BTreeSet<String> {
         .unwrap_or_default()
 }
 
-/// The simulators created for the checkout of the project at `key`.
-pub(crate) fn created_for_checkout(key: &str) -> BTreeSet<String> {
+/// The simulators created for the checkout of the project at `key`, when this
+/// command uses them.
+pub(crate) fn created_for_checkout(ctx: &Context, key: &str) -> BTreeSet<String> {
     let me = checkout_of(key);
-    Store::open()
+    let created: BTreeSet<String> = Store::open()
         .and_then(|s| s.read().ok())
         .map(|r| {
             r.created
@@ -746,7 +841,77 @@ pub(crate) fn created_for_checkout(key: &str) -> BTreeSet<String> {
                 .map(|c| c.udid)
                 .collect()
         })
-        .unwrap_or_default()
+        .unwrap_or_default();
+    if created.is_empty() || on_the_usual_one(ctx) {
+        return BTreeSet::new();
+    }
+    created
+}
+
+/// Another checkout's use of a simulator this one isn't using.
+pub(crate) struct Elsewhere {
+    name: String,
+    holder: Holder,
+    now: f64,
+}
+
+impl Elsewhere {
+    pub(crate) fn state(&self) -> String {
+        self.holder.state(&self.name, self.now)
+    }
+
+    /// Why `app uninstall` didn't touch it. There is nothing to choose: a
+    /// second simulator has nothing to uninstall.
+    pub(crate) fn not_uninstalled(&self, udid: &str) -> CliError {
+        CliError::new(self.state())
+            .kind(ErrorKind::SimulatorBusy)
+            .tip(Some(format!(
+                "nothing was uninstalled, since checkouts of one project share the app. Run this \
+                 again once {} is finished with it, or name the simulator to uninstall it \
+                 anyway: sweetpad app uninstall --on {udid}",
+                label(&self.holder.checkout)
+            )))
+            .details(
+                [
+                    ("choices", serde_json::json!([])),
+                    ("commands", serde_json::json!({})),
+                    (
+                        "simulator",
+                        serde_json::json!({ "udid": udid, "name": self.name }),
+                    ),
+                    ("holder", self.holder.json(self.now)),
+                ]
+                .map(|(k, v)| (k.to_string(), v))
+                .into_iter()
+                .collect(),
+            )
+    }
+}
+
+/// The checkout using `udid`, when this project's isn't. Checkouts of one
+/// project share the app's bundle identifier, so stopping or uninstalling it
+/// there would end the other one's. `None` for a simulator named by its UDID,
+/// which is the one the caller means.
+pub(crate) fn elsewhere(ctx: &Context, container: &Container, udid: &str) -> Option<Elsewhere> {
+    let key = container.key();
+    if !cfg!(target_os = "macos")
+        || policy(ctx, Some(container)) == Policy::Off
+        || named_exactly(ctx, &key, udid)
+    {
+        return None;
+    }
+    let store = Store::open()?;
+    let mut records = store.read().ok()?;
+    let now = now();
+    records.prune(&|name| store.alive(name), &open_apps(), &is_gone, now);
+    let me = checkout_of(&key);
+    let on_it = |u: &&Use| u.udid.eq_ignore_ascii_case(udid);
+    if records.uses.iter().filter(on_it).any(|u| u.checkout == me) {
+        return None;
+    }
+    let holder = records.holder(udid, &me)?;
+    let name = records.uses.iter().find(on_it)?.name.clone();
+    Some(Elsewhere { name, holder, now })
 }
 
 /// Create this checkout's second simulator and claim it.
@@ -759,15 +924,19 @@ fn create(
     busy: &Busy,
 ) -> Result<Simulator, CliError> {
     let name = format!("{} ({})", base.name, label(me));
+    let mut made_now = None;
     let made = ctx.out.step(&format!("Creating {name}"), || {
         store.update(|records| {
-            // Another command of this checkout may have just made it.
+            // Another command of this checkout may have just made it. A list
+            // that failed doesn't say it's gone, and its record is what gets
+            // it deleted one day.
             if let Some(c) = records.created_for(me, base).cloned()
-                && simctl::list().is_ok_and(|sims| sims.iter().any(|s| s.udid == c.udid))
+                && simctl::list()?.iter().any(|s| s.udid == c.udid)
             {
                 return Ok((c.udid, c.name, false));
             }
             let udid = simctl::create(&name, &base.device_type, Some(&base.runtime))?;
+            made_now = Some(udid.clone());
             records.created.retain(|c| {
                 c.checkout != me || c.device_type != base.device_type || c.runtime != base.runtime
             });
@@ -783,7 +952,18 @@ fn create(
         })
     });
     let (udid, name, new) = made
-        .map_err(|e| CliError::new(e.to_string()))
+        .map_err(|e| {
+            // One without a record would never be deleted.
+            let left = made_now.filter(|udid| simctl::delete(udid).is_err());
+            CliError::new(match left {
+                Some(udid) => format!(
+                    "couldn't record it in {}: {e}. It is left behind; delete it with \
+                     'sweetpad simulator delete {udid}'",
+                    store.dir.display()
+                ),
+                None => format!("couldn't record it in {}: {e}", store.dir.display()),
+            })
+        })
         .and_then(|r| r)
         .map_err(|e| busy.create_failed(e))?;
     let sim = Simulator {
@@ -865,23 +1045,8 @@ struct Busy<'a> {
 }
 
 impl Busy<'_> {
-    /// Who is using it and since when, in one line.
     fn state(&self) -> String {
-        let name = &self.sim.name;
-        let who = label(&self.holder.checkout);
-        let path = self.holder.checkout.display();
-        match &self.holder.command {
-            Some(c) => format!(
-                "{name} is in use by {who}: '{}' started there {} ago ({path})",
-                c.what,
-                span(self.now - c.started)
-            ),
-            None => format!(
-                "{name} is in use by {who}: its app is open, and its last sweetpad command was \
-                 {} ago ({path})",
-                span(self.now - self.holder.last_used)
-            ),
-        }
+        self.holder.state(&self.sim.name, self.now)
     }
 
     /// The ways on, likeliest first: a command ends by itself, while an open
@@ -940,14 +1105,7 @@ impl Busy<'_> {
                 "simulator",
                 serde_json::json!({ "udid": self.sim.udid, "name": self.sim.name }),
             ),
-            (
-                "holder",
-                serde_json::json!({
-                    "checkout": self.holder.checkout,
-                    "command": self.holder.command.as_ref().map(|c| &c.what),
-                    "idleSeconds": (self.now - self.holder.last_used).max(0.0).floor(),
-                }),
-            ),
+            ("holder", self.holder.json(self.now)),
         ];
         CliError::new(message)
             .kind(ErrorKind::SimulatorBusy)
@@ -975,20 +1133,25 @@ impl Busy<'_> {
     fn too_early(&self) -> CliError {
         let name = &self.sim.name;
         let who = label(&self.holder.checkout);
-        self.error(
-            match (&self.holder.command, self.holder.takeable_in(self.now)) {
-                (None, Some(left)) => format!(
-                    "can't take {name} over yet: {who} has its app open there, and ran a sweetpad \
+        self.error(if self.holder.command.is_some() {
+            format!(
+                "can't take it over: a command is running on it. {}",
+                self.state()
+            )
+        } else if let Some(left) = self.holder.takeable_in(self.now) {
+            format!(
+                "can't take {name} over yet: {who} has its app open there, and ran a sweetpad \
                  command {} ago. Try again in {}",
-                    span(self.now - self.holder.last_used),
-                    span(left + 60.0)
-                ),
-                _ => format!(
-                    "can't take it over: a command is running on it. {}",
-                    self.state()
-                ),
-            },
-        )
+                span(self.now - self.holder.last_used),
+                span(left + 60.0)
+            )
+        } else {
+            format!(
+                "can't take {name} over yet: {who} has its app open there, and is running a \
+                 sweetpad command. Try again {} after that ends",
+                span(QUIET_SECS)
+            )
+        })
     }
 
     fn create_failed(&self, e: CliError) -> CliError {
@@ -1015,11 +1178,24 @@ fn rerun(argv: &[String], choice: IfBusy) -> String {
             words.push(word.clone());
         }
     }
-    // A bare `sweetpad app` runs the app and takes no flags of its own.
-    if words.len() == 2 && words[1] == "app" {
-        words.push("run".to_string());
+    let flag = ["--if-busy".to_string(), choice.name().to_string()];
+    // A bare `sweetpad app` runs the app and takes no flags of its own, so
+    // there the flag needs the `run` it stands for.
+    let parses = |words: &[String]| {
+        <crate::cli::Cli as clap::Parser>::try_parse_from(words.iter().chain(&flag)).is_ok()
+    };
+    if !parses(&words) {
+        let spelled_out = (1..words.len())
+            .filter(|&i| words[i] == "app")
+            .map(|i| {
+                let mut words = words.clone();
+                words.insert(i + 1, "run".to_string());
+                words
+            })
+            .find(|words| parses(words));
+        words = spelled_out.unwrap_or(words);
     }
-    words.extend(["--if-busy".to_string(), choice.name().to_string()]);
+    words.extend(flag);
     words.extend(argv[tail..].iter().cloned());
     words
         .iter()
@@ -1097,14 +1273,15 @@ pub(crate) fn on_command(ctx: &Context, stopping: bool) {
     }
     let apps = open_apps();
     let Ok((waiters, orphans)) = store.update(|records| {
-        records.prune(&|name| store.alive(name), &apps, &is_gone);
+        let now = now();
+        records.prune(&|name| store.alive(name), &apps, &is_gone, now);
         let waiters = me
             .as_deref()
-            .map(|me| touch(records, me, now()))
+            .filter(|me| records.uses.iter().any(|u| &u.checkout == me))
+            .and_then(|me| Some((me, command_lock(&store).ok()?)))
+            .map(|(me, lock)| touch(records, me, &lock, now))
             .unwrap_or_default();
-        let orphans = records.orphans(&is_gone);
-        records.created.retain(|c| !orphans.contains(c));
-        (waiters, orphans)
+        (waiters, records.orphans(&is_gone))
     }) else {
         return;
     };
@@ -1124,24 +1301,44 @@ pub(crate) fn on_command(ctx: &Context, stopping: bool) {
                 c.name,
                 c.checkout.display()
             )),
-            // Tried again by the next command, unless it's gone already.
             Err(e) => {
                 ctx.out
                     .debug(&format!("couldn't delete the simulator {:?}: {e}", c.name));
-                if simctl::list().is_ok_and(|sims| sims.iter().any(|s| s.udid == c.udid)) {
-                    let _ = store.update(|records| records.created.push(c));
+                // Its record stays for the next command to try again, unless
+                // the simulator is known to be gone already.
+                if !simctl::list().is_ok_and(|sims| sims.iter().all(|s| s.udid != c.udid)) {
+                    continue;
                 }
             }
         }
+        let _ = store.update(|records| records.created.retain(|r| r.udid != c.udid));
     }
 }
 
-/// Record that `me` is at work, and list who waits for a simulator it holds
-/// with an open app, with that simulator's name.
-fn touch(records: &mut Records, me: &Path, now: f64) -> Vec<(PathBuf, String)> {
+/// What a command does on its way out: its checkout is quiet from here on. One
+/// that is killed doesn't get to this, and [`Records::prune`] finds it ended.
+pub(crate) fn on_finish() {
+    let held = COMMAND
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .take();
+    if let Some((name, _file)) = held
+        && let Some(store) = Store::open()
+    {
+        let _ = store.update(|records| records.ended(&name, now()));
+        let _ = std::fs::remove_file(store.dir.join(&name));
+    }
+}
+
+/// Record that `me` is at work with the command holding `lock`, and list who
+/// waits for a simulator it holds with an open app, with that simulator's name.
+fn touch(records: &mut Records, me: &Path, lock: &str, now: f64) -> Vec<(PathBuf, String)> {
     let mut waiters = Vec::new();
     for u in records.uses.iter_mut().filter(|u| u.checkout == me) {
         u.last_used = now;
+        if !u.active.iter().any(|l| l == lock) {
+            u.active.push(lock.to_string());
+        }
         if u.app && u.commands.is_empty() {
             waiters.extend(
                 records
@@ -1262,14 +1459,14 @@ mod tests {
     fn a_test_run_holds_the_simulator_until_its_process_ends() {
         let mut r = Records::default();
         r.hold(&claim_by(A, "a", false, 0.0), 0.0);
-        r.prune(&|_| true, &|_| Some(false), &|_| false);
+        r.prune(&|_| true, &|_| Some(false), &|_| false, 0.0);
         let holder = r.holder("s1", Path::new(B)).unwrap();
         assert_eq!(holder.checkout, Path::new(A));
         assert_eq!(holder.takeable_in(1e9), None, "never under a command");
         assert!(r.holder("S1", Path::new(A)).is_none(), "not in its own way");
 
         // An app left open by something else doesn't extend a test run.
-        r.prune(&|_| false, &|_| Some(true), &|_| false);
+        r.prune(&|_| false, &|_| Some(true), &|_| false, 0.0);
         assert!(r.holder("S1", Path::new(B)).is_none());
     }
 
@@ -1278,25 +1475,55 @@ mod tests {
         let mut r = Records::default();
         r.hold(&claim_by(A, "a", true, 0.0), 0.0);
         // Still building: the app isn't open yet.
-        r.prune(&|_| true, &|_| Some(false), &|_| false);
+        r.prune(&|_| true, &|_| Some(false), &|_| false, 0.0);
         assert_eq!(r.uses.len(), 1);
 
-        r.prune(&|_| false, &|_| Some(true), &|_| false);
+        r.prune(&|_| false, &|_| Some(true), &|_| false, 0.0);
         let holder = r.holder("S1", Path::new(B)).unwrap();
         assert!(holder.command.is_none());
         assert!(!holder.takeable(QUIET_SECS - 1.0));
         assert!(holder.takeable(QUIET_SECS));
 
-        // A command from its checkout starts the ten minutes again.
-        touch(&mut r, Path::new(A), 300.0);
+        // A command from its checkout, like a build, starts the ten minutes
+        // again once it ends.
+        touch(&mut r, Path::new(A), "t", 300.0);
+        r.prune(&|_| true, &|_| Some(true), &|_| false, 2000.0);
         let holder = r.holder("S1", Path::new(B)).unwrap();
-        assert!(!holder.takeable(QUIET_SECS));
+        assert!(holder.command.is_none());
+        assert_eq!(holder.takeable_in(2000.0), None);
+        r.ended("t", 2000.0);
+        let holder = r.holder("S1", Path::new(B)).unwrap();
+        assert!(!holder.takeable(1999.0 + QUIET_SECS));
+        assert!(holder.takeable(2000.0 + QUIET_SECS));
 
         // Processes that couldn't be listed prove nothing closed.
-        r.prune(&|_| false, &|_| None, &|_| false);
+        r.prune(&|_| false, &|_| None, &|_| false, 0.0);
         assert_eq!(r.uses.len(), 1);
-        r.prune(&|_| false, &|_| Some(false), &|_| false);
+        r.prune(&|_| false, &|_| Some(false), &|_| false, 0.0);
         assert!(r.uses.is_empty());
+    }
+
+    #[test]
+    fn the_quiet_minutes_count_from_the_end_of_a_long_command() {
+        let mut r = Records {
+            created: vec![created("S1", A, 0.0)],
+            ..Records::default()
+        };
+        r.hold(&claim_by(A, "a", true, 0.0), 0.0);
+        let mut killed = r.clone();
+        let quiet_from = |r: &Records| r.holder("S1", Path::new(B)).unwrap().last_used;
+
+        r.ended("a", 720.0);
+        assert!((quiet_from(&r) - 720.0).abs() < f64::EPSILON);
+        assert!(r.idle(IDLE_SHUTDOWN_SECS).is_empty());
+        // Seeing it again later changes nothing.
+        r.prune(&|_| false, &|_| Some(true), &|_| false, 900.0);
+        assert!((quiet_from(&r) - 720.0).abs() < f64::EPSILON);
+
+        // A killed one counts as ending when it is first found gone.
+        killed.prune(&|_| false, &|_| Some(true), &|_| false, 800.0);
+        killed.prune(&|_| false, &|_| Some(true), &|_| false, 900.0);
+        assert!((quiet_from(&killed) - 800.0).abs() < f64::EPSILON);
     }
 
     #[test]
@@ -1309,13 +1536,13 @@ mod tests {
             lock: "b".to_string(),
         });
         // A's own command is still running there.
-        assert!(touch(&mut r, Path::new(A), 1.0).is_empty());
-        r.prune(&|lock| lock == "b", &|_| Some(true), &|_| false);
+        assert!(touch(&mut r, Path::new(A), "t", 1.0).is_empty());
+        r.prune(&|lock| lock == "b", &|_| Some(true), &|_| false, 0.0);
         assert_eq!(
-            touch(&mut r, Path::new(A), 2.0),
+            touch(&mut r, Path::new(A), "t", 2.0),
             [(PathBuf::from(B), "iPhone 17".to_string())]
         );
-        assert!(touch(&mut r, Path::new(B), 3.0).is_empty());
+        assert!(touch(&mut r, Path::new(B), "t", 3.0).is_empty());
         // Getting the simulator ends the wait.
         r.hold(&claim_by(B, "b", false, 4.0), 4.0);
         assert!(r.waiting.is_empty());
@@ -1350,6 +1577,8 @@ mod tests {
             ..base.clone()
         };
         assert_eq!(own(B, &other_os), None);
+        // One that was created is already the one that was meant.
+        assert_eq!(own(B, &sims[1]), None);
         // Deleted by hand in Xcode: back to the usual one.
         assert!(own_in(&r, Path::new(B), &sims[..1], &base).is_none());
     }
@@ -1362,11 +1591,11 @@ mod tests {
         };
         r.hold(&claim_by(A, "a", true, 0.0), 0.0);
         let open = |_: &str| Some(true);
-        r.prune(&|_| true, &open, &|_| true);
+        r.prune(&|_| true, &open, &|_| true, 0.0);
         assert!(r.orphans(&|_| true).is_empty(), "its command still runs");
-        r.prune(&|_| false, &open, &|_| false);
+        r.prune(&|_| false, &open, &|_| false, 0.0);
         assert!(r.holder("S1", Path::new(B)).is_some());
-        r.prune(&|_| false, &open, &|_| true);
+        r.prune(&|_| false, &open, &|_| true, 0.0);
         assert!(r.holder("S1", Path::new(B)).is_none());
         assert_eq!(r.orphans(&|_| true).len(), 1);
     }
@@ -1430,6 +1659,7 @@ mod tests {
             checkout: PathBuf::from(A),
             last_used,
             command: command.then(|| claim_by(A, "a", false, 0.0).command),
+            active: false,
         }
     }
 
@@ -1513,5 +1743,9 @@ mod tests {
             "sweetpad test --if-busy create"
         );
         assert_eq!(run(&["app"]), "sweetpad app run --if-busy create");
+        assert_eq!(
+            run(&["-C", "app", "app", "--quiet"]),
+            "sweetpad -C app app run --quiet --if-busy create"
+        );
     }
 }

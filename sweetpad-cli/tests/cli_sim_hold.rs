@@ -37,12 +37,14 @@ const SCHEME: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 </Scheme>
 "#;
 
-/// `simctl create` adds a line to `created`, which `simctl list` reads back.
+/// `simctl create` writes `created`, which `simctl list` reads back. A file
+/// named `fail-list` or `fail-delete` makes that verb fail.
 const XCRUN: &str = r#"#!/bin/sh
 echo "$@" >> "$FAKE/xcrun.log"
 [ "$1" = simctl ] || exit 1
 case "$2" in
   list)
+    [ -f "$FAKE/fail-list" ] && exit 1
     printf '{"devices":{"com.apple.CoreSimulator.SimRuntime.iOS-27-0":['
     printf '{"udid":"S-USUAL","name":"iPhone 17","state":"Shutdown","isAvailable":true,"deviceTypeIdentifier":"iPhone-17"}'
     if [ -f "$FAKE/created" ]; then
@@ -51,7 +53,9 @@ case "$2" in
     printf ']}}'
     ;;
   create) echo "$3" > "$FAKE/created"; echo S-SECOND ;;
-  delete) rm -f "$FAKE/created" ;;
+  delete)
+    [ -f "$FAKE/fail-delete" ] && exit 1
+    rm -f "$FAKE/created" ;;
 esac
 exit 0
 "#;
@@ -65,6 +69,12 @@ esac
 exit 65
 "#;
 
+/// Shows the processes in `ps.txt`.
+const PS: &str = r#"#!/bin/sh
+cat "$FAKE/ps.txt" 2>/dev/null
+exit 0
+"#;
+
 struct World {
     dir: TempDir,
 }
@@ -74,7 +84,7 @@ impl World {
         let dir = TempDir::new(&format!("sweetpad-sim-hold-{tag}"));
         let bin = dir.join("bin");
         std::fs::create_dir_all(&bin).unwrap();
-        for (name, text) in [("xcrun", XCRUN), ("xcodebuild", XCODEBUILD)] {
+        for (name, text) in [("xcrun", XCRUN), ("xcodebuild", XCODEBUILD), ("ps", PS)] {
             std::fs::write(bin.join(name), text).unwrap();
             std::fs::set_permissions(bin.join(name), std::fs::Permissions::from_mode(0o755))
                 .unwrap();
@@ -137,6 +147,40 @@ impl World {
     fn finish(&self, mut child: Child) {
         std::fs::remove_file(self.dir.join("hold")).unwrap();
         child.wait().unwrap();
+    }
+
+    /// Shows the app open on `udid`, launched by `checkout` last of all.
+    fn leave_open(&self, checkout: &str, udid: &str) {
+        let app = self.dir.join("App.app");
+        std::fs::write(
+            self.dir.join("ps.txt"),
+            format!(
+                "501 /x/CoreSimulator/Devices/{udid}/data/Containers/Bundle/Application/1/App.app/App\n"
+            ),
+        )
+        .unwrap();
+        let key = self.checkout(checkout).join("App.xcodeproj");
+        std::fs::create_dir_all(self.dir.join("state/sweetpad")).unwrap();
+        std::fs::write(
+            self.dir.join("state/sweetpad/state.toml"),
+            format!(
+                "[projects.{key:?}.last_launched_app]\nkind = \"simulator\"\n\
+                 app_path = {app:?}\nbundle_identifier = \"com.example.App\"\n\
+                 simulator_udid = \"{udid}\"\n"
+            ),
+        )
+        .unwrap();
+    }
+
+    /// The created simulator's `app-search`, with `app-login` done.
+    fn with_created(tag: &str) -> Self {
+        let world = Self::new(tag);
+        let login = world.start_login();
+        world.test("app-search", &["--if-busy", "create"]);
+        world.finish(login);
+        std::fs::remove_file(world.dir.join("xcodebuild.log")).unwrap();
+        std::fs::remove_file(world.dir.join("xcrun.log")).unwrap();
+        world
     }
 
     fn checkout(&self, name: &str) -> PathBuf {
@@ -253,4 +297,111 @@ fn taking_over_a_running_command_is_refused_and_a_project_can_turn_this_off() {
     let log = world.log("xcodebuild.log");
     assert_eq!(log.matches("id=S-USUAL").count(), 2, "{log}");
     world.finish(login);
+}
+
+#[test]
+fn stopping_an_app_spares_a_simulator_another_checkout_has() {
+    let world = World::new("stop");
+    world.leave_open("app-search", "S-USUAL");
+    let login = world.start_login();
+    let out = world
+        .sweetpad("app-search", &["app", "stop", "-o", "json"])
+        .output()
+        .unwrap();
+    let json: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert!(out.status.success(), "{json}");
+    assert_eq!(json["data"]["action"], "none", "{json}");
+    assert!(
+        json["data"]["detail"]
+            .as_str()
+            .unwrap()
+            .contains("in use by app-login"),
+        "{json}"
+    );
+    assert!(!world.log("xcrun.log").contains("terminate"));
+
+    // Naming the simulator itself means it.
+    let out = world
+        .sweetpad("app-search", &["app", "stop", "--on", "S-USUAL"])
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    assert!(
+        world
+            .log("xcrun.log")
+            .contains("simctl terminate S-USUAL com.example.App")
+    );
+    world.finish(login);
+
+    // With nobody else there, a plain stop ends the app.
+    std::fs::remove_file(world.dir.join("xcrun.log")).unwrap();
+    world
+        .sweetpad("app-search", &["app", "stop"])
+        .output()
+        .unwrap();
+    assert!(world.log("xcrun.log").contains("terminate S-USUAL"));
+}
+
+#[test]
+fn a_simulator_that_could_not_be_deleted_is_tried_again() {
+    let world = World::with_created("retry");
+    std::fs::remove_dir_all(world.dir.join("app-search")).unwrap();
+    let devices = || world.sweetpad("app-login", &["devices"]).output().unwrap();
+    for broken in ["fail-delete", "fail-list"] {
+        std::fs::write(world.dir.join(broken), "").unwrap();
+    }
+    devices();
+    assert!(world.dir.join("created").exists());
+    for broken in ["fail-delete", "fail-list"] {
+        std::fs::remove_file(world.dir.join(broken)).unwrap();
+    }
+    devices();
+    assert!(!world.dir.join("created").exists());
+    std::fs::remove_file(world.dir.join("xcrun.log")).unwrap();
+    devices();
+    assert!(!world.log("xcrun.log").contains("delete"), "forgotten now");
+}
+
+#[test]
+fn a_udid_means_that_simulator_and_a_name_means_the_checkouts_own() {
+    let world = World::with_created("names");
+    let shown = |on: &str| {
+        let out = world
+            .sweetpad("app-search", &["test", "--show-command", "--on", on])
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    };
+    assert!(shown("iPhone 17").contains("id=S-SECOND"));
+    assert!(shown("S-USUAL").contains("id=S-USUAL"));
+
+    let simulator = |args: &[&str]| {
+        let _ = std::fs::remove_file(world.dir.join("xcrun.log"));
+        world.sweetpad("app-search", args).output().unwrap();
+        world.log("xcrun.log")
+    };
+    let log = simulator(&["simulator", "location", "1", "2", "iPhone 17"]);
+    assert!(log.contains("location S-SECOND"), "{log}");
+    let log = simulator(&["simulator", "location", "1", "2", "S-USUAL"]);
+    assert!(log.contains("location S-USUAL"), "{log}");
+    let log = simulator(&["app", "open-url", "x://y", "--simulator", "iPhone 17"]);
+    assert!(log.contains("openurl S-SECOND"), "{log}");
+    // Deleting takes a name as it is.
+    let log = simulator(&["simulator", "delete", "iPhone 17", "--yes"]);
+    assert!(log.contains("delete S-USUAL"), "{log}");
+}
+
+#[test]
+fn a_project_that_takes_or_turns_this_off_goes_back_to_the_usual_simulator() {
+    for value in ["take", "off"] {
+        let world = World::with_created(value);
+        std::fs::write(
+            world.dir.join("app-search/sweetpad.toml"),
+            format!("[simulator]\nif_busy = \"{value}\"\n"),
+        )
+        .unwrap();
+        world.test("app-search", &[]);
+        let log = world.log("xcodebuild.log");
+        assert!(log.contains("id=S-USUAL"), "{value}: {log}");
+    }
 }

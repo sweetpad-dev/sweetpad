@@ -5204,9 +5204,11 @@ first, and an open app may not, so `create` does.
 **What holds a simulator.** A command, for as long as its process lives, and an
 app that `run`, `launch`, `debug` or `diagnose` left open, for as long as it
 stays open. An app that is open never lets go by time alone, since an agent may
-be tapping through it with a tool `sweetpad` can't see. After 10 minutes without
-a command from that checkout it can be taken, and only by asking for it. The app
-of a deleted checkout holds nothing, since nobody is left there to stop it.
+be tapping through it with a tool `sweetpad` can't see. Once its checkout has
+gone 10 minutes without running a command it can be taken, and only by asking
+for it. The minutes count from the end of the last command, whatever it was, so
+a long build doesn't use them up. The app of a deleted checkout holds nothing,
+since nobody is left there to stop it.
 
 **No service.** The records are one file under the state directory, rewritten
 under a file lock. A command holds a lock file of its own until it exits, so a
@@ -5222,14 +5224,20 @@ each other.
 **The created simulator** is new rather than a clone: `simctl clone` needs the
 source shut down, and here it is in use. It gets the model and OS of the one it
 stands in for, named `iPhone 17 (<checkout>)`. In its checkout every name or
-platform word that means the usual one then means it, for `app logs` and `app
-stop` as much as for `run`. Names and the picker leave it out otherwise, or
-`--on "17 pro"` would turn ambiguous. The remembered destination stays the usual
-one. It is deleted once its checkout is gone (a checkout on a volume that isn't
-mounted is only away), and shut down after an hour unused.
+platform word that means the usual one then means it, for `app logs`, `app
+open-url` and the `simulator` verbs as much as for `run`. Only `simulator
+delete`, `erase` and `clone` take a name literally. Names and the picker leave
+it out otherwise, or `--on "17 pro"` would turn ambiguous. The remembered
+destination stays the usual one. `take` and `off` go back to the usual one too.
 
-**A UDID means that simulator.** `--on <udid>` goes ahead on a busy one with a
-warning, unless `--if-busy` is typed beside it.
+It is deleted once its checkout is gone (a checkout on a volume that isn't
+mounted is only away), and shut down after an hour unused. Its record goes only
+after the simulator has, so a deletion that failed or was interrupted is tried
+again by the next command.
+
+**A UDID means that simulator.** `--on <udid>`, or an alias for one, goes ahead
+on a busy one with a warning, unless `--if-busy` is typed beside it, and no
+created simulator stands in for it.
 
 **Waiting is one command.** It blocks, then runs and reports, so an agent spends
 nothing until it ends. Its tip says to run it in the background or with a long
@@ -5238,6 +5246,13 @@ timeout, because some agents resend their whole conversation at each check.
 **Giving it back.** A launch that returns with its app open says so, off a
 terminal and as `simulatorHold` in JSON, and names `sweetpad app stop`. While
 another checkout waits, every command of the holder's warns it.
+
+Checkouts of one project share the app's bundle identifier, so an `app stop`
+from the checkout that used the simulator before would end the app or the test
+run of the one using it now. There it stops nothing, says who has the simulator,
+and exits 0 with `"action": "none"`: the caller's own app is no longer there.
+`app uninstall` exits 4, because the app it was asked to remove is still
+installed. Naming the UDID goes ahead with either.
 
 ## 10. Testing
 
