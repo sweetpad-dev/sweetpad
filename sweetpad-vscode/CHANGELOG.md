@@ -2,6 +2,14 @@
 
 New features, improvements and bug fixes for SweetPad are documented in this file.
 
+## [0.2.24] - 2027-01-02
+
+- Run tests with code coverage from the Testing panel ([#420](https://github.com/sweetpad-dev/sweetpad/pull/420))
+- Show each test's own output in Test Results ([#420](https://github.com/sweetpad-dev/sweetpad/pull/420))
+- List and run inherited XCTest tests in the Testing panel ([#419](https://github.com/sweetpad-dev/sweetpad/pull/419))
+- Show, run and debug each argument of a `@Test` separately ([#419](https://github.com/sweetpad-dev/sweetpad/pull/419))
+- Fix passed Swift Testing tests losing their result after a crash ([#419](https://github.com/sweetpad-dev/sweetpad/pull/419))
+
 ## [0.2.23] - 2027-01-02
 
 - List all tests in the Testing panel at startup, grouped by target ([#413](https://github.com/sweetpad-dev/sweetpad/pull/413), thanks [@rpedretti](https://github.com/rpedretti))
@@ -11,7 +19,7 @@ New features, improvements and bug fixes for SweetPad are documented in this fil
 - Run a whole target or all tests in one `xcodebuild` call ([#413](https://github.com/sweetpad-dev/sweetpad/pull/413))
 - Stop `xcodebuild` when a test run is canceled ([#413](https://github.com/sweetpad-dev/sweetpad/pull/413))
 - Show every failed assertion of a test ([#413](https://github.com/sweetpad-dev/sweetpad/pull/413))
-- Shrink the extension download from 7.7 MB to 5.6 MB ([#411](https://github.com/sweetpad-dev/sweetpad/pull/411))
+- Shrink the extension download from 7.7 MB to 5.8 MB ([#411](https://github.com/sweetpad-dev/sweetpad/pull/411))
 - Fix missing failure messages for XCTest tests in parallel runs ([#417](https://github.com/sweetpad-dev/sweetpad/pull/417))
 - Fix tests missing from classes with quotes in comments ([#410](https://github.com/sweetpad-dev/sweetpad/pull/410))
 - Fix Swift package tests running against the wrong target ([#410](https://github.com/sweetpad-dev/sweetpad/pull/410))
