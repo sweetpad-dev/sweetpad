@@ -5205,7 +5205,8 @@ first, and an open app may not, so `create` does.
 app that `run`, `launch`, `debug` or `diagnose` left open, for as long as it
 stays open. An app that is open never lets go by time alone, since an agent may
 be tapping through it with a tool `sweetpad` can't see. After 10 minutes without
-a command from that checkout it can be taken, and only by asking for it.
+a command from that checkout it can be taken, and only by asking for it. The app
+of a deleted checkout holds nothing, since nobody is left there to stop it.
 
 **No service.** The records are one file under the state directory, rewritten
 under a file lock. A command holds a lock file of its own until it exits, so a

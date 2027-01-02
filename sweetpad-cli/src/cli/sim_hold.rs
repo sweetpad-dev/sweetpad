@@ -222,12 +222,21 @@ impl<'a> Claim<'a> {
 impl Records {
     /// Forget what has ended: commands whose process is gone, and uses with
     /// neither a command nor an open app left. `app_open` is `None` when the
-    /// processes couldn't be listed, which ends nothing.
-    fn prune(&mut self, alive: &dyn Fn(&str) -> bool, app_open: &dyn Fn(&str) -> Option<bool>) {
+    /// processes couldn't be listed, which ends nothing. An app whose checkout
+    /// is `gone` holds nothing: nobody is left there to stop it.
+    fn prune(
+        &mut self,
+        alive: &dyn Fn(&str) -> bool,
+        app_open: &dyn Fn(&str) -> Option<bool>,
+        gone: &dyn Fn(&Path) -> bool,
+    ) {
         for u in &mut self.uses {
             u.commands.retain(|c| alive(&c.lock));
             // A running command may not have opened its app yet.
-            if u.app && u.commands.is_empty() && app_open(&u.udid) == Some(false) {
+            if u.app
+                && u.commands.is_empty()
+                && (gone(&u.checkout) || app_open(&u.udid) == Some(false))
+            {
                 u.app = false;
             }
         }
@@ -641,7 +650,7 @@ fn attempt(
     store.update(|records| {
         let now = now();
         let lock = command_lock(store)?;
-        records.prune(&|name| store.alive(name), &apps);
+        records.prune(&|name| store.alive(name), &apps, &is_gone);
         store.sweep();
         let claim = Claim::new(sim, me, request, lock, now);
         let holder = records.holder(&sim.udid, me);
@@ -961,16 +970,22 @@ impl Busy<'_> {
     }
 
     fn too_early(&self) -> CliError {
+        let name = &self.sim.name;
         let who = label(&self.holder.checkout);
-        let why = match self.holder.takeable_in(self.now) {
-            None => format!("a command of {who} is running on it"),
-            Some(left) => format!(
-                "that takes {} without a sweetpad command from {who}, so try in {}",
-                span(QUIET_SECS),
-                span(left + 60.0)
-            ),
-        };
-        self.error(format!("can't take it over yet: {why}. {}", self.state()))
+        self.error(
+            match (&self.holder.command, self.holder.takeable_in(self.now)) {
+                (None, Some(left)) => format!(
+                    "can't take {name} over yet: {who} has its app open there, and ran a sweetpad \
+                 command {} ago. Try again in {}",
+                    span(self.now - self.holder.last_used),
+                    span(left + 60.0)
+                ),
+                _ => format!(
+                    "can't take it over: a command is running on it. {}",
+                    self.state()
+                ),
+            },
+        )
     }
 
     fn create_failed(&self, e: CliError) -> CliError {
@@ -1068,7 +1083,9 @@ pub(crate) fn on_command(ctx: &Context, stopping: bool) {
                     .cloned()
             })
         });
-    let orphans = !records.orphans(&is_gone).is_empty();
+    // Whether anything still uses them is settled below, once the commands
+    // that ended are cleared.
+    let orphans = records.created.iter().any(|c| is_gone(&c.checkout));
     let working = me
         .as_ref()
         .is_some_and(|me| records.uses.iter().any(|u| &u.checkout == me));
@@ -1077,7 +1094,7 @@ pub(crate) fn on_command(ctx: &Context, stopping: bool) {
     }
     let apps = open_apps();
     let Ok((waiters, orphans)) = store.update(|records| {
-        records.prune(&|name| store.alive(name), &apps);
+        records.prune(&|name| store.alive(name), &apps, &is_gone);
         let waiters = me
             .as_deref()
             .map(|me| touch(records, me, now()))
@@ -1242,14 +1259,14 @@ mod tests {
     fn a_test_run_holds_the_simulator_until_its_process_ends() {
         let mut r = Records::default();
         r.hold(&claim_by(A, "a", false, 0.0), 0.0);
-        r.prune(&|_| true, &|_| Some(false));
+        r.prune(&|_| true, &|_| Some(false), &|_| false);
         let holder = r.holder("s1", Path::new(B)).unwrap();
         assert_eq!(holder.checkout, Path::new(A));
         assert_eq!(holder.takeable_in(1e9), None, "never under a command");
         assert!(r.holder("S1", Path::new(A)).is_none(), "not in its own way");
 
         // An app left open by something else doesn't extend a test run.
-        r.prune(&|_| false, &|_| Some(true));
+        r.prune(&|_| false, &|_| Some(true), &|_| false);
         assert!(r.holder("S1", Path::new(B)).is_none());
     }
 
@@ -1258,10 +1275,10 @@ mod tests {
         let mut r = Records::default();
         r.hold(&claim_by(A, "a", true, 0.0), 0.0);
         // Still building: the app isn't open yet.
-        r.prune(&|_| true, &|_| Some(false));
+        r.prune(&|_| true, &|_| Some(false), &|_| false);
         assert_eq!(r.uses.len(), 1);
 
-        r.prune(&|_| false, &|_| Some(true));
+        r.prune(&|_| false, &|_| Some(true), &|_| false);
         let holder = r.holder("S1", Path::new(B)).unwrap();
         assert!(holder.command.is_none());
         assert!(!holder.takeable(QUIET_SECS - 1.0));
@@ -1273,9 +1290,9 @@ mod tests {
         assert!(!holder.takeable(QUIET_SECS));
 
         // Processes that couldn't be listed prove nothing closed.
-        r.prune(&|_| false, &|_| None);
+        r.prune(&|_| false, &|_| None, &|_| false);
         assert_eq!(r.uses.len(), 1);
-        r.prune(&|_| false, &|_| Some(false));
+        r.prune(&|_| false, &|_| Some(false), &|_| false);
         assert!(r.uses.is_empty());
     }
 
@@ -1290,7 +1307,7 @@ mod tests {
         });
         // A's own command is still running there.
         assert!(touch(&mut r, Path::new(A), 1.0).is_empty());
-        r.prune(&|lock| lock == "b", &|_| Some(true));
+        r.prune(&|lock| lock == "b", &|_| Some(true), &|_| false);
         assert_eq!(
             touch(&mut r, Path::new(A), 2.0),
             [(PathBuf::from(B), "iPhone 17".to_string())]
@@ -1332,6 +1349,23 @@ mod tests {
         assert_eq!(own(B, &other_os), None);
         // Deleted by hand in Xcode: back to the usual one.
         assert!(own_in(&r, Path::new(B), &sims[..1], &base).is_none());
+    }
+
+    #[test]
+    fn an_app_left_open_by_a_deleted_checkout_holds_nothing() {
+        let mut r = Records {
+            created: vec![created("S1", A, 0.0)],
+            ..Records::default()
+        };
+        r.hold(&claim_by(A, "a", true, 0.0), 0.0);
+        let open = |_: &str| Some(true);
+        r.prune(&|_| true, &open, &|_| true);
+        assert!(r.orphans(&|_| true).is_empty(), "its command still runs");
+        r.prune(&|_| false, &open, &|_| false);
+        assert!(r.holder("S1", Path::new(B)).is_some());
+        r.prune(&|_| false, &open, &|_| true);
+        assert!(r.holder("S1", Path::new(B)).is_none());
+        assert_eq!(r.orphans(&|_| true).len(), 1);
     }
 
     #[test]
@@ -1432,7 +1466,7 @@ mod tests {
         };
         assert_eq!(busy.choices(), [IfBusy::Create, IfBusy::Wait]);
         let early = busy.too_early().to_string();
-        assert!(early.contains("so try in 7 min"), "{early}");
+        assert!(early.contains("Try again in 7 min"), "{early}");
         let busy = Busy {
             now: QUIET_SECS,
             ..busy
