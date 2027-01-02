@@ -419,6 +419,17 @@ pub struct ProjectFile {
     pub format: FormatDefaults,
     pub xcodebuild: XcodebuildDefaults,
     pub linux: LinuxDefaults,
+    pub simulator: SimulatorDefaults,
+}
+
+/// `[simulator]` — how this project shares simulators between checkouts.
+#[derive(Debug, Default, Clone, Deserialize)]
+#[serde(default)]
+pub struct SimulatorDefaults {
+    /// What to do when another checkout is using the simulator, as
+    /// `--if-busy` takes it: `wait`, `create` or `take`. `off` stops keeping
+    /// track of who uses what.
+    pub if_busy: Option<String>,
 }
 
 /// `[run]` — `app run` defaults for this project.
@@ -726,7 +737,7 @@ impl RootFile {
 }
 
 /// The keys a `sweetpad.toml` accepts at the top level.
-const PROJECT_FILE_KEYS: [&str; 13] = [
+const PROJECT_FILE_KEYS: [&str; 14] = [
     "workspace",
     "project",
     "scheme",
@@ -740,6 +751,7 @@ const PROJECT_FILE_KEYS: [&str; 13] = [
     "format",
     "xcodebuild",
     "linux",
+    "simulator",
 ];
 
 /// Report every `sweetpad.toml` key serde would silently drop.
@@ -814,6 +826,23 @@ fn lint_project_file(raw: &toml::Value, warnings: &mut Vec<String>) {
                         if !["apple_manifests", "apple_manifests_skip"].contains(&lkey.as_str()) {
                             warnings
                                 .push(format!("sweetpad.toml: unknown key '{lkey}' in [linux]"));
+                        }
+                    }
+                }
+            }
+            "simulator" => {
+                if let Some(t) = value.as_table() {
+                    for (skey, value) in t {
+                        let values = crate::cli::sim_hold::CONFIG_VALUES;
+                        if skey != "if_busy" {
+                            warnings.push(format!(
+                                "sweetpad.toml: unknown key '{skey}' in [simulator]"
+                            ));
+                        } else if !value.as_str().is_some_and(|v| values.contains(&v)) {
+                            warnings.push(format!(
+                                "sweetpad.toml: unknown [simulator] if_busy {value} (use {})",
+                                values.join("|")
+                            ));
                         }
                     }
                 }
@@ -1036,6 +1065,21 @@ mod tests {
         lint_project_file(&raw, &mut warnings);
         assert_eq!(warnings.len(), 1, "{warnings:?}");
         assert!(warnings[0].contains("bogus"), "{warnings:?}");
+    }
+
+    #[test]
+    fn simulator_if_busy_parses_and_lints() {
+        let lint = |text: &str| {
+            let mut warnings = Vec::new();
+            lint_project_file(&toml::from_str(text).unwrap(), &mut warnings);
+            warnings
+        };
+        let good = "[simulator]\nif_busy = \"create\"\n";
+        let pf: ProjectFile = toml::from_str(good).unwrap();
+        assert_eq!(pf.simulator.if_busy.as_deref(), Some("create"));
+        assert!(lint(good).is_empty());
+        assert!(lint("[simulator]\nif_busy = \"steal\"\n")[0].contains("wait|create|take|off"));
+        assert!(lint("[simulator]\nbusy = \"wait\"\n")[0].contains("unknown key 'busy'"));
     }
 
     #[test]

@@ -24,6 +24,42 @@ sweetpad sim screenshot                    # the booted one
 sweetpad sim screenshot "iPhone 16 Pro"    # a specific one
 ```
 
+## Several checkouts on one Mac
+
+When two git worktrees share a simulator, a run in one replaces the other's app halfway through, and
+its tests fail for no real reason. This is common with several coding agents at work. So SweetPad
+notes which checkout is using a simulator, and a command from another one stops before it builds:
+
+```console
+$ sweetpad test --on "iPhone 17"
+error: iPhone 17 is in use by app-login: 'sweetpad test' started there 3 min ago (/Users/me/app-login)
+tip: nothing was built or run. Run one of these instead:
+  sweetpad test --on 'iPhone 17' --if-busy wait
+      wait up to 10 min until it's free, then run (start it in the background, or with your longest timeout, rather than checking repeatedly)
+  sweetpad test --on 'iPhone 17' --if-busy create
+      make a second iPhone 17 for this checkout, and keep using it
+```
+
+In a terminal it asks instead.
+
+| `--if-busy` | What happens |
+| ----------- | ------------ |
+| `wait`      | Waits up to 10 minutes, then runs. |
+| `create`    | Makes a second simulator of the same model and OS. From then on, `--on "iPhone 17"` means that one in this checkout. |
+| `take`      | Uses it anyway. Allowed once its app is the only thing holding it and its checkout has run no `sweetpad` command for 10 minutes. |
+
+Tests hold a simulator while they run. `sweetpad run` and `app launch` hold it for as long as the app
+stays open, and `sweetpad app stop` gives it back. To choose once, set `if_busy` under `[simulator]`
+in [`sweetpad.toml`](./configuration.md), or `SWEETPAD_IF_BUSY` in the environment. `if_busy = "off"`
+turns this off.
+
+A simulator made with `create` starts empty, without your sign-ins or test data, and its first start
+is slower. SweetPad deletes it when a command runs after its checkout is gone, and shuts it down after
+an hour without use. It never deletes a simulator it didn't create.
+
+A simulator you name by UDID is used even when it's busy, with a warning. SweetPad sees only
+`sweetpad` commands, so a run from Xcode or plain `xcodebuild` doesn't count as use.
+
 ## Booting and shutting down
 
 ```bash

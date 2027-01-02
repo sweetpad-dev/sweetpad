@@ -328,6 +328,7 @@ fn settle(
         destination: raw.cloned(),
         on: config.destination.clone().filter(|_| raw.is_none()),
         sdk: None,
+        if_busy: crate::cli::sim_hold::from_env(),
     };
     let passthrough = ctx.xcodebuild_args(xcodebuild::Action::Build, &config.xcodebuild_args)?;
     let opts = RunOpts {
@@ -344,8 +345,9 @@ fn settle(
         hot_entitlements: None,
         launch,
         passthrough: &passthrough,
+        uses: super::Uses::App("a debug session"),
     };
-    plan(ctx, &opts).map_err(|e| in_debug_terms(ctx, e))
+    plan(ctx, &opts).map_err(|e| crate::cli::sim_hold::in_editor_terms(in_debug_terms(ctx, e)))
 }
 
 /// Restate a "nothing chosen and no terminal to ask in" error for a debug

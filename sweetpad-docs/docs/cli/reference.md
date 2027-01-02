@@ -326,7 +326,7 @@ Commands that build or run also take targeting flags: `--workspace`, `--project`
 
 Every targeting flag has an environment-variable twin, so CI pipelines can set the context once:
 `SWEETPAD_WORKSPACE`, `SWEETPAD_PROJECT`, `SWEETPAD_SCHEME`, `SWEETPAD_CONFIGURATION`,
-`SWEETPAD_DESTINATION`, `SWEETPAD_ON`, and `SWEETPAD_SDK`. `SWEETPAD_NONINTERACTIVE=1` (or `CI=1`)
+`SWEETPAD_DESTINATION`, `SWEETPAD_ON`, `SWEETPAD_SDK`, and `SWEETPAD_IF_BUSY`. `SWEETPAD_NONINTERACTIVE=1` (or `CI=1`)
 turns prompts into errors. `SWEETPAD_ASC_KEY_ID`, `SWEETPAD_ASC_ISSUER_ID`, `SWEETPAD_ASC_KEY_PATH`
 and `SWEETPAD_ASC_KEY` supply the App Store Connect API key for `upload` and `notarize`. `NO_COLOR` and `CLICOLOR_FORCE` control color. Run
 `sweetpad help environment` for the full story.

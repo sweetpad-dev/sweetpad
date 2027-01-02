@@ -51,7 +51,7 @@ The top level takes the same targeting values as the flags:
 | `project`       | Name the `.xcodeproj`, relative to this file. See below.            |
 | `generator`     | Declare the project as [generated](./generated-projects.md), e.g. `"xcodegen"`. |
 
-Then five tables:
+Then six tables:
 
 | Table                     | Key               | What it does                                                   |
 | ------------------------- | ----------------- | -------------------------------------------------------------- |
@@ -66,6 +66,7 @@ Then five tables:
 | `[xcodebuild]`            | `args`            | Arguments added to every command that builds.                  |
 | `[linux]`                 | `apple_manifests` | On Linux, [evaluate package manifests as on a Mac](./linux/reference.md#evaluate-manifests-as-on-a-mac). Default false. |
 |                           | `apple_manifests_skip` | The packages to keep evaluating as on Linux.              |
+| `[simulator]`             | `if_busy`         | What to do when [another checkout is using the simulator](./simulators.md#several-checkouts-on-one-mac): `"wait"`, `"create"`, `"take"`, or `"off"`. |
 
 A fuller example:
 
@@ -230,6 +231,7 @@ and a variable set to the empty string counts as unset:
 | `SWEETPAD_DESTINATION`   | Raw destination specifier.                        |
 | `SWEETPAD_ON`            | Human destination reference. Overrides `SWEETPAD_DESTINATION`. |
 | `SWEETPAD_SDK`           | SDK override.                                     |
+| `SWEETPAD_IF_BUSY`       | `wait`, `create` or `take`, as `--if-busy` takes it. |
 | `DEVELOPER_DIR`          | The Xcode every spawned tool uses.                |
 
 Two more control behavior rather than targeting. `SWEETPAD_NONINTERACTIVE` turns prompts into errors,

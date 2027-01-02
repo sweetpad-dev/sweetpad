@@ -854,14 +854,29 @@ pub fn resolve_on(
         .map(|s| s.destination_usage.clone())
         .unwrap_or_default();
     let used = |udid: &str| usage.get(udid).copied().unwrap_or(0);
-    let sim_target = |s: &crate::cli::simctl::Simulator| OnTarget::Simulator {
+    let exact_sim = |s: &crate::cli::simctl::Simulator| OnTarget::Simulator {
         udid: s.udid.clone(),
         specifier: s.destination(),
     };
+    // A UDID names one simulator outright, and nothing stands in for it.
+    if let Some(s) = sims.iter().find(|s| s.udid.eq_ignore_ascii_case(reference)) {
+        return Ok(exact_sim(s));
+    }
+    // Every other form means the simulator this checkout uses, which is the
+    // one created for it where there is one (§9z).
+    let sim_target = |s: &crate::cli::simctl::Simulator| {
+        exact_sim(
+            crate::cli::sim_hold::own_copy(ctx, key, sims, s)
+                .as_ref()
+                .unwrap_or(s),
+        )
+    };
+    let all = sims;
+    let (mine, sims) = without_created(key, sims);
 
     if lower == "booted" {
         let mut booted: Vec<&crate::cli::simctl::Simulator> =
-            sims.iter().filter(|s| s.is_booted()).collect();
+            sims.iter().chain(&mine).filter(|s| s.is_booted()).collect();
         booted.sort_by_key(|s| std::cmp::Reverse(used(&s.udid)));
         return booted.first().map(|s| sim_target(s)).ok_or_else(|| {
             CliError::new("--on booted: no simulator is booted").kind(ErrorKind::TargetResolution)
@@ -909,9 +924,13 @@ pub fn resolve_on(
         });
     }
 
-    // A UDID names one simulator or device outright.
-    if let Some(s) = sims.iter().find(|s| s.udid.eq_ignore_ascii_case(reference)) {
-        return Ok(sim_target(s));
+    // A created simulator answers to its full name.
+    if let Some(s) = all
+        .iter()
+        .find(|s| s.name.eq_ignore_ascii_case(reference))
+        .filter(|s| !sims.iter().any(|kept| kept.udid == s.udid))
+    {
+        return Ok(exact_sim(s));
     }
     let devices = if cfg!(target_os = "macos") {
         crate::cli::devicectl::list().unwrap_or_default()
@@ -991,6 +1010,57 @@ pub fn resolve_on(
                 Ok(sim_target(several[0]))
             }
         }
+    }
+}
+
+/// `sims` with the ones sweetpad created for a checkout taken out, and those
+/// created for the checkout of the project at `key`. Named like the simulator
+/// they stand in for, they would otherwise make every short name ambiguous.
+fn without_created(
+    key: &str,
+    sims: &[crate::cli::simctl::Simulator],
+) -> (
+    Vec<crate::cli::simctl::Simulator>,
+    Vec<crate::cli::simctl::Simulator>,
+) {
+    let created = crate::cli::sim_hold::created();
+    if created.is_empty() {
+        return (Vec::new(), sims.to_vec());
+    }
+    let own = crate::cli::sim_hold::created_for_checkout(key);
+    let mine = sims.iter().filter(|s| own.contains(&s.udid));
+    let usual = sims.iter().filter(|s| !created.contains(&s.udid));
+    (mine.cloned().collect(), usual.cloned().collect())
+}
+
+/// `destination` pointed at the simulator created for this checkout in place
+/// of the one it names, when there is one and the destination wasn't typed
+/// with a UDID (§9z).
+pub(crate) fn own_destination(ctx: &Context, key: &str, destination: String) -> String {
+    if !cfg!(target_os = "macos") || crate::cli::sim_hold::created_for_checkout(key).is_empty() {
+        return destination;
+    }
+    let spec = DestinationSpec::parse(&destination);
+    let typed_udid = spec.id.is_some() && ctx.targeting.destination.is_some();
+    if typed_udid || spec.is_macos() || spec.is_device() {
+        return destination;
+    }
+    let Ok(sims) = crate::cli::simctl::list() else {
+        return destination;
+    };
+    simulator_named(&sims, &spec)
+        .and_then(|base| crate::cli::sim_hold::own_copy(ctx, key, &sims, base))
+        .map_or(destination, |own| own.destination())
+}
+
+/// The simulator a destination specifier names, by `id=` or by `name=`.
+pub(crate) fn simulator_named<'a>(
+    sims: &'a [crate::cli::simctl::Simulator],
+    spec: &DestinationSpec,
+) -> Option<&'a crate::cli::simctl::Simulator> {
+    match &spec.id {
+        Some(id) => sims.iter().find(|s| s.udid.eq_ignore_ascii_case(id)),
+        None => sweetpad_core::devices::simctl::find_named(sims, spec),
     }
 }
 
@@ -1816,6 +1886,8 @@ pub fn pick_destination(
     if !cfg!(target_os = "macos") {
         return pick_linux_destination(ctx, platforms);
     }
+    let (_, usual) = without_created(key, sims);
+    let sims = &usual;
     let filtered: Vec<&crate::cli::simctl::Simulator> = sims
         .iter()
         .filter(|s| platforms.is_none_or(|p| p.allows_simulator(&s.os)))

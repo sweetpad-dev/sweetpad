@@ -15,13 +15,14 @@ use std::time::{Duration, SystemTime};
 
 use clap::Subcommand;
 use sweetpad_core::xcodebuild_args::{self, has_flag};
+use sweetpad_lib::destination::DestinationSpec;
 
 use crate::cli::output::Output;
 use crate::cli::resolve::Container;
 use crate::cli::test_names::{self, Listing, NameCheck, TestName, Why};
 use crate::cli::{
-    CliError, CommandResult, Context, ErrorKind, Render, Rendered, exits, resolve, simctl, swiftpm,
-    xcodebuild,
+    CliError, CommandResult, Context, ErrorKind, Render, Rendered, exits, resolve, sim_hold,
+    simctl, swiftpm, xcodebuild,
 };
 
 /// The test flags, declared `global` at the `test` resource so they parse on
@@ -72,6 +73,9 @@ pub struct TestArgs {
     /// Also write a JUnit XML report to PATH (for CI).
     #[arg(long, value_name = "PATH", global = true)]
     pub junit: Option<PathBuf>,
+
+    #[command(flatten)]
+    pub if_busy: sim_hold::IfBusyArgs,
 
     /// Rerun the tests on every Swift save (Ctrl-C stops).
     #[arg(long, global = true, conflicts_with = "show_command")]
@@ -149,6 +153,8 @@ pub struct BuildArgs {
     pub coverage: bool,
     #[arg(long, hide = true)]
     pub xctestrun: Option<PathBuf>,
+    #[arg(long = "if-busy", value_enum, hide = true)]
+    pub if_busy: Option<sim_hold::IfBusy>,
 }
 
 /// The run flags that reading the last run back refuses, redeclared hidden on
@@ -183,6 +189,8 @@ pub struct HiddenRunArgs {
     pub show_command: bool,
     #[arg(long, hide = true)]
     pub xctestrun: Option<PathBuf>,
+    #[arg(long = "if-busy", value_enum, hide = true)]
+    pub if_busy: Option<sim_hold::IfBusy>,
     #[arg(last = true, hide = true)]
     pub passthrough: Vec<String>,
 }
@@ -256,6 +264,7 @@ struct RunArgs<'a> {
 
 pub fn run(ctx: &mut Context, args: &TestArgs, action: Option<&Action>) -> CommandResult {
     ctx.targeting = args.target.clone().into();
+    ctx.targeting.if_busy = args.if_busy.if_busy;
     let typed = crate::cli::flag_typed;
     match action {
         Some(Action::Attachments(opts)) => {
@@ -408,6 +417,7 @@ fn read_reason(verb: &str) -> String {
 /// the tests and the bundle to read. The targeting flags count as
 /// [`crate::cli::typed_target_flags`] says.
 fn read_refused_flags(args: &TestArgs, typed: impl Fn(&str) -> bool) -> Vec<&'static str> {
+    let if_busy = args.if_busy.if_busy.is_some() && typed("--if-busy");
     let mut given = crate::cli::typed_target_flags(&args.target, args.mac, typed);
     given.extend(
         [
@@ -421,6 +431,7 @@ fn read_refused_flags(args: &TestArgs, typed: impl Fn(&str) -> bool) -> Vec<&'st
             ("--retry-flaky", args.retry_flaky.is_some()),
             ("--coverage", args.coverage),
             ("--show-command", args.show_command),
+            ("--if-busy", if_busy),
             ("--xctestrun", args.xctestrun.is_some()),
             ("'-- XCODEBUILD_ARGS'", !args.passthrough.is_empty()),
         ]
@@ -447,6 +458,8 @@ fn run_only_flags(args: &TestArgs) -> Vec<&'static str> {
         ("--retry-flaky", args.retry_flaky.is_some()),
         ("--coverage", args.coverage),
         ("--xctestrun", args.xctestrun.is_some()),
+        // An exported SWEETPAD_IF_BUSY is for the runs, not for this.
+        ("--if-busy", crate::cli::flag_typed("--if-busy")),
     ]
     .into_iter()
     .filter_map(|(flag, given)| given.then_some(flag))
@@ -794,6 +807,37 @@ impl Render for SpmTestReport {
     }
 }
 
+/// Claim the simulator the tests run on for this checkout, pointing `target` at
+/// the one created for it where there is one. A destination that names no one
+/// simulator, like a Mac, a device or a generic one, is left alone.
+fn claim_simulator(
+    ctx: &Context,
+    container: &Container,
+    target: &mut resolve::BuildTarget,
+) -> Result<(), CliError> {
+    let spec = DestinationSpec::parse(&target.destination);
+    if spec.is_macos() || spec.is_device() || (spec.id.is_none() && spec.name.is_none()) {
+        return Ok(());
+    }
+    let sims = simctl::list()?;
+    let Some(sim) = resolve::simulator_named(&sims, &spec) else {
+        return Ok(());
+    };
+    let claimed = sim_hold::claim(
+        ctx,
+        &sim_hold::Request {
+            container,
+            udid: &sim.udid,
+            what: "sweetpad test",
+            app: false,
+        },
+    )?;
+    if let Some(claimed) = claimed.filter(|c| c.udid != sim.udid) {
+        target.destination = claimed.destination();
+    }
+    Ok(())
+}
+
 #[allow(clippy::too_many_lines)] // one linear run: resolve, guard, run, promote, report
 fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
     // Tests resolve their own context (testing overrides, falling back to build).
@@ -844,7 +888,15 @@ fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
         return spm_test(ctx, &resolved, args);
     }
 
-    let target = resolve::build_target(ctx, &mut resolved, !args.show_command)?;
+    let mut target = resolve::build_target(ctx, &mut resolved, !args.show_command)?;
+    let picked = target.clone();
+    if args.show_command {
+        target.destination =
+            resolve::own_destination(ctx, &resolved.container.key(), target.destination);
+    } else {
+        claim_simulator(ctx, &resolved.container, &mut target)?;
+    }
+    let target = target;
 
     // A manifest built on another machine, like a Linux build's, names that
     // machine's paths in the values it expanded from build settings.
@@ -965,7 +1017,7 @@ fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
         }));
     }
     // Remember the picks — never a `--on`-sourced destination (one-off).
-    resolve::remember_testing(ctx, &resolved, &target, ctx.targeting.on.is_none());
+    resolve::remember_testing(ctx, &resolved, &picked, ctx.targeting.on.is_none());
 
     // xcodebuild refuses to overwrite an existing bundle.
     let _ = std::fs::remove_dir_all(&run_bundle);

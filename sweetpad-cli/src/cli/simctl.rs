@@ -318,6 +318,13 @@ pub fn app_pids(udid: &str, app_dir: &str, executable: &str) -> Vec<u32> {
         .unwrap_or_default()
 }
 
+/// Every process on this Mac as `ps` lists it, a simulator's among them, or
+/// `None` when `ps` fails.
+#[must_use]
+pub fn processes() -> Option<String> {
+    process::capture("ps", &["-axww", "-o", "pid=,comm="], None).ok()
+}
+
 /// Terminate a running app by bundle id, within [`STEP_TIMEOUT`].
 /// Already-stopped is treated as success (idempotent, mirroring
 /// [`boot`]/[`shutdown`]): `simctl` errors with "found nothing to terminate"
