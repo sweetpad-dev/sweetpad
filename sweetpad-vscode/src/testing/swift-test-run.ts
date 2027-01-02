@@ -37,14 +37,24 @@ export type ListArguments = (
 // An issue fails its test. When a test is repeated, a serial run says no more than that of a repetition that failed.
 // "✘ Test adds() recorded an issue at MathTests.swift:9:5: Expectation failed: 1 == 2"
 // "✘ Test "Adds numbers" recorded an issue with 1 argument value → 2 at MathTests.swift:9:5: Expectation failed: value == 1"
-const ISSUE_REGEXP = / Test (?:"(.*?)"|(\S+)) recorded an issue /;
+export const ISSUE_REGEXP = / Test (?:"(.*?)"|(\S+)) recorded an issue /;
 
 // The test process is gone, and another one runs what is left.
 // "Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches."
-const CRASH_REGEXP = /^\s*Restarting after unexpected exit, crash, or test timeout/;
+export const RESTART_REGEXP = /^\s*Restarting after unexpected exit, crash, or test timeout/;
 
 const MISSING_ARGUMENT_MESSAGE =
   "The test didn't run with this argument. Run the whole test to list the arguments it has now.";
+
+/**
+ * What the output can call a test: its function, or its display name
+ */
+export function getTestNames(test: SwiftTestItem): string[] {
+  const functionName = test.path.at(-1) ?? "";
+  // The label is the display name, if there is one. A raw identifier counts as one in a serial run.
+  const rawName = functionName.match(/^`(.*)`\(/)?.[1] ?? functionName;
+  return [...new Set([functionName, rawName, test.item.label])];
+}
 
 /** Of `arguments`, there are only those the test is known to have run with. */
 type ResultDetails = Pick<BundleTest, "failures" | "duration" | "arguments">;
@@ -86,10 +96,7 @@ export class SwiftTestReporter {
     this.listArguments = options.listArguments;
     this.items = options.items;
     for (const test of options.items.filter(({ isTest }) => isTest)) {
-      const functionName = test.path.at(-1) ?? "";
-      // The label is the display name, if there is one. A raw identifier counts as one in a serial run.
-      const rawName = functionName.match(/^`(.*)`\(/)?.[1] ?? functionName;
-      for (const name of new Set([functionName, rawName, test.item.label])) {
+      for (const name of getTestNames(test)) {
         this.testsByName.set(name, [...(this.testsByName.get(name) ?? []), test]);
       }
     }
@@ -99,7 +106,7 @@ export class SwiftTestReporter {
    * Read one line of the output
    */
   readLine(line: string): void {
-    if (CRASH_REGEXP.test(line)) {
+    if (RESTART_REGEXP.test(line)) {
       this.hasCrashed = true;
       for (const [item, { started, passed }] of this.serialCounts) {
         if (passed > 0 && passed === started && !this.failedItems.has(item)) {

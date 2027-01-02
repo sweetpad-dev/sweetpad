@@ -65,6 +65,20 @@ function parseClassName(marker: { module?: string; className: string }): { modul
 }
 
 /**
+ * The classes among `classes` that a test in the output can be of. There are several when they share a name and
+ * the output doesn't say which target it is about.
+ */
+export function findRunClasses(
+  classes: TestRunClass[],
+  marker: { module?: string; className: string },
+): TestRunClass[] {
+  const { module, name } = parseClassName(marker);
+  const found = classes.filter((testClass) => testClass.name === name);
+  const inModule = found.filter(({ target }) => target !== undefined && getModuleName(target) === module);
+  return inModule.length > 0 ? inModule : found;
+}
+
+/**
  * How long a test took by the line of the output that ends it, in milliseconds
  */
 export function getDuration(marker: sweetpadLib.TestCaseMarker): number | undefined {
@@ -95,8 +109,7 @@ const RUN_ERROR_REGEXP = /^(xcodebuild: error: |Testing failed:)/;
  */
 export class TestRunReporter {
   private readonly run: vscode.TestRun;
-  /** By name, as several targets can have a class of the same name. */
-  private readonly classes = new Map<string, TestRunClass[]>();
+  private readonly classes: TestRunClass[];
   /** Assertion failures of the tests that haven't ended yet. */
   private readonly messages = new Map<string, vscode.TestMessage[]>();
   private readonly startedItems = new Set<vscode.TestItem>();
@@ -116,9 +129,7 @@ export class TestRunReporter {
 
   constructor(options: { run: vscode.TestRun; classes: TestRunClass[] }) {
     this.run = options.run;
-    for (const testClass of options.classes) {
-      this.classes.set(testClass.name, [...(this.classes.get(testClass.name) ?? []), testClass]);
-    }
+    this.classes = options.classes;
   }
 
   /**
@@ -175,10 +186,7 @@ export class TestRunReporter {
   }): void {
     const { status, className, name, duration } = marker;
 
-    const { module, name: unqualifiedName } = parseClassName(marker);
-    const classes = this.classes.get(unqualifiedName) ?? [];
-    const classesInModule = classes.filter(({ target }) => target !== undefined && getModuleName(target) === module);
-    const candidates = classesInModule.length > 0 ? classesInModule : classes;
+    const candidates = findRunClasses(this.classes, marker);
 
     const testId = `${marker.module === undefined ? "" : `${marker.module}.`}${className} ${name}`;
     const messages = this.messages.get(testId) ?? [];
@@ -257,10 +265,9 @@ export class TestRunReporter {
    * Whether the output left something open that the result bundle may know
    */
   needsResults(): boolean {
-    const classes = [...this.classes.values()].flat();
     return (
       this.unexplainedFailures.size > 0 ||
-      classes.some(({ methods }) => [...methods.values()].some((item) => !this.finishedItems.has(item)))
+      this.classes.some(({ methods }) => [...methods.values()].some((item) => !this.finishedItems.has(item)))
     );
   }
 
@@ -294,7 +301,7 @@ export class TestRunReporter {
       }
     }
 
-    for (const testClass of [...this.classes.values()].flat()) {
+    for (const testClass of this.classes) {
       if (options.isEverything && !this.seenTargets.has(testClass.target)) {
         continue;
       }

@@ -395,6 +395,9 @@ function getArgumentUrl(id: string): string {
 }
 
 describe("TestingManager test run", () => {
+  /** Whether each `xcodebuild` call of the last run was for code coverage. */
+  let coverageFlags: boolean[] = [];
+
   /** Runs `select`'s items, or everything, and returns the test arguments of each `xcodebuild` call. */
   async function runTests(
     manager: TestingManager,
@@ -410,6 +413,7 @@ describe("TestingManager test run", () => {
       /** When the run is canceled, if it is. */
       cancel?: "before the task" | "as the task starts";
       debug?: boolean;
+      coverage?: boolean;
       /** The targets that the scheme doesn't test. */
       leftOut?: string[];
       /** Whether the test task is stopped from outside. */
@@ -417,6 +421,7 @@ describe("TestingManager test run", () => {
     },
   ) {
     const calls: string[][] = [];
+    coverageFlags = [];
     const token = {
       isCancellationRequested: options.cancel === "before the task",
       onCancellationRequested: () => ({ dispose: () => {} }),
@@ -429,6 +434,7 @@ describe("TestingManager test run", () => {
       let leftOut: string | undefined;
       const execute = async ({ args, onOutputLine }: CommandOptions) => {
         isBuild = args?.includes("build-for-testing") ?? false;
+        coverageFlags.push(args?.join(" ").includes("-enableCodeCoverage YES") ?? false);
         calls.push(
           (args ?? []).filter((arg) => arg !== null && /^(-(only|skip|parallel)-testing|NO$)/.test(arg)) as string[],
         );
@@ -475,12 +481,17 @@ describe("TestingManager test run", () => {
       failed: record("failed"),
       errored: record("errored"),
       skipped: record("skipped"),
+      appendOutput: () => {},
       end,
     } as unknown as vscode.TestRun);
 
     const request = new vscode.TestRunRequest(options.include, options.exclude);
-    const run = options.debug ? manager.debugTests.bind(manager) : manager.runTestsWithoutBuilding.bind(manager);
-    await run(request, token as unknown as vscode.CancellationToken);
+    const run = options.debug
+      ? manager.debugTests
+      : options.coverage
+        ? manager.runTestsWithCoverage
+        : manager.runTestsWithoutBuilding;
+    await run.bind(manager)(request, token as unknown as vscode.CancellationToken);
     expect(end).toHaveBeenCalledTimes(1);
     return { calls, results };
   }
@@ -491,6 +502,14 @@ describe("TestingManager test run", () => {
   });
 
   const targets = [target("AppTests", ["/repo/Foo.swift", "/repo/Bar.swift"]), target("KitTests", ["/repo/Foo.swift"])];
+
+  it("builds and runs for code coverage", async () => {
+    const { manager } = await startManager(targets);
+    await runTests(manager, { include: [find(manager, "AppTests")], coverage: true });
+    expect(coverageFlags).toEqual([true, true]);
+    await runTests(manager, { include: [find(manager, "AppTests")] });
+    expect(coverageFlags).toEqual([false]);
+  });
 
   it("runs a target in one call", async () => {
     const { manager } = await startManager(targets);

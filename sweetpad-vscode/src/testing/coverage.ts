@@ -13,7 +13,7 @@ type FunctionCoverage = {
   executionCount: number;
 };
 
-/** What a coverage report says about a file in one of the targets that have it. */
+/** What a coverage report says about a file in one of the targets that have it. The numbers are of all of them. */
 export type ReportedFile = {
   path: string;
   /** Whether the target is a test bundle. */
@@ -36,6 +36,7 @@ export type LineCoverage = {
 type Report = {
   targets?: {
     name: string;
+    buildProductPath?: string;
     files?: {
       path: string;
       coveredLines: number;
@@ -45,15 +46,19 @@ type Report = {
   }[];
 };
 
-/** What `xccov view --archive --file <path> --json` prints: the lines of the file, by its path. */
+/** What `xccov view --archive --json` prints: the lines of each file, or of the one asked for, by its path. */
 type Archive = {
   [path: string]: {
     line: number;
     isExecutable: boolean;
     executionCount?: number;
+    /** One without a length goes on to the end of the line. */
     subranges?: { column: number; length: number; executionCount: number }[];
   }[];
 };
+
+/** A column past the end of any line. */
+const LINE_END = 2 ** 31 - 1;
 
 // "closure #1 in Calc.total(_:)", "implicit closure #2 in ...". Xcode lists them inside of their function.
 const CLOSURE_REGEXP = /^(?:implicit )?closure #\d+ /;
@@ -70,10 +75,11 @@ export function isCoverageSupported(): boolean {
  */
 export function parseCoverageReport(json: string): ReportedFile[] {
   const { targets } = JSON.parse(json) as Report;
-  return (targets ?? []).flatMap(({ name, files }) =>
+  return (targets ?? []).flatMap(({ name, buildProductPath, files }) =>
     (files ?? []).map((file) => ({
       path: file.path,
-      isInTests: name.endsWith(".xctest"),
+      // Only an Xcode project's target has the extension in its name
+      isInTests: name.endsWith(".xctest") || (buildProductPath ?? "").includes(".xctest/"),
       coveredLines: file.coveredLines,
       executableLines: file.executableLines,
       functions: (file.functions ?? [])
@@ -84,19 +90,22 @@ export function parseCoverageReport(json: string): ReportedFile[] {
 }
 
 /**
- * The lines that can run in the output of `xccov view --archive --file <path> --json`
+ * The lines that can run of each file in the output of `xccov view --archive --json`, by its path
  */
-export function parseCoverageLines(json: string): LineCoverage[] {
+export function parseCoverageLines(json: string): Map<string, LineCoverage[]> {
   const archive = JSON.parse(json) as Archive;
-  return Object.values(archive)
-    .flat()
+  return new Map(Object.entries(archive).map(([file, lines]) => [file, parseLines(lines)]));
+}
+
+function parseLines(lines: Archive[string]): LineCoverage[] {
+  return lines
     .filter(({ isExecutable }) => isExecutable)
     .map(({ line, executionCount, subranges }) => ({
       line: line - 1,
       executionCount: executionCount ?? 0,
       parts: (subranges ?? []).map((part) => ({
         start: Math.max(part.column - 1, 0),
-        end: Math.max(part.column - 1, 0) + part.length,
+        end: part.length === 0 ? LINE_END : Math.max(part.column - 1, 0) + part.length,
         executionCount: part.executionCount,
       })),
     }));
@@ -118,7 +127,7 @@ function mergeLines(lists: LineCoverage[][]): LineCoverage[] {
     });
     const added = line.parts
       .filter((part) => !same.parts.some(({ start, end }) => start === part.start && end === part.end))
-      .map((part) => ({ ...part, executionCount: part.executionCount + same.executionCount }));
+      .map(({ start, end, executionCount }) => ({ start, end, executionCount: executionCount + same.executionCount }));
     merged.set(line.line, {
       line: line.line,
       executionCount: same.executionCount + line.executionCount,
@@ -143,8 +152,9 @@ async function readReport(bundlePath: string): Promise<ReportedFile[]> {
   return parseCoverageReport(await exec({ command: "xcrun", args, cwd: null }));
 }
 
-async function readLines(bundlePath: string, file: string): Promise<LineCoverage[]> {
-  const args = ["xccov", "view", "--archive", "--file", file, "--json", bundlePath];
+/** The lines of `file`, or of every file there is. */
+async function readLines(bundlePath: string, file: string | undefined): Promise<Map<string, LineCoverage[]>> {
+  const args = ["xccov", "view", "--archive", ...(file === undefined ? [] : ["--file", file]), "--json", bundlePath];
   return parseCoverageLines(await exec({ command: "xcrun", args, cwd: null }));
 }
 
@@ -158,6 +168,7 @@ const sources = new WeakMap<vscode.FileCoverage, CoverageSource>();
  */
 export class RunCoverage {
   private readonly bundlePaths: string[] = [];
+  private hasFiles = false;
   private readonly isListed: (file: ReportedFile) => boolean;
 
   /** `isListed` is whether to show a file, in one of the targets that have it. */
@@ -174,76 +185,85 @@ export class RunCoverage {
     }
   }
 
+  /** Whether tests ran, and there was nothing to show for it. */
+  get isEmpty(): boolean {
+    return this.bundlePaths.length > 0 && !this.hasFiles;
+  }
+
   /**
-   * Show the coverage in VS Code. Resolves to false when there is none.
+   * Show the coverage in VS Code
    */
-  async report(run: vscode.TestRun): Promise<boolean> {
-    const files = new Map<string, { bundlePaths: Set<string>; entries: ReportedFile[] }>();
+  async report(run: vscode.TestRun): Promise<void> {
+    const files = new Map<string, { bundlePath: string; file: ReportedFile }[]>();
     for (const bundlePath of this.bundlePaths) {
-      let entries: ReportedFile[];
       try {
-        entries = await readReport(bundlePath);
+        const reported = (await readReport(bundlePath)).filter((file) => this.isListed(file));
+        // The targets that share a file have the same numbers for it
+        for (const file of new Map(reported.map((other) => [other.path, other])).values()) {
+          files.set(file.path, [...(files.get(file.path) ?? []), { bundlePath, file }]);
+        }
       } catch (error) {
         commonLogger.error("Failed to read the code coverage", { error, bundlePath });
-        continue;
-      }
-      for (const entry of entries.filter((file) => this.isListed(file))) {
-        const file = files.get(entry.path) ?? { bundlePaths: new Set(), entries: [] };
-        file.bundlePaths.add(bundlePath);
-        file.entries.push(entry);
-        files.set(entry.path, file);
       }
     }
+    this.hasFiles = files.size > 0;
 
-    for (const [path, file] of files) {
+    // How many lines two calls cover together takes knowing which ones these are
+    const isShared = [...files.values()].some((reports) => reports.length > 1);
+    const lines = isShared ? await readAllLines(this.bundlePaths, undefined) : new Map<string, LineCoverage[]>();
+    for (const [path, reports] of files) {
       const source = {
         path: path,
-        bundlePaths: [...file.bundlePaths],
-        functions: mergeFunctions(file.entries.map(({ functions }) => functions)),
+        bundlePaths: reports.map(({ bundlePath }) => bundlePath),
+        functions: mergeFunctions(reports.map(({ file }) => file.functions)),
       };
-      await reportFile(run, source, file.entries);
+      const best = reports.map(({ file }) => file).reduce((a, b) => (b.coveredLines > a.coveredLines ? b : a));
+      reportFile(run, source, reports.length > 1 ? (countLines(lines.get(path)) ?? best) : best);
     }
-    return files.size > 0;
   }
 }
 
-async function reportFile(run: vscode.TestRun, source: CoverageSource, entries: ReportedFile[]): Promise<void> {
+type LineCount = Pick<ReportedFile, "coveredLines" | "executableLines">;
+
+function countLines(lines: LineCoverage[] | undefined): LineCount | undefined {
+  return (
+    lines && {
+      coveredLines: lines.filter(({ executionCount }) => executionCount > 0).length,
+      executableLines: lines.length,
+    }
+  );
+}
+
+function reportFile(run: vscode.TestRun, source: CoverageSource, lines: LineCount): void {
   if (!vscode.FileCoverage) {
     return;
   }
-  // How many lines two targets or two runs cover together takes knowing which ones these are
-  const lines = entries.length > 1 ? await readAllLines(source) : [];
-  const best = entries.reduce((a, b) => (b.coveredLines > a.coveredLines ? b : a));
   const { functions } = source;
+  const calledCount = functions.filter(({ executionCount }) => executionCount > 0).length;
   const coverage = new vscode.FileCoverage(
     vscode.Uri.file(source.path),
-    lines.length > 0
-      ? new vscode.TestCoverageCount(lines.filter(({ executionCount }) => executionCount > 0).length, lines.length)
-      : new vscode.TestCoverageCount(best.coveredLines, best.executableLines),
+    new vscode.TestCoverageCount(lines.coveredLines, lines.executableLines),
     undefined,
-    functions.length > 0
-      ? new vscode.TestCoverageCount(
-          functions.filter(({ executionCount }) => executionCount > 0).length,
-          functions.length,
-        )
-      : undefined,
+    functions.length > 0 ? new vscode.TestCoverageCount(calledCount, functions.length) : undefined,
   );
   sources.set(coverage, source);
   run.addCoverage(coverage);
 }
 
-/** The lines of a file from all of its result bundles, less those that can't be read. */
-async function readAllLines({ path, bundlePaths }: CoverageSource): Promise<LineCoverage[]> {
-  const lists: LineCoverage[][] = [];
+/** The lines of `file`, or of every file, in all of `bundlePaths` together. Those that can't be read are left out. */
+async function readAllLines(bundlePaths: string[], file: string | undefined): Promise<Map<string, LineCoverage[]>> {
+  const lists = new Map<string, LineCoverage[][]>();
   for (const bundlePath of bundlePaths) {
     try {
-      lists.push(await readLines(bundlePath, path));
+      for (const [path, lines] of await readLines(bundlePath, file)) {
+        lists.set(path, [...(lists.get(path) ?? []), lines]);
+      }
     } catch (error) {
       // `xcodebuild` deletes old bundles
-      commonLogger.error("Failed to read the code coverage of a file", { error, bundlePath, path });
+      commonLogger.error("Failed to read the lines that ran", { error, bundlePath, file });
     }
   }
-  return mergeLines(lists);
+  return new Map([...lists].map(([path, all]) => [path, mergeLines(all)]));
 }
 
 /**
@@ -254,7 +274,7 @@ export async function loadCoverageDetails(coverage: vscode.FileCoverage): Promis
   if (!source) {
     return [];
   }
-  const lines = await readAllLines(source);
+  const lines = (await readAllLines(source.bundlePaths, source.path)).get(source.path) ?? [];
   return [
     ...source.functions.map(
       ({ name, line, executionCount }) =>

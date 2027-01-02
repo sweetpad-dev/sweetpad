@@ -36,6 +36,7 @@ import { TestDebugSession, assertDebuggableDestination, getTestExecutable } from
 import { type BundleArgument, ResultBundlePath, readResultBundle } from "./result-bundle.js";
 import { type SwiftTestItem, SwiftTestReporter } from "./swift-test-run.js";
 import { type SwiftSuite, TestIndex, type Tests, findTestsInFile } from "./test-index.js";
+import { TestOutput, readProcessOutputs } from "./test-output.js";
 import { type TestRunClass, TestRunReporter, getRuntimeClassName } from "./test-run.js";
 import { askConfigurationForTesting, askDestinationToTestOn, askSchemeForTesting, askTestingTarget } from "./utils.js";
 
@@ -812,6 +813,9 @@ export class TestingManager {
       if (coverage && !token.isCancellationRequested) {
         this.progress.updateText("Reading code coverage");
         await coverage.report(run);
+        if (coverage.isEmpty) {
+          void vscode.window.showWarningMessage("SweetPad: Xcode measured no code coverage in this test run.");
+        }
       }
     } finally {
       run.end();
@@ -1243,6 +1247,7 @@ export class TestingManager {
     });
 
     const reporter = new TestRunReporter({ run: run, classes: options.classes });
+    const output = new TestOutput({ run: run, classes: options.classes, swiftItems: swiftItems });
     const swiftReporter = new SwiftTestReporter({
       run: run,
       items: swiftItems,
@@ -1265,6 +1270,7 @@ export class TestingManager {
         onOutputLine: (line) => {
           reporter.readLine(line);
           swiftReporter.readLine(line);
+          output.readLine(line);
           bundlePath.readLine(line);
         },
       }));
@@ -1272,7 +1278,12 @@ export class TestingManager {
       error = e;
     }
 
-    coverage?.addBundle(bundlePath.value);
+    if (!isCancelled) {
+      coverage?.addBundle(bundlePath.value);
+      if (output.needsProcessOutputs()) {
+        output.addProcessOutputs(await readProcessOutputs(bundlePath.value));
+      }
+    }
 
     // Swift Testing's output leaves out which suite a test is in, and that of a parallel run why an XCTest test
     // failed. The result bundle has both.

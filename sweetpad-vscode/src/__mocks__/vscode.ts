@@ -89,16 +89,63 @@ export class Position {
 }
 
 export class Range {
-  constructor(
-    public readonly start: Position,
-    public readonly end: Position,
-  ) {}
+  readonly start: Position;
+  readonly end: Position;
+
+  constructor(...args: [start: Position, end: Position] | [number, number, number, number]) {
+    if (args.length === 2) {
+      [this.start, this.end] = args;
+    } else {
+      this.start = new Position(args[0], args[1]);
+      this.end = new Position(args[2], args[3]);
+    }
+  }
 }
 
 export class Location {
   constructor(
     public readonly uri: { fsPath: string },
     public readonly range: Range | Position,
+  ) {}
+}
+
+export class TestCoverageCount {
+  constructor(
+    public covered: number,
+    public total: number,
+  ) {}
+}
+
+export class FileCoverage {
+  constructor(
+    public readonly uri: { fsPath: string },
+    public statementCoverage: TestCoverageCount,
+    public branchCoverage?: TestCoverageCount,
+    public declarationCoverage?: TestCoverageCount,
+  ) {}
+}
+
+export class BranchCoverage {
+  constructor(
+    public executed: number | boolean,
+    public location?: Position | Range,
+    public label?: string,
+  ) {}
+}
+
+export class StatementCoverage {
+  constructor(
+    public executed: number | boolean,
+    public location: Position | Range,
+    public branches: BranchCoverage[] = [],
+  ) {}
+}
+
+export class DeclarationCoverage {
+  constructor(
+    public name: string,
+    public executed: number | boolean,
+    public location: Position | Range,
   ) {}
 }
 
@@ -174,7 +221,7 @@ export const tests = {
   createTestController: vi.fn(() => ({
     items: new TestItemCollection(),
     createTestItem: (id: string, label: string, uri?: { fsPath: string }) => new TestItem(id, label, uri),
-    createRunProfile: vi.fn(),
+    createRunProfile: vi.fn(() => ({})),
     createTestRun: vi.fn(),
     dispose: vi.fn(),
   })),
@@ -202,6 +249,11 @@ export default {
   Position,
   Range,
   Location,
+  TestCoverageCount,
+  FileCoverage,
+  BranchCoverage,
+  StatementCoverage,
+  DeclarationCoverage,
   TestMessage,
   TestRunRequest,
   Uri,
