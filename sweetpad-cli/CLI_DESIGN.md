@@ -5128,8 +5128,8 @@ select one.
 
 The list writes `()` after an XCTest method too, so the spelling doesn't say
 whether `testLogin` is an XCTest method that was left out or a Swift Testing test
-missing its `()`. So the listing is given the wrong names as `-only-testing:`,
-without the run's `-skip-testing:`: `enabledTests` then holds the XCTest method
+missing its `()`. So the listing is given the wrong names as `-only-testing:`, in
+place of every filter the run had, those after `--` included: `enabledTests` then holds the XCTest method
 and not the Swift Testing test. An XCTest method the plan unticks is in
 `disabledTests` either way, so the warning for a missing `()` allows for it.
 
@@ -5139,10 +5139,15 @@ zero, so `unmatchedNames` is there for whoever reads it after any run.
 **A missing `()` is added.** A name that reads like a function's is passed both
 as typed and with `()`. The spelling that isn't the test's own matches nothing
 and does no harm beside the right one, with one exception: given both spellings
-of an XCTest method, `xcodebuild` runs it twice. Those methods start with
+of an XCTest method, `xcodebuild` runs it twice. XCTest's test methods start with
 `test`, so such a name is passed only as typed. Passing just the `()` form would
 run an XCTest method once, but a test added at run time, as Quick adds them,
 then doesn't run at all.
+
+One kind of name still runs twice: `helper`, a method of a test class that isn't
+a test. XCTest runs it when it is named outright, and nothing short of the
+scheme's list tells it from a Swift Testing function, so only `--check-names`
+gets it right, by passing a name the list doesn't have just as typed.
 
 **`--check-names` also checks first.** `test -enumerate-tests` builds and writes
 the scheme's tests as JSON, and the run after it has nothing left to compile,
@@ -5152,7 +5157,7 @@ mean one test is replaced by that test's full name, which also settles
 `--strict-names`, no test runs. The listing ends on `** TEST SUCCEEDED **`,
 which is reported as the build it was. That build is recorded for `build
 diagnostics` right away, since no run may follow, and a warning both calls print
-is kept once. With nothing built, listing exits 0 and
+is shown and kept once. With nothing built, listing exits 0 and
 says so only under `errors`.
 
 **Two settings make the warnings errors.** Under `[testing]`, `strict_names`

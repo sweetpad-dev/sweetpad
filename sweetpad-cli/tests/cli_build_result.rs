@@ -633,20 +633,23 @@ fn a_run_of_no_tests_still_reports_the_names_as_data() {
 
 #[test]
 fn a_right_name_whose_test_was_skipped_is_not_called_misspelled() {
-    for (spelling, extra) in [
-        ("AppTests/L/testTwo", &[][..]),
-        ("AppTests/L/testTwo()", &[]),
-        ("AppTests/L/testTwo", &["--check-names"]),
+    const SKIP: [&str; 2] = ["--skip-testing", "AppTests/L/testTwo"];
+    for (spelling, skip) in [
+        ("AppTests/L/testTwo", &SKIP[..]),
+        ("AppTests/L/testTwo()", &SKIP),
+        ("AppTests/L/testTwo", &["--check-names", SKIP[0], SKIP[1]]),
+        (
+            "AppTests/L/testTwo",
+            &["--", "-skip-testing:AppTests/L/testTwo"],
+        ),
     ] {
         let mut args = vec![
             "--only-testing",
             "AppTests/L/testOne",
             "--only-testing",
             spelling,
-            "--skip-testing",
-            "AppTests/L/testTwo",
         ];
-        args.extend(extra);
+        args.extend(skip);
         let (out, _) = test_names_run("names-skipped", &args);
         assert_eq!(out.status.code(), Some(0), "{args:?}: {out:?}");
         let stderr = String::from_utf8_lossy(&out.stderr);
@@ -734,6 +737,8 @@ fn checking_names_first_stops_before_a_run_with_nothing_to_run() {
     assert_eq!(out.status.code(), Some(0), "{out:?}");
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("✓ Build succeeded"), "{stdout}");
+    // Both calls print it.
+    assert_eq!(stdout.matches(": unused").count(), 1, "{stdout}");
     assert_eq!(calls.len(), 2, "{calls:?}");
     assert!(
         calls[1].contains("-only-testing:AppTests/S/logout()")

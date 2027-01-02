@@ -862,7 +862,7 @@ pub fn run(
     out: &Output,
     label: &str,
 ) -> Result<bool, CliError> {
-    Ok(stream(program, args, cwd, out, label, None, |parsed| parsed)?.0)
+    Ok(stream(program, args, cwd, out, label, None, Some)?.0)
 }
 
 /// Like [`run`], but also returns the error lines it showed ([`ErrorLines`]).
@@ -902,31 +902,58 @@ pub fn run_collecting(
     label: &str,
     failed: ResultKind,
 ) -> Result<(bool, Vec<serde_json::Value>, Option<String>), CliError> {
-    stream(program, args, cwd, out, label, Some(failed), |parsed| {
-        parsed
-    })
+    stream(program, args, cwd, out, label, Some(failed), Some)
 }
 
-/// [`run_collecting`] for a `test -enumerate-tests` run, which only builds.
-pub fn run_listing(
+/// One of the `xcodebuild test` calls a test run makes.
+#[derive(Debug, Clone, Copy)]
+pub enum TestCall<'a> {
+    /// Builds and lists the tests (`-enumerate-tests`), and runs none.
+    List,
+    /// Runs the tests. Holds the diagnostics a [`List`](Self::List) call
+    /// before it printed, which aren't shown again.
+    Run(&'a [serde_json::Value]),
+}
+
+impl TestCall<'_> {
+    /// What to make of one line of the call's output; `None` to leave it out.
+    fn read(self, mut parsed: Parsed) -> Option<Parsed> {
+        match self {
+            // It ends on `** TEST SUCCEEDED **` all the same.
+            Self::List => {
+                parsed.event = match parsed.event {
+                    Event::Result(ResultKind::TestSucceeded) => {
+                        Event::Result(ResultKind::BuildSucceeded)
+                    }
+                    Event::Result(ResultKind::TestFailed) => Event::Result(ResultKind::BuildFailed),
+                    event => event,
+                };
+                Some(parsed)
+            }
+            Self::Run(shown) => {
+                let again = matches!(parsed.event, Event::Diagnostic { .. })
+                    && event_json(&parsed.event).is_some_and(|json| shown.contains(&json));
+                (!again).then_some(parsed)
+            }
+        }
+    }
+}
+
+/// [`run_collecting`] for a [`TestCall`].
+pub fn run_test_call(
     program: &str,
     args: &[&str],
     cwd: Option<&Path>,
     out: &Output,
+    call: TestCall,
 ) -> Result<(bool, Vec<serde_json::Value>, Option<String>), CliError> {
-    let failed = Some(ResultKind::BuildFailed);
-    stream(program, args, cwd, out, "Building", failed, as_a_build)
-}
-
-/// The same event as a build's. `xcodebuild test -enumerate-tests` builds and
-/// runs nothing, and still ends on `** TEST SUCCEEDED **`.
-fn as_a_build(mut parsed: Parsed) -> Parsed {
-    parsed.event = match parsed.event {
-        Event::Result(ResultKind::TestSucceeded) => Event::Result(ResultKind::BuildSucceeded),
-        Event::Result(ResultKind::TestFailed) => Event::Result(ResultKind::BuildFailed),
-        event => event,
+    let (label, failed) = match call {
+        TestCall::List => ("Building", ResultKind::BuildFailed),
+        TestCall::Run(_) => ("Testing", ResultKind::TestFailed),
     };
-    parsed
+    stream(program, args, cwd, out, label, Some(failed), |parsed| {
+        call.read(parsed)
+    })
 }
 
 fn stream(
@@ -936,14 +963,14 @@ fn stream(
     out: &Output,
     label: &str,
     failed: Option<ResultKind>,
-    read: impl Fn(Parsed) -> Parsed,
+    read: impl Fn(Parsed) -> Option<Parsed>,
 ) -> Result<(bool, Vec<serde_json::Value>, Option<String>), CliError> {
     let mut progress = BuildProgress::start(out, label);
     let mut diagnostics = BuildDiagnostics::default();
     let mut watch = BlockerWatch::default();
     let mut parser = LogParser::default();
     let mut show = |parsed: Parsed| {
-        let parsed = read(parsed);
+        let Some(parsed) = read(parsed) else { return };
         diagnostics.take(&parsed);
         if let Some(rendered) = progress.parsed(&parsed) {
             out.line(&rendered);
@@ -1150,17 +1177,18 @@ pub fn run_ndjson(
     cwd: Option<&Path>,
     out: &Output,
 ) -> Result<(bool, Vec<serde_json::Value>, Option<String>), CliError> {
-    stream_ndjson(program, args, cwd, out, |parsed| parsed)
+    stream_ndjson(program, args, cwd, out, Some)
 }
 
-/// [`run_ndjson`] for a `test -enumerate-tests` run, which only builds.
-pub fn run_ndjson_listing(
+/// [`run_ndjson`] for a [`TestCall`].
+pub fn run_test_call_ndjson(
     program: &str,
     args: &[&str],
     cwd: Option<&Path>,
     out: &Output,
+    call: TestCall,
 ) -> Result<(bool, Vec<serde_json::Value>, Option<String>), CliError> {
-    stream_ndjson(program, args, cwd, out, as_a_build)
+    stream_ndjson(program, args, cwd, out, |parsed| call.read(parsed))
 }
 
 fn stream_ndjson(
@@ -1168,13 +1196,13 @@ fn stream_ndjson(
     args: &[&str],
     cwd: Option<&Path>,
     out: &Output,
-    read: impl Fn(Parsed) -> Parsed,
+    read: impl Fn(Parsed) -> Option<Parsed>,
 ) -> Result<(bool, Vec<serde_json::Value>, Option<String>), CliError> {
     let mut diagnostics = BuildDiagnostics::default();
     let mut watch = BlockerWatch::default();
     let mut parser = LogParser::default();
     let mut emit = |parsed: Parsed| {
-        let parsed = read(parsed);
+        let Some(parsed) = read(parsed) else { return };
         diagnostics.take(&parsed);
         if let Some(json) = event_json(&parsed.event) {
             out.ndjson_event(&json);

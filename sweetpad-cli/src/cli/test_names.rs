@@ -20,10 +20,14 @@ impl TestName {
     /// needs, when it reads like a function's.
     ///
     /// Given both spellings of an XCTest method, `xcodebuild` runs it twice,
-    /// so a name starting with `test`, as XCTest's methods do, is passed as it
-    /// was typed. Everything else ignores the spelling that isn't its own: a
-    /// class or suite with a lowercase name, and a test added at run time the
+    /// so a name starting with `test`, as XCTest's test methods do, is passed
+    /// as it was typed. A class or suite with a lowercase name ignores the
+    /// spelling that isn't its own, and so does a test added at run time the
     /// way Quick adds them, which runs only without the `()`.
+    ///
+    /// That leaves a method of a test class that is no test: XCTest runs
+    /// `helper` when it is named outright, and twice when named both ways.
+    /// Nothing short of the scheme's list tells it from the others.
     pub fn new(typed: &str) -> Self {
         let mut passed = vec![typed.to_string()];
         if reads_like_a_function(typed) {
@@ -45,13 +49,13 @@ impl TestName {
 
     /// Pass the one test the name can mean as the scheme's own list spells it.
     /// The list writes `()` after an XCTest method too, and `xcodebuild` takes
-    /// that. A name that fits nothing, or more than one test, is left alone.
+    /// that. A name that fits no test, or more than one, is passed as typed.
     fn settle(&mut self, listed: &[String]) {
-        if listed.iter().any(|test| selects(&self.typed, test)) {
-            self.passed = vec![self.typed.clone()];
-        } else if let Some(test) = only_overload(&self.typed, listed) {
-            self.passed = vec![test.to_string()];
-        }
+        let listed_as_typed = listed.iter().any(|test| selects(&self.typed, test));
+        self.passed = match only_overload(&self.typed, listed) {
+            Some(test) if !listed_as_typed => vec![test.to_string()],
+            _ => vec![self.typed.clone()],
+        };
     }
 }
 
@@ -124,7 +128,7 @@ impl Unmatched {
             }
             Why::Unknown(None) => format!("'{typed}' matched no test"),
             Why::Bare(called) => format!(
-                "'{typed}' matched no test; did you mean '{called}'? If it's an XCTest method, \
+                "'{typed}' ran no test; did you mean '{called}'? If it's an XCTest method, \
                  the test plan leaves it out"
             ),
             Why::LeftOut => format!(
@@ -505,6 +509,8 @@ mod tests {
         }
         let mut names = [TestName::new("AppTests/SessionTests/nope")];
         settle(&mut names, &listed());
+        // It may be a method XCTest would run twice under both spellings.
+        assert_eq!(names[0].passed, ["AppTests/SessionTests/nope"]);
         assert_eq!(missing(&names, &listed()).len(), 1);
     }
 

@@ -1035,11 +1035,11 @@ fn test(ctx: &mut Context, args: &RunArgs) -> CommandResult {
     let run_started = SystemTime::now();
     // Human mode beautifies output; JSON stays quiet so stdout holds only the
     // enveloped summary the dispatcher renders from the returned payload.
-    let mut outcome = plan.run(&ctx.out)?;
+    let mut outcome = plan.run(&ctx.out, &build_diagnostics)?;
     // The check before the run did the compiling, so its warnings are the
     // build's.
     if !build_diagnostics.is_empty() {
-        // Both calls print the warnings that aren't a compiler's.
+        // Captured output still has the warnings both calls print.
         outcome
             .diagnostics
             .retain(|diagnostic| !build_diagnostics.contains(diagnostic));
