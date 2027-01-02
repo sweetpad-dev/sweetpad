@@ -71,6 +71,7 @@ pub mod simctl;
 pub mod state;
 pub mod swbuild;
 pub mod swiftpm;
+pub(crate) mod test_names;
 #[cfg(test)]
 #[path = "../../../sweetpad-lib/src/testdir.rs"]
 pub(crate) mod testdir;

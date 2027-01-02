@@ -328,6 +328,182 @@ echo '{"result":"Failed","totalTestCount":2,"passedTests":1,"failedTests":1,"tes
     assert_eq!(diagnostic["error"], envelope["error"]);
 }
 
+/// Run `sweetpad test` against an app whose one suite holds the Swift Testing
+/// test `logout()` and the XCTest method `testOne`, with a stub `xcodebuild`
+/// that selects as Xcode 27 does: a wrong name runs nothing and passes.
+/// Returns the output and every `xcodebuild` command line.
+fn test_names_run(tag: &str, args: &[&str]) -> (Output, Vec<String>) {
+    use std::os::unix::fs::PermissionsExt;
+
+    let home = tmp(&format!("{tag}-home"));
+    let cwd = tmp(&format!("{tag}-cwd"));
+    let bin = cwd.join("bin");
+    std::fs::create_dir(&bin).unwrap();
+    std::fs::write(
+        bin.join("xcodebuild"),
+        r#"#!/bin/sh
+case "$*" in *-only-testing*) echo "$*" >> calls.txt ;; *-enumerate-tests*) echo "$*" >> calls.txt ;; esac
+bundle= list= ran=
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+    -resultBundlePath) bundle=$2; shift ;;
+    -test-enumeration-output-path) list=$2; shift ;;
+    '-only-testing:AppTests/S/logout()') ran="$ran logout" ;;
+    -only-testing:AppTests/L/testOne | '-only-testing:AppTests/L/testOne()') ran="$ran one" ;;
+    esac
+    shift
+done
+if [ -n "$list" ]; then
+    echo '{"errors":[],"values":[{"enabledTests":[{"identifier":"AppTests/S/logout()"},{"identifier":"AppTests/L/testOne()"}],"disabledTests":[]}]}' > "$list"
+    echo '** TEST SUCCEEDED **'
+    exit 0
+fi
+[ -n "$bundle" ] && mkdir -p "$bundle" && echo "$ran" > "$bundle/ran"
+echo '** TEST SUCCEEDED **'
+"#,
+    )
+    .unwrap();
+    std::fs::write(
+        bin.join("xcrun"),
+        r#"#!/bin/sh
+for last; do :; done
+ran=$(cat "$last/ran") || exit 1
+case "$1 $2 $3 $4" in
+'xcresulttool get test-results summary')
+    set -- $ran
+    echo "{\"result\":\"Passed\",\"totalTestCount\":$#,\"passedTests\":$#}" ;;
+'xcresulttool get test-results tests')
+    sep= cases=
+    for t in $ran; do
+        case $t in
+        logout) id='S/logout()' url='S/logout()' ;;
+        one) id='L/testOne()' url='L/testOne' ;;
+        esac
+        cases="$cases$sep{\"nodeType\":\"Test Case\",\"nodeIdentifier\":\"$id\",\"nodeIdentifierURL\":\"test://com.apple.xcode/App/AppTests/$url\",\"result\":\"Passed\"}"
+        sep=,
+    done
+    echo "{\"testNodes\":[{\"nodeType\":\"Unit test bundle\",\"name\":\"AppTests\",\"children\":[$cases]}]}" ;;
+*) exit 1 ;;
+esac
+"#,
+    )
+    .unwrap();
+    for tool in ["xcodebuild", "xcrun"] {
+        std::fs::set_permissions(bin.join(tool), std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let project = project();
+    let mut full = vec![
+        "test",
+        "--project",
+        project.to_str().unwrap(),
+        "--scheme",
+        "SweetpadCIMac",
+        "--configuration",
+        "Debug",
+        "--destination",
+        "platform=macOS",
+    ];
+    full.extend(args);
+    // The stub writes its calls beside itself, whatever directory it runs in.
+    let stub = std::fs::read_to_string(bin.join("xcodebuild")).unwrap();
+    let calls = cwd.join("calls.txt");
+    std::fs::write(
+        bin.join("xcodebuild"),
+        stub.replace("calls.txt", calls.to_str().unwrap()),
+    )
+    .unwrap();
+    let out = command_in(&home, &cwd, &full).output().unwrap();
+    let calls = std::fs::read_to_string(&calls).unwrap_or_default();
+    (out, calls.lines().map(str::to_string).collect())
+}
+
+#[test]
+fn a_name_missing_its_parentheses_runs_and_is_corrected() {
+    let (out, calls) = test_names_run(
+        "names-fixed",
+        &["--only-testing", "AppTests/S/logout", "-o", "json"],
+    );
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let envelope: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(envelope["data"]["passedTests"], 1);
+    assert_eq!(
+        envelope["data"]["correctedNames"][0]["correct"],
+        "AppTests/S/logout()"
+    );
+    // Nothing was wrong enough to ask for the scheme's tests.
+    assert_eq!(calls.len(), 1, "{calls:?}");
+}
+
+#[test]
+fn a_wrong_name_beside_a_right_one_warns_last_and_fails_only_when_strict() {
+    let names = [
+        "--only-testing",
+        "AppTests/L/testOne",
+        "--only-testing",
+        "AppTests/S/logot",
+    ];
+    let (out, _) = test_names_run("names-warn", &names);
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.trim_end().ends_with(
+            "warning: 'AppTests/S/logot' matched no test; did you mean 'AppTests/S/logout()'?"
+        ),
+        "{stderr}"
+    );
+
+    let mut strict = names.to_vec();
+    strict.extend(["--strict-names", "-o", "json"]);
+    let (out, _) = test_names_run("names-strict", &strict);
+    assert_eq!(out.status.code(), Some(3), "{out:?}");
+    let envelope: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(envelope["ok"], false);
+    assert_eq!(envelope["data"]["passedTests"], 1);
+    assert_eq!(
+        envelope["data"]["unmatchedNames"][0]["suggestion"],
+        "AppTests/S/logout()"
+    );
+}
+
+#[test]
+fn a_run_of_only_wrong_names_says_which_test_was_meant() {
+    let (out, _) = test_names_run("names-none", &["--only-testing", "AppTests/L/testOnee"]);
+    assert_eq!(out.status.code(), Some(3), "{out:?}");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("no tests ran"), "{stderr}");
+    assert!(
+        stderr.contains("did you mean 'AppTests/L/testOne()'?"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn checking_names_first_stops_before_a_run_with_nothing_to_run() {
+    let (out, calls) = test_names_run(
+        "names-first",
+        &["--check-names", "--only-testing", "AppTests/L/testTwo"],
+    );
+    assert_eq!(out.status.code(), Some(3), "{out:?}");
+    assert!(
+        calls.iter().all(|c| c.contains("-enumerate-tests")),
+        "{calls:?}"
+    );
+
+    let (out, calls) = test_names_run(
+        "names-first-fixed",
+        &["--check-names", "--only-testing", "AppTests/S/logout"],
+    );
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("✓ Build succeeded"), "{stdout}");
+    assert_eq!(calls.len(), 2, "{calls:?}");
+    assert!(
+        calls[1].contains("-only-testing:AppTests/S/logout()")
+            && !calls[1].contains("-only-testing:AppTests/S/logout "),
+        "{calls:?}"
+    );
+}
+
 const BROKEN: &str = "\
 CompileSwift normal arm64 /src/App/ContentView.swift (in target 'SweetpadCIMac' from project 'SweetpadCIApp')
 /src/App/ContentView.swift:17:19: error: cannot find 'undefinedSymbol' in scope

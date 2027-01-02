@@ -862,7 +862,7 @@ pub fn run(
     out: &Output,
     label: &str,
 ) -> Result<bool, CliError> {
-    Ok(stream(program, args, cwd, out, label, None)?.0)
+    Ok(stream(program, args, cwd, out, label, None, |parsed| parsed)?.0)
 }
 
 /// Like [`run`], but also returns the error lines it showed ([`ErrorLines`]).
@@ -902,7 +902,31 @@ pub fn run_collecting(
     label: &str,
     failed: ResultKind,
 ) -> Result<(bool, Vec<serde_json::Value>, Option<String>), CliError> {
-    stream(program, args, cwd, out, label, Some(failed))
+    stream(program, args, cwd, out, label, Some(failed), |parsed| {
+        parsed
+    })
+}
+
+/// [`run_collecting`] for a `test -enumerate-tests` run, which only builds.
+pub fn run_listing(
+    program: &str,
+    args: &[&str],
+    cwd: Option<&Path>,
+    out: &Output,
+) -> Result<(bool, Vec<serde_json::Value>, Option<String>), CliError> {
+    let failed = Some(ResultKind::BuildFailed);
+    stream(program, args, cwd, out, "Building", failed, as_a_build)
+}
+
+/// The same event as a build's. `xcodebuild test -enumerate-tests` builds and
+/// runs nothing, and still ends on `** TEST SUCCEEDED **`.
+fn as_a_build(mut parsed: Parsed) -> Parsed {
+    parsed.event = match parsed.event {
+        Event::Result(ResultKind::TestSucceeded) => Event::Result(ResultKind::BuildSucceeded),
+        Event::Result(ResultKind::TestFailed) => Event::Result(ResultKind::BuildFailed),
+        event => event,
+    };
+    parsed
 }
 
 fn stream(
@@ -912,22 +936,24 @@ fn stream(
     out: &Output,
     label: &str,
     failed: Option<ResultKind>,
+    read: impl Fn(Parsed) -> Parsed,
 ) -> Result<(bool, Vec<serde_json::Value>, Option<String>), CliError> {
     let mut progress = BuildProgress::start(out, label);
     let mut diagnostics = BuildDiagnostics::default();
     let mut watch = BlockerWatch::default();
     let mut parser = LogParser::default();
-    let mut show = |parsed: &Parsed| {
-        diagnostics.take(parsed);
-        if let Some(rendered) = progress.parsed(parsed) {
+    let mut show = |parsed: Parsed| {
+        let parsed = read(parsed);
+        diagnostics.take(&parsed);
+        if let Some(rendered) = progress.parsed(&parsed) {
             out.line(&rendered);
         }
     };
     let ok = process::stream_lines(program, args, cwd, |line| {
         watch.line(line);
-        parser.push(line).iter().for_each(&mut show);
+        parser.push(line).into_iter().for_each(&mut show);
     })?;
-    parser.finish().iter().for_each(&mut show);
+    parser.finish().into_iter().for_each(&mut show);
     if !ok
         && let Some(kind) = failed
         && let Some(banner) = progress.close_failed(kind)
@@ -1124,20 +1150,41 @@ pub fn run_ndjson(
     cwd: Option<&Path>,
     out: &Output,
 ) -> Result<(bool, Vec<serde_json::Value>, Option<String>), CliError> {
+    stream_ndjson(program, args, cwd, out, |parsed| parsed)
+}
+
+/// [`run_ndjson`] for a `test -enumerate-tests` run, which only builds.
+pub fn run_ndjson_listing(
+    program: &str,
+    args: &[&str],
+    cwd: Option<&Path>,
+    out: &Output,
+) -> Result<(bool, Vec<serde_json::Value>, Option<String>), CliError> {
+    stream_ndjson(program, args, cwd, out, as_a_build)
+}
+
+fn stream_ndjson(
+    program: &str,
+    args: &[&str],
+    cwd: Option<&Path>,
+    out: &Output,
+    read: impl Fn(Parsed) -> Parsed,
+) -> Result<(bool, Vec<serde_json::Value>, Option<String>), CliError> {
     let mut diagnostics = BuildDiagnostics::default();
     let mut watch = BlockerWatch::default();
     let mut parser = LogParser::default();
-    let mut emit = |parsed: &Parsed| {
-        diagnostics.take(parsed);
+    let mut emit = |parsed: Parsed| {
+        let parsed = read(parsed);
+        diagnostics.take(&parsed);
         if let Some(json) = event_json(&parsed.event) {
             out.ndjson_event(&json);
         }
     };
     let ok = process::stream_lines(program, args, cwd, |line| {
         watch.line(line);
-        parser.push(line).iter().for_each(&mut emit);
+        parser.push(line).into_iter().for_each(&mut emit);
     })?;
-    parser.finish().iter().for_each(&mut emit);
+    parser.finish().into_iter().for_each(&mut emit);
     Ok((ok, diagnostics.list, watch.hint()))
 }
 

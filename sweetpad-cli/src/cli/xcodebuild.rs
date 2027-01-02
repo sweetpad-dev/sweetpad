@@ -546,6 +546,7 @@ pub(crate) fn working_dir(container: &Container) -> Option<PathBuf> {
 }
 
 /// Everything needed to invoke `xcodebuild test` for a resolved target.
+#[derive(Clone, Copy)]
 pub struct TestPlan<'a> {
     pub container: &'a Container,
     pub scheme: &'a str,
@@ -682,12 +683,84 @@ impl TestPlan<'_> {
     /// produce a usable result bundle is the *caller's* judgment (it owns the
     /// bundle lifecycle) — the tail rides back for its error message.
     pub fn run(&self, out: &Output) -> Result<TestRunOutcome, CliError> {
-        let parts = self.args();
+        self.run_with(out, &self.args(), false)
+    }
+
+    /// The tests this plan could run, for checking `--only-testing` names
+    /// against, with the run that built them. `None` for the list when
+    /// `xcodebuild` built but couldn't list.
+    ///
+    /// Builds as [`run`](Self::run) would, so the run after it has nothing
+    /// left to compile.
+    pub fn build_and_list(
+        &self,
+        out: &Output,
+    ) -> Result<(TestRunOutcome, Option<Vec<String>>), CliError> {
+        self.listing(self.args(), |args| self.run_with(out, &args, true))
+    }
+
+    /// [`build_and_list`](Self::build_and_list) for tests that are already
+    /// built, quietly. `None` when they can't be listed.
+    #[must_use]
+    pub fn list_built(&self) -> Option<Vec<String>> {
+        let mut args = self.args();
+        args[0] = "test-without-building".into();
+        let (ok, tests) = self
+            .listing(args, |args| {
+                let args: Vec<&str> = args.iter().map(String::as_str).collect();
+                let cwd = working_dir(self.container);
+                Ok(process::run_captured("xcodebuild", &args, cwd.as_deref())?.success)
+            })
+            .ok()?;
+        tests.filter(|_| ok)
+    }
+
+    /// Hand `run` the arguments that make `args` list the tests instead of
+    /// running them, and read the list. `xcodebuild` writes a result bundle
+    /// even so, which is removed with the list.
+    fn listing<T>(
+        &self,
+        mut args: Vec<String>,
+        run: impl FnOnce(Vec<String>) -> Result<T, CliError>,
+    ) -> Result<(T, Option<Vec<String>>), CliError> {
+        let file = self.result_bundle.with_extension("tests.json");
+        let _ = std::fs::remove_file(&file);
+        let _ = std::fs::remove_dir_all(self.result_bundle);
+        args.extend(
+            [
+                "-enumerate-tests",
+                "-test-enumeration-style",
+                "flat",
+                "-test-enumeration-format",
+                "json",
+                "-test-enumeration-output-path",
+            ]
+            .map(String::from),
+        );
+        args.push(file.display().to_string());
+        let ran = run(args);
+        let listed = std::fs::read_to_string(&file)
+            .ok()
+            .and_then(|json| crate::cli::test_names::parse_listing(&json));
+        let _ = std::fs::remove_file(&file);
+        let _ = std::fs::remove_dir_all(self.result_bundle);
+        Ok((ran?, listed))
+    }
+
+    fn run_with(
+        &self,
+        out: &Output,
+        parts: &[String],
+        listing: bool,
+    ) -> Result<TestRunOutcome, CliError> {
         let args: Vec<&str> = parts.iter().map(String::as_str).collect();
         let cwd = working_dir(self.container);
         let outcome = if out.is_ndjson() {
-            let (ok, diagnostics, blocker) =
-                buildlog::run_ndjson("xcodebuild", &args, cwd.as_deref(), out)?;
+            let (ok, diagnostics, blocker) = if listing {
+                buildlog::run_ndjson_listing("xcodebuild", &args, cwd.as_deref(), out)?
+            } else {
+                buildlog::run_ndjson("xcodebuild", &args, cwd.as_deref(), out)?
+            };
             TestRunOutcome {
                 passed: ok,
                 tail: None,
@@ -723,14 +796,18 @@ impl TestPlan<'_> {
                 parsed: false,
             }
         } else {
-            let (ok, diagnostics, blocker) = buildlog::run_collecting(
-                "xcodebuild",
-                &args,
-                cwd.as_deref(),
-                out,
-                "Testing",
-                buildlog::ResultKind::TestFailed,
-            )
+            let (ok, diagnostics, blocker) = if listing {
+                buildlog::run_listing("xcodebuild", &args, cwd.as_deref(), out)
+            } else {
+                buildlog::run_collecting(
+                    "xcodebuild",
+                    &args,
+                    cwd.as_deref(),
+                    out,
+                    "Testing",
+                    buildlog::ResultKind::TestFailed,
+                )
+            }
             .context("running the tests")?;
             TestRunOutcome {
                 passed: ok,
